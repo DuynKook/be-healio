@@ -15,7 +15,7 @@ import {
   IdcardOutlined,
   MailOutlined,
 } from "@ant-design/icons";
-import { FaSun, FaMoon } from "react-icons/fa";
+import { FaSun, FaMoon, FaClipboardList } from "react-icons/fa";
 
 import {
   useNavigate,
@@ -37,9 +37,10 @@ import DoctorUpdate from "components/Doctor/DoctorInformation/DoctorUpdate";
 import DoctorWorkSchedule from "components/Doctor/DoctorWorkSchedule/DoctorWorkSchedule";
 import ChangePasswordModal from "components/Doctor/ChangePasswordModal/ChangePasswordModal";
 import HeaderDashboard from "components/Doctor/Header/Header.Dashboard";
-import BroadcastEmail from "../../components/Doctor/BroadcastEmail/BroadcastEmail";
+import BroadcastEmail from "components/Doctor/BroadcastEmail/BroadcastEmail";
 import ChatPage from "../ChatBox/ChatPage";
 import "./DoctorDashboard.css";
+import MedicalReport from "components/Doctor/MedicalReport/MedicalReport";
 const { Sider, Content } = Layout;
 
 const DoctorDashboard = () => {
@@ -109,6 +110,11 @@ const DoctorDashboard = () => {
       children: [
         { label: "Dashboard", key: "dashboard", icon: <DashboardOutlined /> },
         {
+          label: "Medical Report",
+          key: "medical-report",
+          icon: <FileTextOutlined />,
+        },
+        {
           label: "Calendar",
           key: "calendar",
           icon: <CalendarOutlined />,
@@ -141,11 +147,7 @@ const DoctorDashboard = () => {
           key: "patient",
           icon: <IdcardOutlined />,
         },
-        {
-          label: "Medical Report",
-          key: "medical-report",
-          icon: <FileTextOutlined />,
-        },
+
         {
           label: "Statistics",
           key: "statistics",
@@ -231,11 +233,12 @@ const DoctorDashboard = () => {
         </Sider>
 
         <Content
-          style={{ background: "#f0f2f5", marginLeft: collapsed ? 0 : 240 }}
+          style={{ background: "#f0f2f5", marginLeft: collapsed ? 90 : 240, transition: "all 0.3s ease" }} //paddingLeft: collapsed ? 90 : 240
         >
           <div className="dashboard-content-wrapper">
             <Routes>
               <Route path="dashboard" element={<DashboardOverview />} />
+              <Route path="medical-report" element={<MedicalReport />} />
               <Route path="appointment" element={<Appointment />} />
               <Route path="patient" element={<PatientProfile />} />
               <Route path="schedule" element={<DoctorWorkSchedule />} />

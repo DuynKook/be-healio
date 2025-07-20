@@ -4,7 +4,6 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-
   .top {
     padding: 10px;
     display: flex;
@@ -154,27 +153,26 @@
       }
     }
 
-    .emoji {
+    .emoji-wrapper {
       position: relative;
 
-      .picker {
+      .emoji-picker-container {
         position: absolute;
-        bottom: 60px;
-        right: 0;
-        z-index: 1000;
-        width: 350px;
+        left: -300px; /* đẩy về bên trái nút */
+        width: 310px;
         background-color: white;
         border-radius: 10px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
         overflow: hidden;
-        transform: none !important;
-        rotate: 0deg !important;
+        z-index: 1000;
+        transition: all 0.3s ease;
       }
-      .picker * {
-        transform: none !important;
-      }
+
     }
 
+    .emoji-picker-react {
+      max-width: 300px;
+      width: 100%;
+    }
     .emoji-picker-react img,
     .emoji-picker-react span {
       transform: none !important;
@@ -196,4 +194,27 @@
       }
     }
   }
+}
+.emoji-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.emoji-icon {
+  cursor: pointer;
+}
+
+.emoji-picker-container {
+  position: absolute;
+  bottom: 50px; /* cách nút emoji 1 khoảng */
+  left: 0;
+  z-index: 1000;
+  transform: none !important;
+}
+
+/* Optional: giới hạn width và bo góc cho đẹp */
+.emoji-picker-container .epr-emoji-picker {
+  max-width: 320px;
+  border-radius: 10px;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.2);
 }
