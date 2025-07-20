@@ -19,10 +19,10 @@ import { useEffect, useState } from "react";
 import { getUserById, logoutUser } from "services/auth.user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
-// import HoSoCuaToi from "pages/HoSoCuaToi/HoSoCuaToi";
+import ProfilePatient from "../../components/ProfilePatient/ProfilePatient";
 // import PhieuKhamTable from "components/PhieuKhamBenh/PhieuKhamBenh";
-import ModalUpdateThongTin from "components/ThongTinNguoiDung/ModalUpdateThongTin";
-import ModalChangePassword from "components/ModalChangePassword/ModalChangePassword";
+import PatientUpdate from "../../components/PatientInformation/PatientUpdate";
+import ChangePasswordForm from "../../components/ModalChangePassword/ModalChangePassword";
 
 import "./Dashboard.scss";
 
@@ -54,7 +54,7 @@ const Dashboard = () => {
     const res = await logoutUser();
     if (res) {
       dispatch(doLogoutAction());
-      navigate("/login");
+      navigate("/");
     }
   };
 
@@ -65,6 +65,11 @@ const Dashboard = () => {
       type: "group",
       label: "Hồ sơ bệnh nhân",
       children: [
+        {
+          label: "Hồ sơ của tôi",
+          key: "profile",
+          icon: <FileTextOutlined />,
+        },
         {
           label: "Danh sách phiếu khám",
           key: "examination",
@@ -134,10 +139,10 @@ const Dashboard = () => {
 
         <Content style={{ padding: 24, background: "#fff" }}>
           <Routes>
-            {/* <Route path="profile" element={<HoSoCuaToi />} /> */}
+            <Route path="profile" element={<ProfilePatient />} />
             {/* <Route path="examination" element={<PhieuKhamTable />} /> */}
-            <Route path="userinfo" element={<ModalUpdateThongTin />} />
-            <Route path="changepassword" element={<ModalChangePassword />} />
+            <Route path="userinfo" element={<PatientUpdate />} />
+            <Route path="changepassword" element={<ChangePasswordForm />} />
           </Routes>
         </Content>
       </Layout>

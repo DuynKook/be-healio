@@ -1,5 +1,15 @@
 import axios from "utils/axios-customize";
 
+// Hàm lấy token
+const getAuthHeader = () => {
+  const token = localStorage.getItem("access_token");
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
+
 const fetchAllVaiTro = async () => {
   const URL_BACKEND = `/api/vaitro.php?action=layDanhSachVaiTro`;
   return axios.get(URL_BACKEND);
@@ -26,41 +36,50 @@ const fetchAllBenhNhan = async () => {
 
 
 const callUploadImg = (file) => {
-  const bodyFormData = new FormData();
-  bodyFormData.append("file", file);
+  const formData = new FormData();
+  formData.append("image", file);
 
-  return axios.post(
-    `${import.meta.env.VITE_BACKEND_URL}/api/upload.php`,
-    bodyFormData,
+  return axios.post("/api/upload-file/single", formData, 
     {
-      headers: { "Content-Type": "multipart/form-data" },
-    }
-  );
+    headers: {
+      "Content-Type": "multipart/form-data",
+      Authorization: `Bearer ${localStorage.getItem("access_token")}`, 
+    },
+  });
 };
 
-const createChuyenKhoa = (name, description, image) => {
-  return axios.post("/api/doctor/create-chuyen-khoa", {
-    name,
-    description,
-    image,
-  });
+const createDepartment = (data) => {
+  return axios.post("/api/admin/create-department", data, getAuthHeader());
 };
-const deleteChuyenKhoa = (_id) => {
-  return axios.delete(`/api/doctor/delete-chuyen-khoa/${_id}`);
-};
-const updateChuyenKhoa = (_id, name, description, image) => {
-  return axios.put("/api/doctor/update-chuyen-khoa", {
-    _id,
-    name,
-    description,
-    image,
-  });
+
+// const deleteChuyenKhoa = (_id) => {
+//   return axios.delete(`/api/doctor/delete-chuyen-khoa/${_id}`);
+// };
+const updateDepartment = (_id, data) => {
+  return axios.put(`/api/admin/update-department/${_id}`, data, getAuthHeader());
 };
 
 const fetchAllDepartment = async () => {
-  const URL_BACKEND = `/api/admin/get-all-departments`;
-  return axios.get(URL_BACKEND);
+  return axios.get(`/api/admin/get-all-departments`, getAuthHeader());
 };
+
+const fetchAllPosition = async () => {
+  return axios.get(`/api/admin/get-all-positions`, getAuthHeader());
+}
+
+const createPosition = (data) => {
+  return axios.post("/api/admin/create-position", data, getAuthHeader());
+};
+
+const updatePosition = (_id, data) => {
+  return axios.put(`/api/admin/update-position/${_id}`, data, getAuthHeader());
+};
+
+//fetch user
+const fetchAllUser = async () => {
+  return axios.get(`/api/admin/get-all-user`, getAuthHeader());
+};
+
 const fetchChuyenKhoaByID = (query) => {
   const URL_BACKEND = `/api/doctor/fetch-chuyen-khoa-by-id?id=${query}`;
   return axios.get(URL_BACKEND);
@@ -172,15 +191,13 @@ const deleteBacSi = async (maBacSi) => {
 };
 
 export {
+  getAuthHeader,
   fetchAllVaiTro,
   createVaiTro,
   updateVaiTro,
   deleteVaiTro,
   fetchAllBenhNhan,
   callUploadImg,
-  createChuyenKhoa,
-  deleteChuyenKhoa,
-  updateChuyenKhoa,
   fetchChuyenKhoaByID,
   fetchAllDoctor,
   fetchAllDoctorByID,
@@ -188,4 +205,11 @@ export {
   themBacSi,
   updateDoctor,
   deleteBacSi,
+  fetchAllDepartment,
+  fetchAllPosition,
+  createDepartment,
+  createPosition,
+  updatePosition,
+  updateDepartment,
+  fetchAllUser,
 };

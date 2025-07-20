@@ -118,13 +118,13 @@ const Header = () => {
           label: <Link to="/user/dashboard">Dashboard</Link>,
           icon: <HomeOutlined />,
         },
-        {
-          key: "change-password",
-          label: (
-            <span onClick={() => setOpenModalDoiMK(true)}>Đổi mật khẩu</span>
-          ),
-          icon: <LockOutlined />,
-        },
+        // {
+        //   key: "change-password",
+        //   label: (
+        //     <span onClick={() => setOpenModalDoiMK(true)}>Đổi mật khẩu</span>
+        //   ),
+        //   icon: <LockOutlined />,
+        // },
         {
           key: "logout",
           label: <span onClick={handleLogout}>Đăng xuất</span>,
@@ -231,10 +231,10 @@ const Header = () => {
         openModalLogin={openModalLogin}
         setOpenModalLogin={setOpenModalLogin}
       />
-      <ModalChangePassword
+      {/* <ModalChangePassword
         openModalDoiMK={openModalDoiMK}
         setOpenModalDoiMK={setOpenModalDoiMK}
-      />
+      /> */}
     </>
   );
 };

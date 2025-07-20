@@ -79,6 +79,14 @@ const fetchAllArticles = () => {
   return axios.get(`/api/public/get-list-articles`);
 };
 
+const getPatientProfileById = (patientId) => {
+  return axios.get(`/api/patient/get-patient-profiles/${patientId}`, getAuthHeader());
+};
+
+const updatePatientProfile = (data) => {
+  return axios.put(`/api/patient/update-patient-profile`, data, getAuthHeader());
+};
+
 export {
   fetchAllDoctor,
   fetchDoctorByDepartment,
@@ -94,4 +102,6 @@ export {
   sendAppointmentConfirmationEmail,
   handleCheckPaymentExist,
   fetchPriceByDepartment,
+  getPatientProfileById,
+  updatePatientProfile,
 };
