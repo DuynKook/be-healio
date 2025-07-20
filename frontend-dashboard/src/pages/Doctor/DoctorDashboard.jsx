@@ -120,14 +120,14 @@ const DoctorDashboard = () => {
           icon: <CalendarOutlined />,
           children: [
             {
-              label: "Work Schedule",
-              key: "schedule",
-              icon: <ScheduleOutlined />,
-            },
-            {
               label: "Appointment",
               key: "appointment",
               icon: <SolutionOutlined />,
+            },
+            {
+              label: "Work Schedule",
+              key: "schedule",
+              icon: <ScheduleOutlined />,
             },
           ],
         },
@@ -143,7 +143,7 @@ const DoctorDashboard = () => {
         },
 
         {
-          label: "Patients",
+          label: "Patients Profile",
           key: "patient",
           icon: <IdcardOutlined />,
         },
@@ -233,7 +233,11 @@ const DoctorDashboard = () => {
         </Sider>
 
         <Content
-          style={{ background: "#f0f2f5", marginLeft: collapsed ? 90 : 240, transition: "all 0.3s ease" }} //paddingLeft: collapsed ? 90 : 240
+          style={{
+            background: "#f0f2f5",
+            marginLeft: collapsed ? 90 : 240,
+            transition: "all 0.3s ease",
+          }} //paddingLeft: collapsed ? 90 : 240
         >
           <div className="dashboard-content-wrapper">
             <Routes>
