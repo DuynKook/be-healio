@@ -5,6 +5,7 @@ import {
   createMedicalExamination,
   findMedicalExaminationByPatientID,
   updatePaymentStatus,
+  findPatientProfiles,
 } from "services/patient/patient.services";
 import { getListDoctor } from "services/admin/admin.services";
 import WorkSchedule from "models/WorkSchedules";
@@ -171,10 +172,23 @@ const getAllDoctors = async (req: Request, res: Response) => {
   }
 };
 
+//fetch patient profile
+const getPatientProfiles = async (req: Request, res: Response) => {
+  try {
+    const { patientId } = req.params;
+    const profiles = await findPatientProfiles(patientId);
+    return res.status(200).json({ data: profiles });
+  } catch (error) {
+    console.error("Error viewing doctors:", error);
+    res.status(500).send("Internal Server Error");
+    return;
+  }
+};
 export {
   postCreateMedicalExamination,
   getMedicalExaminationsByPatient,
   putCancelMedicalExamination,
   getAllDoctors,
   putUpdatePaymentStatus,
+  getPatientProfiles,
 };

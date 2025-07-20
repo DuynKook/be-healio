@@ -13,6 +13,7 @@ import App from "./App";
 import Login from "pages/Login/Login";
 import ErrorPage from "pages/Error/ErrorPages";
 import DoctorDashboard from "pages/Doctor/DoctorDashboard";
+import AdminDashboard from "./pages/Admin/AdminDashboard";
 import PrivateRoute from "pages/Private/PrivateRoutes";
 
 import "./index.css";
@@ -32,6 +33,14 @@ const router = createBrowserRouter([
         element: (
           <PrivateRoute allowedRoles={["DOCTOR"]}>
             <DoctorDashboard />
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: "admin/*",
+        element: (
+          <PrivateRoute allowedRoles={["ADMIN"]}>
+            <AdminDashboard />
           </PrivateRoute>
         ),
       },

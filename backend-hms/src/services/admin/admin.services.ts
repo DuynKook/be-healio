@@ -11,9 +11,45 @@ const getListDepartment = async () => {
     return await Department.find().lean();
 };
 
+// Thêm chuyên khoa
+const createDepartment = async (data: {
+  name: string;
+  image?: string;
+  description?: string;
+}) => {
+  const department = new Department(data);
+  return await department.save();
+};
+
+// Sửa chuyên khoa
+const updateDepartment = async (id: string, data: {
+  name?: string;
+  image?: string;
+  description?: string;
+  status?: "active" | "inactive";
+}) => {
+  return await Department.findByIdAndUpdate(id, data, { new: true });
+};
+
 const getListPosition = async () => {
     return await Position.find().lean();
 }
+
+const createPosition = async (data: {
+  name: string;
+  description?: string;
+}) => {
+  const position = new Position(data);
+  return await position.save();
+};
+
+const updatePosition = async (id: string, data: {
+  name?: string;
+  description?: string;
+  status?: "active" | "inactive";
+}) => {
+  return await Position.findByIdAndUpdate(id, data, { new: true });
+};
 
 //fetch doctor
 const getListDoctor = async () => {
@@ -35,9 +71,24 @@ const getListDoctor = async () => {
   return doctors;
 };
 
+//fetch user
+const getListUser = async () => {
+  const users = await User.find({})
+    .select("-password") // không trả về password
+    .populate("roleId")
+    .populate("positionId")
+    .populate("departmentId");
+
+  return users;
+};
 
 export {
     getListDepartment,
     getListPosition,
-    getListDoctor
+    getListDoctor,
+    createDepartment,
+    updateDepartment,
+    createPosition,
+    updatePosition,
+    getListUser,
 };
