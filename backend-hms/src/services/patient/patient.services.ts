@@ -118,14 +118,27 @@ const createMedicalExamination = async (data: any) => {
     reasonForVisit,
     paymentMethod,
     price,
-    amountPaid = 0, // Mặc định là 0 nếu không có giá trị
+    amountPaid = 0,
     consultationType,
+    departmentId,
   } = data;
+
+  if (!departmentId) {
+    throw new Error("Thiếu departmentId trong payload");
+  }
 
   const parsedDate = new Date(`${scheduledDate}T00:00:00.000Z`);
   if (isNaN(parsedDate.getTime())) {
     throw new Error("Ngày khám không hợp lệ");
   }
+
+  // Tính số thứ tự (lấy số lớn nhất trong ngày & bác sĩ)
+  const currentMax = await MedicalExamination.findOne({
+    doctorId,
+    scheduledDate: parsedDate,
+  }).sort({ queueNumber: -1 });
+
+  const newQueueNumber = (currentMax?.queueNumber || 0) + 1;
 
   const newExam = await MedicalExamination.create({
     patientId,
@@ -133,11 +146,13 @@ const createMedicalExamination = async (data: any) => {
     scheduledDate: parsedDate,
     scheduledTimeSlot,
     reasonForVisit,
-    paymentMethod: paymentMethod?.toLowerCase(), // enum fix
+    paymentMethod: paymentMethod?.toLowerCase(),
     price,
-    amountPaid, // Sử dụng giá trị đã truyền vào
+    amountPaid,
     consultationType,
-    paymentStatus: "pending",
+    departmentId,
+    paymentStatus: paymentMethod === "cash" ? "pending" : "paid",
+    queueNumber: newQueueNumber,
   });
 
   return newExam;

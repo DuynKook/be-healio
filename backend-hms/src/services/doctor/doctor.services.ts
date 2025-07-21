@@ -33,6 +33,7 @@ const findMedicalExaminationByDoctorID = async (doctorId: string) => {
   return await MedicalExamination.find({ doctorId })
     .populate("patientProfileId", "fullName email phoneNumber")
     .populate("doctorId", "fullName email")
+    .populate("departmentId", "name")
     .populate({
       path: "prescriptionId",
       populate: {

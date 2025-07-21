@@ -24,6 +24,7 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       price,
       amountPaid,
       consultationType,
+      departmentId
     } = req.body;
 
     if (!patientId || !doctorId || !scheduledDate || !scheduledTimeSlot) {
@@ -87,6 +88,7 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       price,
       amountPaid,
       consultationType,
+      departmentId
     });
 
     // Cập nhật mảng examinationIds trong slot tương ứng

@@ -51,6 +51,7 @@ const ModalBooking = ({ open, onClose, record }) => {
 
   const user = useSelector((state) => state.account.user);
   record = record || {};
+  console.log("Record in ModalBooking:", record);
 
   const [selected, setSelected] = useState({
     date: null,
@@ -62,7 +63,8 @@ const ModalBooking = ({ open, onClose, record }) => {
     try {
       const res = await getWorkScheduleByDoctor(user._id);
       setSchedule(res.data || []);
-      const priceRes = await fetchPriceByDepartment(record.departmentId);
+      const priceRes = await fetchPriceByDepartment(record.departmentId._id);
+      console.log("Price list:", priceRes.data);
       setPriceList(priceRes.data || []);
     } catch (error) {
       console.error("Error fetching doctor schedule:", error);
@@ -89,31 +91,39 @@ const ModalBooking = ({ open, onClose, record }) => {
       );
       const price = priceObj?.price || 0;
       const amountPaid = Math.floor(price * 0.3);
-
+      const fixedDate = new Date(selected.date);
+      fixedDate.setHours(0, 0, 0, 0);
       const payload = {
         patientId: record._id,
         doctorId: user._id,
-        scheduledDate: selected.date,
+        scheduledDate: moment(selected.date).format("YYYY-MM-DD"),
         scheduledTimeSlot: selected.timeSlot,
         reasonForVisit: reason,
         paymentMethod: "cash",
         price,
         amountPaid,
         consultationType: selected.hinhThuc,
+        departmentId: record.departmentId._id,
       };
+      console.log("Submit Payload", {
+        ...payload,
+        dateType: typeof selected.date,
+        dateStr: selected.date?.toString(),
+      });
 
       const res = await handleCreateAppointment(payload);
+      console.log("Booking response:", res);
       const examination = res?.data;
 
       await sendAppointmentConfirmationEmail({
-        email: record?.email,
-        hoTen: record?.name,
+        email: record?.patientProfileId?.email,
+        hoTen: record?.patientProfileId?.fullName,
         ngayKham: moment(selected.date).format("DD/MM/YYYY"),
         gioKham: selected.timeSlot,
         hinhThucKham:
           selected.hinhThuc === "ONLINE" ? "Khám Online" : "Khám tại bệnh viện",
-        tenBacSi: user?.name,
-        khoa: user?.department?.name || "Chưa rõ",
+        tenBacSi: user?.fullName,
+        khoa: record?.departmentId?.name || "Chưa rõ",
         diaChi: examination?.clinicAddress || "Chưa rõ",
         soThuTu: examination?.queueNumber || "N/A",
       });
@@ -154,7 +164,7 @@ const ModalBooking = ({ open, onClose, record }) => {
       onCancel={onClose}
       footer={null}
       width={750}
-      className="centered-title-modal" 
+      className="centered-title-modal"
     >
       <Divider />
       {loading ? (
@@ -239,7 +249,9 @@ const ModalBooking = ({ open, onClose, record }) => {
           </Title>
           <div className="time-slots" style={{ marginBottom: 16 }}>
             {availableSlots.length === 0 ? (
-              <Text type="secondary" style={{color: "red"}}>Không có khung giờ khả dụng</Text>
+              <Text type="secondary" style={{ color: "red" }}>
+                Không có khung giờ khả dụng
+              </Text>
             ) : (
               <Space wrap>
                 {availableSlots.map((slot) => (

@@ -17,7 +17,28 @@ const Login = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const isUserAuthenticated = useSelector((state) => state.account?.isUserAuthenticated);
+  const isUserAuthenticated = useSelector(
+    (state) => state.account?.isUserAuthenticated
+  );
+  const user = useSelector((state) => state.account?.user);
+
+  useEffect(() => {
+    const token = localStorage.getItem("access_token");
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+
+    if (token && user?.role) {
+      const redirectMap = {
+        DOCTOR: "/doctor/dashboard",
+        ADMIN: "/admin",
+      };
+
+      const redirectPath = redirectMap[user.role];
+
+      if (redirectPath) {
+        navigate(redirectPath, { replace: true });
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const remembered = localStorage.getItem("rememberedDoctor");
@@ -46,7 +67,10 @@ const Login = () => {
       const { user, accessToken: token } = data;
 
       if (remember) {
-        localStorage.setItem("rememberedDoctor", JSON.stringify({ username, password }));
+        localStorage.setItem(
+          "rememberedDoctor",
+          JSON.stringify({ username, password })
+        );
       } else {
         localStorage.removeItem("rememberedDoctor");
       }
@@ -77,8 +101,8 @@ const Login = () => {
     } catch (err) {
       const msg =
         err?.response?.data?.message || // lấy message từ backend
-        err?.message ||                 // fallback từ throw Error
-        "Đã có lỗi xảy ra";             // fallback cuối
+        err?.message || // fallback từ throw Error
+        "Đã có lỗi xảy ra"; // fallback cuối
 
       notification.error({
         message: "Đăng nhập thất bại",
@@ -87,9 +111,7 @@ const Login = () => {
     } finally {
       setIsLoading(false);
     }
-};
-
-
+  };
 
   const handleResetPassword = async ({ email }) => {
     if (!email) {
@@ -116,85 +138,145 @@ const Login = () => {
 
   return (
     <>
-    <HeaderLogin />
-    <div className="rts-register-area rts-section-gap bg_light-1">
-      <div className="container">
-        <div className="registration-wrapper-1" style={{ maxWidth: 450, margin: "0 auto", background: "#fff", padding: 40, borderRadius: 12, boxShadow: "0 0 15px rgba(0,0,0,0.1)" }}>
-          <h2 style={{ textAlign: "center", marginBottom: 30, color: "#2A95BF" }}>ĐĂNG NHẬP HỆ THỐNG</h2>
-          <Form form={form} layout="vertical" onFinish={handleLogin}>
-            <Form.Item name="username" label="Tên đăng nhập" rules={[{ required: true, message: "Vui lòng nhập tên đăng nhập!" }]}>
-              <Input size="large" placeholder="Nhập username" />
-            </Form.Item>
-
-            <Form.Item name="password" label="Mật khẩu" rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}>
-              <Input.Password size="large" placeholder="Nhập mật khẩu" />
-            </Form.Item>
-
-            <Form.Item name="remember" valuePropName="checked">
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
-                  Ghi nhớ đăng nhập
-                </Checkbox>
-                <span
-                  style={{ color: "#2A95BF", cursor: "pointer", textDecoration: "underline" }}
-                  onClick={() => setOpenQuenMK(true)}
-                >
-                  Quên mật khẩu?
-                </span>
-              </div>
-            </Form.Item>
-
-            <Form.Item style={{ textAlign: "center" }}>
-              <Button loading={isLoading} type="primary" htmlType="submit" size="large" style={{ width: "100%", height: 45, background: "#2A95BF", border: "none" }}>
-                ĐĂNG NHẬP
-              </Button>
-            </Form.Item>
-          </Form>
-        </div>
-      </div>
-
-      <Modal
-        title={null}
-        centered
-        open={openQuenMK}
-        onCancel={() => {
-          setOpenQuenMK(false);
-          formLayMK.resetFields();
-        }}
-        footer={null}
-        width={500}
-        className="custom-forgot-modal"
-        maskClosable={false}
-      >
-        <div className="forgot-password-wrapper">
-          <h2 className="forgot-title">🔐 Lấy lại mật khẩu</h2>
-          <p className="forgot-subtitle">Vui lòng nhập email đã đăng ký để lấy lại mật khẩu.</p>
-          <Form form={formLayMK} layout="vertical" onFinish={handleResetPassword}>
-            <Form.Item
-              label="Địa chỉ Email"
-              name="email"
-              rules={[
-                { required: true, message: "Vui lòng nhập email!" },
-                { type: "email", message: "Email không hợp lệ!" },
-              ]}
+      <HeaderLogin />
+      <div className="rts-register-area rts-section-gap bg_light-1">
+        <div className="container">
+          <div
+            className="registration-wrapper-1"
+            style={{
+              maxWidth: 450,
+              margin: "0 auto",
+              background: "#fff",
+              padding: 40,
+              borderRadius: 12,
+              boxShadow: "0 0 15px rgba(0,0,0,0.1)",
+            }}
+          >
+            <h2
+              style={{
+                textAlign: "center",
+                marginBottom: 30,
+                color: "#2A95BF",
+              }}
             >
-              <Input placeholder="nhapemail@example.com" />
-            </Form.Item>
-            <div className="forgot-form-actions">
-              <Button onClick={() => {
-                setOpenQuenMK(false);
-                formLayMK.resetFields();
-              }}>
-                Hủy
-              </Button>
-              <Button type="primary" loading={isLoadingDoiMK} onClick={() => formLayMK.submit()}>
-                Gửi yêu cầu
-              </Button>
-            </div>
-          </Form>
+              ĐĂNG NHẬP HỆ THỐNG
+            </h2>
+            <Form form={form} layout="vertical" onFinish={handleLogin}>
+              <Form.Item
+                name="username"
+                label="Tên đăng nhập"
+                rules={[
+                  { required: true, message: "Vui lòng nhập tên đăng nhập!" },
+                ]}
+              >
+                <Input size="large" placeholder="Nhập username" />
+              </Form.Item>
+
+              <Form.Item
+                name="password"
+                label="Mật khẩu"
+                rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
+              >
+                <Input.Password size="large" placeholder="Nhập mật khẩu" />
+              </Form.Item>
+
+              <Form.Item name="remember" valuePropName="checked">
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <Checkbox
+                    checked={remember}
+                    onChange={(e) => setRemember(e.target.checked)}
+                  >
+                    Ghi nhớ đăng nhập
+                  </Checkbox>
+                  <span
+                    style={{
+                      color: "#2A95BF",
+                      cursor: "pointer",
+                      textDecoration: "underline",
+                    }}
+                    onClick={() => setOpenQuenMK(true)}
+                  >
+                    Quên mật khẩu?
+                  </span>
+                </div>
+              </Form.Item>
+
+              <Form.Item style={{ textAlign: "center" }}>
+                <Button
+                  loading={isLoading}
+                  type="primary"
+                  htmlType="submit"
+                  size="large"
+                  style={{
+                    width: "100%",
+                    height: 45,
+                    background: "#2A95BF",
+                    border: "none",
+                  }}
+                >
+                  ĐĂNG NHẬP
+                </Button>
+              </Form.Item>
+            </Form>
+          </div>
         </div>
-      </Modal>
-    </div>
+
+        <Modal
+          title={null}
+          centered
+          open={openQuenMK}
+          onCancel={() => {
+            setOpenQuenMK(false);
+            formLayMK.resetFields();
+          }}
+          footer={null}
+          width={500}
+          className="custom-forgot-modal"
+          maskClosable={false}
+        >
+          <div className="forgot-password-wrapper">
+            <h2 className="forgot-title">🔐 Lấy lại mật khẩu</h2>
+            <p className="forgot-subtitle">
+              Vui lòng nhập email đã đăng ký để lấy lại mật khẩu.
+            </p>
+            <Form
+              form={formLayMK}
+              layout="vertical"
+              onFinish={handleResetPassword}
+            >
+              <Form.Item
+                label="Địa chỉ Email"
+                name="email"
+                rules={[
+                  { required: true, message: "Vui lòng nhập email!" },
+                  { type: "email", message: "Email không hợp lệ!" },
+                ]}
+              >
+                <Input placeholder="nhapemail@example.com" />
+              </Form.Item>
+              <div className="forgot-form-actions">
+                <Button
+                  onClick={() => {
+                    setOpenQuenMK(false);
+                    formLayMK.resetFields();
+                  }}
+                >
+                  Hủy
+                </Button>
+                <Button
+                  type="primary"
+                  loading={isLoadingDoiMK}
+                  onClick={() => formLayMK.submit()}
+                >
+                  Gửi yêu cầu
+                </Button>
+              </div>
+            </Form>
+          </div>
+        </Modal>
+      </div>
     </>
   );
 };

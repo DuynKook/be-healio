@@ -9,7 +9,7 @@ const router = express.Router();
 const patientRoutes = (app: Express) => {
 
   router.get('/get-all-doctors', getAllDoctors);
-  router.use(authjwt([ACCOUNT_ROLE.PATIENT])); // Gắn middleware yêu cầu phải là bệnh nhân\
+  router.use(authjwt([ACCOUNT_ROLE.PATIENT, ACCOUNT_ROLE.DOCTOR, ACCOUNT_ROLE.ADMIN])); // Gắn middleware yêu cầu phải là bệnh nhân\
   router.post("/create-medical-examination", postCreateMedicalExamination);
   router.put("/update-payment-status", putUpdatePaymentStatus);
   // router.get('/get-patient-profiles/:patientId', getPatientProfiles);

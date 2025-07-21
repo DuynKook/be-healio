@@ -287,12 +287,13 @@ const ChuyenKhoaVaBacSi = () => {
     );
 
     const q = {
-      id: doctor._id,
+      doctorId: doctor._id,
       fullName: doctor.fullName,
       ngayKham: data.selected.date?.format("YYYY-MM-DD"),
       hinhThuc: hinhThuc,
       gioKham: data.selected.timeSlot,
       giaKham: matchedPrice?.price || 0,
+      deptId: id,
       chuyenkhoa: encodeURIComponent(khoa),
     };
 
@@ -313,7 +314,7 @@ const ChuyenKhoaVaBacSi = () => {
     );
 
     const q = {
-      id: doctor._id,
+      doctorId: doctor._id,
       fullName: doctor.fullName,
       ngayKham: selected.date?.format("YYYY-MM-DD"),
       hinhThuc,
