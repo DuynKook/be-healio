@@ -106,6 +106,52 @@ const getArticle = async () => {
     .lean();
   return articles;
 };
+
+const searchAllCollections = async (query: string) => {
+  const keywordRegex = new RegExp(query, "i");
+
+  const doctorRoleId =
+    process.env.DOCTOR_ROLE_ID ||
+    (await Role.findOne({ roleName: "DOCTOR" }))?._id;
+  if (!doctorRoleId) throw new Error("Doctor role not found");
+
+  const [doctors, articles, departments, topics] = await Promise.all([
+    User.find({
+      roleId: doctorRoleId,
+      $or: [
+        { fullName: keywordRegex },
+        { email: keywordRegex },
+        { address: keywordRegex },
+      ],
+    })
+      .populate("departmentId", "name")
+      .select("fullName email phone avatar price departmentId")
+      .limit(5)
+      .lean(),
+
+    Article.find({ $text: { $search: query } })
+      .limit(5)
+      .lean(),
+
+    Department.find({
+      $or: [{ name: keywordRegex }, { description: keywordRegex }],
+    })
+      .limit(5)
+      .lean(),
+
+    ArticleTopic.find({ $text: { $search: query } })
+      .limit(5)
+      .lean(),
+  ]);
+
+  return {
+    doctors: doctors.map((d) => ({ ...d, type: "doctor" })),
+    articles: articles.map((a) => ({ ...a, type: "article" })),
+    departments: departments.map((dep) => ({ ...dep, type: "specialty" })),
+    topics: topics.map((t) => ({ ...t, type: "topic" })),
+  };
+};
+
 export {
   getListDepartment,
   getAllTimeSlots,
@@ -116,4 +162,5 @@ export {
   getPriceListByDepartmentId,
   getPriceListByDoctorId,
   getArticle,
+  searchAllCollections,
 };

@@ -8,11 +8,20 @@ const ArticleTopicSchema = new mongoose.Schema(
     description: { type: String },
     image: { type: String }, // Banner nếu có
     isActive: { type: Boolean, default: true },
+    embedding: {
+      type: [Number], // hoặc Array nếu bạn dùng kiểu cũ
+      default: [],
+    },
   },
   {
     timestamps: true,
   }
 );
+
+ArticleTopicSchema.index({
+  name: "text",
+  description: "text",
+});
 
 const ArticleTopic = mongoose.model("ArticleTopic", ArticleTopicSchema);
 export default ArticleTopic;

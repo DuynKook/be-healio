@@ -23,6 +23,7 @@ import {
   fetchAllDepartments,
   fetchAllDoctor,
   fetchAllArticles,
+  handleSearchOption,
 } from "services/patient/patient.services";
 import { useNavigate } from "react-router-dom";
 import SpecialtyCard from "components/Shapes/SpecialtyCard";
@@ -34,7 +35,6 @@ import SearchComponent from "components/SearchComponent/SearchComponent";
 import HeroBanner from "components/HeroBanner/HeroBanner";
 
 const BodyHomePage = () => {
-  
   const [dataChuyenKhoa, setDataChuyenKhoa] = useState([]);
   const [dataBacSi, setDataBacSi] = useState([]);
   const [articles, setArticles] = useState([]);
@@ -138,6 +138,165 @@ const BodyHomePage = () => {
     navigate(`${path}?${paramName}=${id}`);
   };
 
+  const handleSearch = async (keyword) => {
+    try {
+      const res = await handleSearchOption(keyword);
+      console.log("Search results:", res.data);
+      const results = res.data.results;
+      const suggestions = res.data.suggestions || [];
+
+      const backendURL = import.meta.env.VITE_BACKEND_URL;
+
+      const items = [
+        // Bác sĩ
+        ...results.doctors.map((item) => ({
+          value: JSON.stringify({ type: "doctor", id: item._id }),
+          label: (
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <img
+                src={`${backendURL}/public/images/upload/${item.avatar}`}
+                alt="avatar"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: "50%",
+                  marginRight: 8,
+                  objectFit: "cover",
+                }}
+              />
+              <div>
+                <div>{item.fullName}</div>
+                <small>
+                  Bác sĩ -{" "}
+                  {item.departmentId?.length > 0
+                    ? item.departmentId.map((d) => d.name).join(", ")
+                    : "Chuyên khoa"}
+                </small>
+              </div>
+            </div>
+          ),
+        })),
+
+        // Chuyên khoa
+        ...results.departments.map((item) => ({
+          value: JSON.stringify({ type: "specialty", id: item._id }),
+          label: (
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <img
+                src={`${backendURL}/public/images/upload/${
+                  item.image || "default.png"
+                }`}
+                alt="specialty"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 4,
+                  marginRight: 8,
+                  objectFit: "cover",
+                }}
+              />
+              <div>
+                <strong>{item.name}</strong>
+                <div style={{ fontSize: 12 }}>
+                  {item.description?.slice(0, 60)}...
+                </div>
+              </div>
+            </div>
+          ),
+        })),
+
+        // Bài viết
+        ...results.articles.map((item) => ({
+          value: JSON.stringify({ type: "article", slug: item.slug }),
+          label: (
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <img
+                src={`${backendURL}/public/images/articles/${
+                  item.thumbnail || "default.png"
+                }`}
+                alt="article"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 4,
+                  marginRight: 8,
+                  objectFit: "cover",
+                }}
+              />
+              <div>
+                <strong>{item.title}</strong>
+                <div style={{ fontSize: 12 }}>
+                  {item.description?.slice(0, 60)}...
+                </div>
+              </div>
+            </div>
+          ),
+        })),
+      ];
+
+      const suggestionItems = [];
+
+      if (suggestions.length > 0) {
+        // Dòng hiển thị tiêu đề, không chọn được
+        suggestionItems.push({
+          value: "suggestion-title", // không trigger gì khi chọn
+          label: (
+            <div
+              style={{ fontWeight: "bold", color: "#999", cursor: "default" }}
+            >
+              Gợi ý từ khóa liên quan:
+            </div>
+          ),
+          disabled: true,
+        });
+
+        // Gợi ý từ khoá (lọc bỏ dòng mô tả của Gemini nếu có)
+        const filteredSuggestions = suggestions.filter(
+          (text) => !text.toLowerCase().includes("từ khóa liên quan")
+        );
+
+        suggestionItems.push(
+          ...filteredSuggestions.map((text) => ({
+            value: text, // <-- đây là string hiển thị trong input khi chọn
+            label: (
+              <div style={{ fontStyle: "italic", color: "#888" }}>
+                Gợi ý: {text}
+              </div>
+            ),
+            optionMeta: { type: "suggestion", keyword: text }, // dùng thêm key phụ nếu cần xử lý logic
+          }))
+        );
+      }
+
+      return [...items, ...suggestionItems];
+    } catch (error) {
+      console.error("Lỗi khi tìm kiếm:", error);
+      return [];
+    }
+  };
+
+  const handleSelect = (value) => {
+    if (value === "suggestion-title") return; // bỏ qua dòng tiêu đề
+
+    const item = JSON.parse(value);
+    switch (item.type) {
+      case "doctor":
+        navigate(`/doctor/${item.id}`);
+        break;
+      case "specialty":
+        navigate(`/chuyen-khoa/${item.id}`);
+        break;
+      case "article":
+        navigate(`/bai-viet/${item.slug}`);
+        break;
+      case "suggestion":
+        setSearchValue(item.keyword); // Set lại input search
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <>
       <HeroBanner />
@@ -146,7 +305,9 @@ const BodyHomePage = () => {
       <div className="quick-search-container">
         <div className="quick-search-box">
           <SearchComponent
-            placeholder={"Tìm kiếm chuyên khoa, bác sĩ, bài viết..."}
+            placeholder="Tìm kiếm chuyên khoa, bác sĩ, bài viết..."
+            onSearch={handleSearch}
+            onSelect={handleSelect}
           />
         </div>
       </div>

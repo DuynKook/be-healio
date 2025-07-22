@@ -10,7 +10,9 @@ import {
   getPriceList,
   getPriceListByDepartmentId,
   getPriceListByDoctorId,
+  searchAllCollections,
 } from "services/common/common.services";
+import { geminiSuggestKeyword } from "services/gemini/ai.gemini.service";
 
 const getDoctorByDeptID = async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -125,6 +127,58 @@ const getListArticles = async (req: Request, res: Response) => {
   }
 };
 
+const globalSearch = async (req: Request, res: Response) => {
+  const keyword = req.query.keyword as string;
+
+  if (!keyword) {
+    return res.status(400).json({ error: "Missing keyword" });
+  }
+
+  try {
+    const results = await searchAllCollections(keyword);
+
+    // Tạo gợi ý từ dữ liệu tìm được
+    const keywordSuggestions = extractKeywordSuggestions(results);
+
+    // Luôn gọi gemini, nhưng fallback nếu nó fail
+    const aiSuggestions = await geminiSuggestKeyword(keyword, results);
+    const mergedSuggestions = [
+      ...new Set([...keywordSuggestions, ...aiSuggestions]), // gộp & loại trùng
+    ];
+
+    return res.json({ results, suggestions: mergedSuggestions });
+  } catch (error) {
+    console.error("Search error:", (error as Error).message);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+};
+
+const extractKeywordSuggestions = (results) => {
+  const suggestions = [];
+
+  for (const doctor of results.doctors) {
+    if (doctor.fullName) suggestions.push(doctor.fullName);
+    if (doctor.departmentId?.name) suggestions.push(doctor.departmentId.name);
+    if (doctor.email) suggestions.push(doctor.email.split("@")[0]);
+  }
+
+  for (const article of results.articles) {
+    if (article.title) suggestions.push(article.title);
+    if (article.tags) suggestions.push(...article.tags);
+  }
+
+  for (const dep of results.departments) {
+    if (dep.name) suggestions.push(dep.name);
+    if (dep.description)
+      suggestions.push(...dep.description.split(" ").slice(0, 5));
+  }
+
+  return suggestions
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 10); // giới hạn số lượng
+};
+
 export {
   getDoctorByDeptID,
   getDepartment,
@@ -135,4 +189,5 @@ export {
   getPriceByDepartmentId,
   getPriceByDoctorId,
   getListArticles,
+  globalSearch,
 };
