@@ -62,12 +62,24 @@ const BookingAppointment = () => {
   const acc = useSelector((state) => state.account?.user);
 
   const params = Object.fromEntries(new URLSearchParams(location.search));
-  const doctorId = params.id;
+  const doctorId = params.doctorId;
   const khungGioKham = params.gioKham;
   const ngayKham = params.ngayKham;
   const giaKham = Number(params.giaKham);
   const hinhThucKham = params.hinhThuc;
   const chuyenkhoa = params.chuyenkhoa;
+  const deptId = params.deptId;
+
+  console.log("BookingAppointment params:", {
+    doctorId,
+    khungGioKham,
+    ngayKham,
+    giaKham,
+    hinhThucKham,
+    chuyenkhoa,
+
+    deptId,
+  });
 
   const [form] = Form.useForm();
   const [dataBacSi, setDataBacSi] = useState(null);
@@ -195,6 +207,7 @@ const BookingAppointment = () => {
         price: giaKham,
         amountPaid: tongThanhToan,
         consultationType: hinhThucKham,
+        departmentId: deptId,
       };
 
       const resCreate = await handleCreateAppointment(payload);
@@ -369,26 +382,19 @@ const BookingAppointment = () => {
                     { required: true, message: "Vui lòng nhập lý do khám" },
                   ]}
                 >
-                  <TextArea />
-                </Form.Item>
-                <Form.Item
-                  name="acceptPolicy"
-                  valuePropName="checked"
-                  rules={[
-                    {
-                      validator: (_, value) =>
-                        value
-                          ? Promise.resolve()
-                          : Promise.reject(
-                              "Vui lòng đồng ý điều khoản và chính sách đặt lịch"
-                            ),
-                    },
-                  ]}
-                >
-                  <Checkbox>
-                    Tôi đồng ý với{" "}
-                    <a href="#">điều khoản và chính sách đặt lịch</a>
-                  </Checkbox>
+                  <TextArea
+                    autoSize={{ minRows: 4 }}
+                    placeholder="Nhập lý do khám bệnh hoặc ghi chú..."
+                    maxLength={1000}
+                    style={{
+                      resize: "none",
+                      borderRadius: 8,
+                      borderColor: "#d9d9d9",
+                      padding: "12px",
+                      fontSize: 16,
+                      // backgroundColor: "#fafafa",
+                    }}
+                  />
                 </Form.Item>
               </Card>
             </Col>
@@ -577,7 +583,27 @@ const BookingAppointment = () => {
                         )}
                       </span>
                     </Typography.Paragraph>
-
+                    <Form.Item
+                      name="acceptPolicy"
+                      valuePropName="checked"
+                      rules={[
+                        {
+                          validator: (_, value) =>
+                            value
+                              ? Promise.resolve()
+                              : Promise.reject(
+                                  "Vui lòng đồng ý điều khoản và chính sách đặt lịch khám của Healio"
+                                ),
+                        },
+                      ]}
+                    >
+                      <Checkbox>
+                        Tôi đồng ý với{" "}
+                        <a href="#">
+                          điều khoản và chính sách đặt lịch khám của Healio
+                        </a>
+                      </Checkbox>
+                    </Form.Item>
                     <Form.Item>
                       <Button
                         type="primary"

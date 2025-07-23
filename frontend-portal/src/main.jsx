@@ -12,7 +12,6 @@ import { store, persistor } from "@redux/store";
 // Layout & Pages
 import App from "./App";
 import LoginPage from "pages/Login/Login";
-import RegisterPage from "pages/Login/Register";
 import ErrorPage from "pages/ErrorPage/ErrorPages";
 import PrivateRoute from "pages/PrivatePage/PrivateRoutes";
 

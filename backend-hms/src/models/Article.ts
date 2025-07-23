@@ -21,12 +21,21 @@ const ArticleSchema = new mongoose.Schema(
       ref: "ArticleTopic",
       required: false,
     },
+    embedding: {
+      type: [Number], // hoặc Array nếu bạn dùng kiểu cũ
+      default: [],
+    },
 
     isPublished: { type: Boolean, default: true },
     publishedAt: { type: Date, default: Date.now },
   },
   { timestamps: true }
 );
-
+ArticleSchema.index({
+  title: "text",
+  summary: "text",
+  content: "text",
+  tags: "text",
+});
 const Article = mongoose.model("Article", ArticleSchema);
 export default Article;

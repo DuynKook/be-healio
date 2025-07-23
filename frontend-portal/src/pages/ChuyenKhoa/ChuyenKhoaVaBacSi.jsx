@@ -287,12 +287,13 @@ const ChuyenKhoaVaBacSi = () => {
     );
 
     const q = {
-      id: doctor._id,
+      doctorId: doctor._id,
       fullName: doctor.fullName,
       ngayKham: data.selected.date?.format("YYYY-MM-DD"),
       hinhThuc: hinhThuc,
       gioKham: data.selected.timeSlot,
       giaKham: matchedPrice?.price || 0,
+      deptId: id,
       chuyenkhoa: encodeURIComponent(khoa),
     };
 
@@ -313,7 +314,7 @@ const ChuyenKhoaVaBacSi = () => {
     );
 
     const q = {
-      id: doctor._id,
+      doctorId: doctor._id,
       fullName: doctor.fullName,
       ngayKham: selected.date?.format("YYYY-MM-DD"),
       hinhThuc,
@@ -336,7 +337,7 @@ const ChuyenKhoaVaBacSi = () => {
   const onSearch = (value) => {
     const keyword = value.toLowerCase().trim();
     const filtered = allDoctors.filter((doc) => {
-      const name = doc.fullName || doc.hoTen || doc.name || "";
+      const name = doc.fullName;
       return name.toLowerCase().includes(keyword);
     });
     setDoctors(filtered);
@@ -470,9 +471,12 @@ const ChuyenKhoaVaBacSi = () => {
       <Content style={{ padding: "50px 50px 100px 50px" }}>
         <div className="grid-container">
           <Row gutter={[16, 16]}>
-            {doctors
-              .filter((doc) => doc.fullName?.toLowerCase().includes(dataSearch))
-              .map((doc) => {
+            {doctors.length === 0 ? (
+              <Col span={24} style={{ textAlign: "center", padding: "40px 0" }}>
+                <p>Không có bác sĩ nào phù hợp</p>
+              </Col>
+            ) : (
+              doctors.map((doc) => {
                 const data = expandedData[doc._id] || {};
                 const selected = data.selected || {};
                 const slots = data.slots || [];
@@ -675,7 +679,8 @@ const ChuyenKhoaVaBacSi = () => {
                     </Card>
                   </Col>
                 );
-              })}
+              })
+            )}
           </Row>
         </div>
       </Content>

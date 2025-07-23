@@ -7,7 +7,7 @@ const getAuthHeader = () => {
     headers: {
       Authorization: `Bearer ${token}`,
     },
-  };
+};
 };
 
 // CHUYÊN KHOA //
@@ -24,7 +24,6 @@ const fetchAllDoctor = async () => {
   return axios.get(`/api/public/get-all-doctors`);
 };
 
-
 const fetchDoctorByDepartment = (id) => {
   const URL_BACKEND = `/api/public/get-doctors-by-deptID/${id}`;
   return axios.get(URL_BACKEND);
@@ -34,7 +33,6 @@ const getWorkScheduleByDoctor = (id) => {
   const URL_BACKEND = `/api/public/get-work-schedule-by-doctorID/${id}`;
   return axios.get(URL_BACKEND);
 };
-
 
 const handleCreateAppointment = (payload) => {
   return axios.post("/api/patient/create-medical-examination", payload);
@@ -48,7 +46,6 @@ const createVnpayPaymentUrl = (maLichKham, amount, tenNguoiDung) => {
   });
 };
 
-
 const handleCreatePayment = (data) => {
   return axios.post("/api/payment/create-payment", data, getAuthHeader());
 };
@@ -57,16 +54,22 @@ const handleCreatePayment = (data) => {
 // };
 
 const updatePaymentStatus = (id, status) => {
-  return axios.put(`/api/patient/update-status-payment`, {id, status}, getAuthHeader());
+  return axios.put(
+    `/api/patient/update-status-payment`,
+    { id, status },
+    getAuthHeader()
+  );
 };
 
 const sendAppointmentConfirmationEmail = async (payload) => {
   return axios.post("/api/email/confirm-appointment", payload);
 };
 
-
 const handleCheckPaymentExist = (maLichKham) => {
-  return axios.get(`/api/payment/check-payment-exist/${maLichKham}`, getAuthHeader());
+  return axios.get(
+    `/api/payment/check-payment-exist/${maLichKham}`,
+    getAuthHeader()
+  );
 };
 const fetchPriceList = () => {
   return axios.get(`/api/public/get-price-list`);
@@ -74,12 +77,13 @@ const fetchPriceList = () => {
 
 const fetchPriceByDepartment = (departmentId) => {
   return axios.get(`/api/public/get-price-by-department/${departmentId}`);
-}
+};
 const fetchAllArticles = () => {
   return axios.get(`/api/public/get-list-articles`);
 };
 
 const getPatientProfileById = (patientId) => {
+
   return axios.get(`/api/patient/get-profile-patient/${patientId}`, getAuthHeader());
 };
 
@@ -93,7 +97,25 @@ const createPatientProfile = (data) => {
 
 const getMedicalExaminationsByPatientId = (patientId) => {
   return axios.get(`/api/patient/get-medical-examination/${patientId}`, getAuthHeader());
+
+  // return axios.get(
+  //   `/api/patient/get-patient-profiles/${patientId}`,
+  //   getAuthHeader()
+  // );
 };
+
+// const updatePatientProfile = (data) => {
+//   return axios.put(
+//     `/api/patient/update-patient-profile`,
+//     data,
+//     getAuthHeader()
+//   );
+// };
+
+// const handleSearchOption = async (value) => {
+//   return axios.get(`/api/public/search?keyword=${encodeURIComponent(value)}`);
+
+// };
 
 export {
   fetchAllDoctor,
@@ -112,6 +134,10 @@ export {
   fetchPriceByDepartment,
   getPatientProfileById,
   updatePatientProfile,
+
   createPatientProfile,
   getMedicalExaminationsByPatientId,
+
+  // handleSearchOption,
+
 };

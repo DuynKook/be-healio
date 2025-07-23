@@ -22,6 +22,12 @@ const MedicalExaminationSchema = new mongoose.Schema(
       ref: "User",
     },
 
+    departmentId: {
+      type: mongoose.Types.ObjectId,
+      ref: "Department",
+      required: true,
+    },
+
     // Triệu chứng, lý do đến khám
     reasonForVisit: {
       type: String,

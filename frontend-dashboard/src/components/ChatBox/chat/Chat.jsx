@@ -1,6 +1,9 @@
 import { useEffect, useState, useRef } from "react";
 import io from "socket.io-client";
-import EmojiPicker from "emoji-picker-react";
+// import EmojiPicker from "emoji-picker-react";
+import data from "@emoji-mart/data";
+import Picker from "@emoji-mart/react";
+import { init } from "emoji-mart";
 import { Download } from "lucide-react";
 
 import { format } from "timeago.js";
@@ -186,10 +189,17 @@ const Chat = () => {
     }
   };
 
-  const handleEmoji = (e) => {
-    setText((prev) => prev + e.emoji);
+  // const handleEmoji = (e) => {
+  //   setText((prev) => prev + e.emoji);
+  // };
+
+  const handleEmoji = (emoji) => {
+    setText((prev) => prev + emoji.native);
   };
 
+  useEffect(() => {
+    init({ data });
+  }, []);
   const handleImg = async (e, type) => {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
@@ -292,7 +302,10 @@ const Chat = () => {
         </div>
       </div>
 
-      <div className="center" style={{ overflowY: "auto", flex: 1, overflowX: "hidden" }}>
+      <div
+        className="center"
+        style={{ overflowY: "auto", flex: 1, overflowX: "hidden" }}
+      >
         {chatMessages.map((msg, index) => {
           const isOwn = msg.senderId === currentUserID;
           const fileName = decodeURIComponent(
@@ -362,13 +375,23 @@ const Chat = () => {
                       </div>
                     );
                   } else if (msg.text) {
-                    return <p style={{ padding: 8, backgroundColor: "#ffffff", borderRadius: "8px" }}>{msg.text}</p>;
+                    return (
+                      <p
+                        style={{
+                          padding: 8,
+                          backgroundColor: "#ffffff",
+                          borderRadius: "8px",
+                        }}
+                      >
+                        {msg.text}
+                      </p>
+                    );
                   } else {
                     return null;
                   }
                 })()}
 
-                <span style={{marginTop: -40}}>{format(msg.createdAt)}</span>
+                <span style={{ marginTop: -40 }}>{format(msg.createdAt)}</span>
               </div>
             </div>
           );
@@ -378,7 +401,11 @@ const Chat = () => {
         <div className="icons">
           {/* Gửi ảnh */}
           <label htmlFor="img-upload">
-            <img src="/assets/images/chat-icon/img.png" alt="upload-image" title="Gửi ảnh" />
+            <img
+              src="/assets/images/chat-icon/img.png"
+              alt="upload-image"
+              title="Gửi ảnh"
+            />
           </label>
           <input
             type="file"
@@ -403,7 +430,7 @@ const Chat = () => {
             onChange={(e) => handleImg(e, "file")}
           />
           {/* <img src="./camera.png" alt="" />
-          <img src="./mic.png" alt="" /> */}
+            <img src="./mic.png" alt="" /> */}
         </div>
         <input
           type="text"
@@ -413,16 +440,27 @@ const Chat = () => {
           onKeyDown={handleKeyDown}
           style={{ height: "40px", flex: 1, padding: "0 10px" }}
         />
-        <div className="emoji">
+        <div className="emoji-wrapper">
           <img
             src="/assets/images/chat-icon/emoji.png"
             alt="emoji"
             onClick={() => setEmojiOpen((prev) => !prev)}
+            className="emoji-icon"
           />
-          <div className="picker">
-            {emojiOpen && <EmojiPicker onEmojiClick={handleEmoji} />}
-          </div>
+          {emojiOpen && (
+            <div className="emoji-picker-container">
+              <Picker
+                data={data}
+                onEmojiSelect={handleEmoji}
+                theme="light"
+                perLine={8}
+                navPosition="top"
+                previewPosition="none"
+              />
+            </div>
+          )}
         </div>
+
         <button className="sendButton" onClick={handleSendMessage}>
           Gửi
         </button>

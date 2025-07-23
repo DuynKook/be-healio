@@ -118,6 +118,30 @@ const createWorkSchedule = (data) => {
 const sendEmailSchedule = (data) => {
   return axios.post("/api/email/send-schedule", data, getAuthHeader());
 };
+
+//==================== BOOKING APPOINTMENT ====================
+const getWorkScheduleByDoctor = (id) => {
+  const URL_BACKEND = `/api/public/get-work-schedule-by-doctorID/${id}`;
+  return axios.get(URL_BACKEND);
+};
+
+
+const handleCreateAppointment = (payload) => {
+  return axios.post("/api/patient/create-medical-examination", payload);
+};
+
+const sendAppointmentConfirmationEmail = async (payload) => {
+  return axios.post("/api/email/confirm-appointment", payload);
+};
+
+const fetchPriceList = () => {
+  return axios.get(`/api/public/get-price-list`);
+};
+
+const fetchPriceByDepartment = (departmentId) => {
+  return axios.get(`/api/public/get-price-by-department/${departmentId}`);
+}
+
 // ==================== EXPORT ====================
 export {
   fetchMedicalExaminationsByDoctor,
@@ -134,4 +158,11 @@ export {
   createWorkSchedule,
   sendEmailSchedule,
   getAuthHeader,
+  
+  handleCreateAppointment,
+  sendAppointmentConfirmationEmail,
+  fetchPriceList,
+  fetchPriceByDepartment,
+  getWorkScheduleByDoctor,
+
 };

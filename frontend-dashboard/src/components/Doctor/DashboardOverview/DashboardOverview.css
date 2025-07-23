@@ -1,12 +1,22 @@
 /* ===== Dashboard Overview CSS ===== */
 
 .dashboard-overview {
-  padding: 24px;
-  background-color: #f0f2f5;
-  min-height: 100vh;
+  width: 100%;
+  padding: 0;
+  background-color: transparent;
   box-sizing: border-box;
-  overflow-y: auto;
 }
+.chart-card,
+.statistic-card {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .dashboard-overview {
+    padding: 0 !important;
+  }
+}
+
 
 /* Statistic Cards */
 .statistic-card {
@@ -32,7 +42,7 @@
 .recharts-tooltip-wrapper {
   z-index: 10;
   font-size: 14px;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: "Segoe UI", sans-serif;
 }
 
 /* Chart Axes */

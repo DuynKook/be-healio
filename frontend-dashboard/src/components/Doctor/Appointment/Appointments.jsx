@@ -27,7 +27,7 @@ import { IoChatbubbleEllipsesSharp } from "react-icons/io5";
 import { FaEye } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import AppoitmentDetails from "./AppointmentDetails";
-import { RiEdit2Fill } from "react-icons/ri";
+import { RiEdit2Fill, RiCalendar2Fill } from "react-icons/ri";
 import {
   updateMedicalExaminationStatus,
   fetchMedicalExaminationsByDoctor,
@@ -38,6 +38,7 @@ import { useDispatch } from "react-redux";
 import { triggerReloadMedicalData } from "@redux/app/globalSlice";
 import { sendCancellationEmailToPatient } from "../../../services/doctor/doctors.services";
 import "./Appointment.css";
+import ModalBooking from "../BookingAppointment/ModalBooking";
 // ---- Constants ----
 const STATUS_MAP = {
   pending: "Chờ khám",
@@ -92,6 +93,10 @@ const Appointment = () => {
   const [paymentFilter, setPaymentFilter] = useState("tatca");
   const [viewModal, setViewModal] = useState({ open: false, data: null });
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [rescheduleModal, setRescheduleModal] = useState({
+    open: false,
+    record: null,
+  });
   const [editingRecord, setEditingRecord] = useState(null);
   const [form] = Form.useForm();
   const user = useSelector((state) => state.account?.user);
@@ -330,6 +335,16 @@ const Appointment = () => {
           <RiEdit2Fill
             style={commonProps("orange")}
             onClick={() => !isDisabled && handleEditClick(record)}
+          />
+        </Tooltip>
+        <Tooltip title="Đặt lịch tái khám">
+          <RiCalendar2Fill
+            style={commonProps("#722ed1")}
+            onClick={() => {
+              if (!isDisabled) {
+                setRescheduleModal({ open: true, record });
+              }
+            }}
           />
         </Tooltip>
         <Tooltip title={isDisabled ? "Không gọi" : "Gọi video"}>
@@ -589,6 +604,11 @@ const Appointment = () => {
           placeholder="Ví dụ: Bác sĩ có việc đột xuất, xin lỗi vì sự bất tiện này..."
         />
       </Modal>
+      <ModalBooking
+        open={rescheduleModal.open}
+        onClose={() => setRescheduleModal({ open: false, record: null })}
+        record={rescheduleModal.record}
+      />
     </>
   );
 };

@@ -14,19 +14,19 @@ const createPayment = async (paymentData: any) => {
     throw new Error("Không tìm thấy lịch khám tương ứng.");
   }
 
-  // Tính số thứ tự (lấy số lớn nhất trong ngày & bác sĩ)
-  const currentMax = await MedicalExamination.findOne({
-    scheduledDate: appointment.scheduledDate,
-    scheduledTimeSlot: appointment.scheduledTimeSlot,
-    doctorId: appointment.doctorId,
-    queueNumber: { $ne: null },
-  })
-    .sort({ queueNumber: -1 })
-    .select("queueNumber");
+  // // Tính số thứ tự (lấy số lớn nhất trong ngày & bác sĩ)
+  // const currentMax = await MedicalExamination.findOne({
+  //   scheduledDate: appointment.scheduledDate,
+  //   scheduledTimeSlot: appointment.scheduledTimeSlot,
+  //   doctorId: appointment.doctorId,
+  //   queueNumber: { $ne: null },
+  // })
+  //   .sort({ queueNumber: -1 })
+  //   .select("queueNumber");
 
-  const newQueueNumber = (currentMax?.queueNumber || 0) + 1;
+  // const newQueueNumber = (currentMax?.queueNumber || 0) + 1;
 
-  appointment.queueNumber = newQueueNumber;
+  // appointment.queueNumber = newQueueNumber;
   appointment.paymentStatus = "paid";
   appointment.paymentMethod = method.toLowerCase(); // VNPAY → "vnpay"
   await appointment.save();

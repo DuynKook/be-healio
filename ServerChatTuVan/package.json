@@ -19,6 +19,7 @@
   "author": "nguyenthianh",
   "license": "ISC",
   "dependencies": {
+    "@emoji-mart/data": "^1.2.1",
     "cors": "2.8.5",
     "express": "5.1.0",
     "multer": "^1.4.5-lts.2",

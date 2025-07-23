@@ -233,12 +233,13 @@ const DoctorsList = () => {
     );
 
     const q = {
-      id: doctor._id,
+      doctorId: doctor._id,
       fullName: doctor.fullName,
       ngayKham: selected.date?.format("YYYY-MM-DD"),
       hinhThuc: selected.hinhThuc,
       gioKham: selected.timeSlot,
       giaKham: matchedPrice?.price || 0,
+      deptId: khoaId,
       chuyenkhoa: encodeURIComponent(khoa),
     };
 

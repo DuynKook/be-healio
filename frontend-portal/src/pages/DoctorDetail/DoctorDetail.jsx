@@ -193,12 +193,13 @@ const DoctorDetail = () => {
         ?.name || "";
 
     const q = {
-      id: doctor._id,
+      doctorId: doctor._id,
       fullName: doctor.fullName,
       ngayKham: selected.date?.format("YYYY-MM-DD"),
       hinhThuc: selected.hinhThuc,
       gioKham: selected.timeSlot,
       giaKham: price?.toString() || "0",
+      deptId: khoaId,
       chuyenkhoa: encodeURIComponent(khoa),
     };
 
@@ -295,10 +296,12 @@ const DoctorDetail = () => {
                 <Divider />
                 <div className="info-group">
                   <p className="info-item">
-                    <MailOutlined /> <span>&nbsp;{email || "Chưa cập nhật"}</span>
+                    <MailOutlined />{" "}
+                    <span>&nbsp;{email || "Chưa cập nhật"}</span>
                   </p>
                   <p className="info-item">
-                    <PhoneOutlined /> <span>&nbsp;{phone || "Chưa cập nhật"}</span>
+                    <PhoneOutlined />{" "}
+                    <span>&nbsp;{phone || "Chưa cập nhật"}</span>
                   </p>
                   <p className="info-item">
                     <strong>Địa chỉ:</strong>&nbsp;{address || "Chưa cập nhật"}
@@ -309,7 +312,7 @@ const DoctorDetail = () => {
                   </p>
 
                   <Divider />
-                  <p className="info-item" style={{fontSize: "16px"}}>
+                  <p className="info-item" style={{ fontSize: "16px" }}>
                     <strong>Giá khám:</strong>&nbsp;
                     {price
                       ? `${price.toLocaleString()} đ`
