@@ -24,7 +24,7 @@ import {
   fetchAllDepartments,
   fetchAllDoctor,
   fetchAllArticles,
-  // handleSearchOption,
+  handleSearchOption,
 } from "services/patient/patient.services";
 import { useNavigate } from "react-router-dom";
 import SpecialtyCard from "components/Shapes/SpecialtyCard";
@@ -145,232 +145,232 @@ const BodyHomePage = () => {
     navigate(`${path}?${paramName}=${id}`);
   };
 
-  // const handleSearch = async (keyword) => {
-  //   if (!keyword || keyword.trim() === "") {
-  //     // Reset kết quả tìm kiếm khi input rỗng
-  //     setSearchResults({
-  //       doctors: [],
-  //       departments: [],
-  //       articles: [],
-  //     });
-  //     setHasSearched(false);
-  //     return [
-  //       {
-  //         value: "empty-input",
-  //         label: (
-  //           <div style={{ color: "#999", fontStyle: "italic" }}>
-  //             Nhập từ khoá để tìm kiếm.
-  //           </div>
-  //         ),
-  //         disabled: true,
-  //       },
-  //     ];
-  //   }
+  const handleSearch = async (keyword) => {
+    if (!keyword || keyword.trim() === "") {
+      // Reset kết quả tìm kiếm khi input rỗng
+      setSearchResults({
+        doctors: [],
+        departments: [],
+        articles: [],
+      });
+      setHasSearched(false);
+      return [
+        {
+          value: "empty-input",
+          label: (
+            <div style={{ color: "#999", fontStyle: "italic" }}>
+              Nhập từ khoá để tìm kiếm.
+            </div>
+          ),
+          disabled: true,
+        },
+      ];
+    }
 
-  //   try {
-  //     const res = await handleSearchOption(keyword);
-  //     setHasSearched(true); // Đánh dấu đã tìm kiếm
-  //     console.log("Search results:", res.data);
-  //     const results = res.data.results;
-  //     const suggestions = res.data.suggestions || [];
+    try {
+      const res = await handleSearchOption(keyword);
+      setHasSearched(true); // Đánh dấu đã tìm kiếm
+      console.log("Search results:", res.data);
+      const results = res.data.results;
+      const suggestions = res.data.suggestions || [];
 
-  //     const backendURL = import.meta.env.VITE_BACKEND_URL;
+      const backendURL = import.meta.env.VITE_BACKEND_URL;
 
-  //     const doctorOptions = results.doctors.map((item) => ({
-  //       value: JSON.stringify({ type: "doctor", id: item._id }),
-  //       label: (
-  //         <div style={{ display: "flex", alignItems: "center" }}>
-  //           <img
-  //             src={`${backendURL}/public/images/upload/${item.avatar}`}
-  //             alt="avatar"
-  //             style={{
-  //               width: 30,
-  //               height: 30,
-  //               borderRadius: "50%",
-  //               marginRight: 8,
-  //               objectFit: "cover",
-  //             }}
-  //           />
-  //           <div>
-  //             <div>{item.fullName}</div>
-  //             <small>
-  //               {item.positionId?.length > 0
-  //                 ? item.positionId.map((p) => p.name).join(", ")
-  //                 : "Chức vụ"} -{" "}
-  //               {item.departmentId?.length > 0
-  //                 ? item.departmentId.map((d) => d.name).join(", ")
-  //                 : "Chuyên khoa"}
-  //             </small>
-  //           </div>
-  //         </div>
-  //       ),
-  //     }));
+      const doctorOptions = results.doctors.map((item) => ({
+        value: JSON.stringify({ type: "doctor", id: item._id }),
+        label: (
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <img
+              src={`${backendURL}/public/images/upload/${item.avatar}`}
+              alt="avatar"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: "50%",
+                marginRight: 8,
+                objectFit: "cover",
+              }}
+            />
+            <div>
+              <div>{item.fullName}</div>
+              <small>
+                {item.positionId?.length > 0
+                  ? item.positionId.map((p) => p.name).join(", ")
+                  : "Chức vụ"} -{" "}
+                {item.departmentId?.length > 0
+                  ? item.departmentId.map((d) => d.name).join(", ")
+                  : "Chuyên khoa"}
+              </small>
+            </div>
+          </div>
+        ),
+      }));
 
-  //     const departmentOptions = results.departments.map((item) => ({
-  //       value: JSON.stringify({ type: "specialty", id: item._id }),
-  //       label: (
-  //         <div style={{ display: "flex", alignItems: "center" }}>
-  //           <img
-  //             src={`${backendURL}/public/images/upload/${
-  //               item.image || "default.png"
-  //             }`}
-  //             alt="specialty"
-  //             style={{
-  //               width: 30,
-  //               height: 30,
-  //               borderRadius: 4,
-  //               marginRight: 8,
-  //               objectFit: "cover",
-  //             }}
-  //           />
-  //           <div>
-  //             <strong>{item.name}</strong>
-  //             <div style={{ fontSize: 12 }}>
-  //               {item.description?.slice(0, 60)}...
-  //             </div>
-  //           </div>
-  //         </div>
-  //       ),
-  //     }));
+      const departmentOptions = results.departments.map((item) => ({
+        value: JSON.stringify({ type: "specialty", id: item._id }),
+        label: (
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <img
+              src={`${backendURL}/public/images/upload/${
+                item.image || "default.png"
+              }`}
+              alt="specialty"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 4,
+                marginRight: 8,
+                objectFit: "cover",
+              }}
+            />
+            <div>
+              <strong>{item.name}</strong>
+              <div style={{ fontSize: 12 }}>
+                {item.description?.slice(0, 60)}...
+              </div>
+            </div>
+          </div>
+        ),
+      }));
 
-  //     const articleOptions = results.articles.map((item) => ({
-  //       value: JSON.stringify({ type: "article", slug: item.slug }),
-  //       label: (
-  //         <div style={{ display: "flex", alignItems: "center" }}>
-  //           <img
-  //             src={`${backendURL}/public/images/articles/${
-  //               item.thumbnail || "default.png"
-  //             }`}
-  //             alt="article"
-  //             style={{
-  //               width: 30,
-  //               height: 30,
-  //               borderRadius: 4,
-  //               marginRight: 8,
-  //               objectFit: "cover",
-  //             }}
-  //           />
-  //           <div>
-  //             <strong>{item.title}</strong>
-  //             <div style={{ fontSize: 12 }}>
-  //               {item.description?.slice(0, 60)}...
-  //             </div>
-  //           </div>
-  //         </div>
-  //       ),
-  //     }));
+      const articleOptions = results.articles.map((item) => ({
+        value: JSON.stringify({ type: "article", slug: item.slug }),
+        label: (
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <img
+              src={`${backendURL}/public/images/articles/${
+                item.thumbnail || "default.png"
+              }`}
+              alt="article"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 4,
+                marginRight: 8,
+                objectFit: "cover",
+              }}
+            />
+            <div>
+              <strong>{item.title}</strong>
+              <div style={{ fontSize: 12 }}>
+                {item.description?.slice(0, 60)}...
+              </div>
+            </div>
+          </div>
+        ),
+      }));
 
-  //     const filteredSuggestions = suggestions.filter(
-  //       (text) => !text.toLowerCase().includes("từ khóa liên quan")
-  //     );
+      const filteredSuggestions = suggestions.filter(
+        (text) => !text.toLowerCase().includes("từ khóa liên quan")
+      );
 
-  //     const suggestionItems = [];
+      const suggestionItems = [];
 
-  //     if (filteredSuggestions.length > 0) {
-  //       suggestionItems.push({
-  //         value: "suggestion-title",
-  //         label: (
-  //           <div
-  //             style={{ fontWeight: "bold", color: "#999", cursor: "default" }}
-  //           >
-  //             Gợi ý từ khóa liên quan:
-  //           </div>
-  //         ),
-  //         disabled: true,
-  //       });
+      if (filteredSuggestions.length > 0) {
+        suggestionItems.push({
+          value: "suggestion-title",
+          label: (
+            <div
+              style={{ fontWeight: "bold", color: "#999", cursor: "default" }}
+            >
+              Gợi ý từ khóa liên quan:
+            </div>
+          ),
+          disabled: true,
+        });
 
-  //       suggestionItems.push(
-  //         ...filteredSuggestions.map((text) => ({
-  //           value: text,
-  //           label: (
-  //             <div style={{ fontStyle: "italic", color: "#888" }}>
-  //               Gợi ý: {text}
-  //             </div>
-  //           ),
-  //           optionMeta: { type: "suggestion", keyword: text },
-  //         }))
-  //       );
-  //     }
+        suggestionItems.push(
+          ...filteredSuggestions.map((text) => ({
+            value: text,
+            label: (
+              <div style={{ fontStyle: "italic", color: "#888" }}>
+                Gợi ý: {text}
+              </div>
+            ),
+            optionMeta: { type: "suggestion", keyword: text },
+          }))
+        );
+      }
 
-  //     const allOptions = [
-  //       ...doctorOptions,
-  //       ...departmentOptions,
-  //       ...articleOptions,
-  //       ...suggestionItems,
-  //     ];
+      const allOptions = [
+        ...doctorOptions,
+        ...departmentOptions,
+        ...articleOptions,
+        ...suggestionItems,
+      ];
 
-  //     if (allOptions.length === 0) {
-  //       // Trường hợp không có kết quả nào cả
-  //       return [
-  //         {
-  //           value: "no-results",
-  //           label: (
-  //             <div style={{ color: "#999", fontStyle: "italic" }}>
-  //               Không tìm thấy kết quả nào.
-  //             </div>
-  //           ),
-  //           disabled: true,
-  //         },
-  //       ];
-  //     }
+      if (allOptions.length === 0) {
+        // Trường hợp không có kết quả nào cả
+        return [
+          {
+            value: "no-results",
+            label: (
+              <div style={{ color: "#999", fontStyle: "italic" }}>
+                Không tìm thấy kết quả nào.
+              </div>
+            ),
+            disabled: true,
+          },
+        ];
+      }
 
-  //     return allOptions;
-  //   } catch (error) {
-  //     console.error("Lỗi khi tìm kiếm:", error);
-  //     return [
-  //       {
-  //         value: "error",
-  //         label: (
-  //           <div style={{ color: "red" }}>
-  //             Đã xảy ra lỗi khi tìm kiếm. Vui lòng thử lại.
-  //           </div>
-  //         ),
-  //         disabled: true,
-  //       },
-  //     ];
-  //   }
-  // };
+      return allOptions;
+    } catch (error) {
+      console.error("Lỗi khi tìm kiếm:", error);
+      return [
+        {
+          value: "error",
+          label: (
+            <div style={{ color: "red" }}>
+              Đã xảy ra lỗi khi tìm kiếm. Vui lòng thử lại.
+            </div>
+          ),
+          disabled: true,
+        },
+      ];
+    }
+  };
 
-  // const handleSelect = async (value, option) => {
-  //   if (value === "suggestion-title") return;
+  const handleSelect = async (value, option) => {
+    if (value === "suggestion-title") return;
 
-  //   // Với gợi ý từ khóa thì không parse JSON
-  //   if (option?.optionMeta?.type === "suggestion") {
-  //     const keyword = option.optionMeta.keyword;
+    // Với gợi ý từ khóa thì không parse JSON
+    if (option?.optionMeta?.type === "suggestion") {
+      const keyword = option.optionMeta.keyword;
 
-  //     try {
-  //       const res = await handleSearchOption(keyword);
-  //       const results = res.data.results || {};
+      try {
+        const res = await handleSearchOption(keyword);
+        const results = res.data.results || {};
 
-  //       setSearchResults({
-  //         doctors: results.doctors || [],
-  //         departments: results.departments || [],
-  //         articles: results.articles || [],
-  //       });
-  //     } catch (error) {
-  //       console.error("Lỗi khi tìm kiếm từ suggestion:", error);
-  //     }
+        setSearchResults({
+          doctors: results.doctors || [],
+          departments: results.departments || [],
+          articles: results.articles || [],
+        });
+      } catch (error) {
+        console.error("Lỗi khi tìm kiếm từ suggestion:", error);
+      }
 
-  //     return;
-  //   }
+      return;
+    }
 
-  //   // Các loại còn lại (doctor, specialty, article)
-  //   try {
-  //     const item = JSON.parse(value);
-  //     switch (item.type) {
-  //       case "doctor":
-  //         return navigate(`/doctor/${item.id}`);
-  //       case "specialty":
-  //         return navigate(`/chuyen-khoa/${item.id}`);
-  //       case "article":
-  //         return navigate(`/bai-viet/${item.slug}`);
-  //       default:
-  //         break;
-  //     }
-  //   } catch (err) {
-  //     console.error("Error selecting option:", err);
-  //   }
-  // };
+    // Các loại còn lại (doctor, specialty, article)
+    try {
+      const item = JSON.parse(value);
+      switch (item.type) {
+        case "doctor":
+          return navigate(`/doctor/${item.id}`);
+        case "specialty":
+          return navigate(`/chuyen-khoa/${item.id}`);
+        case "article":
+          return navigate(`/bai-viet/${item.slug}`);
+        default:
+          break;
+      }
+    } catch (err) {
+      console.error("Error selecting option:", err);
+    }
+  };
 
   return (
     <>
@@ -381,8 +381,8 @@ const BodyHomePage = () => {
         <div className="quick-search-box">
           <SearchComponent
             placeholder="Tìm kiếm chuyên khoa, bác sĩ, bài viết..."
-            // onSearch={handleSearch}
-            // onSelect={handleSelect}
+            onSearch={handleSearch}
+            onSelect={handleSelect}
           />
         </div>
       </div>

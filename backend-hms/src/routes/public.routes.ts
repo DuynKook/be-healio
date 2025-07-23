@@ -8,7 +8,7 @@ import {
   getPriceByDepartmentId,
   getPriceByDoctorId,
   getListArticles,
-  // globalSearch,
+  globalSearch,
 } from "../controllers/common/common.controller";
 import { getWorkScheduleByDoctor } from "controllers/doctor/doctor.controller";
 

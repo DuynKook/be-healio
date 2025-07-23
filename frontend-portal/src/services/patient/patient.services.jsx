@@ -97,25 +97,12 @@ const createPatientProfile = (data) => {
 
 const getMedicalExaminationsByPatientId = (patientId) => {
   return axios.get(`/api/patient/get-medical-examination/${patientId}`, getAuthHeader());
-
-  // return axios.get(
-  //   `/api/patient/get-patient-profiles/${patientId}`,
-  //   getAuthHeader()
-  // );
 };
 
-// const updatePatientProfile = (data) => {
-//   return axios.put(
-//     `/api/patient/update-patient-profile`,
-//     data,
-//     getAuthHeader()
-//   );
-// };
+const handleSearchOption = async (value) => {
+  return axios.get(`/api/public/search?keyword=${encodeURIComponent(value)}`);
 
-// const handleSearchOption = async (value) => {
-//   return axios.get(`/api/public/search?keyword=${encodeURIComponent(value)}`);
-
-// };
+};
 
 export {
   fetchAllDoctor,
@@ -138,6 +125,6 @@ export {
   createPatientProfile,
   getMedicalExaminationsByPatientId,
 
-  // handleSearchOption,
+  handleSearchOption,
 
 };
