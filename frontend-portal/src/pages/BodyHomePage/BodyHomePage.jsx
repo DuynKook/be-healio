@@ -1,5 +1,6 @@
 import { Avatar, Col, Row } from "antd";
 import "./bodyHomePage.scss";
+import "../../components/Shapes/DoctorCard.scss";
 import { useEffect, useState } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
@@ -39,6 +40,12 @@ const BodyHomePage = () => {
   const [dataBacSi, setDataBacSi] = useState([]);
   const [articles, setArticles] = useState([]);
   const [loadingCard, setLoadingCard] = useState(true);
+  const [searchResults, setSearchResults] = useState({
+    doctors: [],
+    departments: [],
+    articles: [],
+  });
+  const [hasSearched, setHasSearched] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -139,107 +146,129 @@ const BodyHomePage = () => {
   };
 
   const handleSearch = async (keyword) => {
+    if (!keyword || keyword.trim() === "") {
+      // Reset kết quả tìm kiếm khi input rỗng
+      setSearchResults({
+        doctors: [],
+        departments: [],
+        articles: [],
+      });
+      setHasSearched(false);
+      return [
+        {
+          value: "empty-input",
+          label: (
+            <div style={{ color: "#999", fontStyle: "italic" }}>
+              Nhập từ khoá để tìm kiếm.
+            </div>
+          ),
+          disabled: true,
+        },
+      ];
+    }
+
     try {
       const res = await handleSearchOption(keyword);
+      setHasSearched(true); // Đánh dấu đã tìm kiếm
       console.log("Search results:", res.data);
       const results = res.data.results;
       const suggestions = res.data.suggestions || [];
 
       const backendURL = import.meta.env.VITE_BACKEND_URL;
 
-      const items = [
-        // Bác sĩ
-        ...results.doctors.map((item) => ({
-          value: JSON.stringify({ type: "doctor", id: item._id }),
-          label: (
-            <div style={{ display: "flex", alignItems: "center" }}>
-              <img
-                src={`${backendURL}/public/images/upload/${item.avatar}`}
-                alt="avatar"
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: "50%",
-                  marginRight: 8,
-                  objectFit: "cover",
-                }}
-              />
-              <div>
-                <div>{item.fullName}</div>
-                <small>
-                  Bác sĩ -{" "}
-                  {item.departmentId?.length > 0
-                    ? item.departmentId.map((d) => d.name).join(", ")
-                    : "Chuyên khoa"}
-                </small>
-              </div>
+      const doctorOptions = results.doctors.map((item) => ({
+        value: JSON.stringify({ type: "doctor", id: item._id }),
+        label: (
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <img
+              src={`${backendURL}/public/images/upload/${item.avatar}`}
+              alt="avatar"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: "50%",
+                marginRight: 8,
+                objectFit: "cover",
+              }}
+            />
+            <div>
+              <div>{item.fullName}</div>
+              <small>
+                {item.positionId?.length > 0
+                  ? item.positionId.map((p) => p.name).join(", ")
+                  : "Chức vụ"} -{" "}
+                {item.departmentId?.length > 0
+                  ? item.departmentId.map((d) => d.name).join(", ")
+                  : "Chuyên khoa"}
+              </small>
             </div>
-          ),
-        })),
+          </div>
+        ),
+      }));
 
-        // Chuyên khoa
-        ...results.departments.map((item) => ({
-          value: JSON.stringify({ type: "specialty", id: item._id }),
-          label: (
-            <div style={{ display: "flex", alignItems: "center" }}>
-              <img
-                src={`${backendURL}/public/images/upload/${
-                  item.image || "default.png"
-                }`}
-                alt="specialty"
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: 4,
-                  marginRight: 8,
-                  objectFit: "cover",
-                }}
-              />
-              <div>
-                <strong>{item.name}</strong>
-                <div style={{ fontSize: 12 }}>
-                  {item.description?.slice(0, 60)}...
-                </div>
+      const departmentOptions = results.departments.map((item) => ({
+        value: JSON.stringify({ type: "specialty", id: item._id }),
+        label: (
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <img
+              src={`${backendURL}/public/images/upload/${
+                item.image || "default.png"
+              }`}
+              alt="specialty"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 4,
+                marginRight: 8,
+                objectFit: "cover",
+              }}
+            />
+            <div>
+              <strong>{item.name}</strong>
+              <div style={{ fontSize: 12 }}>
+                {item.description?.slice(0, 60)}...
               </div>
             </div>
-          ),
-        })),
+          </div>
+        ),
+      }));
 
-        // Bài viết
-        ...results.articles.map((item) => ({
-          value: JSON.stringify({ type: "article", slug: item.slug }),
-          label: (
-            <div style={{ display: "flex", alignItems: "center" }}>
-              <img
-                src={`${backendURL}/public/images/articles/${
-                  item.thumbnail || "default.png"
-                }`}
-                alt="article"
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: 4,
-                  marginRight: 8,
-                  objectFit: "cover",
-                }}
-              />
-              <div>
-                <strong>{item.title}</strong>
-                <div style={{ fontSize: 12 }}>
-                  {item.description?.slice(0, 60)}...
-                </div>
+      const articleOptions = results.articles.map((item) => ({
+        value: JSON.stringify({ type: "article", slug: item.slug }),
+        label: (
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <img
+              src={`${backendURL}/public/images/articles/${
+                item.thumbnail || "default.png"
+              }`}
+              alt="article"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 4,
+                marginRight: 8,
+                objectFit: "cover",
+              }}
+            />
+            <div>
+              <strong>{item.title}</strong>
+              <div style={{ fontSize: 12 }}>
+                {item.description?.slice(0, 60)}...
               </div>
             </div>
-          ),
-        })),
-      ];
+          </div>
+        ),
+      }));
+
+      const filteredSuggestions = suggestions.filter(
+        (text) => !text.toLowerCase().includes("từ khóa liên quan")
+      );
 
       const suggestionItems = [];
 
-      if (suggestions.length > 0) {
-        // Dòng hiển thị tiêu đề, không chọn được
+      if (filteredSuggestions.length > 0) {
         suggestionItems.push({
-          value: "suggestion-title", // không trigger gì khi chọn
+          value: "suggestion-title",
           label: (
             <div
               style={{ fontWeight: "bold", color: "#999", cursor: "default" }}
@@ -250,50 +279,96 @@ const BodyHomePage = () => {
           disabled: true,
         });
 
-        // Gợi ý từ khoá (lọc bỏ dòng mô tả của Gemini nếu có)
-        const filteredSuggestions = suggestions.filter(
-          (text) => !text.toLowerCase().includes("từ khóa liên quan")
-        );
-
         suggestionItems.push(
           ...filteredSuggestions.map((text) => ({
-            value: text, // <-- đây là string hiển thị trong input khi chọn
+            value: text,
             label: (
               <div style={{ fontStyle: "italic", color: "#888" }}>
                 Gợi ý: {text}
               </div>
             ),
-            optionMeta: { type: "suggestion", keyword: text }, // dùng thêm key phụ nếu cần xử lý logic
+            optionMeta: { type: "suggestion", keyword: text },
           }))
         );
       }
 
-      return [...items, ...suggestionItems];
+      const allOptions = [
+        ...doctorOptions,
+        ...departmentOptions,
+        ...articleOptions,
+        ...suggestionItems,
+      ];
+
+      if (allOptions.length === 0) {
+        // Trường hợp không có kết quả nào cả
+        return [
+          {
+            value: "no-results",
+            label: (
+              <div style={{ color: "#999", fontStyle: "italic" }}>
+                Không tìm thấy kết quả nào.
+              </div>
+            ),
+            disabled: true,
+          },
+        ];
+      }
+
+      return allOptions;
     } catch (error) {
       console.error("Lỗi khi tìm kiếm:", error);
-      return [];
+      return [
+        {
+          value: "error",
+          label: (
+            <div style={{ color: "red" }}>
+              Đã xảy ra lỗi khi tìm kiếm. Vui lòng thử lại.
+            </div>
+          ),
+          disabled: true,
+        },
+      ];
     }
   };
 
-  const handleSelect = (value) => {
-    if (value === "suggestion-title") return; // bỏ qua dòng tiêu đề
+  const handleSelect = async (value, option) => {
+    if (value === "suggestion-title") return;
 
-    const item = JSON.parse(value);
-    switch (item.type) {
-      case "doctor":
-        navigate(`/doctor/${item.id}`);
-        break;
-      case "specialty":
-        navigate(`/chuyen-khoa/${item.id}`);
-        break;
-      case "article":
-        navigate(`/bai-viet/${item.slug}`);
-        break;
-      case "suggestion":
-        setSearchValue(item.keyword); // Set lại input search
-        break;
-      default:
-        break;
+    // Với gợi ý từ khóa thì không parse JSON
+    if (option?.optionMeta?.type === "suggestion") {
+      const keyword = option.optionMeta.keyword;
+
+      try {
+        const res = await handleSearchOption(keyword);
+        const results = res.data.results || {};
+
+        setSearchResults({
+          doctors: results.doctors || [],
+          departments: results.departments || [],
+          articles: results.articles || [],
+        });
+      } catch (error) {
+        console.error("Lỗi khi tìm kiếm từ suggestion:", error);
+      }
+
+      return;
+    }
+
+    // Các loại còn lại (doctor, specialty, article)
+    try {
+      const item = JSON.parse(value);
+      switch (item.type) {
+        case "doctor":
+          return navigate(`/doctor/${item.id}`);
+        case "specialty":
+          return navigate(`/chuyen-khoa/${item.id}`);
+        case "article":
+          return navigate(`/bai-viet/${item.slug}`);
+        default:
+          break;
+      }
+    } catch (err) {
+      console.error("Error selecting option:", err);
     }
   };
 
@@ -310,6 +385,86 @@ const BodyHomePage = () => {
             onSelect={handleSelect}
           />
         </div>
+      </div>
+
+      <div className="content-wrapper">
+        {/* Bác sĩ nổi bật */}
+        {searchResults.doctors.length > 0 && (
+          <section className="danh-cho-ban">
+            <div className="ben-trong">
+              <div className="section-header">
+                <h2 className="section-title">Bác sĩ phù hợp</h2>
+              </div>
+              <Row gutter={[24, 24]}>
+                {formatItems(searchResults.doctors, "doctor").map((item) => (
+                  <DoctorCard
+                    imageSrc={item.src}
+                    title={item.txtP}
+                    description={item.txtB}
+                    onClick={() => navigate(`/doctor/${item.id}`)}
+                    type="doctor"
+                  />
+                ))}
+              </Row>
+            </div>
+          </section>
+        )}
+
+        {/* Chuyên khoa phù hợp */}
+        {searchResults.departments.length > 0 && (
+          <section className="danh-cho-ban">
+            <div className="ben-trong">
+              <div className="section-header">
+                <h2 className="section-title">Chuyên khoa phù hợp</h2>
+              </div>
+              <Row>
+                {formatItems(searchResults.departments, "specialty").map(
+                  (item) => (
+                    <SpecialtyCard
+                      imageSrc={item.src}
+                      title={item.txtP}
+                      description={item.txtB}
+                      onClick={() =>
+                        navigate(`/chuyen-khoa/${item.id}`, {
+                          state: { specialtyId: item.id },
+                        })
+                      }
+                    />
+                  )
+                )}
+              </Row>
+            </div>
+          </section>
+        )}
+
+        {/* Bài viết liên quan */}
+        {searchResults.articles.length > 0 && (
+          <section className="danh-cho-ban">
+            <div className="ben-trong">
+              <div className="section-header">
+                <h2 className="section-title">Bài viết phù hợp</h2>
+              </div>
+              <Row>
+                {formatArticles(searchResults.articles).map((article) => (
+                  <ArticleCard
+                    article={article}
+                    onClick={() => navigate(`/bai-viet/${article.slug}`)}
+                  />
+                ))}
+              </Row>
+            </div>
+          </section>
+        )}
+
+        {/* Không có kết quả */}
+        {hasSearched &&
+          searchResults.doctors.length === 0 &&
+          searchResults.departments.length === 0 &&
+          searchResults.articles.length === 0 && (
+            <div className="no-search-results">
+              <p>Không tìm thấy kết quả nào.</p>
+            </div>
+          )}
       </div>
 
       <div className="content-wrapper">

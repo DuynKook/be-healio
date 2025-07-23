@@ -153,13 +153,24 @@ const globalSearch = async (req: Request, res: Response) => {
   }
 };
 
-const extractKeywordSuggestions = (results) => {
+const extractKeywordSuggestions = (results: any) => {
   const suggestions = [];
 
   for (const doctor of results.doctors) {
     if (doctor.fullName) suggestions.push(doctor.fullName);
-    if (doctor.departmentId?.name) suggestions.push(doctor.departmentId.name);
+    if (doctor.description)
+      suggestions.push(...doctor.description.split(" ").slice(0, 5));
     if (doctor.email) suggestions.push(doctor.email.split("@")[0]);
+
+    if (doctor.departmentId?.name) suggestions.push(doctor.departmentId.name);
+    if (doctor.departmentId?.description)
+      suggestions.push(
+        ...doctor.departmentId.description.split(" ").slice(0, 5)
+      );
+
+    if (doctor.positionId?.name) suggestions.push(doctor.positionId.name);
+    if (doctor.positionId?.description)
+      suggestions.push(...doctor.positionId.description.split(" ").slice(0, 5));
   }
 
   for (const article of results.articles) {
@@ -173,10 +184,15 @@ const extractKeywordSuggestions = (results) => {
       suggestions.push(...dep.description.split(" ").slice(0, 5));
   }
 
-  return suggestions
-    .map((x) => x.trim())
+  for (const pos of results.positions) {
+    if (pos.name) suggestions.push(pos.name);
+    if (pos.description)
+      suggestions.push(...pos.description.split(" ").slice(0, 5));
+  }
+
+  return [...new Set(suggestions.map((x) => x.trim()))]
     .filter(Boolean)
-    .slice(0, 10); // giới hạn số lượng
+    .slice(0, 10); // giới hạn số lượng gợi ý
 };
 
 export {
