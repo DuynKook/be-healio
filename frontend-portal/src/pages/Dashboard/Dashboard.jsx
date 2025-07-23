@@ -20,6 +20,7 @@ import { getUserById, logoutUser } from "services/auth.user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import ProfilePatient from "../../components/ProfilePatient/ProfilePatient";
+import MedicalExaminationsList from "../../components/PhieuKhamBenh/MedicalExamination";
 // import PhieuKhamTable from "components/PhieuKhamBenh/PhieuKhamBenh";
 import PatientUpdate from "../../components/PatientInformation/PatientUpdate";
 import ChangePasswordForm from "../../components/ModalChangePassword/ModalChangePassword";
@@ -54,7 +55,7 @@ const Dashboard = () => {
     const res = await logoutUser();
     if (res) {
       dispatch(doLogoutAction());
-      navigate("/");
+      navigate("/login");
     }
   };
 
@@ -140,7 +141,7 @@ const Dashboard = () => {
         <Content style={{ padding: 24, background: "#fff" }}>
           <Routes>
             <Route path="profile" element={<ProfilePatient />} />
-            {/* <Route path="examination" element={<PhieuKhamTable />} /> */}
+            <Route path="examination" element={<MedicalExaminationsList />} />
             <Route path="userinfo" element={<PatientUpdate />} />
             <Route path="changepassword" element={<ChangePasswordForm />} />
           </Routes>

@@ -36,6 +36,7 @@ import Dashboard from "./pages/Dashboard/Dashboard";
 import PaymentNotificationPage from "./pages/PaymentNotificationPage/PaymentNotificationPage";
 import ArticlesPage from "./pages/Articles/ArticlesPage";
 import ArticleDetailPage from "./pages/Articles/ArticleDetailPage";
+import AuthPage from "./pages/Login/Login";
 
 // Router config
 const router = createBrowserRouter([
@@ -91,10 +92,12 @@ const router = createBrowserRouter([
         path: "user/thong-bao-thanh-toan",
         element: <PaymentNotificationPage />,
       },
+      { path: "/login", element: <AuthPage /> },
+      { path: "/register", element: <AuthPage /> },
     ],
   },
-  { path: "/user/login", element: <LoginPage /> },
-  { path: "/register", element: <RegisterPage /> },
+  
+  
   { path: "*", element: <ErrorPage /> },
 ]);
 

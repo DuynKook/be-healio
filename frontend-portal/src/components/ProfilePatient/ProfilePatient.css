@@ -1,0 +1,16 @@
+/* App.css hoặc file CSS của bạn */
+.custom-button {
+  background-color: #e2eaee;
+  border: none;
+  color: #0b4b88;
+  transition: all 0.3s;
+  padding: 20px;
+  font-weight: 600;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.custom-button:hover {
+  background-color: #0b4b88 !important;
+  color: rgb(244, 241, 241) !important;
+}

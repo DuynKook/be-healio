@@ -1,27 +1,33 @@
 import {
   Button,
   Checkbox,
+  Col,
+  DatePicker,
   Divider,
   Form,
   Input,
-  Modal,
+  Row,
+  Tabs,
+  message,
   notification,
 } from "antd";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { loginUser } from "services/auth.user/user.auth.services";
-import RegisterPage from "./Register";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { loginUser, createUser } from "services/auth.user/user.auth.services";
 import { doLoginAction } from "@redux/account/accountSlice";
-import "./login.scss";
+import dayjs from "dayjs";
+// import "./auth.scss";
 
-const LoginPage = ({ openModalLogin, setOpenModalLogin }) => {
-  const [formLogin] = Form.useForm();
-  const navigate = useNavigate();
+const AuthPage = () => {
   const dispatch = useDispatch();
-  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
+  const [formLogin] = Form.useForm();
+  const [formRegister] = Form.useForm();
+  const location = useLocation();
+  const [isLoadingLogin, setIsLoadingLogin] = useState(false);
+  const [isLoadingRegister, setIsLoadingRegister] = useState(false);
   const [remember, setRemember] = useState(false);
-  const [openRegisterKH, setOpenRegisterKH] = useState(false);
 
   useEffect(() => {
     const rememberedUser = localStorage.getItem("rememberedUser");
@@ -36,23 +42,14 @@ const LoginPage = ({ openModalLogin, setOpenModalLogin }) => {
     }
   }, [formLogin]);
 
-  const onFinish = async ({ username, password }) => {
-    setIsLoading(true);
+  const handleLogin = async ({ username, password }) => {
+    setIsLoadingLogin(true);
     try {
       const res = await loginUser(username, password);
-      const data = res?.data;
-
-      if (!data || !data.user || !data.accessToken) {
-        throw new Error(res?.message || "Thông tin không đúng");
-      }
-
-      const { user, accessToken: token } = data;
+      const { user, accessToken: token } = res.data;
 
       if (remember) {
-        localStorage.setItem(
-          "rememberedUser",
-          JSON.stringify({ username, password })
-        );
+        localStorage.setItem("rememberedUser", JSON.stringify({ username, password }));
       } else {
         localStorage.removeItem("rememberedUser");
       }
@@ -66,115 +63,209 @@ const LoginPage = ({ openModalLogin, setOpenModalLogin }) => {
         duration: 3,
       });
 
-      //  Đóng modal login sau đăng nhập
-      setOpenModalLogin(false);
-
       const redirectPath = localStorage.getItem("redirectAfterLogin");
       let finalPath = "/";
 
       if (redirectPath) {
         const match = redirectPath.match(/dept-(\w{24})/);
         const deptId = match?.[1];
-
-        if (deptId) {
-          finalPath = `/chuyen-khoa/${deptId}`;
-        } else {
-          finalPath = redirectPath;
-        }
-
+        finalPath = deptId ? `/chuyen-khoa/${deptId}` : redirectPath;
         localStorage.removeItem("redirectAfterLogin");
       }
 
-      setTimeout(() => {
-        navigate(finalPath);
-      }, 800);
+      setTimeout(() => navigate(finalPath), 800);
     } catch (err) {
-      const msg =
-        err?.response?.data?.message || err?.message || "Đã có lỗi xảy ra";
-
+      const msg = err?.response?.data?.message || err?.message || "Đã có lỗi xảy ra";
       notification.error({
         message: "Đăng nhập thất bại",
         description: msg,
       });
     } finally {
-      setIsLoading(false);
+      setIsLoadingLogin(false);
     }
   };
 
-  return (
-    <Modal
-      className="login-modal"
-      title="Đăng Nhập"
-      open={openModalLogin}
-      onCancel={() => setOpenModalLogin(false)}
-      width={600}
-      maskClosable={false}
-      footer={null}
-      style={{ top: 100 }}
+  const handleRegister = async (values) => {
+    setIsLoadingRegister(true);
+    try {
+      const { fullName, email, phone, username, password, address, dateOfBirth } = values;
+      await createUser({
+        fullName,
+        email,
+        phone,
+        username,
+        password,
+        address,
+        dateOfBirth: dayjs(dateOfBirth, "DD/MM/YYYY").format("YYYY-MM-DD"),
+      });
+      message.success("Đăng ký thành công!");
+      formRegister.resetFields();
+      notification.success({
+        message: "Đăng ký thành công!",
+        duration: 3,
+      });
+    } catch (error) {
+      const errMsg = error?.response?.data?.message || error.message;
+      notification.error({
+        message: "Đăng ký không thành công!",
+        description: errMsg,
+      });
+    } finally {
+      setIsLoadingRegister(false);
+    }
+  };
+
+  const generateRandomPassword = (length = 10) => {
+    const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
+    return Array.from({ length }, () => characters.charAt(Math.floor(Math.random() * characters.length))).join("");
+  };
+
+return (
+  <div
+    className="auth-wrapper"
+    style={{
+      backgroundImage: 'url("/assets/images/slide-5.jpg")',
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      minHeight: '100vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 24,
+    }}
+  >
+    <div
+      className="auth-box"
+      style={{
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        padding: 32,
+        borderRadius: 12,
+        maxWidth: 500,
+        width: '100%',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.2)',
+      }}
     >
-      <Form form={formLogin} layout="vertical" onFinish={onFinish}>
-        <Form.Item
-          label="Tên đăng nhập"
-          name="username"
-          rules={[
-            { required: true, message: "Vui lòng nhập tên đăng nhập!" },
-            {
-              pattern: /^[a-zA-Z0-9@_]+$/,
-              message: "Username chỉ gồm chữ, số, @ hoặc _",
-            },
-          ]}
-          hasFeedback
-        >
-          <Input />
-        </Form.Item>
+      <Tabs defaultActiveKey={location.pathname === "/register" ? "register" : "login"}
+  activeKey={location.pathname === "/register" ? "register" : "login"}
+  onChange={(key) => navigate(`/${key}`)}
+  centered
+  size="large">
+        <Tabs.TabPane tab="Đăng Nhập" key="login">
+          <Form form={formLogin} layout="vertical" onFinish={handleLogin}>
+            <Form.Item
+              label="Tên đăng nhập"
+              name="username"
+              rules={[{ required: true, message: "Vui lòng nhập tên đăng nhập!" }]}
+              hasFeedback
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item
+              label="Mật khẩu"
+              name="password"
+              rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
+              hasFeedback
+            >
+              <Input.Password onKeyDown={(e) => e.key === "Enter" && formLogin.submit()} />
+            </Form.Item>
+            <Form.Item>
+              <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
+                Ghi nhớ tài khoản
+              </Checkbox>
+            </Form.Item>
+            <Form.Item>
+              <Button loading={isLoadingLogin} type="primary" htmlType="submit" block>
+                Đăng nhập
+              </Button>
+            </Form.Item>
+          </Form>
+        </Tabs.TabPane>
 
-        <Form.Item
-          label="Mật khẩu"
-          name="password"
-          rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
-          hasFeedback
-        >
-          <Input.Password
-            onKeyDown={(e) => {
-              if (e.key === "Enter") formLogin.submit();
-            }}
-          />
-        </Form.Item>
-
-        <Form.Item>
-          <Checkbox
-            checked={remember}
-            onChange={(e) => setRemember(e.target.checked)}
+        <Tabs.TabPane tab="Đăng Ký" key="register">
+          <Form
+            form={formRegister}
+            layout="vertical"
+            onFinish={handleRegister}
+            className="register-form-container"
           >
-            Ghi nhớ tài khoản
-          </Checkbox>
-        </Form.Item>
+            <Form.Item
+              label="Họ tên"
+              name="fullName"
+              rules={[{ required: true, message: "Vui lòng nhập họ tên!" }]}
+              hasFeedback
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item
+              label="Email"
+              name="email"
+              rules={[{ required: true, message: "Vui lòng nhập email!" }]}
+              hasFeedback
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item
+              label="Username"
+              name="username"
+              rules={[{ required: true, message: "Vui lòng nhập username!" }]}
+              hasFeedback
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item
+              label="Mật khẩu"
+              name="password"
+              rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
+              hasFeedback
+            >
+              <Input.Password />
+            </Form.Item>
+            <Form.Item
+              label="Ngày sinh"
+              name="dateOfBirth"
+              rules={[{ required: true, message: "Vui lòng chọn ngày sinh!" }]}
+            >
+              <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
+            </Form.Item>
+            <Form.Item
+              label="Số điện thoại"
+              name="phone"
+              rules={[{ required: true, message: "Vui lòng nhập số điện thoại!" }]}
+              hasFeedback
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item
+              label="Địa chỉ"
+              name="address"
+              rules={[{ required: true, message: "Vui lòng nhập địa chỉ!" }]}
+              hasFeedback
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item>
+              <div style={{ display: "flex", gap: 10 }}>
+                <Button type="primary" htmlType="submit" loading={isLoadingRegister} block>
+                  Đăng ký
+                </Button>
+                <Button
+                  danger
+                  onClick={() => {
+                    const randomPassword = generateRandomPassword();
+                    formRegister.setFieldsValue({ password: randomPassword });
+                  }}
+                >
+                  Tạo mật khẩu
+                </Button>
+              </div>
+            </Form.Item>
+          </Form>
+        </Tabs.TabPane>
+      </Tabs>
+    </div>
+  </div>
+);
 
-        <Form.Item>
-          <Button
-            loading={isLoading}
-            type="primary"
-            onClick={() => formLogin.submit()}
-            className="login-button"
-          >
-            Đăng nhập
-          </Button>
-        </Form.Item>
-      </Form>
-
-      <Divider />
-
-      <div style={{ textAlign: "center" }}>
-        Chưa có tài khoản?{" "}
-        <Link onClick={() => setOpenRegisterKH(true)}>Đăng ký tại đây</Link>
-      </div>
-
-      <RegisterPage
-        openRegisterKH={openRegisterKH}
-        setOpenRegisterKH={setOpenRegisterKH}
-      />
-    </Modal>
-  );
 };
 
-export default LoginPage;
+export default AuthPage;

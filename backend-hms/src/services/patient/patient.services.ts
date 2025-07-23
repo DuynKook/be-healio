@@ -1,4 +1,5 @@
 import getConnection from "config/connect.mongo";
+import mongoose from 'mongoose';
 import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
 import MedicalExamination from "models/MedicalExaminations";
 import PatientProfile from "models/PatientProfile";
@@ -18,7 +19,7 @@ const createPatientProfile = async (
   phoneNumber: string,
   gender: boolean,
   occupation: string,
-  indentityNumber: string,
+  identityNumber: string,
   email: string,
   ethnicity: string,
   address: string
@@ -30,7 +31,7 @@ const createPatientProfile = async (
     phoneNumber,
     gender,
     occupation,
-    indentityNumber,
+    identityNumber,
     email,
     ethnicity,
     address,
@@ -44,7 +45,7 @@ const updatePatientProfile = async (
   phoneNumber?: string,
   gender?: boolean,
   occupation?: string,
-  indentityNumber?: string,
+  identityNumber?: string,
   email?: string,
   ethnicity?: string,
   address?: string
@@ -55,7 +56,7 @@ const updatePatientProfile = async (
     ...(phoneNumber !== undefined && { phoneNumber }),
     ...(gender !== undefined && { gender }),
     ...(occupation !== undefined && { occupation }),
-    ...(indentityNumber !== undefined && { indentityNumber }),
+    ...(identityNumber !== undefined && { identityNumber }),
     ...(email !== undefined && { email }),
     ...(ethnicity !== undefined && { ethnicity }),
     ...(address !== undefined && { address }),
@@ -72,7 +73,7 @@ const updatePatientProfile = async (
 
 const findMedicalExaminationByPatientID = async (patientId: string) => {
   return await MedicalExamination.find({ patientId })
-    .populate("patientProfileId", "fullName email phoneNumber")
+    .populate("patientProfileId", "fullName email phoneNumber dateOfBirth gender address")
     .populate("doctorId", "fullName email")
     .populate({
       path: "prescriptionId",

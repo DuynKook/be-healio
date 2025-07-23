@@ -80,11 +80,19 @@ const fetchAllArticles = () => {
 };
 
 const getPatientProfileById = (patientId) => {
-  return axios.get(`/api/patient/get-patient-profiles/${patientId}`, getAuthHeader());
+  return axios.get(`/api/patient/get-profile-patient/${patientId}`, getAuthHeader());
 };
 
 const updatePatientProfile = (data) => {
-  return axios.put(`/api/patient/update-patient-profile`, data, getAuthHeader());
+  return axios.put(`/api/patient/update-profile-patient`, data, getAuthHeader());
+};
+
+const createPatientProfile = (data) => {
+  return axios.post(`/api/patient/create-profile-patient`, data, getAuthHeader());
+};
+
+const getMedicalExaminationsByPatientId = (patientId) => {
+  return axios.get(`/api/patient/get-medical-examination/${patientId}`, getAuthHeader());
 };
 
 export {
@@ -104,4 +112,6 @@ export {
   fetchPriceByDepartment,
   getPatientProfileById,
   updatePatientProfile,
+  createPatientProfile,
+  getMedicalExaminationsByPatientId,
 };
