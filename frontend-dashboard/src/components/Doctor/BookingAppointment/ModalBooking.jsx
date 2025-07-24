@@ -144,7 +144,12 @@ const ModalBooking = ({ open, onClose, record }) => {
     }
   };
 
-  const availableDates = schedule.map((s) => moment(s.date).toDate());
+  const todayPlus3 = moment().add(3, "days").startOf("day");
+
+  const availableDates = schedule
+    .map((s) => moment(s.date))
+    .filter((m) => m.isSameOrAfter(todayPlus3, "day"))
+    .map((m) => m.toDate());
   const selectedDateStr = moment(selected.date).format("YYYY-MM-DD");
 
   const availableSlots = (
@@ -156,6 +161,7 @@ const ModalBooking = ({ open, onClose, record }) => {
   const handleDateChange = (date) => {
     setSelected((prev) => ({ ...prev, date }));
   };
+
 
   return (
     <Modal

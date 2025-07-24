@@ -1,0 +1,418 @@
+[{
+  "_id": {
+    "$oid": "68786ae72899c9eabcd3ac20"
+  },
+  "patientProfileId": {
+    "$oid": "68786ae72899c9eabcd3ac00"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "reasonForVisit": "Khám đau bụng",
+  "passMedicalHistory": "Không có tiền sử bệnh nghiêm trọng",
+  "diagnosis": "Cảm cúm",
+  "conclusion": "Nghỉ ngơi, uống thuốc đúng giờ",
+  "prescriptionId": {
+    "$oid": "68786ae82899c9eabcd3ac22"
+  },
+  "status": "completed",
+  "paymentStatus": "paid",
+  "paymentMethod": null,
+  "price": 300000,
+  "amountPaid": 300000,
+  "scheduledDate": {
+    "$date": "2025-07-22T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "08:30 - 09:00",
+  "queueNumber": null,
+  "createdAt": {
+    "$date": "2025-07-17T03:15:51.869Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-19T04:35:02.078Z"
+  },
+  "__v": 0,
+  "departmentId": "68786ae52899c9eabcd3abb0"
+},
+{
+  "_id": {
+    "$oid": "68786ae82899c9eabcd3ac2f"
+  },
+  "patientProfileId": {
+    "$oid": "68786ae72899c9eabcd3ac01"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfd"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf9"
+  },
+  "reasonForVisit": "Khám ho sốt",
+  "passMedicalHistory": "Không có tiền sử bệnh nghiêm trọng",
+  "diagnosis": "Cảm cúm",
+  "conclusion": "Nghỉ ngơi, uống thuốc đúng giờ",
+  "prescriptionId": {
+    "$oid": "68786ae82899c9eabcd3ac31"
+  },
+  "status": "pending",
+  "paymentStatus": "paid",
+  "paymentMethod": null,
+  "price": 300000,
+  "amountPaid": 300000,
+  "scheduledDate": {
+    "$date": "2025-07-22T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "08:30 - 09:00",
+  "queueNumber": null,
+  "createdAt": {
+    "$date": "2025-07-17T03:15:52.531Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-17T03:15:52.747Z"
+  },
+  "__v": 0,
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb1"
+  }
+},
+{
+  "_id": {
+    "$oid": "68786f92d44e2915828f8fa2"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "reasonForVisit": "q",
+  "status": "cancelled",
+  "paymentStatus": "paid",
+  "paymentMethod": "vnpay",
+  "price": 150000,
+  "amountPaid": 45000,
+  "scheduledDate": {
+    "$date": "2025-07-21T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "08:30-09:00",
+  "queueNumber": 1,
+  "createdAt": {
+    "$date": "2025-07-17T03:35:46.084Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-23T13:41:36.506Z"
+  },
+  "__v": 0,
+  "patientProfileId": {
+    "$oid": "68786ae72899c9eabcd3ac00"
+  },
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb3"
+  }
+},
+{
+  "_id": {
+    "$oid": "68787311b218273a2ccf831e"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "reasonForVisit": "qr",
+  "status": "cancelled",
+  "paymentStatus": "paid",
+  "paymentMethod": "vnpay",
+  "price": 150000,
+  "amountPaid": 45000,
+  "scheduledDate": {
+    "$date": "2025-07-21T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "08:00-08:30",
+  "consultationType": "ONLINE",
+  "queueNumber": 1,
+  "createdAt": {
+    "$date": "2025-07-17T03:50:41.810Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-18T10:01:09.119Z"
+  },
+  "__v": 0,
+  "patientProfileId": {
+    "$oid": "68786ae72899c9eabcd3ac00"
+  },
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb3"
+  }
+},
+{
+  "_id": {
+    "$oid": "687a19e2f356193a105797dc"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "reasonForVisit": "ttttttttttttt",
+  "status": "pending",
+  "paymentStatus": "paid",
+  "paymentMethod": "vnpay",
+  "price": 190000,
+  "amountPaid": 57000,
+  "scheduledDate": {
+    "$date": "2025-07-21T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "10:00-10:30",
+  "consultationType": "ONLINE",
+  "queueNumber": 1,
+  "createdAt": {
+    "$date": "2025-07-18T09:54:42.303Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-18T09:55:00.568Z"
+  },
+  "__v": 0,
+  "patientProfileId": {
+    "$oid": "68786ae72899c9eabcd3ac00"
+  },
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb3"
+  }
+},
+{
+  "_id": {
+    "$oid": "687deb0b1447402f0bee1706"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3ac20"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb0"
+  },
+  "reasonForVisit": "Khám test thi",
+  "status": "pending",
+  "paymentStatus": "pending",
+  "paymentMethod": "cash",
+  "price": 240000,
+  "amountPaid": 72000,
+  "scheduledDate": {
+    "$date": "2025-07-21T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "09:00-09:30",
+  "consultationType": "OFFLINE",
+  "queueNumber": null,
+  "createdAt": {
+    "$date": "2025-07-21T07:23:55.119Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-21T07:23:55.119Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "687dee6b44db89a85bd47b11"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3ac20"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb0"
+  },
+  "reasonForVisit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "status": "pending",
+  "paymentStatus": "pending",
+  "paymentMethod": "cash",
+  "price": 240000,
+  "amountPaid": 72000,
+  "scheduledDate": {
+    "$date": "2025-07-21T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "08:00-08:30",
+  "consultationType": "OFFLINE",
+  "queueNumber": 2,
+  "createdAt": {
+    "$date": "2025-07-21T07:38:19.335Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-21T07:38:19.335Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "687df06a44db89a85bd47bf6"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb3"
+  },
+  "reasonForVisit": "aaaaa",
+  "status": "pending",
+  "paymentStatus": "paid",
+  "paymentMethod": "vnpay",
+  "price": 190000,
+  "amountPaid": 57000,
+  "scheduledDate": {
+    "$date": "2025-07-24T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "13:00-13:30",
+  "consultationType": "ONLINE",
+  "queueNumber": 1,
+  "createdAt": {
+    "$date": "2025-07-21T07:46:50.502Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-21T07:46:50.502Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6880e410ed21df5a57119034"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb3"
+  },
+  "reasonForVisit": "Hí hí",
+  "status": "pending",
+  "paymentStatus": "paid",
+  "paymentMethod": "vnpay",
+  "price": 260000,
+  "amountPaid": 78000,
+  "scheduledDate": {
+    "$date": "2025-07-27T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "07:30-08:00",
+  "consultationType": "OFFLINE",
+  "queueNumber": 1,
+  "createdAt": {
+    "$date": "2025-07-23T13:30:56.161Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-23T13:30:56.161Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6880e424ed21df5a57119058"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb3"
+  },
+  "reasonForVisit": "aaa",
+  "status": "pending",
+  "paymentStatus": "paid",
+  "paymentMethod": "vnpay",
+  "price": 260000,
+  "amountPaid": 78000,
+  "scheduledDate": {
+    "$date": "2025-07-27T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "07:30-08:00",
+  "consultationType": "OFFLINE",
+  "queueNumber": 2,
+  "createdAt": {
+    "$date": "2025-07-23T13:31:16.089Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-23T13:31:16.089Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6880e431ed21df5a5711907c"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb3"
+  },
+  "reasonForVisit": "aaaa",
+  "status": "pending",
+  "paymentStatus": "paid",
+  "paymentMethod": "vnpay",
+  "price": 260000,
+  "amountPaid": 78000,
+  "scheduledDate": {
+    "$date": "2025-07-27T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "07:30-08:00",
+  "consultationType": "OFFLINE",
+  "queueNumber": 3,
+  "createdAt": {
+    "$date": "2025-07-23T13:31:29.845Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-23T13:31:29.845Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6880e5beed21df5a571190d2"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3ac20"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "departmentId": {
+    "$oid": "68786ae52899c9eabcd3abb0"
+  },
+  "reasonForVisit": "Khám đầu",
+  "status": "pending",
+  "paymentStatus": "pending",
+  "paymentMethod": "cash",
+  "price": 240000,
+  "amountPaid": 72000,
+  "scheduledDate": {
+    "$date": "2025-07-27T00:00:00.000Z"
+  },
+  "scheduledTimeSlot": "08:00-08:30",
+  "consultationType": "OFFLINE",
+  "queueNumber": 4,
+  "createdAt": {
+    "$date": "2025-07-23T13:38:06.850Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-23T13:38:06.850Z"
+  },
+  "__v": 0
+}]

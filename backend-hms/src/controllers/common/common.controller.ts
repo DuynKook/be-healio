@@ -117,8 +117,8 @@ const getPriceByDoctorId = async (req: Request, res: Response) => {
 
 const getListArticles = async (req: Request, res: Response) => {
   try {
-    const articles = await getArticle(); // Lấy danh sách bài viết từ service
-    res.status(200).json({ data: articles }); // Gửi response về client
+    const articles = await getArticle();
+    res.status(200).json({ data: articles });
     return;
   } catch (error) {
     console.error("Error fetching articles:", error);
