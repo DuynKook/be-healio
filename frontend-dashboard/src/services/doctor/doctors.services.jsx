@@ -125,7 +125,6 @@ const getWorkScheduleByDoctor = (id) => {
   return axios.get(URL_BACKEND);
 };
 
-
 const handleCreateAppointment = (payload) => {
   return axios.post("/api/patient/create-medical-examination", payload);
 };
@@ -134,13 +133,27 @@ const sendAppointmentConfirmationEmail = async (payload) => {
   return axios.post("/api/email/confirm-appointment", payload);
 };
 
+const sendEmailResultAppointment = async (payload) => {
+  return axios.post(
+    "/api/email/send-examination-result",
+    payload,
+    getAuthHeader()
+  );
+};
 const fetchPriceList = () => {
   return axios.get(`/api/public/get-price-list`);
 };
 
 const fetchPriceByDepartment = (departmentId) => {
   return axios.get(`/api/public/get-price-by-department/${departmentId}`);
-}
+};
+
+const fetchPatientProfiles = (id) => {
+  return axios.get(
+    `/api/patient/get-profile-patient/${id}`,
+    getAuthHeader()
+  );
+};
 
 // ==================== EXPORT ====================
 export {
@@ -158,11 +171,11 @@ export {
   createWorkSchedule,
   sendEmailSchedule,
   getAuthHeader,
-  
   handleCreateAppointment,
   sendAppointmentConfirmationEmail,
   fetchPriceList,
   fetchPriceByDepartment,
   getWorkScheduleByDoctor,
-
+  sendEmailResultAppointment,
+  fetchPatientProfiles,
 };

@@ -69,4 +69,91 @@ const sendAppointmentCancellationEmail = async ({
   });
 };
 
-export { sendAppointmentConfirmationEmail, sendAppointmentCancellationEmail };
+const sendEmailResult = async ({
+  email,
+  hoTenBN,
+  tenBacSi,
+  khoa,
+  ngayKham,
+  gioKham,
+  hinhThucKham,
+  soThuTu,
+  lyDoKham,
+  tienSu,
+  chuanDoan,
+  ketLuan,
+  donThuoc = [],
+}) => {
+  const templatePath = path.join(
+    __dirname,
+    "../../templates/result-notification.html"
+  );
+  let html = fs.readFileSync(templatePath, "utf8");
+
+  const thuocHTML =
+    donThuoc.length > 0
+      ? `
+      <table style="width: 100%; border-collapse: collapse; margin-top: 10px; text-align: center;">
+        <thead>
+          <tr style="background-color: #009688; color: #fff;">
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Tên thuốc</th>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Liều lượng</th>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Lần/ngày</th>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Số ngày</th>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${donThuoc
+            .map(
+              (t) => `
+            <tr>
+              <td style="border: 1px solid #ddd; padding: 8px;">${
+                t.tenThuoc
+              }</td>
+              <td style="border: 1px solid #ddd; padding: 8px;">${
+                t.lieuLuong
+              }</td>
+              <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${
+                t.soLanDungTrongNgay
+              }</td>
+              <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${
+                t.soNgayDung
+              }</td>
+              <td style="border: 1px solid #ddd; padding: 8px;">${
+                t.ghiChu || ""
+              }</td>
+            </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>`
+      : "<p>Không có đơn thuốc</p>";
+
+  html = html
+    .replace("{{hoTenBN}}", hoTenBN)
+    .replace("{{tenBacSi}}", tenBacSi)
+    .replace("{{khoa}}", khoa)
+    .replace("{{ngayKham}}", ngayKham)
+    .replace("{{gioKham}}", gioKham)
+    .replace("{{hinhThucKham}}", hinhThucKham)
+    .replace("{{soThuTu}}", soThuTu || "N/A")
+    .replace("{{lyDoKham}}", lyDoKham)
+    .replace("{{tienSu}}", tienSu)
+    .replace("{{chuanDoan}}", chuanDoan)
+    .replace("{{ketLuan}}", ketLuan)
+    .replace("{{thuocHTML}}", thuocHTML)
+    .replace("{{namHienTai}}", String(new Date().getFullYear()));
+
+  await mailer.sendMail(email, "Kết quả khám bệnh", html, {
+    cc: "dieuphoi@healio.vn",
+  });
+
+  return { success: true };
+};
+
+export {
+  sendAppointmentConfirmationEmail,
+  sendAppointmentCancellationEmail,
+  sendEmailResult,
+};

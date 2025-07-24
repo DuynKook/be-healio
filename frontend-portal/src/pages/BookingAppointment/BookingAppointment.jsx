@@ -29,7 +29,6 @@ import {
 import { HiOutlineMailOpen } from "react-icons/hi";
 import { IoLocationSharp } from "react-icons/io5";
 
-import LoginPage from "../Login/Login";
 import {
   createVnpayPaymentUrl,
   handleCreateAppointment,
@@ -91,6 +90,11 @@ const BookingAppointment = () => {
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState(null);
   const [tongThanhToan, setTongThanhToan] = useState(0);
+  const selectedProfile = JSON.parse(
+    localStorage.getItem("selectedProfile") || "{}"
+  );
+
+  console.log("Selected Profile:", selectedProfile);
 
   console.log(hinhThucKham);
   useEffect(() => {
@@ -154,15 +158,17 @@ const BookingAppointment = () => {
     const initSoTien = hinhThucKham === "OFFLINE" ? "30" : "30";
     setSelectedSoTienTT(initSoTien);
 
-    const dob = acc?.dateOfBirth ? new Date(acc.dateOfBirth) : null;
+    const dob = selectedProfile?.dateOfBirth
+      ? new Date(selectedProfile.dateOfBirth)
+      : null;
     console.log("Date of Birth:", dob);
     setDateOfBirth(dob);
     form.setFieldsValue({
-      patientName: acc?.fullName || "",
-      gender: acc?.gender === true ? "1" : "0",
-      phone: acc?.phone,
-      email: acc?.email,
-      address: acc?.address,
+      patientName: selectedProfile?.fullName || "",
+      gender: selectedProfile?.gender === true ? "1" : "0",
+      phone: selectedProfile?.phoneNumber,
+      email: selectedProfile?.email,
+      address: `${selectedProfile.address?.streetDetail}, ${selectedProfile.address?.ward}, ${selectedProfile.address?.district}, ${selectedProfile.address?.province}`,
       dateBenhNhan: dob,
       soTienThanhToan: initSoTien,
       hinhThucTT: selectedPaymentMethod,
@@ -636,10 +642,6 @@ const BookingAppointment = () => {
           </Row>
         </Form>
       )}
-      <LoginPage
-        openModalLogin={openModalLogin}
-        setOpenModalLogin={setOpenModalLogin}
-      />
     </div>
   );
 };

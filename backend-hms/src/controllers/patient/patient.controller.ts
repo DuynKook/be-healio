@@ -6,9 +6,10 @@ import {
   createMedicalExamination,
   findMedicalExaminationByPatientID,
   updatePaymentStatus,
-  findPatientProfiles,
   updatePatientProfile,
   createPatientProfile,
+  findPatientProfilesByUserID,
+  findPatientProfilesById,
 } from "services/patient/patient.services";
 import { getListDoctor } from "services/admin/admin.services";
 import WorkSchedule from "models/WorkSchedules";
@@ -27,7 +28,7 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       price,
       amountPaid,
       consultationType,
-      departmentId
+      departmentId,
     } = req.body;
 
     if (!patientId || !doctorId || !scheduledDate || !scheduledTimeSlot) {
@@ -91,7 +92,7 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       price,
       amountPaid,
       consultationType,
-      departmentId
+      departmentId,
     });
 
     // Cập nhật mảng examinationIds trong slot tương ứng
@@ -179,10 +180,23 @@ const getAllDoctors = async (req: Request, res: Response) => {
 
 //fetch patient profile
 
-const getProfilePatientByPatient = async (req: Request, res: Response) => {
-  const { patientId  } = req.params;
+const getProfilePatientByUserID = async (req: Request, res: Response) => {
+  const { userId } = req.params;
   try {
-    const profile = await findPatientProfiles(patientId );
+    const profile = await findPatientProfilesByUserID(userId);
+    res.status(200).json({ data: profile });
+    return;
+  } catch (error) {
+    console.error("Error fetching profile:", error);
+    res.status(500).json({ message: "Internal server error" });
+    return;
+  }
+};
+
+const getProfilePatientById = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const profile = await findPatientProfilesById(id);
     res.status(200).json({ data: profile });
     return;
   } catch (error) {
@@ -207,8 +221,8 @@ const putUpdatePatientProfile = async (req: Request, res: Response) => {
       identityNumber,
     } = req.body;
 
-    // Gọi hàm xử lý update, ép kiểu đúng nếu cần
-    await updatePatientProfile(
+    // Gọi hàm xử lý update, nhận về profile vừa cập nhật
+    const updatedProfile = await updatePatientProfile(
       patientId,
       fullName,
       dateOfBirth ? new Date(dateOfBirth) : undefined,
@@ -221,10 +235,18 @@ const putUpdatePatientProfile = async (req: Request, res: Response) => {
       address
     );
 
-    res.status(200).json({ message: "Cập nhật hồ sơ bệnh nhân thành công" });
+    res.status(200).json({
+      success: true,
+      message: "Cập nhật hồ sơ bệnh nhân thành công",
+      profile: updatedProfile, // trả về profile mới
+    });
+    return;
   } catch (error) {
     console.error("Lỗi cập nhật hồ sơ bệnh nhân:", error);
-    res.status(500).json({ message: "Lỗi cập nhật hồ sơ bệnh nhân" });
+    res.status(500).json({
+      success: false,
+      message: "Lỗi cập nhật hồ sơ bệnh nhân",
+    });
     return;
   }
 };
@@ -244,8 +266,8 @@ const postCreatePatientProfile = async (req: Request, res: Response) => {
       address,
     } = req.body;
 
-    // Gọi hàm tạo hồ sơ bệnh nhân đúng cách (truyền 10 tham số)
-    await createPatientProfile(
+    // Gọi service và nhận profile vừa tạo
+    const newProfile = await createPatientProfile(
       patientId,
       fullName,
       dateOfBirth ? new Date(dateOfBirth) : null,
@@ -261,10 +283,15 @@ const postCreatePatientProfile = async (req: Request, res: Response) => {
     res.status(200).json({
       success: true,
       message: "Tạo hồ sơ bệnh nhân thành công",
+      profile: newProfile, // trả về document vừa tạo
     });
+    return;
   } catch (err: any) {
     console.error("Lỗi khi tạo hồ sơ bệnh nhân:", err);
-    res.status(500).json({success: false,message: err.message || "Tạo hồ sơ thất bại",});
+    res.status(500).json({
+      success: false,
+      message: err.message || "Tạo hồ sơ thất bại",
+    });
     return;
   }
 };
@@ -275,7 +302,8 @@ export {
   putCancelMedicalExamination,
   getAllDoctors,
   putUpdatePaymentStatus,
-  getProfilePatientByPatient,
   putUpdatePatientProfile,
   postCreatePatientProfile,
+  getProfilePatientById,
+  getProfilePatientByUserID,
 };

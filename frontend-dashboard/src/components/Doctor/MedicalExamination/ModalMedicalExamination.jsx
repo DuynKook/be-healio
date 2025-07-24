@@ -10,10 +10,13 @@ import {
   Modal,
   Card,
 } from "antd";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { FaSave, FaTrashAlt, FaPlus } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
-import { updateMedicalExaminationResult } from "services/doctor/doctors.services";
+import {
+  updateMedicalExaminationResult,
+  sendEmailResultAppointment,
+} from "services/doctor/doctors.services";
 import { triggerReloadMedicalData } from "@redux/app/globalSlice";
 import { useDispatch } from "react-redux";
 
@@ -25,6 +28,7 @@ const ModalMedicalExamination = ({
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [isloading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (editingRecord) {
@@ -55,22 +59,44 @@ const ModalMedicalExamination = ({
 
   const handleSubmit = async (values) => {
     try {
+      setIsLoading(true);
+      // 1. Chuẩn bị payload cập nhật kết quả
       const payload = {
         diagnosis: values.chuanDoan,
         conclusion: values.ketLuan,
         prescriptionItems: values.donThuoc || [],
       };
 
+      // 2. Gọi API cập nhật kết quả khám
       const res = await updateMedicalExaminationResult(
         editingRecord._id,
         payload
       );
 
-      // Nếu server trả lỗi theo kiểu res.success === false chẳng hạn
-      if (res?.success === false || !res) {
+      if (!res || res.success === false) {
         throw new Error(res?.message || "Lỗi không xác định từ server");
       }
 
+      // 3. Gửi email thông báo kết quả khám
+      await sendEmailResultAppointment({
+        email: editingRecord?.patientProfileId?.email,
+        hoTenBN: editingRecord?.patientProfileId?.fullName,
+        tenBacSi: editingRecord?.doctorId?.fullName,
+        khoa: editingRecord?.departmentId?.name || "Chưa xác định",
+        ngayKham: editingRecord?.scheduledDate
+          ? new Date(editingRecord.scheduledDate).toLocaleDateString("vi-VN")
+          : "Chưa xác định",
+        gioKham: editingRecord?.scheduledTimeSlot || "Chưa xác định",
+        hinhThucKham: editingRecord?.appointmentType || "Khám trực tiếp",
+        soThuTu: editingRecord?.queueNumber || "Chưa xác định",
+        lyDoKham: editingRecord?.reasonForVisit || "Chưa xác định",
+        tienSu: values.tienSu || "Chưa xác định",
+        chuanDoan: values.chuanDoan || "Chưa xác định",
+        ketLuan: values.ketLuan || "Chưa xác định",
+        donThuoc: values.donThuoc || [],
+      });
+
+      // 4. Hiển thị thông báo và reset modal
       message.success("Cập nhật kết quả khám bệnh thành công!");
       dispatch(triggerReloadMedicalData());
       setIsModalOpen(false);
@@ -81,6 +107,8 @@ const ModalMedicalExamination = ({
         description:
           err?.response?.data?.message || err.message || "Lỗi hệ thống",
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -250,6 +278,7 @@ const ModalMedicalExamination = ({
 
           <Col span={24} style={{ textAlign: "center", marginTop: 20 }}>
             <Button
+              loading={isloading}
               type="primary"
               size="large"
               icon={<FaSave />}

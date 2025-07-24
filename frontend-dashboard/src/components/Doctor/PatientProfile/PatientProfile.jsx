@@ -1,122 +1,160 @@
 import { Col, Row, Space, Table, Tooltip } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { FaEye } from "react-icons/fa";
 import { useSelector } from "react-redux";
-import { fetchMedicalExaminationsByDoctor } from "services/doctor/doctors.services";
+import {
+  fetchMedicalExaminationsByDoctor,
+  fetchPatientProfiles,
+} from "services/doctor/doctors.services";
 import ModalPatientProfile from "./ModalPatientProfile";
 import SearchComponent from "../Search/SearchComponent";
+
 const PatientProfile = () => {
   const [openView, setOpenView] = useState(false);
   const [dataView, setDataView] = useState([]);
   const [dataOrder, setDataOrder] = useState([]);
   const [originalData, setOriginalData] = useState([]);
-  const [current, setCurrent] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
-  const [total, setTotal] = useState(0);
-  const [loadingOrder, setLoadingOrder] = useState(false);
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 5,
+    total: 0,
+  });
+  const [loading, setLoading] = useState(false);
+
   const user = useSelector((state) => state.account.user);
   const reloadMedicalData = useSelector(
     (state) => state.global.reloadMedicalData
   );
 
-  const findAllOrder = async () => {
+  /** Gọi API lấy danh sách hồ sơ bệnh nhân đã khám */
+  const fetchPatientData = useCallback(async () => {
     if (!user?._id) return;
-    setLoadingOrder(true);
+    setLoading(true);
+
     try {
+      // 1. Lấy danh sách phiếu khám theo bác sĩ
       const res = await fetchMedicalExaminationsByDoctor(user._id);
-      const data = res?.data || [];
+      const completedExams = (res?.data || []).filter(
+        (exam) => exam.status === "completed"
+      );
 
-      // Lọc chỉ lấy các phiếu khám đã hoàn thành
-      const filteredData = data.filter((item) => item.status === "completed");
-
-      // Gom nhóm theo bệnh nhân (patientProfileId)
-      const groupedData = filteredData.reduce((acc, item) => {
-        const patient = item.patientProfileId;
+      // 2. Gom nhóm theo patientProfileId
+      const grouped = completedExams.reduce((acc, exam) => {
+        const patient = exam.patientProfileId;
         if (!patient?._id) return acc;
 
         const id = patient._id;
-
         if (!acc[id]) {
-          acc[id] = {
-            patientId: id,
-            fullName: patient.fullName,
-            email: patient.email,
-            phone: patient.phoneNumber,
-            address: patient.address || "",
-            soLanDaKham: 1,
-            lichKham: [item],
-          };
+          acc[id] = { patientId: id, soLanDaKham: 1, lichKham: [exam] };
         } else {
           acc[id].soLanDaKham += 1;
-          acc[id].lichKham.push(item);
+          acc[id].lichKham.push(exam);
         }
         return acc;
       }, {});
 
-      const result = Object.values(groupedData);
+      // 3. Gọi API lấy chi tiết hồ sơ từng bệnh nhân
+      const patientIds = Object.keys(grouped);
+      const profiles = await Promise.all(
+        patientIds.map(async (id) => {
+          try {
+            const profileRes = await fetchPatientProfiles(id);
+            return profileRes?.data;
+          } catch {
+            return null;
+          }
+        })
+      );
+
+      // 4. Merge hồ sơ vào dữ liệu nhóm
+      profiles.forEach((profile) => {
+        if (profile && grouped[profile._id]) {
+          grouped[profile._id] = {
+            ...grouped[profile._id],
+            fullName: profile.fullName || "",
+            email: profile.email || "",
+            phone: profile.phoneNumber || "",
+            address: profile.address || {},
+          };
+        }
+      });
+
+      const result = Object.values(grouped);
       setDataOrder(result);
       setOriginalData(result);
-      setTotal(result.length);
+      setPagination((prev) => ({ ...prev, total: result.length }));
     } catch (error) {
-      console.error("Error fetching orders:", error);
+      console.error("Error fetching patient data:", error);
       setDataOrder([]);
-      setTotal(0);
+      setPagination((prev) => ({ ...prev, total: 0 }));
+    } finally {
+      setLoading(false);
     }
-    setLoadingOrder(false);
-  };
-
-  useEffect(() => {
-    findAllOrder();
   }, [user]);
 
+  /** Fetch lại khi user hoặc reloadMedicalData thay đổi */
   useEffect(() => {
-    findAllOrder(); // fetch lại hồ sơ
-  }, [reloadMedicalData]);
+    fetchPatientData();
+  }, [fetchPatientData, reloadMedicalData]);
 
+  /** Xử lý xem chi tiết */
   const handleViewDetails = (record) => {
     setDataView(record.lichKham);
     setOpenView(true);
   };
 
-  const handleSearch = (value) => {
-    const keyword = value.toLowerCase();
+  /** Tìm kiếm */
+  const handleSearch = (keyword) => {
+    const lowerKeyword = keyword.toLowerCase();
     const filtered = originalData.filter(
       (item) =>
-        item.fullName?.toLowerCase().includes(keyword) ||
-        item.email?.toLowerCase().includes(keyword) ||
-        item.phone?.includes(value)
+        item.fullName?.toLowerCase().includes(lowerKeyword) ||
+        item.email?.toLowerCase().includes(lowerKeyword) ||
+        item.phone?.includes(keyword)
     );
     setDataOrder(filtered);
-    setTotal(filtered.length);
-    setCurrent(1);
+    setPagination((prev) => ({ ...prev, total: filtered.length, current: 1 }));
   };
 
+  /** Cấu hình cột bảng */
   const columns = [
     {
       title: "STT",
       dataIndex: "stt",
-      render: (_, __, index) => (
-        <span>{index + 1 + (current - 1) * pageSize}</span>
-      ),
       width: 100,
+      render: (_, __, index) => (
+        <span>
+          {index + 1 + (pagination.current - 1) * pagination.pageSize}
+        </span>
+      ),
     },
     {
       title: "Bệnh nhân",
       dataIndex: "fullName",
       render: (_, record) => (
         <div>
-          <span style={{ fontWeight: "bold" }}>{record.fullName}</span> <br />
+          <strong>{record.fullName}</strong> <br />
           <span>Email: {record.email}</span> <br />
           <span>Số điện thoại: {record.phone}</span> <br />
-          <span>Địa chỉ: {record.address}</span>
+          <span>
+            Địa chỉ:{" "}
+            {[
+              record.address?.streetDetail,
+              record.address?.ward,
+              record.address?.district,
+              record.address?.province,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </span>
         </div>
       ),
     },
     {
       title: "Số lần đã khám",
       dataIndex: "soLanDaKham",
-      render: (text) => <span style={{ fontWeight: "bold" }}>{text} lần</span>,
       width: 200,
+      render: (text) => <strong>{text} lần</strong>,
     },
     {
       title: "Chức năng",
@@ -125,8 +163,7 @@ const PatientProfile = () => {
         <Space size="middle">
           <Tooltip title="Xem chi tiết hồ sơ bệnh nhân" color="green">
             <FaEye
-              size={23}
-              style={{ color: "green", cursor: "pointer", fontSize: "18px" }}
+              style={{ color: "green", cursor: "pointer", fontSize: 18 }}
               onClick={() => handleViewDetails(record)}
             />
           </Tooltip>
@@ -140,13 +177,9 @@ const PatientProfile = () => {
       <Row>
         <Col
           span={24}
-          style={{
-            padding: "10px 0 30px",
-            fontSize: "20px",
-            textAlign: "center",
-          }}
+          style={{ padding: "10px 0 30px", fontSize: 20, textAlign: "center" }}
         >
-          <span style={{ fontWeight: "550", color: "#2A95BF" }}>
+          <span style={{ fontWeight: 550, color: "#2A95BF" }}>
             HỒ SƠ BỆNH NHÂN ĐÃ KHÁM
           </span>
         </Col>
@@ -163,8 +196,14 @@ const PatientProfile = () => {
         </Col>
         <Col xs={24} sm={12} md={24}>
           <Table
-            pagination={{ current, pageSize, total, onChange: setCurrent }}
-            loading={loadingOrder}
+            pagination={{
+              current: pagination.current,
+              pageSize: pagination.pageSize,
+              total: pagination.total,
+              onChange: (page) =>
+                setPagination((prev) => ({ ...prev, current: page })),
+            }}
+            loading={loading}
             columns={columns}
             dataSource={dataOrder}
             rowKey={(record) => record.patientId}

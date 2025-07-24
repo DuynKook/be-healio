@@ -6,6 +6,7 @@ import mailer from "utils/mailer";
 import {
   sendAppointmentCancellationEmail,
   sendAppointmentConfirmationEmail,
+  sendEmailResult,
 } from "services/email/email.services";
 
 const sendEmail = async (req: Request, res: Response) => {
@@ -78,4 +79,61 @@ const sendCancellationEmail = async (req: Request, res: Response) => {
   }
 };
 
-export { sendEmail, sendEmailLichKham, sendCancellationEmail };
+const sendEmailExaminationResult = async (req: Request, res: Response) => {
+  try {
+    const {
+      email,
+      hoTenBN,
+      tenBacSi,
+      khoa,
+      ngayKham,
+      gioKham,
+      hinhThucKham,
+      soThuTu,
+      lyDoKham,
+      tienSu,
+      chuanDoan,
+      ketLuan,
+      donThuoc = [],
+    } = req.body;
+
+    // Gửi email
+    await sendEmailResult({
+      email,
+      hoTenBN,
+      tenBacSi,
+      khoa,
+      ngayKham,
+      gioKham,
+      hinhThucKham,
+      soThuTu,
+      lyDoKham,
+      tienSu,
+      chuanDoan,
+      ketLuan,
+      donThuoc,
+    });
+
+    // Trả response cho client
+    res.status(200).json({
+      success: true,
+      message: "Email kết quả khám bệnh đã được gửi thành công",
+    });
+    return;
+  } catch (err) {
+    console.error("Lỗi gửi email:", err);
+    res.status(500).json({
+      success: false,
+      message: "Không gửi được email",
+      error: err.message,
+    });
+    return;
+  }
+};
+
+export {
+  sendEmail,
+  sendEmailLichKham,
+  sendCancellationEmail,
+  sendEmailExaminationResult,
+};

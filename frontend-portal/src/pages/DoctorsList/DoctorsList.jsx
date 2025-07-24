@@ -70,6 +70,7 @@ const DoctorsList = () => {
     const fetchData = async () => {
       try {
         const doctorRes = await fetchAllDoctor();
+        console.log("Doctor data:", doctorRes);
         const doctorList = doctorRes?.data || [];
         setDoctors(doctorList);
 

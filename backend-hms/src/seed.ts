@@ -255,7 +255,7 @@ export const seedMultiplePatientProfiles = async (patients: any[]) => {
         fullName: patient.fullName,
         dateOfBirth: patient.dateOfBirth,
         phoneNumber: patient.phone,
-        gender: patient.gender ? "Nam" : "Nữ",
+        gender: patient.gender ? true : false,
         occupation: "Sinh viên",
         identityNumber: "12345678" + patient.username.slice(-1),
         email: patient.email,
