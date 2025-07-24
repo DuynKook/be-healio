@@ -98,6 +98,7 @@ const PatientUpdate = () => {
           email: dataAccKH.email || "",
           address: dataAccKH.address || "",
           image: dataAccKH.avatar || "",
+          dateOfBirth: dataAccKH.dateOfBirth ? dayjs(dataAccKH.dateOfBirth) : null,
         });
         setGenderPatient(gender);
         console.log("giá trị được set trong form", form.getFieldsValue())
@@ -176,7 +177,8 @@ const PatientUpdate = () => {
         phone: values.phoneNumber,
         email: values.email,
         address: values.address,
-        avatar: fileName,
+        avatar: fileName || dataAccKH?.avatar || "",
+        dateOfBirth: values.dateOfBirth ? values.dateOfBirth.format("YYYY-MM-DD") : null,
     });
 
       if (res.status) {
@@ -200,106 +202,149 @@ const PatientUpdate = () => {
 
   return (
 <div style={{ maxWidth: 800, margin: "0 auto", padding: 32 }}>
-      <Title level={3} style={{ textAlign: "center" }}>
-        THÔNG TIN CÁ NHÂN
-      </Title>
-      <Divider />
-      <Form
-        form={form}
-        name="benhnhan"
-        layout="vertical"
-        onFinish={handleUpdateBenhNhan}
-      >
-        <Row gutter={[24, 16]}>
-          <Col xs={24} md={12}>
-            <Form.Item
-              label="Họ tên"
-              name="fullName"
-              rules={[{ required: true, message: "Vui lòng nhập họ tên!" }]}
-            >
-              <Input placeholder="Nhập họ tên..." />
-            </Form.Item>
-          </Col>
+  <Title level={3} style={{ textAlign: "center" }}>
+    THÔNG TIN CÁ NHÂN
+  </Title>
+  <Divider />
+  <Form
+    form={form}
+    name="benhnhan"
+    layout="vertical"
+    onFinish={handleUpdateBenhNhan}
+  >
+    <Row gutter={[16, 24]}>
+      {/* Họ tên */}
+      <Col span={8}>
+        <b style={{ fontSize: "16px" }}>Họ và tên</b>
+      </Col>
+      <Col span={16}>
+        <Form.Item
+          name="fullName"
+          noStyle
+          rules={[{ required: true, message: "Vui lòng nhập họ tên!" }]}
+        >
+          <Input placeholder="Nhập họ tên..." />
+        </Form.Item>
+      </Col>
 
-          <Col xs={24} md={12}>
-            <Form.Item
-              label="Số điện thoại"
-              name="phoneNumber"
-              rules={[{ required: true, message: "Vui lòng nhập số điện thoại!" }]}
-            >
-              <Input placeholder="Nhập số điện thoại..." />
-            </Form.Item>
-          </Col>
+      {/* Số điện thoại */}
+      <Col span={8}>
+        <b style={{ fontSize: "16px" }}>Số điện thoại</b>
+      </Col>
+      <Col span={16}>
+        <Form.Item
+          name="phoneNumber"
+          noStyle
+          rules={[{ required: true, message: "Vui lòng nhập số điện thoại!" }]}
+        >
+          <Input placeholder="Nhập số điện thoại..." />
+        </Form.Item>
+      </Col>
 
-          <Col xs={24} md={12}>
-            <Form.Item label="Giới tính" name="gender">
-              <Radio.Group onChange={(e) => setGender(e.target.value)}>
-                <Radio value="0">Nam</Radio>
-                <Radio value="1">Nữ</Radio>
-                <Radio value="2">Khác</Radio>
-              </Radio.Group>
-            </Form.Item>
-          </Col>
+      {/* Ngày sinh */}
+      <Col span={8}>
+        <b style={{ fontSize: "16px" }}>Ngày sinh</b>
+      </Col>
+      <Col span={16}>
+        <Form.Item
+          name="dateOfBirth"
+          noStyle
+          rules={[{ required: true, message: "Vui lòng chọn ngày sinh!" }]}
+        >
+          <DatePicker
+            style={{ width: "100%" }}
+            format="DD/MM/YYYY"
+            placeholder="Chọn ngày sinh"
+          />
+        </Form.Item>
+      </Col>
+      {/* Giới tính */}
+      <Col span={8}>
+        <b style={{ fontSize: "16px" }}>Giới tính</b>
+      </Col>
+      <Col span={16}>
+        <Form.Item name="gender" noStyle>
+          <Radio.Group onChange={(e) => setGenderPatient(e.target.value)}>
+            <Radio value="0">Nam</Radio>
+            <Radio value="1">Nữ</Radio>
+            <Radio value="2">Khác</Radio>
+          </Radio.Group>
+        </Form.Item>
+      </Col>
 
-          <Col xs={24} md={12}>
-            <Form.Item
-              label="Email"
-              name="email"
-              rules={[{ required: true, message: "Vui lòng nhập email!" }]}
-            >
-              <Input type="email" placeholder="Nhập email..." />
-            </Form.Item>
-          </Col>
+      {/* Email */}
+      <Col span={8}>
+        <b style={{ fontSize: "16px" }}>Email</b>
+      </Col>
+      <Col span={16}>
+        <Form.Item
+          name="email"
+          noStyle
+          rules={[{ required: true, message: "Vui lòng nhập email!" }]}
+        >
+          <Input type="email" placeholder="Nhập email..." />
+        </Form.Item>
+      </Col>
 
-          <Col xs={24} md={12}>
-            <Form.Item
-              label="Địa chỉ liên hệ"
-              name="address"
-              rules={[{ required: true, message: "Vui lòng nhập địa chỉ!" }]}
-            >
-              <Input placeholder="Nhập địa chỉ..." />
-            </Form.Item>
-          </Col>
+      {/* Địa chỉ */}
+      <Col span={8}>
+        <b style={{ fontSize: "16px" }}>Địa chỉ liên hệ</b>
+      </Col>
+      <Col span={16}>
+        <Form.Item
+          name="address"
+          noStyle
+          rules={[{ required: true, message: "Vui lòng nhập địa chỉ!" }]}
+        >
+          <Input placeholder="Nhập địa chỉ..." />
+        </Form.Item>
+      </Col>
 
-          <Col xs={24} md={12}>
-            <Form.Item label="Hình ảnh" name="image">
-              <Upload
-                listType="picture-card"
-                maxCount={1}
-                customRequest={handleUploadFileImage}
-                beforeUpload={beforeUpload}
-                onRemove={handleRemoveFile}
-                fileList={fileList}
-              >
-                {fileList.length >= 1 ? null : (
-                  <div>
-                    {loading ? <LoadingOutlined /> : <PlusOutlined />}
-                    <div style={{ marginTop: 8 }}>Upload</div>
-                  </div>
-                )}
-              </Upload>
-            </Form.Item>
-          </Col>
+      {/* Ảnh đại diện */}
+      <Col span={8}>
+        <b style={{ fontSize: "16px" }}>Ảnh đại diện</b>
+      </Col>
+      <Col span={16}>
+        <Form.Item name="image" noStyle>
+          <Upload
+            listType="picture-card"
+            maxCount={1}
+            customRequest={handleUploadFileImage}
+            beforeUpload={beforeUpload}
+            onRemove={handleRemoveFile}
+            fileList={fileList}
+          >
+            {fileList.length >= 1 ? null : (
+              <div>
+                {loading ? <LoadingOutlined /> : <PlusOutlined />}
+                <div style={{ marginTop: 8 }}>Upload</div>
+              </div>
+            )}
+          </Upload>
+        </Form.Item>
+      </Col>
 
-          <Col span={24} style={{ textAlign: "center", marginTop: 24 }}>
-            <Button
-              type="primary"
-              size="large"
-              htmlType="submit"
-              icon={<FaSave size={20} />}
-              style={{
-                width: "200px",
-                height: "50px",
-                backgroundColor: "#2A95BF",
-                borderRadius: "8px",
-              }}
-            >
-              Cập nhật
-            </Button>
-          </Col>
-        </Row>
-      </Form>
-    </div>
+      {/* Nút lưu */}
+      <Col span={24} style={{ textAlign: "center", marginTop: 24 }}>
+        <Button
+          type="primary"
+          size="large"
+          htmlType="submit"
+          icon={<FaSave size={20} />}
+          style={{
+            width: "200px",
+            height: "50px",
+            backgroundColor: "#2A95BF",
+            borderRadius: "8px",
+          }}
+        >
+          Cập nhật
+        </Button>
+      </Col>
+    </Row>
+  </Form>
+</div>
+
   );
 };
 

@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import mongoose from "mongoose";
 import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
 import {
   cancelMedicalExamination,
@@ -6,6 +7,8 @@ import {
   findMedicalExaminationByPatientID,
   updatePaymentStatus,
   findPatientProfiles,
+  updatePatientProfile,
+  createPatientProfile,
 } from "services/patient/patient.services";
 import { getListDoctor } from "services/admin/admin.services";
 import WorkSchedule from "models/WorkSchedules";
@@ -136,9 +139,9 @@ const putUpdatePaymentStatus = async (req: Request, res: Response) => {
 };
 
 const getMedicalExaminationsByPatient = async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const { patientId } = req.params;
   try {
-    const examinations = await findMedicalExaminationByPatientID(id);
+    const examinations = await findMedicalExaminationByPatientID(patientId);
     res.status(200).json({ data: examinations });
     return;
   } catch (error) {
@@ -175,22 +178,104 @@ const getAllDoctors = async (req: Request, res: Response) => {
 };
 
 //fetch patient profile
-const getPatientProfiles = async (req: Request, res: Response) => {
+
+const getProfilePatientByPatient = async (req: Request, res: Response) => {
+  const { patientId  } = req.params;
   try {
-    const { patientId } = req.params;
-    const profiles = await findPatientProfiles(patientId);
-    return res.status(200).json({ data: profiles });
+    const profile = await findPatientProfiles(patientId );
+    res.status(200).json({ data: profile });
+    return;
   } catch (error) {
-    console.error("Error viewing doctors:", error);
-    res.status(500).send("Internal Server Error");
+    console.error("Error fetching profile:", error);
+    res.status(500).json({ message: "Internal server error" });
     return;
   }
 };
+
+const putUpdatePatientProfile = async (req: Request, res: Response) => {
+  try {
+    const {
+      patientId,
+      fullName,
+      gender,
+      dateOfBirth,
+      phoneNumber,
+      email,
+      address,
+      ethnicity,
+      occupation,
+      identityNumber,
+    } = req.body;
+
+    // Gọi hàm xử lý update, ép kiểu đúng nếu cần
+    await updatePatientProfile(
+      patientId,
+      fullName,
+      dateOfBirth ? new Date(dateOfBirth) : undefined,
+      phoneNumber,
+      gender,
+      occupation,
+      identityNumber,
+      email,
+      ethnicity,
+      address
+    );
+
+    res.status(200).json({ message: "Cập nhật hồ sơ bệnh nhân thành công" });
+  } catch (error) {
+    console.error("Lỗi cập nhật hồ sơ bệnh nhân:", error);
+    res.status(500).json({ message: "Lỗi cập nhật hồ sơ bệnh nhân" });
+    return;
+  }
+};
+
+const postCreatePatientProfile = async (req: Request, res: Response) => {
+  try {
+    const {
+      patientId,
+      fullName,
+      dateOfBirth,
+      phoneNumber,
+      gender,
+      occupation,
+      identityNumber,
+      email,
+      ethnicity,
+      address,
+    } = req.body;
+
+    // Gọi hàm tạo hồ sơ bệnh nhân đúng cách (truyền 10 tham số)
+    await createPatientProfile(
+      patientId,
+      fullName,
+      dateOfBirth ? new Date(dateOfBirth) : null,
+      phoneNumber,
+      gender,
+      occupation,
+      identityNumber,
+      email,
+      ethnicity,
+      address
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Tạo hồ sơ bệnh nhân thành công",
+    });
+  } catch (err: any) {
+    console.error("Lỗi khi tạo hồ sơ bệnh nhân:", err);
+    res.status(500).json({success: false,message: err.message || "Tạo hồ sơ thất bại",});
+    return;
+  }
+};
+
 export {
   postCreateMedicalExamination,
   getMedicalExaminationsByPatient,
   putCancelMedicalExamination,
   getAllDoctors,
   putUpdatePaymentStatus,
-  getPatientProfiles,
+  getProfilePatientByPatient,
+  putUpdatePatientProfile,
+  postCreatePatientProfile,
 };

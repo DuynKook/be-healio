@@ -1,25 +1,37 @@
 import axios from "utils/axios-customize"
 
 
-const createUser = ({ fullName, username, password, email, phoneNumber, avatar }) => {
-  const formData = new FormData();
-  formData.append("fullname", fullName);
-  formData.append("username", username);
-  formData.append("password", password);
-  formData.append("email", email);
-  formData.append("phoneNumber", phoneNumber);
+// const createUser = ({ fullName, username, password, email, phone, address }) => {
+//   const formData = new FormData();
+//   formData.append("fullname", fullName);
+//   formData.append("username", username);
+//   formData.append("password", password);
+//   formData.append("email", email);
+//   formData.append("phone", phone);
+//   formData.append("address", address);
 
-  if (avatar) {
-    formData.append("avatar", avatar); // avatar là file
-  }
+//   // if (avatar) {
+//   //   formData.append("avatar", avatar); // avatar là file
+//   // }
 
-  return axios.post("/api/user/create-user", formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
+//   return axios.post("/api/user/patient-register", formData, {
+//     headers: {
+//       "Content-Type": "multipart/form-data",
+//     },
+//   });
+// };
+
+const createUser = ({ fullName, username, password, email, phone, address, dateOfBirth}) => {
+  return axios.post("/api/user/patient-register", {
+    fullname: fullName,
+    username,
+    password,
+    email,
+    phone,
+    address,
+    dateOfBirth
   });
 };
-
 
 // Đăng nhập
 const loginUser = (username, password) => {

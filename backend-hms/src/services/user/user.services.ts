@@ -24,17 +24,23 @@ const isEmailExist = async (email: string) => {
 };
 
 // Tạo user mới
-const handleCreateUser = async (
+const patientRegister = async (
   fullname: string,
   username: string,
   password: string,
   email: string,
-  phoneNumber: string,
-  avatar: string
+  phone: string,
+  address: string,
+  dateOfBirth: Date
 ) => {
   const existingUser = await User.findOne({ email });
   if (existingUser) {
     throw new Error("Email đã được sử dụng.");
+  }
+
+  const patientRole = await Role.findOne({ roleName: "PATIENT", status: "active" });
+  if (!patientRole) {
+    throw new Error("Không tìm thấy vai trò bệnh nhân.");
   }
 
   await User.create({
@@ -42,12 +48,61 @@ const handleCreateUser = async (
     username,
     password: await bcrypt.hash(password, 10),
     email,
-    phoneNumber,
-    accountType: ACCOUNT_TYPE.SYSTEM,
-    avatar: avatar || "",
+    phone,
+    address,
+    dateOfBirth,
+    accountType: "PATIENT",
+    roleId: patientRole._id,
   });
 };
 
+// Admin tạo User
+const createUserByAdmin = async (
+  fullName: string,
+  username: string,
+  password: string,
+  email: string,
+  phone: string,
+  accountType: "ADMIN" | "DOCTOR" | "PATIENT",
+  roleName: string,
+  address?: string,
+  dateOfBirth?: Date,
+  gender?: boolean,
+  departmentId?: string[],   // nếu là bác sĩ
+  positionId?: string[],     // nếu là bác sĩ
+  avatar?: string,
+  price?: number
+) => {
+  const existingUser = await User.findOne({ email });
+  if (existingUser) throw new Error("Email đã được sử dụng.");
+
+  const existingUsername = await User.findOne({ username });
+  if (existingUsername) throw new Error("Username đã được sử dụng.");
+
+  const role = await Role.findOne({ roleName, status: "active" });
+  if (!role) throw new Error(`Không tìm thấy vai trò ${roleName}.`);
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  const newUser = await User.create({
+    fullName,
+    username,
+    password: hashedPassword,
+    email,
+    phone,
+    accountType,
+    roleId: role._id,
+    address: address || "",
+    dateOfBirth: dateOfBirth || null,
+    gender,
+    avatar,
+    price: price || 0,
+    departmentId,
+    positionId
+  });
+
+  return newUser;
+};
 
 
 // Xóa user theo ID
@@ -219,7 +274,7 @@ const getCoordinators = async () => {
 
 
 export {
-  handleCreateUser,
+  patientRegister,
   getAllUsers,
   handleDeleteUser,
   getUserByID,
@@ -230,5 +285,6 @@ export {
   isEmailExist,
   handleUserLogout,
   handleUpdatePassword,
-  getCoordinators
+  getCoordinators,
+  createUserByAdmin
 };

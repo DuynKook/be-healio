@@ -7,7 +7,7 @@ const getAuthHeader = () => {
     headers: {
       Authorization: `Bearer ${token}`,
     },
-  };
+};
 };
 
 // CHUYÊN KHOA //
@@ -83,22 +83,25 @@ const fetchAllArticles = () => {
 };
 
 const getPatientProfileById = (patientId) => {
-  return axios.get(
-    `/api/patient/get-patient-profiles/${patientId}`,
-    getAuthHeader()
-  );
+
+  return axios.get(`/api/patient/get-profile-patient/${patientId}`, getAuthHeader());
 };
 
 const updatePatientProfile = (data) => {
-  return axios.put(
-    `/api/patient/update-patient-profile`,
-    data,
-    getAuthHeader()
-  );
+  return axios.put(`/api/patient/update-profile-patient`, data, getAuthHeader());
+};
+
+const createPatientProfile = (data) => {
+  return axios.post(`/api/patient/create-profile-patient`, data, getAuthHeader());
+};
+
+const getMedicalExaminationsByPatientId = (patientId) => {
+  return axios.get(`/api/patient/get-medical-examination/${patientId}`, getAuthHeader());
 };
 
 const handleSearchOption = async (value) => {
   return axios.get(`/api/public/search?keyword=${encodeURIComponent(value)}`);
+
 };
 
 export {
@@ -118,5 +121,10 @@ export {
   fetchPriceByDepartment,
   getPatientProfileById,
   updatePatientProfile,
+
+  createPatientProfile,
+  getMedicalExaminationsByPatientId,
+
   handleSearchOption,
+
 };

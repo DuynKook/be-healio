@@ -80,7 +80,7 @@ const ChangePasswordForm = () => {
       if (res?.success || res.status === 200) {
         message.success("Đổi mật khẩu thành công!");
         dispatch(doLogoutAction());
-        navigate("/");
+        navigate("/login");
       } else {
         notification.error({
           message: "Đổi mật khẩu thất bại",

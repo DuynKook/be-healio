@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import {
-  handleCreateUser,
+  patientRegister,
   getAllUsers,
   handleDeleteUser,
   getUserByID,
@@ -10,6 +10,7 @@ import {
   handleUserLogout,
   handleUpdatePassword,
   getCoordinators,
+  createUserByAdmin
 } from "services/user/user.services";
 
 import "dotenv/config";
@@ -60,29 +61,73 @@ const checkEmailExist = async (req: Request, res: Response) => {
 };
 
 // Tạo user
-const postCreateUser = async (req: Request, res: Response) => {
+const postPatientRegister = async (req: Request, res: Response) => {
   try {
-    const { fullname, username, password, email, phoneNumber } = req.body;
-    const file = req.file;
-    const avatar = file ? file.filename : "";
-
-    await handleCreateUser(
+    const { fullname, username, password, email, phone, address, dateOfBirth } = req.body;
+   
+    await patientRegister(
       fullname,
       username,
       password,
       email,
-      phoneNumber,
-      avatar
+      phone,
+      address,
+      dateOfBirth
     );
     res.status(201).json({ message: "Tạo user thành công" });
   } catch (error: any) {
     console.error("Error creating user:", error);
 
-    if (error.message === "Email đã được sử dụng.") {
-      res.status(400).json({ message: error.message });
-    }
+if (error.message === "Email đã được sử dụng.") {
+  res.status(400).json({ message: error.message });
+} else {
+  res.status(500).json({ message: "Internal Server Error" });
+}
+  }
+};
 
-    res.status(500).json({ message: "Internal Server Error" });
+const postUserByAdmin = async (req: Request, res: Response) => {
+  try {
+    const {
+      fullName,
+      username,
+      password,
+      email,
+      phone,
+      accountType,     // "ADMIN" | "DOCTOR" | "PATIENT"
+      roleName,        // Ví dụ: "DOCTOR"
+      address,
+      dateOfBirth,
+      gender,
+      departmentId,    // array
+      positionId,      // array
+      avatar,
+      price
+    } = req.body;
+
+    const newUser = await createUserByAdmin(
+      fullName,
+      username,
+      password,
+      email,
+      phone,
+      accountType,
+      roleName,
+      address,
+      dateOfBirth,
+      gender,
+      departmentId,
+      positionId,
+      avatar,
+      price
+    );
+
+    res.status(201).json({ message: "Tạo user thành công" });
+
+  } catch (error: any) {
+    console.error("Lỗi tạo user bởi admin:", error);
+    res.status(400).json({ message: error.message || "Lỗi server." });
+    return;
   }
 };
 
@@ -253,7 +298,7 @@ export {
   getHomePage,
   getCreateUserPage,
   checkEmailExist,
-  postCreateUser,
+  postPatientRegister,
   postDeleteUser,
   getViewUserByID,
   putUpdateUser,
@@ -262,4 +307,5 @@ export {
   postLogout,
   getInfoCoordinators,
   getUserList,
+  postUserByAdmin
 };

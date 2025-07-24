@@ -12,7 +12,6 @@ import { store, persistor } from "@redux/store";
 // Layout & Pages
 import App from "./App";
 import LoginPage from "pages/Login/Login";
-import RegisterPage from "pages/Login/Register";
 import ErrorPage from "pages/ErrorPage/ErrorPages";
 import PrivateRoute from "pages/PrivatePage/PrivateRoutes";
 
@@ -36,6 +35,7 @@ import Dashboard from "./pages/Dashboard/Dashboard";
 import PaymentNotificationPage from "./pages/PaymentNotificationPage/PaymentNotificationPage";
 import ArticlesPage from "./pages/Articles/ArticlesPage";
 import ArticleDetailPage from "./pages/Articles/ArticleDetailPage";
+import AuthPage from "./pages/Login/Login";
 
 // Router config
 const router = createBrowserRouter([
@@ -91,10 +91,12 @@ const router = createBrowserRouter([
         path: "user/thong-bao-thanh-toan",
         element: <PaymentNotificationPage />,
       },
+      { path: "/login", element: <AuthPage /> },
+      { path: "/register", element: <AuthPage /> },
     ],
   },
-  { path: "/user/login", element: <LoginPage /> },
-  { path: "/register", element: <RegisterPage /> },
+  
+  
   { path: "*", element: <ErrorPage /> },
 ]);
 

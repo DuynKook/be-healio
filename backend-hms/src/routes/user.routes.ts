@@ -8,9 +8,10 @@ import {
   getViewUserByID,
   putUpdateUser,
   putUpdatePassword,
-  postCreateUser,
+  postPatientRegister,
   getInfoCoordinators,
   getUserList,
+  postUserByAdmin
 } from "controllers/user/user.auth.controller";
 
 import { ACCOUNT_ROLE } from "config/constants"; // Import ACCOUNT_ROLE nếu cần
@@ -22,6 +23,7 @@ const userRoutes = (app: Express) => {
   router.post("/auth/login", loginAPI);
   router.get("/view-user/:id", getViewUserByID);
   router.get("/user-list", getUserList);
+  router.post("/patient-register", postPatientRegister);
 
   //Gắn auth cho các route còn lại
   // Tạo middleware cho các role được phép
@@ -35,7 +37,6 @@ const userRoutes = (app: Express) => {
   router.use(authorizeUser);
 
   router.post("/auth/logout", postLogout);
-  router.post("/create-user", postCreateUser);
   router.put("/update-user", putUpdateUser);
   router.put("/update-account", putUpdatePassword);
   router.get("/info-coordinators", getInfoCoordinators);
@@ -44,6 +45,7 @@ const userRoutes = (app: Express) => {
   // router.get("/handle-view-detail-user/:id", getViewUser);
   // router.post("/handle-update-user", postUpdateUser);
 
+  router.post("/admin/create-user", postUserByAdmin);
   // Gắn vào app với prefix
   app.use("/api/user", router);
 };

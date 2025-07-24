@@ -19,7 +19,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { fetchAllDepartments } from "services/patient/patient.services";
 import { logoutUser } from "services/auth.user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
-import LoginPage from "pages/Login/Login";
+import AuthPage from "../../pages/Login/Login";
 import ModalChangePassword from "components/ModalChangePassword/ModalChangePassword";
 
 import logo from "../../../public/assets/images/healio_logo-removebg-preview.png";
@@ -193,7 +193,8 @@ const Header = () => {
               onClick={() => {
                 const currentPath = location.pathname + location.search;
                 localStorage.setItem("redirectAfterLogin", currentPath);
-                setOpenModalLogin(true);
+                // setOpenModalLogin(true);
+                navigate("/login");
               }}
             >
               <FiUser style={{ fontSize: "20px", marginRight: 6 }} />
@@ -227,10 +228,10 @@ const Header = () => {
         </div>
       )}
 
-      <LoginPage
+      {/* <LoginPage
         openModalLogin={openModalLogin}
         setOpenModalLogin={setOpenModalLogin}
-      />
+      /> */}
       {/* <ModalChangePassword
         openModalDoiMK={openModalDoiMK}
         setOpenModalDoiMK={setOpenModalDoiMK}

@@ -3,6 +3,7 @@ export const ACCOUNT_TYPE={
     GOOGLE: "GOOGLE",
     GITHUB: "GITHUB",
     FACEBOOK: "",
+    CLIENT: "CLIENT"
 }
 
 export const ACCOUNT_ROLE = {
