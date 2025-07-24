@@ -229,7 +229,7 @@ const DoctorDetail = () => {
         type="link"
         style={{ marginLeft: "8px" }}
         onClick={() => {
-          setOpenModalLogin(true);
+          navigate("/login");
         }}
       >
         Tiến hành đăng nhập
@@ -426,10 +426,6 @@ const DoctorDetail = () => {
           </Row>
         </Card>
       </Row>
-      <LoginPage
-        openModalLogin={openModalLogin}
-        setOpenModalLogin={setOpenModalLogin}
-      />
     </>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   Card,
   Row,
@@ -64,6 +65,7 @@ const ChuyenKhoaVaBacSi = () => {
   const [loadingSubmit, setLoadingSubmit] = useState(false);
   const [openModalLogin, setOpenModalLogin] = useState(false);
   const [pendingBookingInfo, setPendingBookingInfo] = useState(null);
+  const navigate = useNavigate();
 
   const isAuthenticated = useSelector(
     (state) => state.account.isUserAuthenticated
@@ -353,7 +355,7 @@ const ChuyenKhoaVaBacSi = () => {
   const notificationContent = () => (
     <div>
       <span>Vui lòng đăng nhập trước khi đặt lịch!</span>
-      <Button type="link" onClick={() => setOpenModalLogin(true)}>
+      <Button type="link" onClick={() => navigate("/login")}>
         Tiến hành đăng nhập
       </Button>
     </div>
@@ -684,10 +686,6 @@ const ChuyenKhoaVaBacSi = () => {
           </Row>
         </div>
       </Content>
-      <LoginPage
-        openModalLogin={openModalLogin}
-        setOpenModalLogin={setOpenModalLogin}
-      />
     </>
   );
 };

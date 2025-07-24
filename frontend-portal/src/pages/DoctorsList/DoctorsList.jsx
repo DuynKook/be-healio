@@ -51,8 +51,8 @@ const DoctorsList = () => {
   const [loadingSubmit, setLoadingSubmit] = useState(false);
   const [openModalLogin, setOpenModalLogin] = useState(false);
   const [pendingBookingInfo, setPendingBookingInfo] = useState(null);
-  const user = useSelector((state) => state.account.user);
   const navigate = useNavigate();
+  const user = useSelector((state) => state.account.user);
 
   const getPriceList = async (doctorId, departmentId) => {
     try {
@@ -269,7 +269,7 @@ const DoctorsList = () => {
         type="link"
         style={{ marginLeft: "8px" }}
         onClick={() => {
-          setOpenModalLogin(true);
+          navigate("/login");
         }}
       >
         Tiến hành đăng nhập
@@ -490,10 +490,6 @@ const DoctorsList = () => {
           })}
         </Row>
       </Content>
-      <LoginPage
-        openModalLogin={openModalLogin}
-        setOpenModalLogin={setOpenModalLogin}
-      />
     </>
   );
 };

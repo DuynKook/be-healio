@@ -171,8 +171,8 @@ const BodyHomePage = () => {
       const res = await handleSearchOption(keyword);
       setHasSearched(true); // Đánh dấu đã tìm kiếm
       console.log("Search results:", res.data);
-      const results = res.data.results;
-      const suggestions = res.data.suggestions || [];
+      const results = res.data?.results;
+      const suggestions = res.data?.suggestions || [];
 
       const backendURL = import.meta.env.VITE_BACKEND_URL;
 
