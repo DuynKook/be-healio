@@ -12,7 +12,7 @@ import Medication from "models/Medication";
 
 const findMedicalExaminationByPatientID = async (patientId: string) => {
   return await MedicalExamination.find({ patientId })
-    .populate("patientProfileId", "fullName email phoneNumber")
+    .populate("patientProfileId", "fullName email phoneNumber address")
     .populate("doctorId", "fullName email")
     .populate({
       path: "prescriptionId",
@@ -29,7 +29,7 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
 
 const findMedicalExaminationByDoctorID = async (doctorId: string) => {
   return await MedicalExamination.find({ doctorId })
-    .populate("patientProfileId", "fullName email phoneNumber")
+    .populate("patientProfileId", "fullName email phoneNumber address")
     .populate("doctorId", "fullName email")
     .populate("departmentId", "name")
     .populate({
@@ -47,7 +47,7 @@ const findMedicalExaminationByDoctorID = async (doctorId: string) => {
 
 const findMedicalExaminationByID = async (id: string) => {
   return await MedicalExamination.findById(id)
-    .populate("patientProfileId", "fullName email phoneNumber")
+    .populate("patientProfileId", "fullName email phoneNumber address")
     .populate("doctorId", "fullName email")
     .populate({
       path: "prescriptionId",

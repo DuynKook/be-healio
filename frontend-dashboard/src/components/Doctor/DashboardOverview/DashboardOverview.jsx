@@ -56,8 +56,8 @@ const DashboardOverview = () => {
       revenue = 0;
 
     appointments.forEach((item) => {
-      const type = item.appointmentType || "offline";
-      if (type === "online") online++;
+      const type = item.consultationType || "OFFLINE";
+      if (type === "ONLINE") online++;
       else offline++;
 
       if (item.status === "completed") completed++;
@@ -105,7 +105,7 @@ const DashboardOverview = () => {
   /** ---- Pie chart: tỷ lệ online vs offline ---- */
   const getAppointmentTypeData = (appointments) => {
     const online = appointments.filter(
-      (a) => (a.appointmentType || "offline") === "online"
+      (a) => (a.consultationType || "OFFLINE") === "ONLINE"
     ).length;
     const offline = appointments.length - online;
 
