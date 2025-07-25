@@ -168,7 +168,7 @@ const TuVan = () => {
       <Divider />
 
       {/* Search */}
-      <Row justify="center" style={{ marginTop: "20px", marginBottom: "20px" }}>
+      <Row justify="center">
         <Col xs={22} sm={18} md={12}>
           <SearchComponent
             placeholder="Tìm chuyên gia theo tên"
@@ -177,10 +177,9 @@ const TuVan = () => {
         </Col>
       </Row>
 
-      <Divider style={{ margin: "16px 100px" }} />
 
       {/* Cards */}
-      <Content style={{ padding: "50px 50px 100px 50px" }}>
+      <Content style={{ padding: "50px 50px 100px 50px", marginTop: 50 }}>
         <Row gutter={[16, 16]}>
           {doctors
             .filter((doc) => doc.fullName?.toLowerCase().includes(dataSearch))

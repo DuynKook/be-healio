@@ -46,6 +46,9 @@ const sendEmailLichKham = async (req: Request, res: Response) => {
       khoa,
       diaChi,
       soThuTu,
+      giaKham,
+      daThanhToan,
+      soTienConLai,
     } = req.body;
     await sendAppointmentConfirmationEmail({
       email,
@@ -57,6 +60,9 @@ const sendEmailLichKham = async (req: Request, res: Response) => {
       khoa,
       diaChi,
       soThuTu,
+      giaKham,
+      daThanhToan,
+      soTienConLai,
     });
     res.status(200).send("Xác nhận lịch khám đã được gửi!");
     return;

@@ -2,6 +2,17 @@ import fs from "fs";
 import path from "path";
 import mailer from "utils/mailer";
 
+const formatCurrency = (value) => {
+  if (value == null) return "0 VNĐ";
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+    minimumFractionDigits: 0,
+  })
+    .format(value)
+    .replace("₫", "VNĐ"); // đổi ký hiệu nếu bạn muốn VNĐ thay vì ₫
+};
+
 const sendAppointmentConfirmationEmail = async ({
   email,
   hoTen,
@@ -12,6 +23,9 @@ const sendAppointmentConfirmationEmail = async ({
   khoa,
   diaChi,
   soThuTu,
+  giaKham,
+  daThanhToan,
+  soTienConLai,
 }) => {
   const templatePath = path.join(
     __dirname,
@@ -20,6 +34,7 @@ const sendAppointmentConfirmationEmail = async ({
   let html = fs.readFileSync(templatePath, "utf-8");
 
   html = html
+    .replace("{{soThuTu}}", soThuTu || "N/A")
     .replace("{{hoTen}}", hoTen)
     .replace("{{ngayKham}}", ngayKham)
     .replace("{{gioKham}}", gioKham)
@@ -27,7 +42,9 @@ const sendAppointmentConfirmationEmail = async ({
     .replace("{{tenBacSi}}", tenBacSi)
     .replace("{{khoa}}", khoa)
     .replace("{{diaChi}}", diaChi || "N/A")
-    .replace("{{soThuTu}}", soThuTu || "N/A");
+    .replace("{{giaKham}}", formatCurrency(giaKham))
+    .replace("{{daThanhToan}}", formatCurrency(daThanhToan))
+    .replace("{{soTienConLai}}", formatCurrency(soTienConLai));
 
   await mailer.sendMail(email, "Xác nhận lịch khám thành công", html);
 };

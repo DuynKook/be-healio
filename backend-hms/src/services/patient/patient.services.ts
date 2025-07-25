@@ -92,10 +92,10 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
       path: "prescriptionId",
       populate: {
         path: "items",
-        populate: {
-          path: "medication",
-          select: "name unit usage ingredient",
-        },
+        // populate: {
+        //   path: "medication",
+        //   select: "name unit usage ingredient",
+        // },
       },
     })
     .lean();

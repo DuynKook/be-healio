@@ -74,6 +74,7 @@ const handleCreatePayment = async (req: Request, res: Response) => {
       appointmentTime: appointment.scheduledTimeSlot,
       consultationType: examinationType,
       paymentMethod: method,
+      price: appointment.price,
       amount: payment.amount,
       location:
         examinationType === "OFFLINE"

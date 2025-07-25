@@ -482,9 +482,8 @@ const ChuyenKhoaVaBacSi = () => {
           />
         </Col>
       </Row>
-      <Divider style={{ margin: "16px 100px" }} />
 
-      <Content style={{ padding: "50px 50px 100px 50px" }}>
+      <Content style={{ padding: "50px 50px 100px 50px", marginTop: 50 }}>
         <div className="grid-container">
           <Row gutter={[16, 16]}>
             {doctors.length === 0 ? (
