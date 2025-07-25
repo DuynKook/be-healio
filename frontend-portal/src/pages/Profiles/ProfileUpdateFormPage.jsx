@@ -126,7 +126,7 @@ const ProfileUpdateFormPage = () => {
         formEdit.resetFields();
 
         const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
-        localStorage.removeItem("redirectAfterProfile");
+        // localStorage.removeItem("redirectAfterProfile");
         navigate(redirectUrl);
       } else {
         message.error(res.data?.message || "Cập nhật thất bại");

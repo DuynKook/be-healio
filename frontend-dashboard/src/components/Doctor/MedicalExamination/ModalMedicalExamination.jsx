@@ -46,7 +46,7 @@ const ModalMedicalExamination = ({
         ketLuan: editingRecord?.conclusion || "",
         donThuoc:
           editingRecord?.prescriptionId?.items?.map((item) => ({
-            tenThuoc: item.medication.name,
+            tenThuoc: item.medicationName,
             lieuLuong: item.dosage,
             soLanDungTrongNgay: parseInt(item.frequency),
             soNgayDung: parseInt(item.duration),

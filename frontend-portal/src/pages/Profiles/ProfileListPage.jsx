@@ -77,7 +77,7 @@ const ProfileListPage = () => {
 
     // Lấy URL booking đã lưu
     const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
-    localStorage.removeItem("redirectAfterProfile");
+    // localStorage.removeItem("redirectAfterProfile");
 
     navigate(redirectUrl);
   };

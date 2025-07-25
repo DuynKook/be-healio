@@ -197,6 +197,7 @@ const BookingAppointment = () => {
       }
 
       const payload = {
+        patientProfileId: selectedProfile?._id || null,
         patientId: acc?._id,
         doctorId,
         scheduledDate: ngayKham,

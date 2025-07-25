@@ -100,7 +100,7 @@ const ProfileCreateFormPage = () => {
           formAdd.resetFields();
 
         const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
-        localStorage.removeItem("redirectAfterProfile");
+        // localStorage.removeItem("redirectAfterProfile");
         navigate(redirectUrl);
       } else {
         message.error(res?.data?.message || "Thêm hồ sơ thất bại");

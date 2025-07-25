@@ -125,6 +125,7 @@ const getListDoctor = async () => {
 
 const createMedicalExamination = async (data: any) => {
   const {
+    patientProfileId,
     patientId,
     doctorId,
     scheduledDate,
@@ -155,6 +156,7 @@ const createMedicalExamination = async (data: any) => {
   const newQueueNumber = (currentMax?.queueNumber || 0) + 1;
 
   const newExam = await MedicalExamination.create({
+    patientProfileId,
     patientId,
     doctorId,
     scheduledDate: parsedDate,

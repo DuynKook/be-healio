@@ -62,7 +62,6 @@ const ChuyenKhoaVaBacSi = () => {
   const [khoaName, setKhoaName] = useState("");
   const [priceList, setPriceList] = useState([]);
   const [loadingSubmit, setLoadingSubmit] = useState(false);
-  const [openModalLogin, setOpenModalLogin] = useState(false);
   const [pendingBookingInfo, setPendingBookingInfo] = useState(null);
   const [profiles, setProfiles] = useState([]);
   const navigate = useNavigate();
@@ -319,6 +318,8 @@ const ChuyenKhoaVaBacSi = () => {
       hinhThuc,
       gioKham: selected.timeSlot,
       giaKham: matchedPrice?.price || 0,
+      deptId: khoaId,
+
       chuyenkhoa: encodeURIComponent(khoa),
     }).toString();
   };

@@ -19,6 +19,7 @@ import TimeSlot from "models/TimeSlot";
 const postCreateMedicalExamination = async (req: Request, res: Response) => {
   try {
     const {
+      patientProfileId,
       patientId,
       doctorId,
       scheduledDate,
@@ -83,6 +84,7 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
 
     // Tạo phiếu khám
     const newExam = await createMedicalExamination({
+      patientProfileId,
       patientId,
       doctorId,
       scheduledDate,
