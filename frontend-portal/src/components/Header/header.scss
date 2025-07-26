@@ -14,7 +14,7 @@
 }
 
 .logo-img {
-  height: 100px;
+  height: 70px;
   width: auto;
   object-fit: contain;
   cursor: pointer;
@@ -54,17 +54,16 @@
   font-size: 20px;
 }
 
-  .ant-menu-item,
-  .ant-menu-submenu-title {
-    font-size: 17px !important;
-    font-weight: 500;
-    padding: 0 16px;
-      &:hover {
+.ant-menu-item,
+.ant-menu-submenu-title {
+  font-size: 17px !important;
+  font-weight: 500;
+  padding: 0 16px;
+  &:hover {
     color: #1677ff;
     background-color: transparent;
   }
-    
-  }
+}
 
 .mobile-menu-icon {
   display: none;
@@ -123,18 +122,18 @@
   }
 }
 
- // 👇 Responsive
-  @media (max-width: 768px) {
-    .ant-avatar {
-      width: 32px !important;
-      height: 32px !important;
-      font-size: 16px;
-    }
-
-    .user-name {
-      display: none; // Ẩn tên trên mobile để gọn
-    }
+// Responsive
+@media (max-width: 768px) {
+  .ant-avatar {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 16px;
   }
+
+  .user-name {
+    display: none; // Ẩn tên trên mobile để gọn
+  }
+}
 /* Responsive styles */
 @media (max-width: 768px) {
   .desktop-only {

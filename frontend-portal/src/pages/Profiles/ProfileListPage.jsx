@@ -67,6 +67,7 @@ const ProfileListPage = () => {
 
   const handleContinue = (profileId) => {
     const selected = profile.find((p) => p._id === profileId);
+    console.log("Selected Profile:", selected);
     if (!selected) {
       message.error("Không tìm thấy hồ sơ đã chọn");
       return;
@@ -74,10 +75,9 @@ const ProfileListPage = () => {
 
     // Lưu hồ sơ đã chọn vào localStorage
     localStorage.setItem("selectedProfile", JSON.stringify(selected));
-
     // Lấy URL booking đã lưu
-    const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
-    // localStorage.removeItem("redirectAfterProfile");
+    const redirectUrl = localStorage.getItem("redirectBooking") || "/";
+    // localStorage.removeItem("redirectBooking");
 
     navigate(redirectUrl);
   };

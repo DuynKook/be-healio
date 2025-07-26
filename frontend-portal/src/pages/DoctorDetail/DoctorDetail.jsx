@@ -193,7 +193,7 @@ const DoctorDetail = () => {
     // Chưa login → lưu query & chuyển login
     if (!user?._id) {
       localStorage.setItem(
-        "redirectAfterLogin",
+        "redirectBooking",
         `/page-dat-lich-kham?${queryString}`
       );
       setPendingBookingInfo({ doctor, selected: workData.selected });
@@ -204,7 +204,7 @@ const DoctorDetail = () => {
     // Đã login nhưng chưa có hồ sơ → lưu query & chuyển tạo hồ sơ
     if (!profiles?.length) {
       localStorage.setItem(
-        "redirectAfterProfile",
+        "redirectBooking",
         `/page-dat-lich-kham?${queryString}`
       );
       navigate("/tao-ho-so");
@@ -213,7 +213,7 @@ const DoctorDetail = () => {
 
     // Đã login & có hồ sơ → chuyển chọn hồ sơ
     localStorage.setItem(
-      "redirectAfterProfile",
+      "redirectBooking",
       `/page-dat-lich-kham?${queryString}`
     );
     navigate("/chon-ho-so");
@@ -237,23 +237,6 @@ const DoctorDetail = () => {
       chuyenkhoa: khoa,
     }).toString();
   };
-
-  useEffect(() => {
-    if (user?._id && pendingBookingInfo) {
-      if (!profiles?.length) {
-        // Sau login nhưng chưa có hồ sơ
-        navigate("/tao-ho-so");
-      } else {
-        // Sau login và đã có hồ sơ → chọn hồ sơ
-        const queryString = buildBookingQuery(
-          pendingBookingInfo.doctor,
-          pendingBookingInfo.selected
-        );
-        navigate(`/chon-ho-so?${queryString}`);
-      }
-      setPendingBookingInfo(null);
-    }
-  }, [user, profiles, pendingBookingInfo]);
 
   /** Notification cảnh báo login */
   const handleClickSubmit = () => {
@@ -302,8 +285,7 @@ const DoctorDetail = () => {
     positionId,
   } = doctor;
 
-  const { selected, slots, availableDates } = workData;
-
+  const { selected = {}, slots = [], availableDates = [] } = workData;
   return (
     <>
       <Row justify="center" style={{ marginTop: 25 }}>
@@ -426,20 +408,18 @@ const DoctorDetail = () => {
 
                 <Divider />
                 <div className="slots-grid">
-                  {slots?.length === 0 ? (
+                  {slots.length === 0 ? (
                     <Text type="danger">Không có khung giờ khám nào</Text>
                   ) : (
                     <Row gutter={[8, 8]}>
-                      {slots?.map((slot) => (
+                      {slots.map((slot) => (
                         <Col key={slot._id} xs={8}>
                           <Button
                             block
-                            className="slot-button"
-                            type={
-                              selected?.timeSlot === slot.timeSlotId.timeRange
-                                ? "primary"
-                                : "default"
-                            }
+                            className={`slot-button
+    ${selected?.timeSlot === slot.timeSlotId.timeRange ? "selected" : ""}
+    ${slot.status === "booked" ? "booked" : ""}`}
+                            disabled={slot.status === "booked"}
                             onClick={() =>
                               setWorkData((prev) => ({
                                 ...prev,
@@ -450,7 +430,12 @@ const DoctorDetail = () => {
                               }))
                             }
                           >
-                            {slot.timeSlotId.timeRange}
+                            <div className="time-slot-content">
+                              <span>{slot.timeSlotId.timeRange}</span>
+                              {slot.status === "booked" && (
+                                <span className="slot-full-text">Hết slot</span>
+                              )}
+                            </div>
                           </Button>
                         </Col>
                       ))}

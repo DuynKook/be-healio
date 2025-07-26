@@ -69,6 +69,20 @@
   gap: 12px;
   margin-top: 12px;
 }
+
+.time-slot-content{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+
+  .slot-full-text{
+    font-size: 14px;
+    color: #ff4d4f;
+    font-weight: 500;
+  }
+}
 /* Nút đặt lịch */
 .book-btn {
   margin: 16px auto 0;

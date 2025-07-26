@@ -97,11 +97,12 @@ const ProfileCreateFormPage = () => {
         );
 
         // Reset form
-          formAdd.resetFields();
+        formAdd.resetFields();
 
-        const redirectUrl = localStorage.getItem("redirectAfterProfile") || "/";
-        // localStorage.removeItem("redirectAfterProfile");
+        const redirectUrl = localStorage.getItem("redirectBooking") || "/";
+        localStorage.removeItem("redirectBooking");
         navigate(redirectUrl);
+        
       } else {
         message.error(res?.data?.message || "Thêm hồ sơ thất bại");
       }

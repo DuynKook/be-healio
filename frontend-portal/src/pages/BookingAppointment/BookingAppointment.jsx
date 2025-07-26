@@ -32,6 +32,7 @@ import { IoLocationSharp } from "react-icons/io5";
 import {
   createVnpayPaymentUrl,
   handleCreateAppointment,
+  fetchPatientProfiles,
 } from "services/patient/patient.services";
 import { getUserById } from "services/auth.user/user.auth.services";
 
@@ -59,6 +60,7 @@ const BookingAppointment = () => {
     (state) => state.account.isUserAuthenticated
   );
   const acc = useSelector((state) => state.account?.user);
+  console.log("BookingAppointment acc:", acc);
 
   const params = Object.fromEntries(new URLSearchParams(location.search));
   const doctorId = params.doctorId;
@@ -90,6 +92,8 @@ const BookingAppointment = () => {
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState(null);
   const [tongThanhToan, setTongThanhToan] = useState(0);
+  const [profiles, setProfiles] = useState([]);
+  const navigate = useNavigate();
   const selectedProfile = JSON.parse(
     localStorage.getItem("selectedProfile") || "{}"
   );
@@ -97,6 +101,28 @@ const BookingAppointment = () => {
   console.log("Selected Profile:", selectedProfile);
 
   console.log(hinhThucKham);
+
+  useEffect(() => {
+    if (!acc?._id) {
+      navigate("/login");
+      return;
+    }
+
+    // Kiểm tra nếu đã có selectedProfile thì không redirect nữa
+    const savedProfile = localStorage.getItem("selectedProfile");
+
+    console.log("Saved Profile:", savedProfile);
+    if (!savedProfile) {
+      fetchPatientProfiles(acc._id).then((res) => {
+        if (!Array.isArray(res.data) || res.data.length === 0) {
+          navigate(`/tao-ho-so${location.search}`);
+        } else {
+          navigate(`/chon-ho-so${location.search}`);
+        }
+      });
+    }
+  }, [acc?._id]);
+
   useEffect(() => {
     const percent = Number(selectedSoTienTT);
     if (!isNaN(percent)) {
@@ -218,6 +244,7 @@ const BookingAppointment = () => {
       };
 
       const resCreate = await handleCreateAppointment(payload);
+      localStorage.removeItem("selectedProfile");
       const maPhieuKham = resCreate?.data?._id;
 
       if (!maPhieuKham) {

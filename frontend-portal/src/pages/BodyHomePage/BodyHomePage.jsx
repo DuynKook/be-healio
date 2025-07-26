@@ -375,7 +375,6 @@ const BodyHomePage = () => {
   return (
     <>
       <HeroBanner />
-
       {/* QUICK SEARCH Ở ĐÂY */}
       <div className="quick-search-container">
         <div className="quick-search-box">

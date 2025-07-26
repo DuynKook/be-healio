@@ -70,9 +70,8 @@ const AuthPage = () => {
       });
 
       // === FIX REDIRECT: về trang trước khi login ===
-      const redirectPath = localStorage.getItem("redirectAfterLogin");
+      const redirectPath = localStorage.getItem("redirectBooking");
       const finalPath = redirectPath || "/";
-      localStorage.removeItem("redirectAfterLogin");
 
       navigate(finalPath, { replace: true });
     } catch (err) {
@@ -91,8 +90,15 @@ const AuthPage = () => {
   const handleRegister = async (values) => {
     setIsLoadingRegister(true);
     try {
-      const { fullName, email, phone, username, password, address, dateOfBirth } =
-        values;
+      const {
+        fullName,
+        email,
+        phone,
+        username,
+        password,
+        address,
+        dateOfBirth,
+      } = values;
       await createUser({
         fullName,
         email,
@@ -168,7 +174,9 @@ const AuthPage = () => {
               <Form.Item
                 label="Tên đăng nhập"
                 name="username"
-                rules={[{ required: true, message: "Vui lòng nhập tên đăng nhập!" }]}
+                rules={[
+                  { required: true, message: "Vui lòng nhập tên đăng nhập!" },
+                ]}
                 hasFeedback
               >
                 <Input />
@@ -247,14 +255,18 @@ const AuthPage = () => {
               <Form.Item
                 label="Ngày sinh"
                 name="dateOfBirth"
-                rules={[{ required: true, message: "Vui lòng chọn ngày sinh!" }]}
+                rules={[
+                  { required: true, message: "Vui lòng chọn ngày sinh!" },
+                ]}
               >
                 <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
               </Form.Item>
               <Form.Item
                 label="Số điện thoại"
                 name="phone"
-                rules={[{ required: true, message: "Vui lòng nhập số điện thoại!" }]}
+                rules={[
+                  { required: true, message: "Vui lòng nhập số điện thoại!" },
+                ]}
                 hasFeedback
               >
                 <Input />

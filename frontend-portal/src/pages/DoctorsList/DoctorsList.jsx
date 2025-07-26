@@ -113,8 +113,7 @@ const DoctorsList = () => {
     );
     return (
       schedule?.slots?.filter(
-        (slot) =>
-          slot.examinationType === hinhThuc && slot.status === "available"
+        (slot) => slot.examinationType === hinhThuc //&& slot.status === "available"
       ) || []
     );
   };
@@ -230,7 +229,7 @@ const DoctorsList = () => {
     // Chưa login → lưu query & chuyển login
     if (!user?._id) {
       localStorage.setItem(
-        "redirectAfterLogin",
+        "redirectBooking",
         `/page-dat-lich-kham?${queryString}`
       );
       setPendingBookingInfo({ doctor, selected: dataBooking.selected });
@@ -241,7 +240,7 @@ const DoctorsList = () => {
     // Đã login nhưng chưa có hồ sơ → lưu query & chuyển tạo hồ sơ
     if (!profiles?.length) {
       localStorage.setItem(
-        "redirectAfterProfile",
+        "redirectBooking",
         `/page-dat-lich-kham?${queryString}`
       );
       navigate("/tao-ho-so");
@@ -250,7 +249,7 @@ const DoctorsList = () => {
 
     // Đã login & có hồ sơ → chọn hồ sơ
     localStorage.setItem(
-      "redirectAfterProfile",
+      "redirectBooking",
       `/page-dat-lich-kham?${queryString}`
     );
     navigate("/chon-ho-so");
@@ -490,36 +489,54 @@ const DoctorsList = () => {
 
                         <div className="slots-grid">
                           <Row gutter={[8, 8]}>
-                            {data.slots?.length ? (
-                              data.slots.map((slot) => (
-                                <Col key={slot._id} xs={8} wrap>
-                                  <Button
-                                    className="slots-button"
-                                    onClick={() =>
-                                      handleSelectionChange(
-                                        doc._id,
-                                        "timeSlot",
-                                        slot.timeSlotId?.timeRange
-                                      )
-                                    }
-                                    disabled={slot.disabled}
-                                    block
-                                    type={
-                                      selected?.timeSlot ===
-                                      slot.timeSlotId.timeRange
-                                        ? "primary"
-                                        : "default"
-                                    }
-                                  >
-                                    {slot.timeSlotId?.timeRange}
-                                  </Button>
-                                </Col>
-                              ))
+                            {!(data?.slots?.length > 0) ? (
+                              <div className="no-slot">
+                                <p className="no-slot-text">
+                                  Không có khung giờ khám nào
+                                </p>
+                              </div>
                             ) : (
-                              <Text type="danger">Không có khung giờ khám</Text>
+                              data.slots.map((slot) => {
+                                const timeRange =
+                                  slot?.timeSlotId?.timeRange || "Chưa có giờ";
+                                const isBooked = slot.status === "booked";
+                                const isAvailable = slot.status === "available";
+                                const isSelected =
+                                  selected?.timeSlot === timeRange;
+
+                                return (
+                                  <Col key={slot._id} xs={8} wrap>
+                                    <Button
+                                      className={`slots-button ${
+                                        isSelected ? "selected" : ""
+                                      }`}
+                                      type={isSelected ? "primary" : "default"}
+                                      disabled={!isAvailable} // disable nếu booked
+                                      block
+                                      onClick={() =>
+                                        handleSelectionChange(
+                                          doc._id,
+                                          "timeSlot",
+                                          timeRange
+                                        )
+                                      }
+                                    >
+                                      <div className="time-slot-content">
+                                        <span>{timeRange}</span>
+                                        {isBooked && (
+                                          <span className="slot-full-text">
+                                            Hết slot
+                                          </span>
+                                        )}
+                                      </div>
+                                    </Button>
+                                  </Col>
+                                );
+                              })
                             )}
                           </Row>
                         </div>
+
                         <Divider />
                         <div style={{ textAlign: "center", marginTop: 24 }}>
                           <Button

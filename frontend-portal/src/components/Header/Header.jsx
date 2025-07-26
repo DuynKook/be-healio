@@ -140,7 +140,7 @@ const Header = () => {
 
     if (e.key === "login") {
       const currentPath = location.pathname + location.search;
-      localStorage.setItem("redirectAfterLogin", currentPath);
+      localStorage.setItem("redirectBooking", currentPath);
       setOpenModalLogin(true);
     }
 
@@ -192,7 +192,7 @@ const Header = () => {
               className="login-btn"
               onClick={() => {
                 const currentPath = location.pathname + location.search;
-                localStorage.setItem("redirectAfterLogin", currentPath);
+                localStorage.setItem("redirectBooking", currentPath);
                 // setOpenModalLogin(true);
                 navigate("/login");
               }}

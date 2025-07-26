@@ -272,7 +272,7 @@ const ChuyenKhoaVaBacSi = () => {
     // Chưa login → lưu query và redirect sau login
     if (!user?._id) {
       localStorage.setItem(
-        "redirectAfterLogin",
+        "redirectBooking",
         `/page-dat-lich-kham?${queryString}`
       );
       setPendingBookingInfo({ doctor, selected: dataBooking.selected });
@@ -283,7 +283,7 @@ const ChuyenKhoaVaBacSi = () => {
     // Chưa có hồ sơ → lưu query và redirect sau tạo/cập nhật hồ sơ
     if (!profiles?.length) {
       localStorage.setItem(
-        "redirectAfterProfile",
+        "redirectBooking",
         `/page-dat-lich-kham?${queryString}`
       );
       handleClickSubmitProfile();
@@ -292,7 +292,7 @@ const ChuyenKhoaVaBacSi = () => {
 
     // Có hồ sơ → chọn hồ sơ
     localStorage.setItem(
-      "redirectAfterProfile",
+      "redirectBooking",
       `/page-dat-lich-kham?${queryString}`
     );
     navigate("/chon-ho-so");

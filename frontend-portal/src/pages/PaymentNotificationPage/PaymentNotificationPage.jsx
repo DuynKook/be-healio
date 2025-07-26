@@ -119,6 +119,8 @@ const PaymentNotificationPage = () => {
               soTienConLai:
                 res.appointmentInfo.price - res.appointmentInfo.amount,
             });
+
+
           } else {
             setStatus(false);
             setMessage(res?.message || "Không lưu được thanh toán.");
