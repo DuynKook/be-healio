@@ -34,6 +34,7 @@ import {
   fetchDepartmentByID,
   getWorkScheduleByDoctor,
   fetchPriceByDepartment,
+  fetchPatientProfiles,
 } from "services/patient/patient.services";
 
 import "./ChuyenKhoaBacSi.css";
@@ -41,8 +42,6 @@ import { Layout } from "antd";
 import SearchComponent from "components/SearchComponent/SearchComponent";
 import BreadcrumbCustom from "../../components/Breadcum/BreadcrumbCustom";
 import { useSelector } from "react-redux";
-import LoginPage from "../Login/Login";
-import { User } from "lucide-react";
 const { Content } = Layout;
 
 const { Meta } = Card;
@@ -63,8 +62,8 @@ const ChuyenKhoaVaBacSi = () => {
   const [khoaName, setKhoaName] = useState("");
   const [priceList, setPriceList] = useState([]);
   const [loadingSubmit, setLoadingSubmit] = useState(false);
-  const [openModalLogin, setOpenModalLogin] = useState(false);
   const [pendingBookingInfo, setPendingBookingInfo] = useState(null);
+  const [profiles, setProfiles] = useState([]);
   const navigate = useNavigate();
 
   const isAuthenticated = useSelector(
@@ -98,6 +97,14 @@ const ChuyenKhoaVaBacSi = () => {
         const prices = res?.data || [];
         setPriceList(prices);
         console.log("Giá khám:", prices);
+      })
+      .catch(console.error);
+
+    fetchPatientProfiles(id)
+      .then((res) => {
+        const profiles = res?.data || [];
+        setProfiles(profiles);
+        console.log("Hồ sơ bệnh nhân:", profiles);
       })
       .catch(console.error);
   }, [id]);
@@ -260,49 +267,38 @@ const ChuyenKhoaVaBacSi = () => {
 
   const handleBooking = (doctor) => {
     const dataBooking = expandedData[doctor._id];
+    const queryString = buildBookingQuery(doctor, dataBooking.selected);
 
+    // Chưa login → lưu query và redirect sau login
     if (!user?._id) {
-      // Chưa đăng nhập, lưu lại thông tin đặt lịch
-      setPendingBookingInfo({
-        doctor,
-        selected: dataBooking.selected,
-      });
-      handleClickSubmit(); // Mở modal login
+      localStorage.setItem(
+        "redirectAfterLogin",
+        `/page-dat-lich-kham?${queryString}`
+      );
+      setPendingBookingInfo({ doctor, selected: dataBooking.selected });
+      handleClickSubmit();
       return;
     }
 
-    proceedToBooking(doctor, dataBooking.selected);
+    // Chưa có hồ sơ → lưu query và redirect sau tạo/cập nhật hồ sơ
+    if (!profiles?.length) {
+      localStorage.setItem(
+        "redirectAfterProfile",
+        `/page-dat-lich-kham?${queryString}`
+      );
+      handleClickSubmitProfile();
+      return;
+    }
 
-    setLoadingSubmit(true);
-
-    const data = expandedData[doctor._id];
-    const hinhThuc = data.selected.hinhThuc;
-    const khoaId = id;
-    const khoa =
-      doctor.departmentId?.find((dep) => String(dep._id) === String(khoaId))
-        ?.name || "";
-
-    const matchedPrice = priceList.find(
-      (p) =>
-        p.examinationType === hinhThuc &&
-        String(p.departmentId?._id) === String(khoaId)
+    // Có hồ sơ → chọn hồ sơ
+    localStorage.setItem(
+      "redirectAfterProfile",
+      `/page-dat-lich-kham?${queryString}`
     );
-
-    const q = {
-      doctorId: doctor._id,
-      fullName: doctor.fullName,
-      ngayKham: data.selected.date?.format("YYYY-MM-DD"),
-      hinhThuc: hinhThuc,
-      gioKham: data.selected.timeSlot,
-      giaKham: matchedPrice?.price || 0,
-      deptId: id,
-      chuyenkhoa: encodeURIComponent(khoa),
-    };
-
-    window.location.href = `/page-dat-lich-kham?` + new URLSearchParams(q);
+    navigate("/chon-ho-so");
   };
 
-  const proceedToBooking = (doctor, selected) => {
+  const buildBookingQuery = (doctor, selected) => {
     const hinhThuc = selected.hinhThuc;
     const khoaId = id;
     const khoa =
@@ -315,26 +311,60 @@ const ChuyenKhoaVaBacSi = () => {
         String(p.departmentId?._id) === String(khoaId)
     );
 
-    const q = {
+    return new URLSearchParams({
       doctorId: doctor._id,
       fullName: doctor.fullName,
       ngayKham: selected.date?.format("YYYY-MM-DD"),
       hinhThuc,
       gioKham: selected.timeSlot,
       giaKham: matchedPrice?.price || 0,
-      chuyenkhoa: encodeURIComponent(khoa),
-    };
+      deptId: khoaId,
 
-    window.location.href = `/page-dat-lich-kham?` + new URLSearchParams(q);
+      chuyenkhoa: encodeURIComponent(khoa),
+    }).toString();
   };
 
+  // Sau khi login + có hồ sơ → tự động booking lại
   useEffect(() => {
-    if (user?._id && pendingBookingInfo) {
-      // Người dùng vừa đăng nhập xong và có pending booking
+    if (user?._id && user?.hasProfile && pendingBookingInfo) {
       proceedToBooking(pendingBookingInfo.doctor, pendingBookingInfo.selected);
-      setPendingBookingInfo(null); // Clear sau khi xử lý
+      setPendingBookingInfo(null);
     }
   }, [user, pendingBookingInfo]);
+
+  /** Notification cảnh báo login */
+  const handleClickSubmit = () => {
+    notification.warning({
+      message: "Cảnh báo",
+      description: notificationContentLogin(),
+    });
+  };
+
+  /** Notification cảnh báo cập nhật hồ sơ */
+  const handleClickSubmitProfile = () => {
+    notification.warning({
+      message: "Cảnh báo",
+      description: notificationContentProfile(),
+    });
+  };
+
+  const notificationContentLogin = () => (
+    <div>
+      <span>Vui lòng đăng nhập trước khi đặt lịch!</span>
+      <Button type="link" onClick={() => navigate("/login")}>
+        Tiến hành đăng nhập
+      </Button>
+    </div>
+  );
+
+  const notificationContentProfile = () => (
+    <div>
+      <span>Vui lòng cập nhật hồ sơ trước khi đặt lịch!</span>
+      <Button type="link" onClick={() => navigate("/tao-ho-so")}>
+        Tiến hành cập nhật
+      </Button>
+    </div>
+  );
 
   const onSearch = (value) => {
     const keyword = value.toLowerCase().trim();
@@ -344,22 +374,6 @@ const ChuyenKhoaVaBacSi = () => {
     });
     setDoctors(filtered);
   };
-
-  const handleClickSubmit = () => {
-    notification.warning({
-      message: "Cảnh báo",
-      description: notificationContent(),
-    });
-  };
-
-  const notificationContent = () => (
-    <div>
-      <span>Vui lòng đăng nhập trước khi đặt lịch!</span>
-      <Button type="link" onClick={() => navigate("/login")}>
-        Tiến hành đăng nhập
-      </Button>
-    </div>
-  );
   return (
     <>
       <div
@@ -468,9 +482,8 @@ const ChuyenKhoaVaBacSi = () => {
           />
         </Col>
       </Row>
-      <Divider style={{ margin: "16px 100px" }} />
 
-      <Content style={{ padding: "50px 50px 100px 50px" }}>
+      <Content style={{ padding: "50px 50px 100px 50px", marginTop: 50 }}>
         <div className="grid-container">
           <Row gutter={[16, 16]}>
             {doctors.length === 0 ? (

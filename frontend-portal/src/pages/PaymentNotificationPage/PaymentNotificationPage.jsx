@@ -114,6 +114,10 @@ const PaymentNotificationPage = () => {
               khoa: res.appointmentInfo.department,
               diaChi: res.appointmentInfo.location,
               soThuTu: res.appointmentInfo.queueNumber,
+              giaKham: res.appointmentInfo.price,
+              daThanhToan: res.appointmentInfo.amount,
+              soTienConLai:
+                res.appointmentInfo.price - res.appointmentInfo.amount,
             });
           } else {
             setStatus(false);
@@ -154,7 +158,14 @@ const PaymentNotificationPage = () => {
 
   // const decoded = JSON.parse(decodeURIComponent(escape(window.atob(base64))));
   // console.log(decoded);
-
+  const formatCurrency = (value) => {
+    if (value == null) return "0 VNĐ";
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+      minimumFractionDigits: 0,
+    }).format(value);
+  };
   return (
     <>
       <Header />
@@ -188,7 +199,7 @@ const PaymentNotificationPage = () => {
               <Button type="primary" onClick={() => navigate("/")}>
                 Về trang chủ
               </Button>
-              <Button onClick={() => navigate("/user/lich-hen")}>
+              <Button onClick={() => navigate("/user/dashboard/examination")}>
                 Tới trang quản lý lịch khám
               </Button>
             </div>
@@ -208,6 +219,11 @@ const PaymentNotificationPage = () => {
             <Row gutter={24}>
               <Col xs={24} md={16}>
                 <Descriptions column={1} bordered size="middle">
+                  {appointmentInfo.queueNumber && (
+                    <Descriptions.Item label="Số thứ tự">
+                      {appointmentInfo.queueNumber}
+                    </Descriptions.Item>
+                  )}
                   <Descriptions.Item label="Bác sĩ">
                     {appointmentInfo.doctorName}
                   </Descriptions.Item>
@@ -231,11 +247,17 @@ const PaymentNotificationPage = () => {
                   <Descriptions.Item label="Vị trí khám">
                     {appointmentInfo.location}
                   </Descriptions.Item>
-                  {appointmentInfo.queueNumber && (
-                    <Descriptions.Item label="Số thứ tự">
-                      {appointmentInfo.queueNumber}
-                    </Descriptions.Item>
-                  )}
+                  <Descriptions.Item label="Giá khám">
+                    {formatCurrency(appointmentInfo.price)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Đã thanh toán">
+                    {formatCurrency(appointmentInfo.amount)}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Số tiền còn lại cần thanh toán">
+                    {formatCurrency(
+                      appointmentInfo.price - appointmentInfo.amount
+                    )}
+                  </Descriptions.Item>
                 </Descriptions>
               </Col>
 

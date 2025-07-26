@@ -5,6 +5,7 @@ import { ACCOUNT_ROLE } from "config/constants"; // Import ACCOUNT_ROLE náº¿u cá
 import {
   sendCancellationEmail,
   sendEmail,
+  sendEmailExaminationResult,
   sendEmailLichKham,
 } from "controllers/email/email.controller";
 
@@ -15,6 +16,7 @@ const mailRoutes = (app: Express) => {
   router.post("/confirm-appointment", sendEmailLichKham);
   router.post("/cancel-appointment", sendCancellationEmail);
   router.post("/send-schedule", sendEmail);
+  router.post("/send-examination-result", sendEmailExaminationResult);
   app.use("/api/email", router);
 };
 

@@ -6,6 +6,7 @@ import Footer from "components/Footer/Footer";
 import { useDispatch, useSelector } from "react-redux";
 import { doGetAccountAction } from "@redux/account/accountSlice";
 import { getUserById } from "services/auth.user/user.auth.services";
+import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 
 const App = () => {
   const dispatch = useDispatch();
@@ -58,6 +59,7 @@ const App = () => {
       <Header />
       <Outlet />
       <Footer />
+      <ScrollToTop />
     </>
   );
 };

@@ -26,6 +26,7 @@ import {
   fetchAllDoctor,
   getWorkScheduleByDoctor,
   fetchPriceByDepartment,
+  fetchPatientProfiles,
 } from "services/patient/patient.services";
 import { Content } from "antd/es/layout/layout";
 import LoginPage from "../Login/Login";
@@ -51,6 +52,7 @@ const DoctorsList = () => {
   const [loadingSubmit, setLoadingSubmit] = useState(false);
   const [openModalLogin, setOpenModalLogin] = useState(false);
   const [pendingBookingInfo, setPendingBookingInfo] = useState(null);
+  const [profiles, setProfiles] = useState([]);
   const navigate = useNavigate();
   const user = useSelector((state) => state.account.user);
 
@@ -70,6 +72,7 @@ const DoctorsList = () => {
     const fetchData = async () => {
       try {
         const doctorRes = await fetchAllDoctor();
+        console.log("Doctor data:", doctorRes);
         const doctorList = doctorRes?.data || [];
         setDoctors(doctorList);
 
@@ -90,6 +93,20 @@ const DoctorsList = () => {
     fetchData();
   }, []);
 
+  // Lấy hồ sơ bệnh nhân khi user thay đổi
+  useEffect(() => {
+    const fetchProfiles = async () => {
+      if (!user?._id) return;
+      try {
+        const res = await fetchPatientProfiles(user._id);
+        console.log("Fetched profiles:", res);
+        setProfiles(res.data);
+      } catch (err) {
+        console.error("Error fetching profiles:", err);
+      }
+    };
+    fetchProfiles();
+  }, [user]);
   const getSlotsForDoctor = (workSchedules, date, hinhThuc) => {
     const schedule = workSchedules.find((s) =>
       moment(s.date).isSame(date, "day")
@@ -205,74 +222,112 @@ const DoctorsList = () => {
 
   const handleBooking = (doctor) => {
     const dataBooking = expandedData[doctor._id];
+    if (!dataBooking?.selected)
+      return message.error("Chưa chọn lịch khám hợp lệ!");
 
+    const queryString = buildBookingQuery(doctor, dataBooking.selected);
+
+    // Chưa login → lưu query & chuyển login
     if (!user?._id) {
-      setPendingBookingInfo({
-        doctor,
-        selected: dataBooking.selected,
-      });
-      handleClickSubmit();
+      localStorage.setItem(
+        "redirectAfterLogin",
+        `/page-dat-lich-kham?${queryString}`
+      );
+      setPendingBookingInfo({ doctor, selected: dataBooking.selected });
+      navigate("/login");
       return;
     }
 
-    proceedToBooking(doctor, dataBooking.selected);
+    // Đã login nhưng chưa có hồ sơ → lưu query & chuyển tạo hồ sơ
+    if (!profiles?.length) {
+      localStorage.setItem(
+        "redirectAfterProfile",
+        `/page-dat-lich-kham?${queryString}`
+      );
+      navigate("/tao-ho-so");
+      return;
+    }
+
+    // Đã login & có hồ sơ → chọn hồ sơ
+    localStorage.setItem(
+      "redirectAfterProfile",
+      `/page-dat-lich-kham?${queryString}`
+    );
+    navigate("/chon-ho-so");
   };
 
-  const proceedToBooking = (doctor, selected) => {
+  const buildBookingQuery = (doctor, selected) => {
     const hinhThuc = selected.hinhThuc;
-    const khoaId = selected.department;
-
     const khoa =
-      doctor.departmentId?.find((dep) => String(dep._id) === String(khoaId))
-        ?.name || "";
+      doctor.departmentId?.find(
+        (dep) => String(dep._id) === String(selected.department)
+      )?.name || "";
 
     const matchedPrice = priceList[doctor._id]?.find(
       (p) =>
         p.examinationType === hinhThuc &&
-        String(p.departmentId?._id) === String(khoaId)
+        String(p.departmentId?._id) === String(selected.department)
     );
 
-    const q = {
+    return new URLSearchParams({
       doctorId: doctor._id,
       fullName: doctor.fullName,
       ngayKham: selected.date?.format("YYYY-MM-DD"),
-      hinhThuc: selected.hinhThuc,
+      hinhThuc,
       gioKham: selected.timeSlot,
       giaKham: matchedPrice?.price || 0,
-      deptId: khoaId,
+      deptId: selected.department,
       chuyenkhoa: encodeURIComponent(khoa),
-    };
-
-    window.location.href = `/page-dat-lich-kham?` + new URLSearchParams(q);
+    }).toString();
   };
 
   useEffect(() => {
     if (user?._id && pendingBookingInfo) {
-      proceedToBooking(pendingBookingInfo.doctor, pendingBookingInfo.selected);
+      if (!profiles?.length) {
+        // Đã login nhưng chưa có hồ sơ
+        navigate("/tao-ho-so");
+      } else {
+        // Đã login và có hồ sơ → chọn hồ sơ
+        const queryString = buildBookingQuery(
+          pendingBookingInfo.doctor,
+          pendingBookingInfo.selected
+        );
+        navigate(`/chon-ho-so?${queryString}`);
+      }
       setPendingBookingInfo(null);
     }
-  }, [user, pendingBookingInfo]);
+  }, [user, profiles, pendingBookingInfo]);
 
+  /** Notification cảnh báo login */
   const handleClickSubmit = () => {
     notification.warning({
       message: "Cảnh báo",
-      description: notificationContent(),
+      description: notificationContentLogin(),
     });
   };
 
-  const notificationContent = () => (
+  /** Notification cảnh báo cập nhật hồ sơ */
+  const handleClickSubmitProfile = () => {
+    notification.warning({
+      message: "Cảnh báo",
+      description: notificationContentProfile(),
+    });
+  };
+
+  const notificationContentLogin = () => (
     <div>
-      <span>
-        Vui lòng đăng nhập trước khi đặt lịch! <br /> Bấm vào đây để
-      </span>
-      <Button
-        type="link"
-        style={{ marginLeft: "8px" }}
-        onClick={() => {
-          navigate("/login");
-        }}
-      >
+      <span>Vui lòng đăng nhập trước khi đặt lịch!</span>
+      <Button type="link" onClick={() => navigate("/login")}>
         Tiến hành đăng nhập
+      </Button>
+    </div>
+  );
+
+  const notificationContentProfile = () => (
+    <div>
+      <span>Vui lòng cập nhật hồ sơ trước khi đặt lịch!</span>
+      <Button type="link" onClick={() => navigate("/tao-ho-so")}>
+        Tiến hành cập nhật
       </Button>
     </div>
   );

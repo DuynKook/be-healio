@@ -8,7 +8,6 @@ const Home = () => {
       <div className="layout-app">
         <BodyHomePage />
       </div>
-      <ScrollToTop />
     </>
   );
 };

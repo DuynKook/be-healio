@@ -20,12 +20,11 @@ import {
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
-  getPatientProfileById,
   updatePatientProfile,
-  createPatientProfile
+  createPatientProfile,
+  fetchPatientProfiles,
 } from "../../services/patient/patient.services";
 import "./ProfilePatient.css";
-
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -39,135 +38,146 @@ const ProfilePatient = () => {
   const [formEdit] = Form.useForm();
   const [isAddMode, setIsAddMode] = useState(false);
   const acc = useSelector((state) => state.account.user);
+  console.log("Account data:", acc);
 
-  const getProfile = async () => {
-    if (!acc?._id) return;
-    setLoading(true);
-    try {
-      const res = await getPatientProfileById(acc._id);
-      if (res?.data) {
-        setProfile(res.data);
-        setSelectedProfile(res.data[0] || null);
-      } else {
-        setProfile([]);
-      }
-    } catch (error) {
-      console.error("Lỗi khi lấy hồ sơ:", error);
+const getProfile = async () => {
+  if (!acc?._id) return;
+  console.log("acc._id:", acc._id); // kiểm tra ID
+
+  setLoading(true);
+  try {
+    const res = await fetchPatientProfiles(acc._id);
+    console.log("Profile data:", res?.data); // in kết quả
+
+    if (Array.isArray(res?.data) && res.data.length > 0) {
+      setProfile(res.data);
+      setSelectedProfile(res.data[0]);
+    } else {
       setProfile([]);
-    } finally {
-      setLoading(false);
+      setSelectedProfile(null);
     }
-  };
+  } catch (error) {
+    console.error("Lỗi khi lấy hồ sơ:", error);
+    setProfile([]);
+    setSelectedProfile(null);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
     getProfile();
   }, [acc?._id]);
 
-  const renderGender = (gender) => {
-    return ["Nam", "Nữ", "Khác"].includes(gender) ? gender : "Chưa cập nhật";
-  };
+  const renderGender = (value) => {
+  // Nếu backend trả về boolean
+  if (value === false) return "Nam";
+  if (value === true) return "Nữ";
   
+  return "Khác";
+};
+
   const showEditModal = () => {
     if (!selectedProfile) return;
     formEdit.setFieldsValue({
       fullName: selectedProfile.fullName || "",
       phoneNumber: selectedProfile.phoneNumber || "",
-      dateOfBirth: selectedProfile.dateOfBirth ? dayjs(selectedProfile.dateOfBirth) : null,
-      gender: selectedProfile.gender,
+      dateOfBirth: selectedProfile.dateOfBirth
+        ? dayjs(selectedProfile.dateOfBirth)
+        : null,
+      gender: selectedProfile.gender === true ? "1" : "0",
       email: selectedProfile.email || "",
       identityNumber: selectedProfile.identityNumber || "",
       occupation: selectedProfile.occupation || "",
       ethnicity: selectedProfile.ethnicity || "",
       address: {
-    province: selectedProfile.address?.province || "",
-    district: selectedProfile.address?.district || "",
-    ward: selectedProfile.address?.ward || "",
-    streetDetail: selectedProfile.address?.streetDetail || ""
-  }
+        province: selectedProfile.address?.province || "",
+        district: selectedProfile.address?.district || "",
+        ward: selectedProfile.address?.ward || "",
+        streetDetail: selectedProfile.address?.streetDetail || "",
+      },
     });
     setIsEditModalVisible(true);
   };
 
   const handleUpdate = async (values) => {
-  try {
-    const dataToSend = {
-      patientId: selectedProfile.patientId, // đảm bảo backend nhận đúng ID
-      fullName: values.fullName?.trim(),
-      phoneNumber: values.phoneNumber?.trim(),
-      dateOfBirth: values.dateOfBirth
-        ? values.dateOfBirth.format("YYYY-MM-DD")
-        : null,
-      gender: values.gender,
-      email: values.email?.trim(),
-      identityNumber: values.identityNumber?.trim(),
-      occupation: values.occupation?.trim(),
-      ethnicity: values.ethnicity?.trim(),
-      address: {
-  province: values.address?.province?.trim() || "",
-  district: values.address?.district?.trim() || "",
-  ward: values.address?.ward?.trim() || "",
-  streetDetail: values.address?.streetDetail?.trim() || ""
-}
+    try {
+      const dataToSend = {
+        patientId: selectedProfile.patientId, // đảm bảo backend nhận đúng ID
+        fullName: values.fullName?.trim(),
+        phoneNumber: values.phoneNumber?.trim(),
+        dateOfBirth: values.dateOfBirth
+          ? values.dateOfBirth.format("YYYY-MM-DD")
+          : null,
+        gender: values.gender,
+        email: values.email?.trim(),
+        identityNumber: values.identityNumber?.trim(),
+        occupation: values.occupation?.trim(),
+        ethnicity: values.ethnicity?.trim(),
+        address: {
+          province: values.address?.province?.trim() || "",
+          district: values.address?.district?.trim() || "",
+          ward: values.address?.ward?.trim() || "",
+          streetDetail: values.address?.streetDetail?.trim() || "",
+        },
+      };
 
-    };
+      const res = await updatePatientProfile(dataToSend);
 
-    const res = await updatePatientProfile(dataToSend);
-
-    if (res.data?.success || res.status === 200) {
-      message.success("Cập nhật thành công");
-      await getProfile(); // load lại dữ liệu mới
-      setIsEditModalVisible(false); // đóng modal
-    } else {
-      message.error(res.data?.message || "Cập nhật thất bại");
-    }
-  } catch (err) {
-    console.error("Lỗi cập nhật:", err);
-    message.error("Cập nhật thất bại");
-  }
-};
-
-const handleCreate = async () => {
-  try {
-    const values = await formAdd.validateFields(); // validate trước
-    console.log("values:", values);
-console.log("id:", acc._id);
-    const dataToSend = {
-      patientId: acc._id,
-      fullName: values.fullName?.trim() || "",
-      phoneNumber: values.phoneNumber?.trim() || "",
-      dateOfBirth: values.dateOfBirth?.toISOString() || null,
-      gender: values.gender,
-      email: values.email?.trim() || "",
-      identityNumber: values.identityNumber?.trim() || "",
-      occupation: values.occupation?.trim() || "",
-      ethnicity: values.ethnicity?.trim() || "",
-      address: {
-        province: values.address?.province?.trim() || "",
-        district: values.address?.district?.trim() || "",
-        ward: values.address?.ward?.trim() || "",
-        streetDetail: values.address?.streetDetail?.trim() || "",
+      if (res.data?.success || res.status === 200) {
+        message.success("Cập nhật thành công");
+        await getProfile(); // load lại dữ liệu mới
+        setIsEditModalVisible(false); // đóng modal
+      } else {
+        message.error(res.data?.message || "Cập nhật thất bại");
       }
-    };
-
-    console.log("dataToSend", dataToSend);
-    const res = await createPatientProfile(dataToSend);
-
-    if (res?.data?.success) {
-      message.success("Thêm hồ sơ thành công");
-      formAdd.resetFields();
-      setIsAddMode(false);
-      getProfile();
-    } else {
-      message.error(res?.data?.message || "Thêm hồ sơ thất bại");
+    } catch (err) {
+      console.error("Lỗi cập nhật:", err);
+      message.error("Cập nhật thất bại");
     }
-  } catch (error) {
-    console.error("Lỗi khi thêm hồ sơ:", error);
-    message.error("Thêm hồ sơ thất bại");
-  }
-};
+  };
 
+  const handleCreate = async () => {
+    try {
+      const values = await formAdd.validateFields(); // validate trước
+      console.log("values:", values);
+      console.log("id:", acc._id);
+      const dataToSend = {
+        patientId: acc._id,
+        fullName: values.fullName?.trim() || "",
+        phoneNumber: values.phoneNumber?.trim() || "",
+        dateOfBirth: values.dateOfBirth?.toISOString() || null,
+        gender: values.gender,
+        email: values.email?.trim() || "",
+        identityNumber: values.identityNumber?.trim() || "",
+        occupation: values.occupation?.trim() || "",
+        ethnicity: values.ethnicity?.trim() || "",
+        address: {
+          province: values.address?.province?.trim() || "",
+          district: values.address?.district?.trim() || "",
+          ward: values.address?.ward?.trim() || "",
+          streetDetail: values.address?.streetDetail?.trim() || "",
+        },
+      };
 
-  
+      console.log("dataToSend", dataToSend);
+      const res = await createPatientProfile(dataToSend);
+
+      if (res?.data?.success) {
+        message.success("Thêm hồ sơ thành công");
+        formAdd.resetFields();
+        setIsAddMode(false);
+        getProfile();
+      } else {
+        message.error(res?.data?.message || "Thêm hồ sơ thất bại");
+      }
+    } catch (error) {
+      console.error("Lỗi khi thêm hồ sơ:", error);
+      message.error("Thêm hồ sơ thất bại");
+    }
+  };
+
   const confirmDelete = () => {
     Modal.confirm({
       title: "Bạn chắc chắn muốn hủy hồ sơ này?",
@@ -178,15 +188,15 @@ console.log("id:", acc._id);
       onOk() {
         message.success("Hủy hồ sơ thành công (giả lập)");
         // TODO: Gọi API xóa nếu có
-      }
+      },
     });
   };
 
   useEffect(() => {
-  if (isAddMode) {
-    formAdd.resetFields();
-  }
-}, [isAddMode]);
+    if (isAddMode) {
+      formAdd.resetFields();
+    }
+  }, [isAddMode]);
   return (
     <>
       <Row gutter={16}>
@@ -198,9 +208,13 @@ console.log("id:", acc._id);
               dataSource={profile}
               renderItem={(item) => (
                 <List.Item
-                  onClick={() => {setSelectedProfile(item); setIsAddMode(false);}}
+                  onClick={() => {
+                    setSelectedProfile(item);
+                    setIsAddMode(false);
+                  }}
                   style={{
-                    backgroundColor: selectedProfile?._id === item._id ? "#e6f7ff" : undefined,
+                    backgroundColor:
+                      selectedProfile?._id === item._id ? "#e6f7ff" : undefined,
                     cursor: "pointer",
                     padding: 10,
                   }}
@@ -212,225 +226,316 @@ console.log("id:", acc._id);
                   />
                 </List.Item>
               )}
-              locale={{ emptyText: (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="Chưa có hồ sơ"
-                className="custom-empty"
-              />
-            ),}}
+              locale={{
+                emptyText: (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description="Chưa có hồ sơ"
+                    className="custom-empty"
+                  />
+                ),
+              }}
             />
             <div style={{ textAlign: "center", marginTop: 12 }}>
-              <Button className="custom-button" 
-              onClick={() => {
-                setIsAddMode(true);
-                setSelectedProfile(null);
-              }} >
-              Thêm hồ sơ
-            </Button>
+              <Button
+                className="custom-button"
+                onClick={() => {
+                  setIsAddMode(true);
+                  setSelectedProfile(null);
+                }}
+              >
+                Thêm hồ sơ
+              </Button>
             </div>
           </Card>
         </Col>
 
         {/* Chi tiết hồ sơ */}
         <Col span={16}>
-        {isAddMode && (
-          <Card title="Thêm hồ sơ">
-            <Form
-              form={formAdd}
-              onFinish={handleCreate}
-              layout="horizontal"
-              labelCol={{ span: 6 }}
-              wrapperCol={{ span: 18 }}
-              style={{ padding: 20 }}
-            >
-              <Form.Item
-                label="Họ tên"
-                name="fullName"
-                rules={[{ required: true, message: "Vui lòng nhập họ tên" }]}
+          {isAddMode && (
+            <Card title="Thêm hồ sơ">
+              <Form
+                form={formAdd}
+                onFinish={handleCreate}
+                layout="horizontal"
+                labelCol={{ span: 6 }}
+                wrapperCol={{ span: 18 }}
+                style={{ padding: 20 }}
               >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                label="Số điện thoại"
-                name="phoneNumber"
-                rules={[
-                  { required: true, message: "Vui lòng nhập số điện thoại" },
-                  {
-                    pattern: /^0\d{9}$/,
-                    message: "Số điện thoại không hợp lệ (10 số, bắt đầu bằng 0)",
-                  },
-                ]}
-              >
-                <Input />
-              </Form.Item>
-              <Form.Item
-                label="Ngày sinh"
-                name="dateOfBirth"
-                rules={[{ required: true, message: "Vui lòng chọn ngày sinh" }]}
-              >
-                <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
-              </Form.Item>
-              <Form.Item
-                label="Giới tính"
-                name="gender"
-                rules={[{ required: true, message: "Vui lòng chọn giới tính" }]}
-              >
-                <Select placeholder="Chọn giới tính">
-                  <Select.Option value="Nam">Nam</Select.Option>
-                  <Select.Option value="Nữ">Nữ</Select.Option>
-                  <Select.Option value="Khác">Khác</Select.Option>
-                </Select>
-              </Form.Item>
-  <Form.Item
-    label="Email"
-    name="email"
-    rules={[
-      { type: "email", message: "Email không hợp lệ" },
-    ]}
-  >
-    <Input />
-  </Form.Item>
-  <Form.Item
-    label="CCCD/CMND"
-    name="identityNumber"
-    rules={[
-      { required: true, message: "Vui lòng nhập CCCD/CMND" },
-      {
-        pattern: /^\d{9,12}$/,
-        message: "CCCD/CMND phải từ 9 đến 12 chữ số",
-      },
-    ]}
-  >
-    <Input />
-  </Form.Item>
-  {/* Nghề nghiệp */}
-  <Form.Item
-    label="Nghề nghiệp"
-    name="occupation"
-    rules={[{ required: true, message: "Vui lòng nhập nghề nghiệp" }]}
-  >
-    <Input />
-  </Form.Item>
+                <Form.Item
+                  label="Họ tên"
+                  name="fullName"
+                  rules={[{ required: true, message: "Vui lòng nhập họ tên" }]}
+                >
+                  <Input />
+                </Form.Item>
+                <Form.Item
+                  label="Số điện thoại"
+                  name="phoneNumber"
+                  rules={[
+                    { required: true, message: "Vui lòng nhập số điện thoại" },
+                    {
+                      pattern: /^0\d{9}$/,
+                      message:
+                        "Số điện thoại không hợp lệ (10 số, bắt đầu bằng 0)",
+                    },
+                  ]}
+                >
+                  <Input />
+                </Form.Item>
+                <Form.Item
+                  label="Ngày sinh"
+                  name="dateOfBirth"
+                  rules={[
+                    { required: true, message: "Vui lòng chọn ngày sinh" },
+                  ]}
+                >
+                  <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
+                </Form.Item>
+                <Form.Item
+                  label="Giới tính"
+                  name="gender"
+                  rules={[
+                    { required: true, message: "Vui lòng chọn giới tính" },
+                  ]}
+                >
+                  <Select placeholder="Chọn giới tính">
+                    <Select.Option value="0">Nam</Select.Option>
+                    <Select.Option value="1">Nữ</Select.Option>
+                    <Select.Option value="2">Khác</Select.Option>
+                  </Select>
+                </Form.Item>
+                <Form.Item
+                  label="Email"
+                  name="email"
+                  rules={[{ type: "email", message: "Email không hợp lệ" }]}
+                >
+                  <Input />
+                </Form.Item>
+                <Form.Item
+                  label="CCCD/CMND"
+                  name="identityNumber"
+                  rules={[
+                    { required: true, message: "Vui lòng nhập CCCD/CMND" },
+                    {
+                      pattern: /^\d{9,12}$/,
+                      message: "CCCD/CMND phải từ 9 đến 12 chữ số",
+                    },
+                  ]}
+                >
+                  <Input />
+                </Form.Item>
+                {/* Nghề nghiệp */}
+                <Form.Item
+                  label="Nghề nghiệp"
+                  name="occupation"
+                  rules={[
+                    { required: true, message: "Vui lòng nhập nghề nghiệp" },
+                  ]}
+                >
+                  <Input />
+                </Form.Item>
 
-  {/* Dân tộc */}
-  <Form.Item
-    label="Dân tộc"
-    name="ethnicity"
-    rules={[{ required: true, message: "Vui lòng nhập dân tộc" }]}
-  >
-    <Input />
-  </Form.Item>
-              <Form.Item label="Tỉnh/Thành phố" name={["address", "province"]} rules={[{ required: true, message: "Vui lòng nhập tỉnh/thành phố" }]}>
-                <Input />
-              </Form.Item>
+                {/* Dân tộc */}
+                <Form.Item
+                  label="Dân tộc"
+                  name="ethnicity"
+                  rules={[{ required: true, message: "Vui lòng nhập dân tộc" }]}
+                >
+                  <Input />
+                </Form.Item>
+                <Form.Item
+                  label="Tỉnh/Thành phố"
+                  name={["address", "province"]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập tỉnh/thành phố" },
+                  ]}
+                >
+                  <Input />
+                </Form.Item>
 
-              <Form.Item label="Quận/Huyện" name={["address", "district"]} rules={[{ required: true, message: "Vui lòng nhập quận/huyện" }]}>
-                <Input />
-              </Form.Item>
+                <Form.Item
+                  label="Quận/Huyện"
+                  name={["address", "district"]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập quận/huyện" },
+                  ]}
+                >
+                  <Input />
+                </Form.Item>
 
-              <Form.Item label="Phường/Xã" name={["address", "ward"]} rules={[{ required: true, message: "Vui lòng nhập phường/xã" }]}>
-                <Input />
-              </Form.Item>
+                <Form.Item
+                  label="Phường/Xã"
+                  name={["address", "ward"]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập phường/xã" },
+                  ]}
+                >
+                  <Input />
+                </Form.Item>
 
-              <Form.Item label="Chi tiết" name={["address", "streetDetail"]} rules={[{ required: true, message: "Vui lòng nhập địa chỉ chi tiết" }]}>
-                <Input />
-              </Form.Item>
+                <Form.Item
+                  label="Chi tiết"
+                  name={["address", "streetDetail"]}
+                  rules={[
+                    {
+                      required: true,
+                      message: "Vui lòng nhập địa chỉ chi tiết",
+                    },
+                  ]}
+                >
+                  <Input />
+                </Form.Item>
 
+                <Form.Item wrapperCol={{ offset: 6 }}>
+                  <Row gutter={10}>
+                    <Col>
+                      <Button type="primary" htmlType="submit">
+                        Lưu hồ sơ
+                      </Button>
+                    </Col>
+                    <Col>
+                      <Button
+                        onClick={() => {
+                          setIsAddMode(false);
+                          formAdd.resetFields();
+                        }}
+                      >
+                        Hủy
+                      </Button>
+                    </Col>
+                  </Row>
+                </Form.Item>
+              </Form>
+            </Card>
+          )}
+          {!isAddMode && selectedProfile && (
+            <Card title="Chi tiết hồ sơ">
+              {selectedProfile ? (
+                <div style={{ padding: 20 }}>
+                  <Row gutter={[0, 16]}>
+                    <Col span={8}>
+                      <b>Họ tên:</b>
+                    </Col>
+                    <Col span={16}>
+                      <Text strong>{selectedProfile.fullName}</Text>
+                    </Col>
 
-              <Form.Item wrapperCol={{ offset: 6 }}>
-                <Row gutter={10}>
-                  <Col>
-                    <Button type="primary" htmlType="submit">
-                      Lưu hồ sơ
-                    </Button>
-                  </Col>
-                  <Col>
-                    <Button onClick={() => { setIsAddMode(false); formAdd.resetFields(); }}>Hủy</Button>
-                  </Col>
-                </Row>
-              </Form.Item>
-            </Form>
-          </Card>
-        )}
-{!isAddMode && selectedProfile && (
-<Card title="Chi tiết hồ sơ">
-            {selectedProfile ? (
-              <div style={{ padding: 20}}>
-                <Row gutter={[0, 16]}>
-                  <Col span={8}><b>Họ tên:</b></Col>
-                  <Col span={16}><Text strong>{selectedProfile.fullName}</Text></Col>
+                    <Col span={8}>
+                      <b>Số điện thoại:</b>
+                    </Col>
+                    <Col span={16}>
+                      <Text strong>{selectedProfile.phoneNumber}</Text>
+                    </Col>
 
-                  <Col span={8}><b>Số điện thoại:</b></Col>
-                  <Col span={16}><Text strong>{selectedProfile.phoneNumber}</Text></Col>
+                    <Col span={8}>
+                      <b>Ngày sinh:</b>
+                    </Col>
+                    <Col span={16}>
+                      <Text strong>
+                        {selectedProfile.dateOfBirth
+                          ? new Date(
+                              selectedProfile.dateOfBirth
+                            ).toLocaleDateString("vi-VN")
+                          : "Chưa cập nhật"}
+                      </Text>
+                    </Col>
 
-                  <Col span={8}><b>Ngày sinh:</b></Col>
-                  <Col span={16}><Text strong>{selectedProfile.dateOfBirth ? new Date(selectedProfile.dateOfBirth).toLocaleDateString("vi-VN") : "Chưa cập nhật"}</Text></Col>
+                    <Col span={8}>
+                      <b>Giới tính:</b>
+                    </Col>
+                    <Col span={16}>
+                      <Text strong>{renderGender(selectedProfile.gender)}</Text>
+                    </Col>
 
-                  <Col span={8}><b>Giới tính:</b></Col>
-                  <Col span={16}><Text strong>{renderGender(selectedProfile.gender)}</Text></Col>
+                    <Col span={8}>
+                      <b>Email:</b>
+                    </Col>
+                    <Col span={16}>
+                      <Text strong>{selectedProfile.email}</Text>
+                    </Col>
 
-                  <Col span={8}><b>Email:</b></Col>
-                  <Col span={16}><Text strong>{selectedProfile.email}</Text></Col>
+                    <Col span={8}>
+                      <b>Mã CCCD:</b>
+                    </Col>
+                    <Col span={16}>
+                      <Text strong>{selectedProfile.identityNumber}</Text>
+                    </Col>
 
-                  <Col span={8}><b>Mã CCCD:</b></Col>
-                  <Col span={16}><Text strong>{selectedProfile.identityNumber}</Text></Col>
+                    <Col span={8}>
+                      <b>Nghề nghiệp:</b>
+                    </Col>
+                    <Col span={16}>
+                      <Text strong>{selectedProfile.occupation}</Text>
+                    </Col>
 
-                  <Col span={8}><b>Nghề nghiệp:</b></Col>
-                  <Col span={16}><Text strong>{selectedProfile.occupation}</Text></Col>
+                    <Col span={8}>
+                      <b>Dân tộc:</b>
+                    </Col>
+                    <Col span={16}>
+                      <Text strong>{selectedProfile.ethnicity}</Text>
+                    </Col>
 
-                  <Col span={8}><b>Dân tộc:</b></Col>
-                  <Col span={16}><Text strong>{selectedProfile.ethnicity}</Text></Col>
+                    <Col span={8}>
+                      <b>Địa chỉ:</b>
+                    </Col>
+                    <Col span={16}>
+                      <Text strong>
+                        {`${selectedProfile?.address?.streetDetail || ""}, ${
+                          selectedProfile?.address?.ward || ""
+                        }, ${selectedProfile?.address?.district || ""}, ${
+                          selectedProfile?.address?.province || ""
+                        }`}
+                      </Text>
+                    </Col>
+                  </Row>
 
-                  <Col span={8}><b>Địa chỉ:</b></Col>
-                  <Col span={16}>
-                    <Text strong>
-                      {`${selectedProfile?.address?.streetDetail || ""}, ${selectedProfile?.address?.ward || ""}, ${selectedProfile?.address?.district || ""}, ${selectedProfile?.address?.province || ""}`}
-                    </Text>
-                  </Col>
-
-                </Row>
-
-                <Row justify="end" style={{ marginTop: 24 }}>
-                  <Col style={{ display: "flex", gap: 10 }}>
-                    <Button type="primary" onClick={showEditModal}>Cập nhật</Button>
-                    <Button danger onClick={confirmDelete}>Hủy hồ sơ</Button>
-                  </Col>
-                </Row>
-              </div>
-            ) : (
-              <p>Vui lòng chọn một hồ sơ bên trái để xem chi tiết.</p>
-            )}
-          </Card>
-)}
+                  <Row justify="end" style={{ marginTop: 24 }}>
+                    <Col style={{ display: "flex", gap: 10 }}>
+                      <Button type="primary" onClick={showEditModal}>
+                        Cập nhật
+                      </Button>
+                      <Button danger onClick={confirmDelete}>
+                        Hủy hồ sơ
+                      </Button>
+                    </Col>
+                  </Row>
+                </div>
+              ) : (
+                <p>Vui lòng chọn một hồ sơ bên trái để xem chi tiết.</p>
+              )}
+            </Card>
+          )}
           {!isAddMode && !selectedProfile && (
-          <Card>
-            <p>Vui lòng chọn một hồ sơ hoặc nhấn "Thêm hồ sơ".</p>
-          </Card>
-        )}
+            <Card>
+              <p>Vui lòng chọn một hồ sơ hoặc nhấn "Thêm hồ sơ".</p>
+            </Card>
+          )}
         </Col>
       </Row>
 
       {/* Modal cập nhật */}
       <Modal
         title={
-          <div style={{ textAlign: "center", fontSize: "20px"}}>
+          <div style={{ textAlign: "center", fontSize: "20px" }}>
             CẬP NHẬT HỒ SƠ
           </div>
         }
         open={isEditModalVisible}
         onCancel={() => setIsEditModalVisible(false)}
         width={600}
-        footer={(
+        footer={
           <Row justify="center" gutter={10}>
             <Col>
-              <Button type="primary" onClick={() => formEdit.submit()}>Cập nhật</Button>
+              <Button type="primary" onClick={() => formEdit.submit()}>
+                Cập nhật
+              </Button>
             </Col>
             <Col>
               <Button onClick={() => setIsEditModalVisible(false)}>Hủy</Button>
             </Col>
           </Row>
-        )}
+        }
       >
         <Form
           form={formEdit}
@@ -453,9 +558,9 @@ console.log("id:", acc._id);
 
           <Form.Item label="Giới tính" name="gender">
             <Select>
-              <Option value="Nam">Nam</Option>
-              <Option value="Nữ">Nữ</Option>
-              <Option value="Khác">Khác</Option>
+              <Option value="0">Nam</Option>
+              <Option value="1">Nữ</Option>
+              <Option value="2">Khác</Option>
             </Select>
           </Form.Item>
 
@@ -489,10 +594,8 @@ console.log("id:", acc._id);
           <Form.Item label="Chi tiết" name={["address", "streetDetail"]}>
             <Input />
           </Form.Item>
-
         </Form>
       </Modal>
-
     </>
   );
 };

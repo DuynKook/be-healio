@@ -36,6 +36,9 @@ import PaymentNotificationPage from "./pages/PaymentNotificationPage/PaymentNoti
 import ArticlesPage from "./pages/Articles/ArticlesPage";
 import ArticleDetailPage from "./pages/Articles/ArticleDetailPage";
 import AuthPage from "./pages/Login/Login";
+import ProfileListPage from "./pages/Profiles/ProfileListPage";
+import ProfileCreateFormPage from "./pages/Profiles/ProfileCreateFormPage";
+import ProfileUpdateFormPage from "./pages/Profiles/ProfileUpdateFormPage";
 
 // Router config
 const router = createBrowserRouter([
@@ -55,30 +58,14 @@ const router = createBrowserRouter([
           </PrivateRoute>
         ),
       },
-      {
-        path: "user/lich-hen",
-        element: (
-          <PrivateRoute allowedRoles={["PATIENT"]}>
-            {/* <LichHen /> */}
-          </PrivateRoute>
-        ),
-      },
-      {
-        path: "user/ho-so-cua-toi",
-        element: (
-          <PrivateRoute allowedRoles={["PATIENT"]}>
-            {/* <HoSoCuaToi /> */}
-          </PrivateRoute>
-        ),
-      },
-      {
-        path: "user/tao-ho-so",
-        element: (
-          <PrivateRoute allowedRoles={["PATIENT"]}>
-            {/* <TaoHoSo /> */}
-          </PrivateRoute>
-        ),
-      },
+      // {
+      //   path: "user/lich-hen",
+      //   element: (
+      //     <PrivateRoute allowedRoles={["PATIENT"]}>
+      //       {/* <LichHen /> */}
+      //     </PrivateRoute>
+      //   ),
+      // },
       { path: "doctor", element: <DoctorsList /> },
       { path: "chuyen-khoa-kham", element: <ChuyenKhoa /> },
       { path: "chuyen-khoa/:id", element: <ChuyenKhoaVaBacSi /> },
@@ -93,6 +80,10 @@ const router = createBrowserRouter([
       },
       { path: "/login", element: <AuthPage /> },
       { path: "/register", element: <AuthPage /> },
+      { path: "chon-ho-so", element: <ProfileListPage /> },
+      { path: "tao-ho-so", element: <ProfileCreateFormPage /> },
+      { path: "cap-nhat-ho-so/:id", element: <ProfileUpdateFormPage /> },
+
     ],
   },
   

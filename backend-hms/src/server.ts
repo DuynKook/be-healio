@@ -7,21 +7,21 @@ import path from "path";
 import webRoutes from "routes/web";
 import fileUpload from "express-fileupload";
 
-import {
-  seedVaiTro,
-  seedChuVu,
-  seedDepartment,
-  seedTopics,
-  seedMultipleUsers,
-  seedMultiplePatientProfiles,
-  seedMedicalExamination,
-  seedMedication,
-  seedPrescription,
-  seedWorkSchedule,
-  seedAdditionalUsers,
-  seedPriceList,
-  seedArticles,
-} from "./seed";
+// import {
+//   seedVaiTro,
+//   seedChuVu,
+//   seedDepartment,
+//   seedTopics,
+//   seedMultipleUsers,
+//   seedMultiplePatientProfiles,
+//   seedMedicalExamination,
+//   seedMedication,
+//   seedPrescription,
+//   seedWorkSchedule,
+//   seedAdditionalUsers,
+//   seedPriceList,
+//   seedArticles,
+// } from "./seed";
 
 // Models
 import "models/Users";

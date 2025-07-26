@@ -56,7 +56,7 @@ const ModalPatientProfile = ({
   const columnsDonThuoc = [
     {
       title: "Tên thuốc",
-      dataIndex: ["medication", "name"],
+      dataIndex: "medicationName",
       key: "name",
     },
     {

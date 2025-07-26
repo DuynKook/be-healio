@@ -82,9 +82,9 @@ const fetchAllArticles = () => {
   return axios.get(`/api/public/get-list-articles`);
 };
 
-const getPatientProfileById = (patientId) => {
+const findPatientProfilesByUserID = (userId) => {
   return axios.get(
-    `/api/patient/get-profile-patient/${patientId}`,
+    `/api/patient/get-profile-patient-by-user/${userId}`,
     getAuthHeader()
   );
 };
@@ -119,6 +119,14 @@ const handleSearchOption = async (value) => {
 const getWorkScheduleByDates = (doctorId, date) => {
   return axios.get(`/api/patient/view-work-schedule/${doctorId}/${date}`);
 };
+
+const fetchPatientProfiles = (id) => {
+  return axios.get(`/api/patient/get-profile-patient-by-user/${id}`, getAuthHeader());
+};
+
+const fetchPatientProfilesById = (id) => {
+  return axios.get(`/api/patient/get-profile-patient/${id}`, getAuthHeader());
+}
 export {
   fetchAllDoctor,
   fetchDoctorByDepartment,
@@ -134,10 +142,12 @@ export {
   sendAppointmentConfirmationEmail,
   handleCheckPaymentExist,
   fetchPriceByDepartment,
-  getPatientProfileById,
+  findPatientProfilesByUserID,
   updatePatientProfile,
   createPatientProfile,
   getMedicalExaminationsByPatientId,
   handleSearchOption,
-  getWorkScheduleByDates
+  getWorkScheduleByDates,
+  fetchPatientProfiles,
+  fetchPatientProfilesById,
 };

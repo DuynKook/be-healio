@@ -151,6 +151,7 @@ const DoctorWorkSchedule = () => {
   const fetchDoctorSchedule = async (id) => {
     try {
       const res = await fetchWorkScheduleByDoctor(id);
+      console.log("Work schedule data:", res.data);
       setWorkSchedules(res.data || []);
     } catch (error) {
       console.error("Error fetching work schedule:", error);
@@ -165,11 +166,59 @@ const DoctorWorkSchedule = () => {
     setSelectedWeek(newWeek.startOf("week"));
   };
 
+  const typeMap = {
+    OFFLINE: { label: "Trực tiếp tại bệnh viện", color: "green" },
+    ONLINE: { label: "Trực tuyến", color: "blue" },
+  };
+
+  const examStatusColorMap = {
+    completed: "green",
+    cancelled: "red",
+    pending: "orange",
+    in_progress: "orange",
+  };
+
+  const SlotCell = ({ slot }) => {
+    const typeInfo = typeMap[slot.examinationType] || {};
+
+    return (
+      <div
+        style={{
+          background: "#f0f9ff",
+          border: "1px solid #91d5ff",
+          padding: 6,
+          borderRadius: 6,
+        }}
+      >
+        {/* Loại khám + trạng thái trống/đã đặt */}
+        <Tag color={typeInfo.color}>
+          {typeInfo.label} - {statusMap[slot.status] || slot.status}
+        </Tag>
+
+        {/* Gộp trạng thái + tên bệnh nhân */}
+        {Array.isArray(slot.examinationIds) &&
+        slot.examinationIds.length > 0 ? (
+          slot.examinationIds.map((exam, idx) => (
+            <div key={idx} style={{ marginTop: 4 }}>
+              <Tag color={examStatusColorMap[exam.status] || "orange"}>
+                {exam.patientProfileId?.fullName || "Chưa có bệnh nhân"} -{" "}
+                {examStatusMap[exam.status] || exam.status}
+              </Tag>
+            </div>
+          ))
+        ) : (
+          <Tag color="default">Chưa có bệnh nhân</Tag>
+        )}
+      </div>
+    );
+  };
+
   useEffect(() => {
     const startOfWeek = selectedWeek.startOf("week");
     const days = Array.from({ length: 7 }, (_, i) => startOfWeek.add(i, "day"));
     const capitalizeFirstLetter = (str) =>
       str.charAt(0).toUpperCase() + str.slice(1);
+
     const columns = [
       {
         title: "Khung giờ",
@@ -177,68 +226,25 @@ const DoctorWorkSchedule = () => {
         key: "timeRange",
         fixed: "left",
       },
-      ...days.map((day) => {
-        const capitalizedDay = capitalizeFirstLetter(day.format("dddd"));
-        return {
-          title: `${capitalizedDay}, ${day.format("DD/MM")}`,
-          dataIndex: day.format("YYYY-MM-DD"),
-          key: day.format("YYYY-MM-DD"),
-          render: (slots) => (
-            <Space direction="vertical">
-              {slots?.map((item, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    background: "#e6f7ff",
-                    border: "1px solid #91d5ff",
-                    padding: 8,
-                    borderRadius: 4,
-                  }}
-                >
-                  <Tag
-                    color={
-                      item.examinationType === "OFFLINE" ? "green" : "blue"
-                    }
-                  >
-                    {item.examinationType === "OFFLINE"
-                      ? "Chuyên khoa"
-                      : "Trực tuyến"}{" "}
-                    - {statusMap[item.status] || item.status}
-                  </Tag>
-                  {item.examinationId && (
-                    <div style={{ marginTop: 4 }}>
-                      <Tag
-                        color={
-                          item.examinationId.status === "completed"
-                            ? "green"
-                            : item.examinationId.status === "cancelled"
-                            ? "red"
-                            : "orange"
-                        }
-                      >
-                        {examStatusMap[item.examinationId.status] ||
-                          item.examinationId.status}
-                      </Tag>
-                      <Tag color="purple">
-                        {item.examinationId.patientProfileId?.fullName ||
-                          "Chưa có bệnh nhân"}
-                      </Tag>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </Space>
-          ),
-        };
-      }),
+      ...days.map((day) => ({
+        title: `${capitalizeFirstLetter(day.format("dddd"))}, ${day.format(
+          "DD/MM"
+        )}`,
+        dataIndex: day.format("YYYY-MM-DD"),
+        key: day.format("YYYY-MM-DD"),
+        render: (slots) => (
+          <Space direction="vertical">
+            {slots?.map((slot, idx) => (
+              <SlotCell key={idx} slot={slot} />
+            ))}
+          </Space>
+        ),
+      })),
     ];
 
     const rows = Array.isArray(dataTime)
       ? dataTime.map((timeSlot) => {
-          const row = {
-            key: timeSlot._id,
-            timeRange: timeSlot.timeRange,
-          };
+          const row = { key: timeSlot._id, timeRange: timeSlot.timeRange };
 
           days.forEach((day) => {
             const dateStr = day.format("YYYY-MM-DD");

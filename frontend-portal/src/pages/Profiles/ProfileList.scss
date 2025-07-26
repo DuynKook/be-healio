@@ -1,0 +1,15 @@
+/* Căn nút ở góc phải và chỉnh spacing */
+.ant-popover{
+    width: 220px; /* Hoặc chiều rộng bạn muốn */
+}
+
+.ant-popover-buttons {
+  display: flex !important;
+  justify-content: flex-end !important; /* Đẩy về góc phải */
+  gap: 8px; /* Khoảng cách giữa nút Hủy và Xóa */
+}
+
+/* Nếu muốn nút có chiều rộng cố định */
+.ant-popconfirm-buttons .ant-btn {
+  max-width: 34px; /* hoặc 80px tùy UI */
+}

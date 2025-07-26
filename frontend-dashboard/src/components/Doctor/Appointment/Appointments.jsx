@@ -104,6 +104,7 @@ const Appointment = () => {
   const [cancelModal, setCancelModal] = useState({ open: false, record: null });
   const [cancelReason, setCancelReason] = useState("");
   const [dateFilterType, setDateFilterType] = useState("tatca"); // 'today', '7days', 'custom', 'tatca'
+  const [consultationFilter, setConsultationFilter] = useState("tatca");
   const [customDate, setCustomDate] = useState(null); // moment object
   const today = moment().startOf("day");
   const sevenDaysAgo = moment().subtract(7, "days").startOf("day");
@@ -114,6 +115,10 @@ const Appointment = () => {
   );
   const dispatch = useDispatch();
 
+  const CONSULTATION_TYPE_MAP = {
+    ONLINE: "Khám trực tuyến",
+    OFFLINE: "Khám trực tiếp",
+  };
   // ---- Fetch data ----
 
   const fetchData = async () => {
@@ -121,10 +126,18 @@ const Appointment = () => {
     setLoading(true);
     try {
       const res = await fetchMedicalExaminationsByDoctor(user._id);
-      console.log("Fetched medical examinations:", res.data);
       if (res?.data) {
-        setOriginalData(res.data);
-        filterAndPaginate(res.data);
+        // Sắp xếp dữ liệu: Ưu tiên pending -> theo createdAt mới nhất
+        const sorted = [...res.data].sort((a, b) => {
+          // 1. Ưu tiên pending
+          if (a.status === "pending" && b.status !== "pending") return -1;
+          if (a.status !== "pending" && b.status === "pending") return 1;
+          // 2. Nếu cùng trạng thái thì so sánh createdAt (mới nhất lên đầu)
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
+        setOriginalData(sorted);
+        filterAndPaginate(sorted);
       }
     } catch {
       notification.error({
@@ -179,6 +192,10 @@ const Appointment = () => {
       const matchPayment =
         paymentFilter === "tatca" || item.paymentStatus === paymentFilter;
 
+      const matchConsultation =
+        consultationFilter === "tatca" ||
+        item.consultationType === consultationFilter;
+
       // ---- THỜI GIAN ----
       const examDate = moment(item.scheduledDate).startOf("day");
       let matchDate = true;
@@ -192,7 +209,14 @@ const Appointment = () => {
       } else if (dateFilterType === "custom" && customDate) {
         matchDate = examDate.isSame(customDate, "day");
       }
-      return matchSearch && matchStatus && matchPayment && matchDate;
+
+      return (
+        matchSearch &&
+        matchStatus &&
+        matchPayment &&
+        matchConsultation &&
+        matchDate
+      );
     });
 
     const { current, pageSize } = pagination;
@@ -207,6 +231,11 @@ const Appointment = () => {
   useEffect(() => {
     filterAndPaginate(originalData);
   }, [dateFilterType, customDate]);
+
+  useEffect(() => {
+    setPagination((prev) => ({ ...prev, current: 1 }));
+    filterAndPaginate(originalData);
+  }, [consultationFilter]);
 
   // ---- Handlers ----
   const handleStatusChange = async (status, record) => {
@@ -401,6 +430,11 @@ const Appointment = () => {
           <span>Ngày khám: {moment(r.scheduledDate).format("DD/MM/YYYY")}</span>
           <br />
           <span>Khung giờ: {r.scheduledTimeSlot}</span>
+          <br />
+          <span>
+            Hình thức khám:{" "}
+            {CONSULTATION_TYPE_MAP[r.consultationType] || "Không rõ"}
+          </span>
         </>
       ),
     },
@@ -467,6 +501,18 @@ const Appointment = () => {
         </Col>
       </Row>
       <Row gutter={[20, 25]} justify={"center"}>
+        <Col xs={5}>
+          <Select
+            value={consultationFilter}
+            onChange={setConsultationFilter}
+            className="custom-select-height"
+            options={[
+              { value: "tatca", label: "Tất cả hình thức khám" },
+              { value: "ONLINE", label: "Khám trực tuyến" },
+              { value: "OFFLINE", label: "Khám trực tiếp" },
+            ]}
+          />
+        </Col>
         <Col xs={5}>
           <Select
             value={statusFilter}
