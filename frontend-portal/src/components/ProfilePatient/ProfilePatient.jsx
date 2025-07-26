@@ -22,7 +22,7 @@ import { useSelector } from "react-redux";
 import {
   updatePatientProfile,
   createPatientProfile,
-  findPatientProfilesByUserID,
+  fetchPatientProfiles,
 } from "../../services/patient/patient.services";
 import "./ProfilePatient.css";
 
@@ -40,28 +40,31 @@ const ProfilePatient = () => {
   const acc = useSelector((state) => state.account.user);
   console.log("Account data:", acc);
 
-  const getProfile = async () => {
-    if (!acc?._id) return;
-    setLoading(true);
-    try {
-      const res = await findPatientProfilesByUserID(acc._id);
-      console.log("Profile data:", res);
-      // Kiểm tra dữ liệu trả về có phải array hay không
-      if (Array.isArray(res?.data) && res.data.length > 0) {
-        setProfile(res.data);
-        setSelectedProfile(res.data[0]);
-      } else {
-        setProfile([]);
-        setSelectedProfile(null);
-      }
-    } catch (error) {
-      console.error("Lỗi khi lấy hồ sơ:", error);
+const getProfile = async () => {
+  if (!acc?._id) return;
+  console.log("acc._id:", acc._id); // kiểm tra ID
+
+  setLoading(true);
+  try {
+    const res = await fetchPatientProfiles(acc._id);
+    console.log("Profile data:", res?.data); // in kết quả
+
+    if (Array.isArray(res?.data) && res.data.length > 0) {
+      setProfile(res.data);
+      setSelectedProfile(res.data[0]);
+    } else {
       setProfile([]);
       setSelectedProfile(null);
-    } finally {
-      setLoading(false);
     }
-  };
+  } catch (error) {
+    console.error("Lỗi khi lấy hồ sơ:", error);
+    setProfile([]);
+    setSelectedProfile(null);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
     getProfile();

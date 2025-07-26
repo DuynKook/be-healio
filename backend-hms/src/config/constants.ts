@@ -2,8 +2,7 @@ export const ACCOUNT_TYPE={
     SYSTEM : "SYSTEM",
     GOOGLE: "GOOGLE",
     GITHUB: "GITHUB",
-    FACEBOOK: "",
-    CLIENT: "CLIENT"
+    FACEBOOK: ""
 }
 
 export const ACCOUNT_ROLE = {

@@ -1,12 +1,9 @@
 import {
   Button,
   Checkbox,
-  Col,
   DatePicker,
-  Divider,
   Form,
   Input,
-  Row,
   Tabs,
   message,
   notification,
@@ -28,7 +25,6 @@ const AuthPage = () => {
   const [isLoadingRegister, setIsLoadingRegister] = useState(false);
   const [remember, setRemember] = useState(false);
 
-  // Load tài khoản ghi nhớ
   useEffect(() => {
     const rememberedUser = localStorage.getItem("rememberedUser");
     if (rememberedUser) {
@@ -42,24 +38,18 @@ const AuthPage = () => {
     }
   }, [formLogin]);
 
-  /** Xử lý login */
   const handleLogin = async ({ username, password }) => {
     setIsLoadingLogin(true);
     try {
       const res = await loginUser(username, password);
       const { user, accessToken: token } = res.data;
 
-      // Lưu thông tin nếu nhớ tài khoản
       if (remember) {
-        localStorage.setItem(
-          "rememberedUser",
-          JSON.stringify({ username, password })
-        );
+        localStorage.setItem("rememberedUser", JSON.stringify({ username, password }));
       } else {
         localStorage.removeItem("rememberedUser");
       }
 
-      // Dispatch login
       dispatch(doLoginAction({ user, token }));
       formLogin.resetFields();
 
@@ -69,14 +59,17 @@ const AuthPage = () => {
         duration: 3,
       });
 
+<<<<<<< HEAD
       // === FIX REDIRECT: về trang trước khi login ===
       const redirectPath = localStorage.getItem("redirectBooking");
+=======
+      const redirectPath = localStorage.getItem("redirectAfterLogin");
+>>>>>>> 0dac9483c20abb4245990a12911617e8a78c4a7a
       const finalPath = redirectPath || "/";
 
       navigate(finalPath, { replace: true });
     } catch (err) {
-      const msg =
-        err?.response?.data?.message || err?.message || "Đã có lỗi xảy ra";
+      const msg = err?.response?.data?.message || err?.message || "Đã có lỗi xảy ra";
       notification.error({
         message: "Đăng nhập thất bại",
         description: msg,
@@ -86,10 +79,10 @@ const AuthPage = () => {
     }
   };
 
-  /** Xử lý register */
   const handleRegister = async (values) => {
     setIsLoadingRegister(true);
     try {
+<<<<<<< HEAD
       const {
         fullName,
         email,
@@ -99,6 +92,9 @@ const AuthPage = () => {
         address,
         dateOfBirth,
       } = values;
+=======
+      const { fullName, email, phone, username, password, address, dateOfBirth } = values;
+>>>>>>> 0dac9483c20abb4245990a12911617e8a78c4a7a
       await createUser({
         fullName,
         email,
@@ -114,6 +110,7 @@ const AuthPage = () => {
         message: "Đăng ký thành công!",
         duration: 3,
       });
+      navigate("/login");
     } catch (error) {
       const errMsg = error?.response?.data?.message || error.message;
       notification.error({
@@ -125,10 +122,8 @@ const AuthPage = () => {
     }
   };
 
-  /** Tạo password random */
   const generateRandomPassword = (length = 10) => {
-    const characters =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
+    const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
     return Array.from({ length }, () =>
       characters.charAt(Math.floor(Math.random() * characters.length))
     ).join("");
@@ -148,27 +143,14 @@ const AuthPage = () => {
         padding: 24,
       }}
     >
-      <div
-        className="auth-box"
-        style={{
-          backgroundColor: "rgba(255, 255, 255, 0.95)",
-          padding: 32,
-          borderRadius: 12,
-          maxWidth: 500,
-          width: "100%",
-          boxShadow: "0 8px 24px rgba(0,0,0,0.2)",
-        }}
-      >
+      <div style={{ background: "white", padding: 24, borderRadius: 8, maxWidth: 600, width: "100%" }}>
         <Tabs
-          defaultActiveKey={
-            location.pathname === "/register" ? "register" : "login"
-          }
+          defaultActiveKey={location.pathname === "/register" ? "register" : "login"}
           activeKey={location.pathname === "/register" ? "register" : "login"}
           onChange={(key) => navigate(`/${key}`)}
           centered
           size="large"
         >
-          {/* Đăng nhập */}
           <Tabs.TabPane tab="Đăng Nhập" key="login">
             <Form form={formLogin} layout="vertical" onFinish={handleLogin}>
               <Form.Item
@@ -187,39 +169,23 @@ const AuthPage = () => {
                 rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
                 hasFeedback
               >
-                <Input.Password
-                  onKeyDown={(e) => e.key === "Enter" && formLogin.submit()}
-                />
+                <Input.Password onKeyDown={(e) => e.key === "Enter" && formLogin.submit()} />
               </Form.Item>
               <Form.Item>
-                <Checkbox
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                >
+                <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
                   Ghi nhớ tài khoản
                 </Checkbox>
               </Form.Item>
               <Form.Item>
-                <Button
-                  loading={isLoadingLogin}
-                  type="primary"
-                  htmlType="submit"
-                  block
-                >
+                <Button loading={isLoadingLogin} type="primary" htmlType="submit" block>
                   Đăng nhập
                 </Button>
               </Form.Item>
             </Form>
           </Tabs.TabPane>
 
-          {/* Đăng ký */}
           <Tabs.TabPane tab="Đăng Ký" key="register">
-            <Form
-              form={formRegister}
-              layout="vertical"
-              onFinish={handleRegister}
-              className="register-form-container"
-            >
+            <Form form={formRegister} layout="vertical" onFinish={handleRegister}>
               <Form.Item
                 label="Họ tên"
                 name="fullName"
@@ -231,7 +197,10 @@ const AuthPage = () => {
               <Form.Item
                 label="Email"
                 name="email"
-                rules={[{ required: true, message: "Vui lòng nhập email!" }]}
+                rules={[
+                  { required: true, message: "Vui lòng nhập email!" },
+                  { type: "email", message: "Email không hợp lệ!" },
+                ]}
                 hasFeedback
               >
                 <Input />
@@ -247,7 +216,10 @@ const AuthPage = () => {
               <Form.Item
                 label="Mật khẩu"
                 name="password"
-                rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
+                rules={[
+                  { required: true, message: "Vui lòng nhập mật khẩu!" },
+                  { min: 6, message: "Mật khẩu phải ít nhất 6 ký tự!" },
+                ]}
                 hasFeedback
               >
                 <Input.Password />
@@ -257,6 +229,17 @@ const AuthPage = () => {
                 name="dateOfBirth"
                 rules={[
                   { required: true, message: "Vui lòng chọn ngày sinh!" },
+<<<<<<< HEAD
+=======
+                  () => ({
+                    validator(_, value) {
+                      if (!value || value.isBefore(dayjs(), "day")) {
+                        return Promise.resolve();
+                      }
+                      return Promise.reject("Ngày sinh không hợp lệ!");
+                    },
+                  }),
+>>>>>>> 0dac9483c20abb4245990a12911617e8a78c4a7a
                 ]}
               >
                 <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
@@ -266,6 +249,13 @@ const AuthPage = () => {
                 name="phone"
                 rules={[
                   { required: true, message: "Vui lòng nhập số điện thoại!" },
+<<<<<<< HEAD
+=======
+                  {
+                    pattern: /^0\d{9}$/,
+                    message: "Số điện thoại phải có 10 chữ số và bắt đầu bằng 0!",
+                  },
+>>>>>>> 0dac9483c20abb4245990a12911617e8a78c4a7a
                 ]}
                 hasFeedback
               >
@@ -281,19 +271,16 @@ const AuthPage = () => {
               </Form.Item>
               <Form.Item>
                 <div style={{ display: "flex", gap: 10 }}>
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    loading={isLoadingRegister}
-                    block
-                  >
+                  <Button type="primary" htmlType="submit" loading={isLoadingRegister} block>
                     Đăng ký
                   </Button>
                   <Button
                     danger
+                    disabled={isLoadingRegister}
                     onClick={() => {
                       const randomPassword = generateRandomPassword();
                       formRegister.setFieldsValue({ password: randomPassword });
+                      message.info(`Mật khẩu vừa tạo: ${randomPassword}`);
                     }}
                   >
                     Tạo mật khẩu

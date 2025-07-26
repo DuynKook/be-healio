@@ -116,8 +116,12 @@ const handleSearchOption = async (value) => {
   return axios.get(`/api/public/search?keyword=${encodeURIComponent(value)}`);
 };
 
-const fetchPatientProfiles = (userId) => {
-  return axios.get(`/api/patient/get-profile-patient-by-user/${userId}`, getAuthHeader());
+const getWorkScheduleByDates = (doctorId, date) => {
+  return axios.get(`/api/patient/view-work-schedule/${doctorId}/${date}`);
+};
+
+const fetchPatientProfiles = (id) => {
+  return axios.get(`/api/patient/get-profile-patient-by-user/${id}`, getAuthHeader());
 };
 
 const fetchPatientProfilesById = (id) => {
@@ -143,6 +147,7 @@ export {
   createPatientProfile,
   getMedicalExaminationsByPatientId,
   handleSearchOption,
+  getWorkScheduleByDates,
   fetchPatientProfiles,
   fetchPatientProfilesById,
 };

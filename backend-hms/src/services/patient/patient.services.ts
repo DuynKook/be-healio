@@ -8,8 +8,8 @@ import User from "models/Users";
 
 // Patient Profiles
 
-const findPatientProfilesByUserID = async (userId: string) => {
-  return await PatientProfile.find({ userId });
+const findPatientProfilesByUserID = async (patientId: string) => {
+  return await PatientProfile.find({ patientId });
 };
 
 const findPatientProfilesById = async (id: string) => {
@@ -88,14 +88,18 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
       "fullName email phoneNumber dateOfBirth gender address"
     )
     .populate("doctorId", "fullName email")
+    .populate("departmentId", "name")
     .populate({
       path: "prescriptionId",
+      model: "Prescription",
       populate: {
         path: "items",
-        // populate: {
-        //   path: "medication",
-        //   select: "name unit usage ingredient",
-        // },
+        model: "Prescription_Item", 
+        populate: {
+          path: "medication",
+          model: "Medication", 
+          select: "name unit usage ingredient",
+        },
       },
     })
     .lean();

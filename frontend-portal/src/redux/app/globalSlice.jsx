@@ -3,27 +3,17 @@ import { createSlice } from '@reduxjs/toolkit';
 const globalSlice = createSlice({
   name: 'global',
   initialState: {
-    reloadMedicalData: 0,
-    reloadDoctorProfile: 0,
-    reloadWorkSchedule: 0,
+    reloadPatientInfo: 0,
   },
   reducers: {
-    triggerReloadMedicalData: (state) => {
-      state.reloadMedicalData += 1;
-    },
-    triggerReloadDoctorProfile: (state) => {
-      state.reloadDoctorProfile += 1;
-    },
-    triggerReloadWorkSchedule: (state) => {
-      state.reloadWorkSchedule += 1;
+    triggerReloadPatientInfo: (state) => {
+      state.reloadPatientInfo += 1;
     },
   },
 });
 
 export const {
-  triggerReloadMedicalData,
-  triggerReloadDoctorProfile,
-  triggerReloadWorkSchedule,
+  triggerReloadPatientInfo,
 } = globalSlice.actions;
 
 export default globalSlice.reducer;

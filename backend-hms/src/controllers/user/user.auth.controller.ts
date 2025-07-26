@@ -9,8 +9,7 @@ import {
   isEmailExist,
   handleUserLogout,
   handleUpdatePassword,
-  getCoordinators,
-  createUserByAdmin
+  getCoordinators
 } from "services/user/user.services";
 
 import "dotenv/config";
@@ -83,51 +82,6 @@ if (error.message === "Email đã được sử dụng.") {
 } else {
   res.status(500).json({ message: "Internal Server Error" });
 }
-  }
-};
-
-const postUserByAdmin = async (req: Request, res: Response) => {
-  try {
-    const {
-      fullName,
-      username,
-      password,
-      email,
-      phone,
-      accountType,     // "ADMIN" | "DOCTOR" | "PATIENT"
-      roleName,        // Ví dụ: "DOCTOR"
-      address,
-      dateOfBirth,
-      gender,
-      departmentId,    // array
-      positionId,      // array
-      avatar,
-      price
-    } = req.body;
-
-    const newUser = await createUserByAdmin(
-      fullName,
-      username,
-      password,
-      email,
-      phone,
-      accountType,
-      roleName,
-      address,
-      dateOfBirth,
-      gender,
-      departmentId,
-      positionId,
-      avatar,
-      price
-    );
-
-    res.status(201).json({ message: "Tạo user thành công" });
-
-  } catch (error: any) {
-    console.error("Lỗi tạo user bởi admin:", error);
-    res.status(400).json({ message: error.message || "Lỗi server." });
-    return;
   }
 };
 
@@ -307,5 +261,4 @@ export {
   postLogout,
   getInfoCoordinators,
   getUserList,
-  postUserByAdmin
 };

@@ -36,7 +36,7 @@ import DepartmentManagement from "../../components/Admin/Department/Department";
 import PositionManagement from "../../components/Admin/Position/Position";
 import DoctorWorkSchedule from "components/Doctor/DoctorWorkSchedule/DoctorWorkSchedule";
 import ChangePasswordModal from "components/Admin/ChangePasswordModal/ChangePasswordModal";
-import UserManagement from "../../components/Admin/User/User";
+import UserManagement from "../../components/Admin/User/UserManagement";
 import HeaderDashboard from "components/Admin/Header/Header.Dashboard";
 import "./AdminDashboard.css";
 const { Sider, Content } = Layout;

@@ -12,6 +12,7 @@ import {
   postCreatePatientProfile,
   getProfilePatientByUserID,
 } from "controllers/patient/patient.controller";
+import { getWorkScheduleByDates } from "controllers/doctor/doctor.controller";
 
 const router = express.Router();
 
@@ -28,10 +29,12 @@ const patientRoutes = (app: Express) => {
     getMedicalExaminationsByPatient
   );
   router.get("/get-profile-patient/:id", getProfilePatientById);
-  router.get("/get-profile-patient-by-user/:userId", getProfilePatientByUserID);
+  router.get("/get-profile-patient-by-user/:patientId", getProfilePatientByUserID);
   router.put("/update-profile-patient", putUpdatePatientProfile);
   router.post("/create-profile-patient", postCreatePatientProfile);
-  app.use("/api/patient", router);
+  router.get('/view-work-schedule/:doctorId/:date', getWorkScheduleByDates);
+  app.use('/api/patient', router);
+
 };
 
 export default patientRoutes;

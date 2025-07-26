@@ -33,16 +33,39 @@ const patientRegister = async (
   address: string,
   dateOfBirth: Date
 ) => {
+  // Chuẩn hóa
+  email = email.trim().toLowerCase();
+  username = username.trim();
+
+  // Kiểm tra email trùng
   const existingUser = await User.findOne({ email });
   if (existingUser) {
     throw new Error("Email đã được sử dụng.");
   }
 
+  // Kiểm tra username trùng
+  const existingUsername = await User.findOne({ username });
+  if (existingUsername) {
+    throw new Error("Tên đăng nhập đã được sử dụng.");
+  }
+
+  // Validate số điện thoại
+  if (!/^0\d{9}$/.test(phone)) {
+    throw new Error("Số điện thoại không hợp lệ.");
+  }
+
+  // Validate ngày sinh
+  if (new Date(dateOfBirth) > new Date()) {
+    throw new Error("Ngày sinh không hợp lệ.");
+  }
+
+  // Lấy role bệnh nhân
   const patientRole = await Role.findOne({ roleName: "PATIENT", status: "active" });
   if (!patientRole) {
     throw new Error("Không tìm thấy vai trò bệnh nhân.");
   }
 
+  // Tạo tài khoản
   await User.create({
     fullName: fullname,
     username,
@@ -51,59 +74,10 @@ const patientRegister = async (
     phone,
     address,
     dateOfBirth,
-    accountType: "PATIENT",
+    accountType: "SYSTEM",
     roleId: patientRole._id,
   });
 };
-
-// Admin tạo User
-const createUserByAdmin = async (
-  fullName: string,
-  username: string,
-  password: string,
-  email: string,
-  phone: string,
-  accountType: "ADMIN" | "DOCTOR" | "PATIENT",
-  roleName: string,
-  address?: string,
-  dateOfBirth?: Date,
-  gender?: boolean,
-  departmentId?: string[],   // nếu là bác sĩ
-  positionId?: string[],     // nếu là bác sĩ
-  avatar?: string,
-  price?: number
-) => {
-  const existingUser = await User.findOne({ email });
-  if (existingUser) throw new Error("Email đã được sử dụng.");
-
-  const existingUsername = await User.findOne({ username });
-  if (existingUsername) throw new Error("Username đã được sử dụng.");
-
-  const role = await Role.findOne({ roleName, status: "active" });
-  if (!role) throw new Error(`Không tìm thấy vai trò ${roleName}.`);
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  const newUser = await User.create({
-    fullName,
-    username,
-    password: hashedPassword,
-    email,
-    phone,
-    accountType,
-    roleId: role._id,
-    address: address || "",
-    dateOfBirth: dateOfBirth || null,
-    gender,
-    avatar,
-    price: price || 0,
-    departmentId,
-    positionId
-  });
-
-  return newUser;
-};
-
 
 // Xóa user theo ID
 const handleDeleteUser = async (id: string) => {
@@ -285,6 +259,5 @@ export {
   isEmailExist,
   handleUserLogout,
   handleUpdatePassword,
-  getCoordinators,
-  createUserByAdmin
+  getCoordinators
 };

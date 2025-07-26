@@ -183,17 +183,16 @@ const getAllDoctors = async (req: Request, res: Response) => {
 //fetch patient profile
 
 const getProfilePatientByUserID = async (req: Request, res: Response) => {
-  const { userId } = req.params;
+  const { patientId } = req.params;
   try {
-    const profile = await findPatientProfilesByUserID(userId);
-    res.status(200).json({ data: profile });
-    return;
+    const profiles = await findPatientProfilesByUserID(patientId);
+    res.status(200).json({ data: profiles });
   } catch (error) {
-    console.error("Error fetching profile:", error);
+    console.error("Error fetching profile:", error.message, error.stack);
     res.status(500).json({ message: "Internal server error" });
-    return;
   }
 };
+
 
 const getProfilePatientById = async (req: Request, res: Response) => {
   const { id } = req.params;

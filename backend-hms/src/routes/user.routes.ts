@@ -11,7 +11,6 @@ import {
   postPatientRegister,
   getInfoCoordinators,
   getUserList,
-  postUserByAdmin
 } from "controllers/user/user.auth.controller";
 
 import { ACCOUNT_ROLE } from "config/constants"; // Import ACCOUNT_ROLE nếu cần
@@ -45,7 +44,6 @@ const userRoutes = (app: Express) => {
   // router.get("/handle-view-detail-user/:id", getViewUser);
   // router.post("/handle-update-user", postUpdateUser);
 
-  router.post("/admin/create-user", postUserByAdmin);
   // Gắn vào app với prefix
   app.use("/api/user", router);
 };
