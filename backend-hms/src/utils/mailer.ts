@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import dotenv from "dotenv";
-const adminEmail = process.env.ADMIN_EMAIL;
+// const adminEmail = process.env.ADMIN_EMAIL;
 dotenv.config();
 
 const transporter = nodemailer.createTransport({

@@ -23,6 +23,7 @@ import {
 } from "services/auth.user/user.auth.services";
 import { useNavigate } from "react-router-dom";
 import { FaSave } from "react-icons/fa";
+import { doUpdateAccountAction } from "@redux/account/accountSlice";
 // import "./style.css";
 import dayjs from "dayjs";
 
@@ -48,14 +49,6 @@ const PatientUpdate = () => {
   }, [user]);
 
   const fetchOneAcc = async (maBenhNhan) => {
-    // if (!user?._id) {
-    //   notification.error({
-    //     message: "Lỗi dữ liệu",
-    //     description: "Không tìm thấy thông tin tài khoản!",
-    //   });
-    //   return;
-    // }
-
     try {
       const res = await getUserById(maBenhNhan);
       console.log("Fetched patient info:", res);
@@ -183,13 +176,18 @@ const PatientUpdate = () => {
 
       if (res.status) {
         message.success(res.message || "Cập nhật thành công!");
-        // Có thể điều hướng nếu muốn
-        // navigate("/user/dashboard");
+        dispatch(doUpdateAccountAction({
+          fullName: values.fullName,
+          avatar: fileName, // fileName được set từ kết quả upload
+          gender: values.gender === "0" ? true : values.gender === "1" ? false : undefined,
+          email: values.email,
+          address: values.address,
+          phone: values.phoneNumber,
+        }));
+
+        fetchOneAcc(user._id);
       } else {
-        notification.error({
-          message: "Cập nhật thất bại",
-          description: res.message,
-        });
+        notification.error({ message: "Lỗi", description: res.error });
       }
     } catch (err) {
       console.error(err);

@@ -104,6 +104,7 @@ const AuthPage = () => {
         message: "Đăng ký thành công!",
         duration: 3,
       });
+      navigate("/login");
     } catch (error) {
       const errMsg = error?.response?.data?.message || error.message;
       notification.error({
@@ -199,7 +200,10 @@ return (
             <Form.Item
               label="Email"
               name="email"
-              rules={[{ required: true, message: "Vui lòng nhập email!" }]}
+              rules={[
+                { required: true, message: "Vui lòng nhập email!" },
+                { type: "email", message: "Email không hợp lệ!" }
+              ]}
               hasFeedback
             >
               <Input />
@@ -215,7 +219,10 @@ return (
             <Form.Item
               label="Mật khẩu"
               name="password"
-              rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
+              rules={[
+                { required: true, message: "Vui lòng nhập mật khẩu!" },
+                { min: 6, message: "Mật khẩu phải ít nhất 6 ký tự!" }
+              ]}
               hasFeedback
             >
               <Input.Password />
@@ -223,14 +230,27 @@ return (
             <Form.Item
               label="Ngày sinh"
               name="dateOfBirth"
-              rules={[{ required: true, message: "Vui lòng chọn ngày sinh!" }]}
+              rules={[
+                { required: true, message: "Vui lòng chọn ngày sinh!" },
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!value || value.isBefore(dayjs(), "day")) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject("Ngày sinh không hợp lệ!");
+                  }
+                })
+              ]}
             >
               <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
             </Form.Item>
             <Form.Item
               label="Số điện thoại"
               name="phone"
-              rules={[{ required: true, message: "Vui lòng nhập số điện thoại!" }]}
+              rules={[
+                { required: true, message: "Vui lòng nhập số điện thoại!" },
+                { pattern: /^0\d{9}$/, message: "Số điện thoại phải có 10 chữ số và bắt đầu bằng 0!" }
+              ]}
               hasFeedback
             >
               <Input />

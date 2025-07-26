@@ -74,7 +74,6 @@ const HeaderDashboard = ({ collapsed, setCollapsed }) => {
             />
             <span className="logo-text">Healio</span>
           </div>
-          <Input.Search placeholder="Search..." className="custom-search-input" />
         </div>
 
         <div className="header-right">

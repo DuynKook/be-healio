@@ -116,6 +116,9 @@ const handleSearchOption = async (value) => {
   return axios.get(`/api/public/search?keyword=${encodeURIComponent(value)}`);
 };
 
+const getWorkScheduleByDates = (doctorId, date) => {
+  return axios.get(`/api/patient/view-work-schedule/${doctorId}/${date}`);
+};
 export {
   fetchAllDoctor,
   fetchDoctorByDepartment,
@@ -136,4 +139,5 @@ export {
   createPatientProfile,
   getMedicalExaminationsByPatientId,
   handleSearchOption,
+  getWorkScheduleByDates
 };

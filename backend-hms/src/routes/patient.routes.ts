@@ -4,7 +4,7 @@ import authjwt from 'middleware/auth.jwt';
 import { ACCOUNT_ROLE } from 'config/constants'; // Import ACCOUNT_ROLE nếu cần
 import { getAllDoctors, postCreateMedicalExamination, putUpdatePaymentStatus, 
   getProfilePatientByPatient, getMedicalExaminationsByPatient, putUpdatePatientProfile, postCreatePatientProfile} from 'controllers/patient/patient.controller';
-
+import { getWorkScheduleByDates } from 'controllers/doctor/doctor.controller';
 const router = express.Router();
 
 const patientRoutes = (app: Express) => {
@@ -18,6 +18,7 @@ const patientRoutes = (app: Express) => {
   router.get("/get-profile-patient/:patientId", getProfilePatientByPatient);
   router.put("/update-profile-patient", putUpdatePatientProfile);
   router.post("/create-profile-patient", postCreatePatientProfile);
+  router.get('/view-work-schedule/:doctorId/:date', getWorkScheduleByDates);
   app.use('/api/patient', router);
 };
 

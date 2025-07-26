@@ -69,4 +69,35 @@ const sendAppointmentCancellationEmail = async ({
   });
 };
 
-export { sendAppointmentConfirmationEmail, sendAppointmentCancellationEmail };
+const sendWelcomeEmail = async ({
+  fullName,
+  username,
+  email,
+  password,
+  roleName,  // thêm roleName
+}: {
+  fullName: string;
+  username: string;
+  email: string;
+  password: string;
+  roleName: string;
+}) => {
+  try {
+    const templatePath = path.join(__dirname, "../../templates/create-user-notification.html");
+    let html = fs.readFileSync(templatePath, "utf-8");
+
+    html = html
+      .replace(/{{fullName}}/g, fullName)
+      .replace(/{{username}}/g, username)
+      .replace(/{{password}}/g, password)
+      .replace(/{{email}}/g, email)
+      .replace(/{{roleName}}/g, roleName);
+
+    await mailer.sendMail(email, "Tài khoản của bạn đã được tạo", html);
+    console.log(`Đã gửi email chào mừng đến ${email}`);
+  } catch (err: any) {
+    console.error("Lỗi gửi email chào mừng:", err.message);
+  }
+};
+
+export { sendAppointmentConfirmationEmail, sendAppointmentCancellationEmail, sendWelcomeEmail };

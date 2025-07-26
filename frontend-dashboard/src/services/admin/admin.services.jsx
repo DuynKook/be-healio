@@ -10,9 +10,8 @@ const getAuthHeader = () => {
   };
 };
 
-const fetchAllVaiTro = async () => {
-  const URL_BACKEND = `/api/vaitro.php?action=layDanhSachVaiTro`;
-  return axios.get(URL_BACKEND);
+const fetchAllRole = async () => {
+  return axios.get(`/api/admin/get-all-roles`, getAuthHeader());
 };
 const createVaiTro = async (tenVaiTro) => {
   return axios.post("/api/vaitro.php?action=themVaiTro", { tenVaiTro });
@@ -79,6 +78,47 @@ const updatePosition = (_id, data) => {
 const fetchAllUser = async () => {
   return axios.get(`/api/admin/get-all-user`, getAuthHeader());
 };
+
+const createUserByAdmin = async (userData) => {
+  try {
+    const response = await axios.post("/api/admin/create-user", userData, getAuthHeader());
+    return response.data;
+  } catch (error) {
+    // ✅ Ném lỗi ra để handleSubmit phía trên xử lý
+    throw error;
+  }
+};
+
+const updateUserByAdmin = ({
+  id,
+  fullName,
+  gender,
+  dateOfBirth,
+  phone,
+  email,
+  address,
+  avatar,
+  price,
+  positionId,
+  departmentId,
+  roleId,
+}) => {
+  return axios.put("/api/admin/update-user", {
+    id,
+    fullName,
+    gender,
+    dateOfBirth,
+    phone,
+    email,
+    address,
+    avatar,
+    price,
+    positionId,
+    departmentId,
+    roleId,
+  });
+};
+
 
 const fetchChuyenKhoaByID = (query) => {
   const URL_BACKEND = `/api/doctor/fetch-chuyen-khoa-by-id?id=${query}`;
@@ -190,9 +230,14 @@ const deleteBacSi = async (maBacSi) => {
   return axios.delete(`/api/bacsi.php?action=xoaBacSi&maBacSi=${maBacSi}`);
 };
 
+const searchUserByName = async (name) => {
+  return axios.get(`/api/admin/search-user?name=${encodeURIComponent(name)}`, getAuthHeader());
+};
+
+
 export {
   getAuthHeader,
-  fetchAllVaiTro,
+  searchUserByName,
   createVaiTro,
   updateVaiTro,
   deleteVaiTro,
@@ -212,4 +257,7 @@ export {
   updatePosition,
   updateDepartment,
   fetchAllUser,
+  createUserByAdmin,
+  updateUserByAdmin,
+  fetchAllRole,
 };

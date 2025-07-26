@@ -177,10 +177,15 @@ const Header = () => {
             <Dropdown overlay={getDropdownMenu()} placement="bottomRight" arrow>
               <div className="user-info-dropdown">
                 <Avatar
-                  src={user.avatar || undefined}
+                  src={
+                    user?.avatar
+                      ? `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${user.avatar}`
+                      : undefined
+                  }
                   icon={<UserOutlined />}
                   size="large"
                 />
+
                 <span className="user-name">
                   {user.fullName || "Người dùng"}
                 </span>

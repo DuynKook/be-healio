@@ -3,7 +3,8 @@ import bcrypt from 'bcrypt'; // sử dụng bcrypt để mã hóa mật khẩu
 import jwt from 'jsonwebtoken'
 import 'dotenv/config'; // sử dụng dotenv để quản lý biến môi trường
 import { ACCOUNT_TYPE } from "config/constants";
-import { getListDepartment, getListDoctor, getListPosition, createDepartment, createPosition, updateDepartment, updatePosition, getListUser, } from "services/admin/admin.services";
+import { getListDepartment, getListDoctor, getListPosition, createDepartment, createPosition, 
+  updateDepartment, updatePosition, getListUser, createUserByAdmin, updateUserByAdmin, getListRole, searchUserByName} from "services/admin/admin.services";
 
 // Xem thông tin user
 const getAllUser = async (req: Request, res: Response) => {
@@ -18,7 +19,95 @@ const getAllUser = async (req: Request, res: Response) => {
   }
 } 
 
+const postUserByAdmin = async (req: Request, res: Response) => {
+  try {
+    const {
+      fullName,
+      username,
+      password,
+      email,
+      phone,
+      accountType,
+      roleId,
+      address,
+      dateOfBirth,
+      gender,
+      departmentId,
+      positionId,
+      avatar,
+      price,
+    } = req.body;
+    // Tạo user
+    await createUserByAdmin(
+      fullName,
+      username,
+      password,
+      email,
+      phone,
+      accountType,
+      roleId,
+      address,
+      dateOfBirth,
+      gender,
+      departmentId,
+      positionId,
+      avatar,
+      price
+    );
+    res.status(201).json({ message: "Tạo user thành công" });
+  } catch (error: any) {
+    console.error("Lỗi tạo user bởi admin:", error);
+    return res.status(400).json({ message: error.message || "Lỗi server." });
+  }
+};
 
+const putUpdateUserByAdmin = async (req: Request, res: Response) => {
+  try {
+    const {
+      id,
+      fullName,
+      gender,
+      dateOfBirth,
+      phone,
+      email,
+      address,
+      avatar,
+      price,
+      positionId,
+      departmentId,
+      roleId,
+    } = req.body;
+
+    const parsedGender =
+      gender === "true" || gender === true
+        ? true
+        : gender === "false" || gender === false
+        ? false
+        : undefined;
+
+    await updateUserByAdmin(
+      id,
+      fullName,
+      parsedGender,
+      dateOfBirth ? new Date(dateOfBirth) : undefined,
+      phone,
+      email,
+      address,
+      avatar,
+      price !== undefined && price !== null ? Number(price) : undefined,
+      Array.isArray(positionId) ? positionId : positionId ? [positionId] : [],
+      Array.isArray(departmentId) ? departmentId : departmentId ? [departmentId] : [],
+      roleId
+    );
+
+    res.status(200).json({ message: "Cập nhật người dùng thành công" });
+  } catch (error: any) {
+    console.error("Lỗi cập nhật người dùng bởi admin:", error);
+    res.status(400).json({
+      message: error.message || "Lỗi không xác định khi cập nhật người dùng",
+    });
+  }
+};
 
 // Xem thông tin chuyên khoa
 const getDepartment = async (req: Request, res: Response) => {
@@ -106,6 +195,33 @@ const getAllDoctors = async (req: Request, res: Response) => {
   }
 } 
 
+const getRole = async (req: Request, res: Response) => {
+  try {
+    const roles = await getListRole(); // Lấy danh sách vai trò từ service
+
+    res.status(200).json({data: roles}); // Gửi response về client
+    return;
+  } catch (error) {
+    console.error("Error viewing user:", error);
+    res.status(500).send("Internal Server Error");
+    return;
+  }
+};
+
+const getSearchUserByName = async (req: Request, res: Response) => {
+  try {
+    const { name } = req.query;
+    if (!name || typeof name !== "string") {
+      return res.status(400).json({ message: "Thiếu hoặc sai tên cần tìm" });
+    }
+
+    const users = await searchUserByName(name);
+    res.status(200).json({ data: users });
+  } catch (error: any) {
+    console.error("Lỗi tìm user theo tên:", error);
+    res.status(500).json({ message: error.message || "Lỗi server" });
+  }
+};
 
 export {
     getDepartment,
@@ -116,4 +232,8 @@ export {
     putUpdateDepartment,
     putUpdatePosition,
     getAllUser,
+    postUserByAdmin,
+    putUpdateUserByAdmin,
+    getRole,
+    getSearchUserByName,
 };
