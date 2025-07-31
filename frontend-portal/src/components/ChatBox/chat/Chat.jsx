@@ -50,7 +50,6 @@ const Chat = () => {
   // Socket setup
   const socketRef = useRef(null);
 
-  
   useEffect(() => {
     socketRef.current = io("http://localhost:8080", {
       transports: ["websocket"],
@@ -260,64 +259,66 @@ const Chat = () => {
           return (
             <div key={index} className={isOwn ? "message own" : "message"}>
               <div className="texts">
-             {(() => {
-  if (msg.img) {
-    return (
-      <img
-        src={
-          msg.img.startsWith("http")
-            ? msg.img
-            : import.meta.env.VITE_BACKEND_URL + msg.img
-        }
-        alt="chat-img"
-        className="chat-image"
-        style={{
-          maxWidth: "200px",
-          borderRadius: "8px",
-          alignSelf: isOwn ? "flex-end" : "flex-start",
-        }}
-      />
-    );
-  } else if (msg.file_url) {
-    return (
-      <div
-        className="file-message"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-        }}
-      >
-        <span style={{ wordBreak: "break-word", color: "#007bff" }}>
-          📎 {fileName}
-        </span>
-        <a
-          href={import.meta.env.VITE_BACKEND_URL + msg.file_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          download
-          title="Tải xuống"
-        >
-          <Download size={18} />
-        </a>
-      </div>
-    );
-  } else if (msg.text) {
-    return (
-      <p
-        style={{
-          padding: 8,
-          backgroundColor: isOwn ? "#dcf8c6" : "#ffffff", // khác màu người gửi/nhận
-          borderRadius: "8px",
-        }}
-      >
-        {msg.text}
-      </p>
-    );
-  } else {
-    return null;
-  }
-})()}
+                {(() => {
+                  if (msg.img) {
+                    return (
+                      <img
+                        src={
+                          msg.img.startsWith("http")
+                            ? msg.img
+                            : import.meta.env.VITE_BACKEND_URL + msg.img
+                        }
+                        alt="chat-img"
+                        className="chat-image"
+                        style={{
+                          maxWidth: "200px",
+                          borderRadius: "8px",
+                          alignSelf: isOwn ? "flex-end" : "flex-start",
+                        }}
+                      />
+                    );
+                  } else if (msg.file_url) {
+                    return (
+                      <div
+                        className="file-message"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                        }}
+                      >
+                        <span
+                          style={{ wordBreak: "break-word", color: "#007bff" }}
+                        >
+                          📎 {fileName}
+                        </span>
+                        <a
+                          href={import.meta.env.VITE_BACKEND_URL + msg.file_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download
+                          title="Tải xuống"
+                        >
+                          <Download size={18} />
+                        </a>
+                      </div>
+                    );
+                  } else if (msg.text) {
+                    return (
+                      <p
+                        style={{
+                          padding: 8,
+                          backgroundColor: isOwn ? "#dcf8c6" : "#ffffff", // khác màu người gửi/nhận
+                          borderRadius: "8px",
+                        }}
+                      >
+                        {msg.text}
+                      </p>
+                    );
+                  } else {
+                    return null;
+                  }
+                })()}
 
                 <span style={{ marginTop: -40 }}>{format(msg.createdAt)}</span>
               </div>

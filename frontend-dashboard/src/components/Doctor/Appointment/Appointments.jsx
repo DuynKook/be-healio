@@ -384,7 +384,7 @@ const Appointment = () => {
             onClick={() => {
               if (!isDisabled) {
                 window.open(
-                  `http://localhost:3003/video-call?appointmentId=${record._id}&patientId=${record.patientId}&doctorId=${record.doctorId}`,
+                  `http://localhost:3000/video-call?appointmentId=${record._id}&patientId=${record.patientId}&doctorId=${record.doctorId._id}&currentUserID=${user?._id}&currentRole=${user?.role}`,
                   "_blank"
                 );
               }

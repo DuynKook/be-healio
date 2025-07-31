@@ -1,0 +1,210 @@
+[{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216cb"
+  },
+  "ten": "MRI não",
+  "phuongThuc": "MRI",
+  "viTriCoThe": "Não",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216ce"
+  },
+  "ten": "Điện não đồ (EEG)",
+  "phuongThuc": "Điện não",
+  "viTriCoThe": "Não",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216c4"
+  },
+  "ten": "X-quang cột sống thắt lưng",
+  "phuongThuc": "X-quang",
+  "viTriCoThe": "Cột sống",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216c5"
+  },
+  "ten": "X-quang khớp gối",
+  "phuongThuc": "X-quang",
+  "viTriCoThe": "Khớp gối",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216c6"
+  },
+  "ten": "Siêu âm ổ bụng tổng quát",
+  "phuongThuc": "Siêu âm",
+  "viTriCoThe": "Bụng",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216ca"
+  },
+  "ten": "CT ngực có cản quang",
+  "phuongThuc": "CT",
+  "viTriCoThe": "Ngực",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216d0"
+  },
+  "ten": "Nội soi đại tràng",
+  "phuongThuc": "Nội soi",
+  "viTriCoThe": "Đại tràng",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216c7"
+  },
+  "ten": "Siêu âm tim Doppler",
+  "phuongThuc": "Siêu âm",
+  "viTriCoThe": "Tim",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216c8"
+  },
+  "ten": "Siêu âm tuyến giáp",
+  "phuongThuc": "Siêu âm",
+  "viTriCoThe": "Cổ",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216c9"
+  },
+  "ten": "CT sọ não không cản quang",
+  "phuongThuc": "CT",
+  "viTriCoThe": "Não",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216cd"
+  },
+  "ten": "Điện tim (ECG)",
+  "phuongThuc": "Điện tim",
+  "viTriCoThe": "Tim",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216cf"
+  },
+  "ten": "Nội soi dạ dày",
+  "phuongThuc": "Nội soi",
+  "viTriCoThe": "Dạ dày",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216c3"
+  },
+  "ten": "X-quang ngực thẳng",
+  "phuongThuc": "X-quang",
+  "viTriCoThe": "Ngực",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.106Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68863b8a03e6c192d30216cc"
+  },
+  "ten": "MRI cột sống cổ",
+  "phuongThuc": "MRI",
+  "viTriCoThe": "Cột sống cổ",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T14:45:30.107Z"
+  }
+}]

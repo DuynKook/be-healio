@@ -1,0 +1,1850 @@
+[{
+  "_id": {
+    "$oid": "6889b1f4bdd474d4ad1220da"
+  },
+  "lichhen_id": {
+    "$oid": "68834652c5bfd166cdc070b3"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "cúc cu",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T05:47:32.807Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T05:47:32.811Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T05:47:32.811Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6889dccfb030397d7423635b"
+  },
+  "lichhen_id": {
+    "$oid": "6883151f725e3950897b9192"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "hello",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T08:50:23.325Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T08:50:23.332Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T08:50:23.332Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a31dc7ee1b6c47be9702b"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "ee",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T14:53:16.475Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T14:53:16.491Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T14:53:16.491Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a32557ee1b6c47be97086"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "hơ hơ",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T14:55:17.167Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T14:55:17.180Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T14:55:17.180Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a32657ee1b6c47be97088"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "ờ",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T14:55:33.546Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T14:55:33.567Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T14:55:33.567Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a326a7ee1b6c47be9708a"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "m sao",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T14:55:38.577Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T14:55:38.591Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T14:55:38.591Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a327d7ee1b6c47be9708c"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "t không sao",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T14:55:57.321Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T14:55:57.336Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T14:55:57.336Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a32817ee1b6c47be9708e"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "ở",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T14:56:01.499Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T14:56:01.513Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T14:56:01.513Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a32847ee1b6c47be97090"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "dị lun ó hỏ",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T14:56:04.515Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T14:56:04.532Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T14:56:04.532Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a32877ee1b6c47be97092"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "ghê quá dị",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T14:56:07.665Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T14:56:07.680Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T14:56:07.680Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a33707ee1b6c47be97094"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "h",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:00:00.927Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:00:00.944Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:00:00.944Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a34e87ee1b6c47be970a6"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "hihi",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:06:16.866Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:06:16.882Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:06:16.882Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a34ee7ee1b6c47be970a8"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "hộ",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:06:22.095Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:06:22.112Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:06:22.112Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a35537ee1b6c47be970aa"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "a",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:08:03.030Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:08:03.046Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:08:03.046Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a35547ee1b6c47be970ac"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "a",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:08:04.877Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:08:04.888Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:08:04.888Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a36c67ee1b6c47be9715a"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "â",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:14:14.711Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:14:14.724Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:14:14.724Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a377b7ee1b6c47be97174"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "hahaâ",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:17:15.768Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:17:15.780Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:17:15.780Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a37807ee1b6c47be97176"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "ừa",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:17:20.870Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:17:20.886Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:17:20.886Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a37877ee1b6c47be97178"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "ổn ha",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:17:27.735Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:17:27.752Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:17:27.752Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a37f27ee1b6c47be971bc"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "kê",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:19:14.544Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:19:14.560Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:19:14.560Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a37fa7ee1b6c47be971be"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "ngủ sớm đi nha",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:19:22.808Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:19:22.825Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:19:22.825Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a37ff7ee1b6c47be971c0"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "dạ",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:19:27.421Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:19:27.434Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:19:27.434Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a3a577ee1b6c47be971fb"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "🐵😶",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:29:27.328Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:29:27.346Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:29:27.346Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a3a8b7ee1b6c47be97229"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "🫣🤫🤔",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:30:19.765Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:30:19.787Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:30:19.787Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a3e5a7ee1b6c47be973b2"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "🙃",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:46:34.318Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:46:34.342Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:46:34.342Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a3e607ee1b6c47be973bf"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "😃",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:46:40.101Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:46:40.117Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:46:40.117Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a3e6b7ee1b6c47be973da"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "😉",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:46:51.622Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:46:51.639Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:46:51.639Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a3e6e7ee1b6c47be973dc"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "😙🥲😋",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:46:54.199Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:46:54.212Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:46:54.212Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a3e737ee1b6c47be973de"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "😙😙😙😙",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T15:46:59.880Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:46:59.898Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:46:59.898Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a40607ee1b6c47be9741c"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "CV.pdf",
+  "file_url": "/images/upload/CV-1753890912106.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T15:55:12.080Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:55:12.120Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:55:12.120Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a407c7ee1b6c47be97437"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "z6749348324716_4812f5c81e8e948b689d25a315db3a9a.jpg",
+  "file_url": "/images/upload/z6749348324716_4812f5c81e8e948b689d25a315db3a9a-1753890940924.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T15:55:40.907Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:55:40.940Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:55:40.940Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a40d67ee1b6c47be97441"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "banner-2.jpg",
+  "file_url": "/images/upload/banner-2-1753891030561.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T15:57:10.533Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:57:10.575Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:57:10.575Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a41647ee1b6c47be974c2"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "CP7072-1-1024x1024.jpg",
+  "file_url": "/images/upload/CP7072-1-1024x1024-1753891172439.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T15:59:32.417Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T15:59:32.452Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T15:59:32.452Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a41e27ee1b6c47be97501"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "Cal-1.jpg",
+  "file_url": "/public/images/upload/Cal-1-1753891298264.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:01:38.234Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:01:38.292Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:01:38.292Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a42cd7ee1b6c47be97580"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "BangDiem_NguyenThiAnh.docx",
+  "file_url": "/public/images/upload/BangDiem_NguyenThiAnh-1753891533336.docx",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:05:33.226Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:05:33.354Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:05:33.354Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a42f87ee1b6c47be9759b"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "CV.pdf",
+  "file_url": "/public/images/upload/CV-1753891576534.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:06:16.506Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:06:16.552Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:06:16.552Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a43727ee1b6c47be9762a"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "CV_Intern_NguyenThiAnh.pdf",
+  "file_url": "/images/upload/CV_Intern_NguyenThiAnh-1753891698255.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:08:18.225Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:08:18.271Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:08:18.271Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a442d7ee1b6c47be9762c"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "Caltone2-768x768.webp",
+  "file_url": "/images/upload/Caltone2-768x768-1753891885600.webp",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:11:25.578Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:11:25.621Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:11:25.621Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a44477ee1b6c47be97652"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "Fiber3-300x300.webp",
+  "file_url": "/public/images/upload/Fiber3-300x300-1753891911284.webp",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:11:51.258Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:11:51.304Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:11:51.304Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a444f7ee1b6c47be97654"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "KeHoachThucTap_NguyenThiAnh.pdf",
+  "file_url": "/public/images/upload/KeHoachThucTap_NguyenThiAnh-1753891919115.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:11:59.082Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:11:59.130Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:11:59.130Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a45127ee1b6c47be9766e"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "Interview.docx",
+  "file_url": "/public/images/upload/Interview-1753892114939.docx",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:15:14.922Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:15:14.952Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:15:14.952Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a46047ee1b6c47be97688"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "ChungChiTOEIC.docx",
+  "file_url": "/public/images/upload/ChungChiTOEIC-1753892356631.docx",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:19:16.559Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:19:16.647Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:19:16.647Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a46167ee1b6c47be976b7"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "image-6 (1).png",
+  "file_url": "/public/images/upload/image-6 (1)-1753892374312.png",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:19:34.274Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:19:34.333Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:19:34.333Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a46477ee1b6c47be976ea"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "CP7072-1-1024x1024.jpg",
+  "file_url": "/public/images/upload/CP7072-1-1024x1024-1753892423588.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:20:23.555Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:20:23.602Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:20:23.602Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a46507ee1b6c47be976ec"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "Caltone2-768x768.webp",
+  "file_url": "/public/images/upload/Caltone2-768x768-1753892432870.webp",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:20:32.849Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:20:32.881Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:20:32.881Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a46687ee1b6c47be9770e"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "certified.png",
+  "file_url": "/public/images/upload/certified-1753892456393.png",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:20:56.367Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:20:56.406Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:20:56.406Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a466f7ee1b6c47be97710"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "Cal-1.jpg",
+  "file_url": "/public/images/upload/Cal-1-1753892463687.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:21:03.659Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:21:03.703Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:21:03.703Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a467a7ee1b6c47be97712"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "NguyenThiAnh_Sample CV_ Internship PG (PHP).xlsx",
+  "file_url": "/public/images/upload/NguyenThiAnh_Sample CV_ Internship PG (PHP)-1753892474688.xlsx",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:21:14.650Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:21:14.702Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:21:14.702Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a46cb7ee1b6c47be9771c"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "Fiber3-300x300.webp",
+  "file_url": "/public/images/upload/Fiber3-300x300-1753892555789.webp",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:22:35.770Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:22:35.804Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:22:35.804Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a46dc7ee1b6c47be97737"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "DeCuong_ThucTap_IS.docx",
+  "file_url": "/public/images/upload/DeCuong_ThucTap_IS-1753892572308.docx",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:22:52.285Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:22:52.322Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:22:52.322Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a46f07ee1b6c47be97749"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "image-1.png",
+  "file_url": "/public/images/upload/image-1-1753892592689.png",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:23:12.656Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:23:12.704Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:23:12.704Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a46f97ee1b6c47be9774b"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "Mau2_DoanhNghiep-XacNhan-GioithieuThuctap.docx",
+  "file_url": "/public/images/upload/Mau2_DoanhNghiep-XacNhan-GioithieuThuctap-1753892601902.docx",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:23:21.866Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:23:21.916Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:23:21.916Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a47267ee1b6c47be9774d"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "🥲",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T16:24:06.574Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:24:06.597Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:24:06.597Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a47387ee1b6c47be9777c"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "hi",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T16:24:24.847Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:24:24.869Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:24:24.869Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a473a7ee1b6c47be9777e"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "ha",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T16:24:26.405Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:24:26.421Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:24:26.421Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a47407ee1b6c47be97780"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "thoi ngủ sớm",
+  "file_url": null,
+  "loaitinnhan": "text",
+  "thoigian": {
+    "$date": "2025-07-30T16:24:32.449Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:24:32.470Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:24:32.470Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a47e17ee1b6c47be977a4"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "GiayXacNhan-DangKyThucTap - T4Tek.pdf",
+  "file_url": "/public/images/upload/GiayXacNhan-DangKyThucTap - T4Tek-1753892833169.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:27:13.122Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:27:13.192Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:27:13.192Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a47f67ee1b6c47be977ba"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "Mau2_DoanhNghiep-XacNhan-GioithieuThuctap.docx",
+  "file_url": "/public/images/upload/Mau2_DoanhNghiep-XacNhan-GioithieuThuctap-1753892854112.docx",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:27:34.092Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:27:34.128Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:27:34.128Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a482d7ee1b6c47be977e5"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "NguyenThiAnh_Sample CV_ Internship PG (PHP).pdf",
+  "file_url": "/public/images/upload/NguyenThiAnh_Sample CV_ Internship PG (PHP)-1753892909330.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:28:29.299Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:28:29.343Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:28:29.343Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a48457ee1b6c47be977e8"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "image-5.png",
+  "file_url": "/public/images/upload/image-5-1753892933787.png",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:28:43.681Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:28:53.804Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:28:53.804Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a48547ee1b6c47be977fd"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "KeHoachThucTap_NguyenThiAnh.pdf",
+  "file_url": "/public/images/upload/KeHoachThucTap_NguyenThiAnh-1753892948316.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:29:08.286Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:29:08.329Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:29:08.329Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a49217ee1b6c47be9780f"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "CV.pdf",
+  "file_url": "/public/images/upload/CV-1753893153194.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:32:33.163Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:32:33.210Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:32:33.210Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a492a7ee1b6c47be97811"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "banner.jpg",
+  "file_url": "/public/images/upload/banner-1753893162679.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:32:42.646Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:32:42.691Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:32:42.691Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a496c7ee1b6c47be97823"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "FMtech.jpg",
+  "file_url": "/public/images/upload/FMtech-1753893228550.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:33:48.513Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:33:48.564Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:33:48.564Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a49a17ee1b6c47be97835"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "image-2.png",
+  "file_url": "/public/images/upload/image-2-1753893281733.png",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:34:41.695Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:34:41.747Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:34:41.747Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a49ba7ee1b6c47be9785f"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "CP7072-1-1024x1024.jpg",
+  "file_url": "/public/images/upload/CP7072-1-1024x1024-1753893306109.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:35:06.090Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:35:06.148Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:35:06.148Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a49cd7ee1b6c47be97881"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "G2.jpg",
+  "file_url": "/public/images/upload/G2-1753893325706.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:35:25.678Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:35:25.718Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:35:25.718Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a4a1c7ee1b6c47be97883"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "NguyenThiAnh_Sample CV_ Internship PG (PHP).pdf",
+  "file_url": "/public/images/upload/NguyenThiAnh_Sample CV_ Internship PG (PHP)-1753893404643.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:36:44.625Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:36:44.659Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:36:44.659Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a4aa37ee1b6c47be97895"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "CV_Intern_NguyenThiAnh.pdf",
+  "file_url": "/public/images/upload/CV_Intern_NguyenThiAnh-1753893539692.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:38:59.657Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:38:59.706Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:38:59.706Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a4b207ee1b6c47be978e7"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "CV_Intern_NguyenThiAnh.pdf",
+  "file_url": "/public/images/upload/CV_Intern_NguyenThiAnh-1753893664405.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:41:04.381Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:41:04.418Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:41:04.418Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a4b297ee1b6c47be978e9"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "CP7072-1-1024x1024.jpg",
+  "file_url": "/public/images/upload/CP7072-1-1024x1024-1753893673468.jpg",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:41:13.443Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:41:13.482Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:41:13.482Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a4b3b7ee1b6c47be978eb"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "Fiber2-300x300.webp",
+  "file_url": "/public/images/upload/Fiber2-300x300-1753893691292.webp",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:41:31.265Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:41:31.307Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:41:31.307Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a4b5a7ee1b6c47be97915"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "role": "DOCTOR",
+  "noidung": "Fiber3-300x300.webp",
+  "file_url": "/public/images/upload/Fiber3-300x300-1753893722675.webp",
+  "loaitinnhan": "image",
+  "thoigian": {
+    "$date": "2025-07-30T16:42:02.655Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:42:02.716Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:42:02.716Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688a4b627ee1b6c47be97917"
+  },
+  "lichhen_id": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "nguoigui_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "role": "PATIENT",
+  "noidung": "GiayXacNhan-DangKyThucTap - T4Tek.pdf",
+  "file_url": "/public/images/upload/GiayXacNhan-DangKyThucTap - T4Tek-1753893730068.pdf",
+  "loaitinnhan": "file",
+  "thoigian": {
+    "$date": "2025-07-30T16:42:10.043Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-30T16:42:10.084Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-30T16:42:10.084Z"
+  },
+  "__v": 0
+}]

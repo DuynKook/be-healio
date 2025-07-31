@@ -1,6 +1,19 @@
 import React, { useEffect, useState } from "react";
-import { Button, Space, Popconfirm, Table, Tag, Spin, message, Form } from "antd";
+import {
+  Button,
+  Space,
+  Popconfirm,
+  Table,
+  Tag,
+  Spin,
+  message,
+  Form,
+  Tooltip,
+} from "antd";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
+import { BsCameraVideoFill } from "react-icons/bs";
+import { IoChatbubbleEllipsesSharp } from "react-icons/io5";
+import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
   fetchAllDepartments,
@@ -12,8 +25,18 @@ import {
 import dayjs from "dayjs";
 import EditMedicalExaminationModal from "./EditMedicalExamination";
 
-const STATUS_COLOR_MAP = { pending: "gold", in_progress: "blue", completed: "green", cancelled: "red" };
-const PAYMENT_COLOR_MAP = { unpaid: "red", paid: "green", pending: "orange", refunded: "blue" };
+const STATUS_COLOR_MAP = {
+  pending: "gold",
+  in_progress: "blue",
+  completed: "green",
+  cancelled: "red",
+};
+const PAYMENT_COLOR_MAP = {
+  unpaid: "red",
+  paid: "green",
+  pending: "orange",
+  refunded: "blue",
+};
 
 const MedicalExaminationsList = () => {
   const user = useSelector((state) => state.account.user);
@@ -21,6 +44,7 @@ const MedicalExaminationsList = () => {
   const [loading, setLoading] = useState(false);
   const [departments, setDepartments] = useState([]);
   const [doctors, setDoctors] = useState([]);
+  const navigate = useNavigate();
 
   const [editingRecord, setEditingRecord] = useState(null);
   const [form] = Form.useForm();
@@ -106,38 +130,101 @@ const MedicalExaminationsList = () => {
 
   const columns = [
     { title: "STT", render: (_, __, index) => index + 1 },
-    { title: "Ngày khám", dataIndex: "scheduledDate", render: (t) => (t ? new Date(t).toLocaleDateString("vi-VN") : "--") },
-    { title: "Giờ khám", dataIndex: "scheduledTimeSlot", render: (slot) => (typeof slot === "string" ? slot : slot?.time || "--") },
-    { title: "Họ tên", dataIndex: "patientProfileId", render: (p) => p?.fullName || "--" },
-    { title: "Bác sĩ khám", dataIndex: "doctorId", render: (d) => d?.fullName || "--" },
-    { title: "Lý do khám", dataIndex: "reasonForVisit", render: (text) => text || "--" },
+    {
+      title: "Ngày khám",
+      dataIndex: "scheduledDate",
+      render: (t) => (t ? new Date(t).toLocaleDateString("vi-VN") : "--"),
+    },
+    {
+      title: "Giờ khám",
+      dataIndex: "scheduledTimeSlot",
+      render: (slot) => (typeof slot === "string" ? slot : slot?.time || "--"),
+    },
+    {
+      title: "Họ tên",
+      dataIndex: "patientProfileId",
+      render: (p) => p?.fullName || "--",
+    },
+    {
+      title: "Bác sĩ khám",
+      dataIndex: "doctorId",
+      render: (d) => d?.fullName || "--",
+    },
+    {
+      title: "Lý do khám",
+      dataIndex: "reasonForVisit",
+      render: (text) => text || "--",
+    },
     {
       title: "Trạng thái khám",
       dataIndex: "status",
-      render: (status) => <Tag color={STATUS_COLOR_MAP[status] || "default"}>{status}</Tag>,
+      render: (status) => (
+        <Tag color={STATUS_COLOR_MAP[status] || "default"}>{status}</Tag>
+      ),
     },
     {
       title: "Thanh toán",
       dataIndex: "paymentStatus",
-      render: (status) => <Tag color={PAYMENT_COLOR_MAP[status] || "default"}>{status}</Tag>,
+      render: (status) => (
+        <Tag color={PAYMENT_COLOR_MAP[status] || "default"}>{status}</Tag>
+      ),
     },
     {
       title: "Chức năng",
       render: (_, record) => (
         <Space>
-          <Button icon={<EditOutlined />} type="text" onClick={() => handleEdit(record)} />
-          <Popconfirm title="Hủy phiếu khám này?" onConfirm={() => handleCancel(record._id)}>
+          <Button
+            icon={<EditOutlined />}
+            type="text"
+            onClick={() => handleEdit(record)}
+          />
+          <Popconfirm
+            title="Hủy phiếu khám này?"
+            onConfirm={() => handleCancel(record._id)}
+          >
             <Button icon={<DeleteOutlined />} type="text" danger />
           </Popconfirm>
+          <Tooltip title="Gọi video tư vấn">
+            <BsCameraVideoFill
+              style={commonProps("#1890ff")}
+              onClick={() => {
+                window.open(
+                  `http://localhost:3000/video-call?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user._id}&currentRole=${user.roleId.roleName}`,
+                  "_blank"
+                );
+              }}
+            />
+          </Tooltip>
+          <Tooltip title="Trò chuyện với bác sĩ">
+            <IoChatbubbleEllipsesSharp
+              style={commonProps("#52c41a")}
+              onClick={() => {
+                navigate(
+                  `/user/dashboard/messages?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user._id}&currentRole=${user.roleId.roleName}`
+                );
+              }}
+            />
+          </Tooltip>
         </Space>
       ),
     },
   ];
 
+  const commonProps = (color) => ({
+    color,
+    cursor: "pointer",
+    fontSize: 18,
+  });
   return (
     <Spin spinning={loading}>
-      <h2>Danh sách phiếu khám</h2>
-      <Table columns={columns} dataSource={data} rowKey="_id" pagination={{ pageSize: 5 }} bordered />
+      <h3>Danh sách phiếu khám</h3>
+      <Table
+        columns={columns}
+        dataSource={data}
+        rowKey="_id"
+        pagination={{ pageSize: 5 }}
+        bordered
+      />
       <EditMedicalExaminationModal
         open={!!editingRecord}
         onCancel={handleCloseModal}

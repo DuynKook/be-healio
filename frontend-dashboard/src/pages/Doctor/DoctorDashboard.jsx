@@ -41,6 +41,7 @@ import BroadcastEmail from "components/Doctor/BroadcastEmail/BroadcastEmail";
 import ChatPage from "../ChatBox/ChatPage";
 import "./DoctorDashboard.css";
 import MedicalReport from "components/Doctor/MedicalReport/MedicalReport";
+import VideoCallPage from "../VideoCall/VideoCallPage";
 const { Sider, Content } = Layout;
 
 const DoctorDashboard = () => {
@@ -224,6 +225,7 @@ const DoctorDashboard = () => {
               <Route path="messages" element={<ChatPage />} />
               <Route path="doctorinfo" element={<DoctorUpdate />} />
               <Route path="changepassword" element={<ChangePasswordModal />} />
+              <Route path="video-call" element={<VideoCallPage />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />
             </Routes>
           </div>

@@ -20,14 +20,17 @@ import { useEffect, useState } from "react";
 import { getUserById, logoutUser } from "services/auth.user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
-import ProfilePatient from "../../components/ProfilePatient/ProfilePatient";
-import MedicalExaminationsList from "../../components/PhieuKhamBenh/MedicalExamination";
+import ProfilePatient from "components/ProfilePatient/ProfilePatient";
+import MedicalExaminationsList from "components/PhieuKhamBenh/MedicalExamination";
 // import PhieuKhamTable from "components/PhieuKhamBenh/PhieuKhamBenh";
-import PatientUpdate from "../../components/PatientInformation/PatientUpdate";
-import ChangePasswordForm from "../../components/ModalChangePassword/ModalChangePassword";
-
+import PatientUpdate from "components/PatientInformation/PatientUpdate";
+import ChangePasswordForm from "components/ModalChangePassword/ModalChangePassword";
+import ProfileListPage from "pages/Profiles/ProfileListPage";
+import ProfileCreateFormPage from "pages/Profiles/ProfileCreateFormPage";
+import ProfileUpdateFormPage from "pages/Profiles/ProfileUpdateFormPage";
 import "./Dashboard.scss";
 import ChatPage from "../ChatBox/ChatPage";
+import VideoCallPage from "../VideoCall/VideoCallPage";
 
 const { Sider, Content } = Layout;
 
@@ -153,6 +156,13 @@ const Dashboard = () => {
             <Route path="examination" element={<MedicalExaminationsList />} />
             <Route path="userinfo" element={<PatientUpdate />} />
             <Route path="changepassword" element={<ChangePasswordForm />} />
+            <Route path="video-call" element={<VideoCallPage />} />
+            <Route path="chon-ho-so" element={<ProfileListPage />} />
+            <Route path="tao-ho-so" element={<ProfileCreateFormPage />} />
+            <Route
+              path="cap-nhat-ho-so/:id"
+              element={<ProfileUpdateFormPage />}
+            />
           </Routes>
         </Content>
       </Layout>

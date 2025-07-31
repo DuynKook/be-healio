@@ -36,9 +36,8 @@ import PaymentNotificationPage from "./pages/PaymentNotificationPage/PaymentNoti
 import ArticlesPage from "./pages/Articles/ArticlesPage";
 import ArticleDetailPage from "./pages/Articles/ArticleDetailPage";
 import AuthPage from "./pages/Login/Login";
-import ProfileListPage from "./pages/Profiles/ProfileListPage";
-import ProfileCreateFormPage from "./pages/Profiles/ProfileCreateFormPage";
-import ProfileUpdateFormPage from "./pages/Profiles/ProfileUpdateFormPage";
+import AbouPage from "./pages/AboutPage/AboutPage";
+
 
 // Router config
 const router = createBrowserRouter([
@@ -66,6 +65,7 @@ const router = createBrowserRouter([
       //     </PrivateRoute>
       //   ),
       // },
+      { path: "gioi-thieu", element: <AbouPage /> },
       { path: "doctor", element: <DoctorsList /> },
       { path: "chuyen-khoa-kham", element: <ChuyenKhoa /> },
       { path: "chuyen-khoa/:id", element: <ChuyenKhoaVaBacSi /> },
@@ -80,9 +80,7 @@ const router = createBrowserRouter([
       },
       { path: "/login", element: <AuthPage /> },
       { path: "/register", element: <AuthPage /> },
-      { path: "chon-ho-so", element: <ProfileListPage /> },
-      { path: "tao-ho-so", element: <ProfileCreateFormPage /> },
-      { path: "cap-nhat-ho-so/:id", element: <ProfileUpdateFormPage /> },
+
 
     ],
   },

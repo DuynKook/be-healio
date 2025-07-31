@@ -7,7 +7,7 @@ import {
   FaVideo,
   FaVideoSlash,
 } from "react-icons/fa";
-import { getUserById, fetchDoctorByID } from "../services/api";
+import { getUserById } from "services/user/user.auth.services";
 
 import { useSearchParams } from "react-router-dom";
 import io from "socket.io-client";
@@ -71,13 +71,13 @@ const VideoCallPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        if (currentUserRole === "benhnhan") {
+        if (currentUserRole === "PATIENT") {
           const currentUser = await getUserById(currentUserID);
-          const receiverUser = await fetchDoctorByID(doctorId);
+          const receiverUser = await getUserById(doctorId);
           setCurrentUserData(currentUser.data);
           setReceiverUserData(receiverUser.data);
-        } else if (currentUserRole === "bacsi") {
-          const currentUser = await fetchDoctorByID(currentUserID);
+        } else if (currentUserRole === "DOCTOR") {
+          const currentUser = await getUserById(currentUserID);
           const receiverUser = await getUserById(patientId);
           setCurrentUserData(currentUser.data);
           setReceiverUserData(receiverUser.data);
@@ -91,7 +91,7 @@ const VideoCallPage = () => {
   }, [currentUserID, currentUserRole, doctorId, patientId]);
 
   useEffect(() => {
-    socket.current = io("http://localhost:5000");
+    socket.current = io("http://localhost:8080");
 
     socket.current.emit("addUser", currentUserID);
 
@@ -236,7 +236,7 @@ const VideoCallPage = () => {
       <div className="video-box">
         <video ref={myVideo} autoPlay playsInline muted className="video" />
         <div className="label">
-          Bạn ({currentUserRole === "benhnhan" ? "Bệnh nhân" : "Bác sĩ"})
+          Bạn ({currentUserRole === "PATIENT" ? "Bệnh nhân" : "Bác sĩ"})
         </div>
         <LocalControls />
       </div>
@@ -244,9 +244,9 @@ const VideoCallPage = () => {
       <div className="video-box">
         <video ref={peerVideo} autoPlay playsInline className="video" />
         <div className="label">
-          {currentUserRole === "benhnhan"
-            ? `Bác sĩ (${receiverUserData?.hoTen || "Đang tải..."})`
-            : `Bệnh nhân (${receiverUserData?.hoTen || "Đang tải..."})`}
+          {currentUserRole === "PATIENT"
+            ? `Bác sĩ (${receiverUserData?.fullName || "Đang tải..."})`
+            : `Bệnh nhân (${receiverUserData?.fullName || "Đang tải..."})`}
         </div>
       </div>
     </div>

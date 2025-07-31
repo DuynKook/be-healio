@@ -196,7 +196,8 @@ const BodyHomePage = () => {
               <small>
                 {item.positionId?.length > 0
                   ? item.positionId.map((p) => p.name).join(", ")
-                  : "Chức vụ"} -{" "}
+                  : "Chức vụ"}{" "}
+                -{" "}
                 {item.departmentId?.length > 0
                   ? item.departmentId.map((d) => d.name).join(", ")
                   : "Chuyên khoa"}
@@ -225,9 +226,9 @@ const BodyHomePage = () => {
             />
             <div>
               <strong>{item.name}</strong>
-              <div style={{ fontSize: 12 }}>
+              {/* <div style={{ fontSize: 12 }}>
                 {item.description?.slice(0, 60)}...
-              </div>
+              </div> */}
             </div>
           </div>
         ),
@@ -253,7 +254,7 @@ const BodyHomePage = () => {
             <div>
               <strong>{item.title}</strong>
               <div style={{ fontSize: 12 }}>
-                {item.description?.slice(0, 60)}...
+                {item.summary?.slice(0, 60)}...
               </div>
             </div>
           </div>

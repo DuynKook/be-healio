@@ -1,0 +1,237 @@
+.about-page {
+  background: #f9fafb;
+  font-family: "Inter", sans-serif;
+
+  /* Banner */
+  .banner {
+    position: relative;
+    height: 420px;
+    background-size: cover;
+    background-position: center;
+
+    .banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 51, 153, 0.6),
+        rgba(0, 51, 102, 0.8)
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #fff;
+
+      h1 {
+        font-size: 28px;
+        color: #fff;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        text-shadow: 0 2px 8px rgba(220, 220, 220, 0.3);
+      }
+
+      p {
+        font-size: 18px;
+        letter-spacing: 1px;
+        color: #fff;
+      }
+    }
+  }
+
+  .intro-section {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.2rem;
+    margin-top: -3rem;
+    padding: 0 1rem;
+
+    .card {
+      flex: 0 1 400px; /* Chiều rộng tối đa */
+      padding: 2rem 2rem;
+      border-radius: 14px;
+      background: #fff;
+      border: 2px solid #fff;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center; /* Cho icon + text căn trên cùng */
+      gap: 1.2rem;
+      transition: 0.3s ease;
+
+      &:hover {
+        transform: translateY(-5px);
+      }
+
+      img {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+      }
+
+      h2 {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+        text-transform: uppercase;
+      }
+
+      p {
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      &.blue {
+        background: #0166a1;
+      }
+
+      &.cyan {
+        background: #35bcd5;
+      }
+
+      &.green {
+        background: #6abf3f;
+      }
+    }
+  }
+
+  /* 2 card trên - 1 card dưới */
+  @media (min-width: 769px) {
+    .intro-section {
+      max-width: 850px;
+      margin-left: auto;
+      margin-right: auto;
+
+      .card:nth-child(3) {
+        flex-basis: 100%; /* full width hàng dưới */
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+  }
+
+  /* Mobile: 3 card xếp dọc */
+  @media (max-width: 768px) {
+    .intro-section {
+      flex-direction: column;
+      align-items: center;
+
+      .card {
+        width: 95%;
+      }
+    }
+  }
+
+  /* Doctors Section */
+  .doctors-section {
+    padding: 60px 0;
+    background: #f9fafb;
+
+    h2 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: bold;
+      color: #1a4ed8;
+      margin-bottom: 40px;
+    }
+
+    // Căn center slide
+    .slick-track {
+      display: flex !important;
+      justify-content: center;
+    }
+
+    .slick-slide {
+      display: flex !important;
+      justify-content: center;
+      padding: 0 10px;
+    }
+
+    .doctor-item {
+      margin: 20px;
+    }
+
+    .doctor-card {
+      width: 260px; // card to hơn
+      min-height: 320px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+      &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      img {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        border: 3px solid #2563eb;
+        margin-bottom: 15px;
+        object-fit: cover;
+      }
+
+      h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+
+      p {
+        font-size: 16px;
+        color: #6b7280;
+      }
+    }
+  }
+
+  .doctors-section {
+    .slick-track {
+      display: flex !important;
+      justify-content: center;
+    }
+    .slick-slide {
+      display: flex;
+      justify-content: center;
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .doctor-card {
+    width: 220px;
+    min-height: 300px;
+  }
+}
+
+@media (max-width: 640px) {
+  .doctor-card {
+    width: 200px;
+    min-height: 280px;
+
+    img {
+      width: 70px;
+      height: 70px;
+    }
+  }
+}
+.doctors-section {
+  .slick-track {
+    display: flex !important;
+    justify-content: center;
+    align-items: stretch;
+  }
+  .slick-slide {
+    display: flex !important;
+    justify-content: center;
+  }
+}

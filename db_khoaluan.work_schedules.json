@@ -1,0 +1,623 @@
+[{
+  "_id": {
+    "$oid": "6882fd737859f62845077003"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "date": {
+    "$date": "2025-07-29T00:00:00.000Z"
+  },
+  "slots": [
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac05"
+      },
+      "status": "booked",
+      "examinationType": "OFFLINE",
+      "examinationIds": [
+        {
+          "$oid": "6882fe027859f6284507709a"
+        },
+        {
+          "$oid": "6884331ccf6aab5502effffa"
+        },
+        {
+          "$oid": "6884332ecf6aab5502f0001b"
+        }
+      ],
+      "_id": {
+        "$oid": "6882fd737859f62845077004"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac06"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [
+        {
+          "$oid": "688454b7cf6aab5502f009be"
+        },
+        {
+          "$oid": "688482c0442309822261dcd8"
+        }
+      ],
+      "_id": {
+        "$oid": "6882fd747859f62845077005"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac07"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd747859f62845077006"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac08"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd747859f62845077007"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac11"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd777859f62845077010"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac12"
+      },
+      "status": "booked",
+      "examinationType": "ONLINE",
+      "examinationIds": [
+        {
+          "$oid": "688310ef725e3950897b8ffc"
+        },
+        {
+          "$oid": "68834652c5bfd166cdc070b3"
+        },
+        {
+          "$oid": "68843cddcf6aab5502f00365"
+        }
+      ],
+      "_id": {
+        "$oid": "6882fd777859f62845077011"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac13"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [
+        {
+          "$oid": "6883151f725e3950897b9192"
+        },
+        {
+          "$oid": "68843d7ccf6aab5502f003ae"
+        }
+      ],
+      "_id": {
+        "$oid": "6882fd777859f62845077012"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac14"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [
+        {
+          "$oid": "68834969f19820ac4e70662a"
+        }
+      ],
+      "_id": {
+        "$oid": "6882fd777859f62845077013"
+      }
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-07-25T03:43:48.014Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-26T07:24:48.294Z"
+  },
+  "__v": 1
+},
+{
+  "_id": {
+    "$oid": "6882fd7c7859f62845077018"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "date": {
+    "$date": "2025-07-31T00:00:00.000Z"
+  },
+  "slots": [
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac05"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd7c7859f62845077019"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac06"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [
+        {
+          "$oid": "6882fe477859f628450770e6"
+        }
+      ],
+      "_id": {
+        "$oid": "6882fd7c7859f6284507701a"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac07"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd7c7859f6284507701b"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac08"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd7c7859f6284507701c"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac09"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd7c7859f6284507701d"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac0d"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd837859f62845077027"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac0e"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd837859f62845077028"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac0f"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd837859f62845077029"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac10"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd837859f6284507702a"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac11"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd837859f6284507702b"
+      }
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-07-25T03:43:56.733Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-25T03:47:19.588Z"
+  },
+  "__v": 1
+},
+{
+  "_id": {
+    "$oid": "6882fd887859f62845077030"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "date": {
+    "$date": "2025-08-01T00:00:00.000Z"
+  },
+  "slots": [
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac05"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd887859f62845077031"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac06"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd887859f62845077032"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac07"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd887859f62845077033"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac09"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd887859f62845077034"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac08"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [
+        {
+          "$oid": "6882fe857859f62845077120"
+        }
+      ],
+      "_id": {
+        "$oid": "6882fd887859f62845077035"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac12"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd8c7859f6284507703f"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac13"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd8c7859f62845077040"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac14"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd8c7859f62845077041"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac11"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd8c7859f62845077042"
+      }
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-07-25T03:44:08.429Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-25T03:48:21.614Z"
+  },
+  "__v": 1
+},
+{
+  "_id": {
+    "$oid": "6882fd937859f62845077047"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "date": {
+    "$date": "2025-08-05T00:00:00.000Z"
+  },
+  "slots": [
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac05"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd937859f62845077048"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac06"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd937859f62845077049"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac07"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd937859f6284507704a"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac08"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd937859f6284507704b"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac09"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd977859f62845077054"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac0a"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd977859f62845077055"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac0b"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd977859f62845077056"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac0c"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [
+        {
+          "$oid": "6888f47df098eeed7068c729"
+        }
+      ],
+      "_id": {
+        "$oid": "6882fd977859f62845077057"
+      }
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-07-25T03:44:19.542Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-29T16:19:09.892Z"
+  },
+  "__v": 1
+},
+{
+  "_id": {
+    "$oid": "6882fd9d7859f6284507705c"
+  },
+  "doctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "date": {
+    "$date": "2025-08-04T00:00:00.000Z"
+  },
+  "slots": [
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac05"
+      },
+      "status": "booked",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd9d7859f6284507705d"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac06"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd9d7859f6284507705e"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac0d"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd9d7859f6284507705f"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac0e"
+      },
+      "status": "available",
+      "examinationType": "ONLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fd9d7859f62845077060"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac07"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fda17859f62845077069"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac08"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fda17859f6284507706a"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac09"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fda17859f6284507706b"
+      }
+    },
+    {
+      "timeSlotId": {
+        "$oid": "68786ae72899c9eabcd3ac0a"
+      },
+      "status": "available",
+      "examinationType": "OFFLINE",
+      "examinationIds": [],
+      "_id": {
+        "$oid": "6882fda17859f6284507706c"
+      }
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-07-25T03:44:29.350Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-25T03:44:33.107Z"
+  },
+  "__v": 1
+}]

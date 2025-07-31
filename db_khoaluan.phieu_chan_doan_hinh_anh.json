@@ -1,0 +1,44 @@
+[{
+  "_id": {
+    "$oid": "68889c8fb0751c3a3b491162"
+  },
+  "medicalExaminationId": {
+    "$oid": "68843cddcf6aab5502f00365"
+  },
+  "benhNhanId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "bacSiChiDinhId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "danhSachChiDinh": [
+    {
+      "_id": {
+        "$oid": "68889c8fb0751c3a3b491163"
+      },
+      "danhMucChanDoanHinhAnhId": {
+        "$oid": "68863b8a03e6c192d30216c9"
+      },
+      "hinhAnh": [
+        "https://example.com/uploads/ct_scan_1.jpg",
+        "https://example.com/uploads/ct_scan_2.jpg"
+      ],
+      "ketLuan": "Không phát hiện bất thường đáng kể trong ổ bụng.",
+      "chanDoan": "Hình ảnh ổ bụng bình thường, không thấy khối u hoặc tổn thương.",
+      "ngayThucHien": {
+        "$date": "2025-07-29T15:00:00.000Z"
+      },
+      "trangThai": "hoan_thanh"
+    }
+  ],
+  "ngayChiDinh": {
+    "$date": "2025-07-29T10:03:59.606Z"
+  },
+  "createdAt": {
+    "$date": "2025-07-29T10:03:59.607Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-29T15:05:00.000Z"
+  },
+  "__v": 0
+}]
