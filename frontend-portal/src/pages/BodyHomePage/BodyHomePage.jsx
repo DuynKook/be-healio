@@ -467,6 +467,53 @@ const BodyHomePage = () => {
           )}
       </div>
 
+      {/* Section giới thiệu phòng khám */}
+      <section className="about-shortcut" data-aos="fade-up">
+        <div className="about-content">
+          {/* <div
+            className="about-image"
+            data-aos="zoom-in"
+            style={{ padding: 0 }}
+          >
+            <iframe
+              width="500"
+              height="400"
+              src="https://www.youtube.com/embed/VIDEO_ID?autoplay=1&mute=1&loop=1&playlist=VIDEO_ID"
+              title="Giới thiệu phòng khám"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              style={{
+                borderRadius: "12px",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+              }}
+            ></iframe>
+          </div> */}
+
+          <img
+            src="/assets/images/phong-kham.jpg"
+            alt="Giới thiệu phòng khám"
+            className="about-image"
+            data-aos="zoom-in"
+          />
+
+          <div className="about-text" data-aos="fade-left">
+            <h2>Giới thiệu về phòng khám</h2>
+            <p>
+              Phòng khám ABC tự hào mang đến dịch vụ y tế hiện đại, tận tâm với
+              đội ngũ bác sĩ giàu kinh nghiệm và hệ thống trang thiết bị tiên
+              tiến.
+            </p>
+            <button
+              className="btn-about"
+              onClick={() => navigate("/gioi-thieu")}
+            >
+              Tìm hiểu thêm
+            </button>
+          </div>
+        </div>
+      </section>
+
       <div className="content-wrapper">
         {/* --- SERVICES --- */}
         <section

@@ -40,87 +40,151 @@
     }
   }
 
+  /* Giới thiệu phòng khám */
+  .overview-section {
+    max-width: 900px;
+    margin: 60px auto 40px auto;
+    padding: 0 1rem;
+    text-align: center;
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a4ed8;
+      margin-bottom: 20px;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #374151;
+    }
+  }
+
   .intro-section {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 1.2rem;
-    margin-top: -3rem;
-    padding: 0 1rem;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+    padding: 0 2rem;
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
 
     .card {
-      flex: 0 1 400px; /* Chiều rộng tối đa */
-      padding: 2rem 2rem;
-      border-radius: 14px;
       background: #fff;
-      border: 2px solid #fff;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      display: flex;
-      align-items: center; /* Cho icon + text căn trên cùng */
-      gap: 1.2rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      padding: 2rem;
       transition: 0.3s ease;
+      text-align: center;
 
       &:hover {
-        transform: translateY(-5px);
-      }
-
-      img {
-        width: 48px;
-        height: 48px;
-        flex-shrink: 0;
+        transform: translateY(-4px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
       }
 
       h2 {
-        font-size: 22px;
+        font-size: 24px;
         font-weight: 700;
-        margin-bottom: 0.4rem;
-        text-transform: uppercase;
+        color: #1a4ed8;
+        margin-bottom: 0.75rem;
       }
 
       p {
-        font-size: 16px;
-        line-height: 1.4;
+        font-size: 17px;
+        line-height: 1.6;
+        color: #374151;
       }
 
-      &.blue {
-        background: #0166a1;
+      /* 2 card đầu: 50% width */
+      &:nth-child(1),
+      &:nth-child(2) {
+        flex: 1 1 calc(50% - 0.75rem);
+        min-width: 300px;
       }
 
-      &.cyan {
-        background: #35bcd5;
-      }
-
-      &.green {
-        background: #6abf3f;
-      }
-    }
-  }
-
-  /* 2 card trên - 1 card dưới */
-  @media (min-width: 769px) {
-    .intro-section {
-      max-width: 850px;
-      margin-left: auto;
-      margin-right: auto;
-
-      .card:nth-child(3) {
-        flex-basis: 100%; /* full width hàng dưới */
-        max-width: 400px;
-        margin-left: auto;
-        margin-right: auto;
+      /* Card thứ 3: full width, lớn hơn */
+      &:nth-child(3) {
+        flex: 1 1 100%;
+        padding: 3rem 2rem;
+        background: #b4def6; // Màu nhẹ để nổi bật
       }
     }
-  }
 
-  /* Mobile: 3 card xếp dọc */
-  @media (max-width: 768px) {
-    .intro-section {
-      flex-direction: column;
-      align-items: center;
-
+    /* Mobile: tất cả xếp dọc */
+    @media (max-width: 768px) {
       .card {
-        width: 95%;
+        flex: 1 1 100%;
+        max-width: 100%;
+      }
+    }
+  }
+
+  /* Cơ sở vật chất */
+  .facilities-section {
+    padding: 60px 1rem;
+    background: #fff;
+
+    h2 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a4ed8;
+      margin-bottom: 30px;
+    }
+
+    .facilities-images {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+
+      img {
+        width: 440px;
+        height: 320px;
+        border-radius: 12px;
+        object-fit: cover;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+
+        &:hover {
+          transform: scale(1.03);
+        }
+      }
+    }
+  }
+
+  /* Dịch vụ nổi bật */
+  .services-section {
+    max-width: 900px;
+    margin: 60px auto;
+    padding: 0 1rem;
+
+    h2 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a4ed8;
+      margin-bottom: 20px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+
+      li {
+        font-size: 16px;
+        padding: 10px 0;
+        color: #374151;
+        border-bottom: 1px dashed #d1d5db;
+
+        &:last-child {
+          border-bottom: none;
+        }
       }
     }
   }
@@ -138,7 +202,6 @@
       margin-bottom: 40px;
     }
 
-    // Căn center slide
     .slick-track {
       display: flex !important;
       justify-content: center;
@@ -155,7 +218,7 @@
     }
 
     .doctor-card {
-      width: 260px; // card to hơn
+      width: 260px;
       min-height: 320px;
       background: #fff;
       border-radius: 16px;
@@ -173,8 +236,8 @@
       }
 
       img {
-        width: 90px;
-        height: 90px;
+        width: 120px;
+        height: 120px;
         border-radius: 50%;
         border: 3px solid #2563eb;
         margin-bottom: 15px;
@@ -194,18 +257,36 @@
     }
   }
 
-  .doctors-section {
-    .slick-track {
-      display: flex !important;
-      justify-content: center;
+  /* Slick arrows custom */
+  .slick-arrow {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    background: #007bff;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 2;
+    transition: background 0.3s;
+
+    &:hover {
+      background: #0056b3;
     }
-    .slick-slide {
-      display: flex;
-      justify-content: center;
-    }
+  }
+
+  .slick-prev {
+    left: -50px;
+  }
+
+  .slick-next {
+    right: -50px;
   }
 }
 
+/* Responsive doctor-card */
 @media (max-width: 1024px) {
   .doctor-card {
     width: 220px;
@@ -223,15 +304,291 @@
       height: 70px;
     }
   }
-}
-.doctors-section {
-  .slick-track {
-    display: flex !important;
-    justify-content: center;
-    align-items: stretch;
+
+  .facilities-section .facilities-images {
+    flex-direction: column;
+    align-items: center;
+
+    img {
+      width: 90%;
+      height: auto;
+    }
   }
-  .slick-slide {
-    display: flex !important;
+}
+
+/* Lịch sử hình thành */
+.history-section {
+  max-width: 900px;
+  margin: 60px auto;
+  padding: 0 1rem;
+  text-align: center;
+
+  h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a4ed8;
+    margin-bottom: 20px;
+  }
+
+  p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #374151;
+  }
+}
+
+/* Chứng nhận & Đối tác */
+.partners-section {
+  background: #fff;
+  padding: 60px 1rem;
+  text-align: center;
+
+  h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a4ed8;
+    margin-bottom: 30px;
+  }
+
+  .partners-logos {
+    display: flex;
     justify-content: center;
+    flex-wrap: wrap;
+    gap: 30px;
+
+    img {
+      width: 120px;
+      height: auto;
+      object-fit: contain;
+      transition: transform 0.3s ease;
+
+      &:hover {
+        transform: scale(1.05);
+      }
+    }
+  }
+}
+
+/* Responsive chỉnh lại cho logo */
+@media (max-width: 640px) {
+  .partners-section .partners-logos img {
+    width: 80px;
+  }
+}
+
+/* Thành tựu / Số liệu nổi bật */
+.achievements-section {
+  background: #f0f6ff;
+  padding: 60px 1rem;
+  text-align: center;
+
+  .stats-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+
+  .stat-item {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 30px;
+    min-width: 160px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+
+    h3 {
+      font-size: 2rem;
+      color: #1a4ed8;
+      font-weight: bold;
+    }
+
+    p {
+      margin-top: 8px;
+      color: #374151;
+      font-size: 16px;
+    }
+  }
+}
+
+/* Video giới thiệu */
+.video-section {
+  padding: 60px 1rem;
+  text-align: center;
+
+  h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a4ed8;
+    margin-bottom: 20px;
+  }
+
+  .video-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+
+    iframe {
+      width: 100%;
+      height: 450px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+  }
+}
+
+/* Liên hệ & Bản đồ */
+.contact-section {
+  padding: 60px 1rem;
+  background: #f9fafb;
+
+  h2 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a4ed8;
+    margin-bottom: 30px;
+  }
+
+  .contact-content {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+
+    .contact-info {
+      flex: 1;
+      min-width: 250px;
+
+      p {
+        font-size: 16px;
+        margin-bottom: 10px;
+        color: #374151;
+      }
+
+      .cta-button {
+        margin-top: 15px;
+        background: #1a4ed8;
+        color: #fff;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background 0.3s;
+
+        &:hover {
+          background: #153db2;
+        }
+      }
+    }
+
+    .map-wrapper {
+      flex: 2;
+      min-width: 300px;
+
+      iframe {
+        width: 100%;
+        height: 250px;
+        border-radius: 12px;
+      }
+    }
+  }
+}
+
+.testimonials-section {
+  padding: 4rem 1rem;
+  background-color: #f9f9f9;
+  text-align: center;
+
+  h2 {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    color: #2c3e50;
+  }
+
+  .testimonials-container {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .testimonial-item {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    padding: 1.5rem;
+    width: 300px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    p {
+      font-size: 1rem;
+      color: #555;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    span {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #3498db;
+    }
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .testimonials-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .testimonial-item {
+    width: 100%;
+    max-width: 90%;
+  }
+}
+
+.clinic-gallery-section {
+  padding: 60px 1rem;
+  text-align: center;
+
+  h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a4ed8;
+    margin-bottom: 30px;
+  }
+
+  .clinic-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+
+    img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s ease;
+
+      &:hover {
+        transform: scale(1.03);
+      }
+    }
   }
 }

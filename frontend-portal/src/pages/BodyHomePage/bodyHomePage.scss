@@ -449,3 +449,98 @@
     font-weight: 600;
   }
 }
+
+.about-shortcut {
+  padding: 3rem 1rem;
+  background-image: url("/public/assets/images/1743059582_ic_background_grid_item.b108f491.png");
+
+  .about-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5rem;
+    max-width: 1500px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+
+  .about-image {
+    width: 600px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    object-fit: cover;
+  }
+
+  .about-text {
+    flex: 1;
+    max-width: 600px;
+
+    h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a4ed8;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      font-size: 16px;
+      color: #374151;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-about {
+      background-color: #1a4ed8;
+      color: #fff;
+      border: none;
+      width: auto;
+      align-items: center;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+
+      // Hiệu ứng nhấp nhô tự động
+      animation: pulse 1.8s ease-in-out infinite;
+
+      &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+        background-color: #153db2;
+      }
+
+      &:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      }
+    }
+
+    // Keyframes mượt
+    @keyframes float {
+      0%,
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      50% {
+        transform: translateY(-3px);
+        opacity: 0.95;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .about-content {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .about-image {
+      width: 100%;
+      max-width: 320px;
+    }
+  }
+}
