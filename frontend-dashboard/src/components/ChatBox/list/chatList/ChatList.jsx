@@ -1,47 +1,46 @@
 import "./ChatList.css";
-import { getUserById, fetchDoctorByID } from "services/chatbox/api.chat";
-import { useSearchParams } from "react-router-dom";
+import { getChatList } from "services/chatbox/api.chat";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 const ChatList = () => {
-  const [searchParams] = useSearchParams();
-  const appointmentId = searchParams.get("appointmentId");
-  const patientId = searchParams.get("patientId");
-  const doctorId = searchParams.get("doctorId");
-  const currentUserID = searchParams.get("currentUserID");
-  const currentUserRole = searchParams.get("currentRole");
-
-  const [targetUser, setTargetUser] = useState(null);
+  const [chatList, setChatList] = useState([]);
+  const navigate = useNavigate();
+  const user = useSelector((state) => state.account?.user);
+  console.log("Current user in ChatList:", user);
 
   useEffect(() => {
-    const fetchTargetUser = async () => {
+    const fetchChatList = async () => {
       try {
-        let res;
-        if (currentUserRole === "benhnhan" && doctorId) {
-          res = await fetchDoctorByID(doctorId);
-        } else if (currentUserRole === "bacsi" && patientId) {
-          res = await getUserById(patientId);
-        }
+        const res = await getChatList(user);
+        console.log("Chat list response:", res.data);
 
-        if (res && res?.data) {
-          setTargetUser(res?.data);
+        // API trả { success: true, data: [...] }
+        if (Array.isArray(res.data)) {
+          setChatList(res.data);
+        } else {
+          setChatList([]); // fallback
         }
       } catch (error) {
-        console.error("Lỗi khi lấy thông tin người chat cùng:", error);
+        console.error("Lỗi khi lấy chat list:", error);
+        setChatList([]);
       }
     };
 
-    if (currentUserRole && (doctorId || patientId)) {
-      fetchTargetUser();
-    }
-  }, [currentUserRole, doctorId, patientId]);
+    if (user?._id) fetchChatList();
+  }, [user?._id]);
 
-  // Tạo link avatar
-  const getAvatarUrl = () => {
-    if (targetUser?.hinhAnh) {
-      const folder = currentUserRole === "benhnhan" ? "bacsi" : "benhnhan";
-      return `${import.meta.env.VITE_BACKEND_URL}/public/${folder}/${
-        targetUser.hinhAnh
+  const handleSelectChat = (chat) => {
+    navigate(
+      `/doctor/messages?appointmentId=${chat.appointmentId}&doctorId=${chat.doctorId}&patientId=${chat.patientId}&currentUserID=${user._id}&currentRole=${user.role}`
+    );
+  };
+
+  const getAvatarUrl = (targetUser) => {
+    if (targetUser?.avatar) {
+      return `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${
+        targetUser.avatar
       }`;
     }
     return "/assets/images/chat-icon/avatar.png";
@@ -54,20 +53,26 @@ const ChatList = () => {
           <img src="/assets/images/chat-icon/search.png" alt="" />
           <input type="text" placeholder="Search" />
         </div>
-        <img
-          src="/assets/images/chat-icon/minus.png"
-          alt=""
-          className="add"
-        />
       </div>
 
-      <div className="item" style={{ backgroundColor: "transparent" }}>
-        <img src={getAvatarUrl()} alt="avatar" />
-        <div className="texts">
-          <span>{targetUser?.hoTen || "Đang tải..."}</span>
-          <p></p>
-        </div>
-      </div>
+      {chatList.length > 0 ? (
+        chatList.map((chat) => (
+          <div
+            className="item"
+            key={chat.appointmentId}
+            onClick={() => handleSelectChat(chat)}
+            style={{ cursor: "pointer" }}
+          >
+            <img src={getAvatarUrl(chat.targetUser)} alt="avatar" />
+            <div className="texts">
+              <span>{chat.targetUser?.fullName}</span>
+              <p>{chat.lastMessage?.text || "Chưa có tin nhắn"}</p>
+            </div>
+          </div>
+        ))
+      ) : (
+        <p>Không có cuộc trò chuyện nào</p>
+      )}
     </div>
   );
 };

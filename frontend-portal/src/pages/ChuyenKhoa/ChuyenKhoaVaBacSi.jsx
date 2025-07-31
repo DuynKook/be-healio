@@ -42,6 +42,7 @@ import { Layout } from "antd";
 import SearchComponent from "components/SearchComponent/SearchComponent";
 import BreadcrumbCustom from "../../components/Breadcum/BreadcrumbCustom";
 import { useSelector } from "react-redux";
+import Title from "antd/es/skeleton/Title";
 const { Content } = Layout;
 
 const { Meta } = Card;
@@ -60,6 +61,7 @@ const ChuyenKhoaVaBacSi = () => {
   const [dataSearch, setDataSearch] = useState("");
   const [allDoctors, setAllDoctors] = useState([]);
   const [khoaName, setKhoaName] = useState("");
+  const [chuyenkhoa, setChuyenKhoa] = useState("");
   const [priceList, setPriceList] = useState([]);
   const [loadingSubmit, setLoadingSubmit] = useState(false);
   const [pendingBookingInfo, setPendingBookingInfo] = useState(null);
@@ -77,6 +79,7 @@ const ChuyenKhoaVaBacSi = () => {
 
     fetchDepartmentByID(id)
       .then((res) => {
+        setChuyenKhoa(res.data || "Không rõ chuyên khoa");
         setKhoaName(res.data?.name || "Không rõ khoa");
       })
       .catch((err) => {
@@ -377,76 +380,38 @@ const ChuyenKhoaVaBacSi = () => {
   return (
     <>
       <div
-        className=""
+        className="banner-section"
         style={{
           backgroundImage: `url('/public/assets/images/Banner_2.jpg')`,
-          height: "450px",
         }}
       >
-        <Row justify="space-between" align="middle" gutter={16}>
-          <Col xs={24} md={12} className="">
-            <div
-              className=""
-              style={{
-                marginLeft: "70px",
-                padding: "10px 20px",
-                borderRadius: "40px",
-                backgroundColor: "white",
-                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
-                marginTop: "50px",
-              }}
-            >
-              <h2
-                className=""
-                style={{
-                  fontSize: "clamp(20px, 5vw, 30px)",
-                  fontWeight: "bold",
-                  color: "#00B0F0",
-                }}
-              >
-                ĐẶT KHÁM THEO BÁC SĨ
-              </h2>
-              <ul
-                className=""
-                style={{
-                  listStyleType: "none",
-                  paddingLeft: "0",
-                  lineHeight: "1.8",
-                  color: "#333",
-                }}
-              >
+        <Row justify="center" align="middle" className="banner-row">
+          <Col xs={24} md={12} className="banner-text">
+            <div className="banner-box">
+              <h2>ĐẶT KHÁM THEO BÁC SĨ</h2>
+              <ul>
                 <li>
-                  Chủ động chọn bác sĩ tin tưởng, đặt càng sớm, càng có cơ hội
-                  có số thứ tự thấp nhất, tránh hết số
+                  Chủ động chọn bác sĩ tin tưởng, đặt càng sớm, càng dễ có số
+                  thứ tự thấp
                 </li>
                 <li>
-                  Đặt khám theo giờ, không cần chờ lấy số thứ tự, chờ thanh toán
-                  (đối với cơ sở mở thanh toán online)
+                  Đặt khám theo giờ, không cần chờ lấy số, thanh toán online
+                  tiện lợi
                 </li>
-                <li> Được hoàn phí khám nếu hủy phiếu</li>
-                <li>
-                  Được hưởng chính sách hoàn tiền khi đặt lịch trên Medpro (đối
-                  với các cơ sở tư có áp dụng)
-                </li>
+                <li>Được hoàn phí khám nếu hủy phiếu</li>
+                <li>Chính sách hoàn tiền khi đặt lịch trên Medpro</li>
               </ul>
             </div>
           </Col>
-
-          <Col xs={4} md={12} className="z-0 flex justify-end">
+          <Col xs={0} md={12} className="banner-image">
             <img
               src="/public/assets/images/banner_1-removebg-preview.png"
-              alt="Doctors illustration"
-              className=""
-              style={{
-                maxHeight: "350px",
-                float: "right",
-                marginTop: "100px",
-                marginRight: "50px",
-              }}
+              alt="Doctors"
             />
           </Col>
         </Row>
       </div>
+
       <Row style={{ marginTop: "30px" }}></Row>
       <Row justify="center">
         <Col xs={22} sm={20} md={16}>
@@ -480,6 +445,20 @@ const ChuyenKhoaVaBacSi = () => {
             placeholder="Tìm bác sĩ theo tên"
             onSearch={onSearch}
           />
+        </Col>
+      </Row>
+
+      <Row justify="center" style={{ marginTop: 50 }}>
+        <Col xs={22} sm={20} md={18} lg={19} xl={19}>
+          <Card className="chuyenkhoa-card">
+            <Title level={4}>Giới thiệu chuyên khoa</Title>
+            <div
+              className="chuyenkhoa-description-content"
+              dangerouslySetInnerHTML={{
+                __html: chuyenkhoa.description || "Chưa có mô tả",
+              }}
+            />
+          </Card>
         </Col>
       </Row>
 
@@ -534,11 +513,11 @@ const ChuyenKhoaVaBacSi = () => {
                           <strong>Địa chỉ:</strong>{" "}
                           {doc.address || "Chưa cập nhật"}
                         </p>
-
+                        {/* 
                         <p>
                           <strong>Giới thiệu:</strong>{" "}
                           {doc.description || "Chưa có mô tả"}
-                        </p>
+                        </p> */}
                         <Divider style={{ margin: "16px 0" }} />
                         <p>
                           <strong>Giá khám:</strong>{" "}

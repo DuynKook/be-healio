@@ -3,7 +3,7 @@ import Chat from "components/ChatBox/chat/Chat";
 import "./ChatPage.css";
 import io from "socket.io-client";
 
-const socket = io.connect("http://localhost:5000");
+const socket = io.connect("http://localhost:8080");
 
 const ChatPage = () => {
 

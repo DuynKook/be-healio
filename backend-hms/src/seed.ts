@@ -646,3 +646,98 @@
 //   await Article.insertMany(articles);
 //   console.log("Seeded Articles with topics");
 // }
+
+
+import mongoose from "mongoose";
+import DanhMucXetNghiem from "./models/DanhMucXetNghiem";
+import DanhMucChanDoanHinhAnh from "./models/DanhMucChanDoanHinhAnh";
+
+// ====== 1. DATA DANH MỤC XÉT NGHIỆM ======
+const danhMucXetNghiemData = [
+  // --- HUYẾT HỌC ---
+  { nhom: "Huyết học", ten: "Công thức máu toàn bộ (CBC)", donVi: "", giaTriThamChieu: "" },
+  { nhom: "Huyết học", ten: "Hồng cầu (RBC)", donVi: "T/L", giaTriThamChieu: "4.2-6.1" },
+  { nhom: "Huyết học", ten: "Bạch cầu (WBC)", donVi: "G/L", giaTriThamChieu: "4-10" },
+  { nhom: "Huyết học", ten: "Tiểu cầu (PLT)", donVi: "G/L", giaTriThamChieu: "150-450" },
+  { nhom: "Huyết học", ten: "Hemoglobin (Hb)", donVi: "g/dL", giaTriThamChieu: "12-16" },
+  { nhom: "Huyết học", ten: "Hematocrit (Hct)", donVi: "%", giaTriThamChieu: "36-47" },
+
+  // --- SINH HÓA ---
+  { nhom: "Sinh hóa", ten: "Glucose huyết tương", donVi: "mmol/L", giaTriThamChieu: "3.9-5.5" },
+  { nhom: "Sinh hóa", ten: "Ure", donVi: "mmol/L", giaTriThamChieu: "2.5-7.5" },
+  { nhom: "Sinh hóa", ten: "Creatinine", donVi: "µmol/L", giaTriThamChieu: "62-106" },
+  { nhom: "Sinh hóa", ten: "AST (GOT)", donVi: "U/L", giaTriThamChieu: "0-37" },
+  { nhom: "Sinh hóa", ten: "ALT (GPT)", donVi: "U/L", giaTriThamChieu: "0-40" },
+  { nhom: "Sinh hóa", ten: "Bilirubin toàn phần", donVi: "µmol/L", giaTriThamChieu: "3-17" },
+  { nhom: "Sinh hóa", ten: "Cholesterol toàn phần", donVi: "mmol/L", giaTriThamChieu: "<5.2" },
+  { nhom: "Sinh hóa", ten: "Triglyceride", donVi: "mmol/L", giaTriThamChieu: "<1.7" },
+  { nhom: "Sinh hóa", ten: "HDL-Cholesterol", donVi: "mmol/L", giaTriThamChieu: ">1.0" },
+  { nhom: "Sinh hóa", ten: "LDL-Cholesterol", donVi: "mmol/L", giaTriThamChieu: "<3.4" },
+
+  // --- MIỄN DỊCH ---
+  { nhom: "Miễn dịch", ten: "HbsAg", donVi: "", giaTriThamChieu: "Âm tính" },
+  { nhom: "Miễn dịch", ten: "Anti-HBs", donVi: "IU/L", giaTriThamChieu: "<10" },
+  { nhom: "Miễn dịch", ten: "HIV Test", donVi: "", giaTriThamChieu: "Âm tính" },
+  { nhom: "Miễn dịch", ten: "CRP", donVi: "mg/L", giaTriThamChieu: "<10" },
+  { nhom: "Miễn dịch", ten: "RF (Yếu tố thấp khớp)", donVi: "IU/mL", giaTriThamChieu: "<20" },
+  { nhom: "Miễn dịch", ten: "ANA", donVi: "", giaTriThamChieu: "Âm tính" },
+
+  // --- NƯỚC TIỂU ---
+  { nhom: "Nước tiểu", ten: "Protein niệu", donVi: "mg/dL", giaTriThamChieu: "Âm tính" },
+  { nhom: "Nước tiểu", ten: "Glucose niệu", donVi: "mg/dL", giaTriThamChieu: "Âm tính" },
+  { nhom: "Nước tiểu", ten: "Ceton niệu", donVi: "mg/dL", giaTriThamChieu: "Âm tính" },
+  { nhom: "Nước tiểu", ten: "Hồng cầu niệu", donVi: "", giaTriThamChieu: "Âm tính" },
+
+  // ... (tương tự thêm >150 mục, gồm xét nghiệm hormon, vi sinh, đông máu, khí máu…)
+];
+
+// ====== 2. DATA DANH MỤC CHẨN ĐOÁN HÌNH ẢNH ======
+const danhMucChanDoanHinhAnhData = [
+  // X-QUANG
+  { ten: "X-quang ngực thẳng", phuongThuc: "X-quang", viTriCoThe: "Ngực" },
+  { ten: "X-quang cột sống thắt lưng", phuongThuc: "X-quang", viTriCoThe: "Cột sống" },
+  { ten: "X-quang khớp gối", phuongThuc: "X-quang", viTriCoThe: "Khớp gối" },
+  
+  // SIÊU ÂM
+  { ten: "Siêu âm ổ bụng tổng quát", phuongThuc: "Siêu âm", viTriCoThe: "Bụng" },
+  { ten: "Siêu âm tim Doppler", phuongThuc: "Siêu âm", viTriCoThe: "Tim" },
+  { ten: "Siêu âm tuyến giáp", phuongThuc: "Siêu âm", viTriCoThe: "Cổ" },
+
+  // CT SCAN
+  { ten: "CT sọ não không cản quang", phuongThuc: "CT", viTriCoThe: "Não" },
+  { ten: "CT ngực có cản quang", phuongThuc: "CT", viTriCoThe: "Ngực" },
+
+  // MRI
+  { ten: "MRI não", phuongThuc: "MRI", viTriCoThe: "Não" },
+  { ten: "MRI cột sống cổ", phuongThuc: "MRI", viTriCoThe: "Cột sống cổ" },
+
+  // ECG & EEG
+  { ten: "Điện tim (ECG)", phuongThuc: "Điện tim", viTriCoThe: "Tim" },
+  { ten: "Điện não đồ (EEG)", phuongThuc: "Điện não", viTriCoThe: "Não" },
+
+  // Nội soi
+  { ten: "Nội soi dạ dày", phuongThuc: "Nội soi", viTriCoThe: "Dạ dày" },
+  { ten: "Nội soi đại tràng", phuongThuc: "Nội soi", viTriCoThe: "Đại tràng" },
+
+  // ... (bổ sung thêm nhiều mục thực tế từ bệnh viện)
+];
+
+// ====== INSERT DATA ======
+
+// ====== INSERT DATA ======
+export const seedData = async () => {
+  try {
+
+    await DanhMucXetNghiem.deleteMany({});
+    await DanhMucChanDoanHinhAnh.deleteMany({});
+
+    await DanhMucXetNghiem.insertMany(danhMucXetNghiemData);
+    await DanhMucChanDoanHinhAnh.insertMany(danhMucChanDoanHinhAnhData);
+
+    console.log("Seed dữ liệu thành công!");
+    process.exit();
+  } catch (error) {
+    console.error("Lỗi seed dữ liệu:", error);
+    process.exit(1);
+  }
+}

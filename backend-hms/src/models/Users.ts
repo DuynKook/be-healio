@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { describe } from "node:test";
 
 const userSchema = new mongoose.Schema(
   {
@@ -21,10 +22,9 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
     departmentId: [{ type: mongoose.Schema.Types.ObjectId, ref: "Department" }],
-    embedding: {
-      type: [Number], // hoặc Array nếu bạn dùng kiểu cũ
-      default: [],
-    },
+    // Thông tin bổ sung
+    description: { type: String },
+    
   },
   {
     timestamps: true,

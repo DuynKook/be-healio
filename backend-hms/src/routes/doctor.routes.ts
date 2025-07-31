@@ -1,5 +1,5 @@
 // src/routes/doctor.routes.ts
-import { getDepartment, getMedicalExaminationById, getMedicalExaminationsByDoctor, getMedicalExaminationsByPatient, getPosition, getTimeSlots, getWorkScheduleByDates, getWorkScheduleByDoctor, postCreateWorkSchedule, updateMedicalExaminationResult, updateMedicalExaminationStatus } from 'controllers/doctor/doctor.controller';
+import { createChiDinhCanLamSang, getDepartment, getMedicalExaminationById, getMedicalExaminationsByDoctor, getMedicalExaminationsByPatient, getPhieuXetNghiem, getPosition, getTimeSlots, getWorkScheduleByDates, getWorkScheduleByDoctor, postCreateWorkSchedule, updateMedicalExaminationResult, updateMedicalExaminationStatus } from 'controllers/doctor/doctor.controller';
 import express, { Express } from 'express';
 import authjwt from 'middleware/auth.jwt';
 import { ACCOUNT_ROLE } from 'config/constants'; // Import ACCOUNT_ROLE nếu cần
@@ -21,8 +21,10 @@ const doctorRoutes = (app: Express) => {
   router.get('/get-all-departments', getDepartment);
   router.get('/get-all-positions', getPosition);
   router.get('/get/time-slots', getTimeSlots); // Lấy danh sách khung giờ
+  router.get('/get-phieu-xet-nghiem/:id', getPhieuXetNghiem); // Lấy phiếu xét nghiệm theo ID
+  router.post('/gui-chi-dinh-can-lam-sang', createChiDinhCanLamSang); // Tạo chỉ định cận lâm sàng
 
-
+  
   app.use('/api/doctor', router);
 };
 

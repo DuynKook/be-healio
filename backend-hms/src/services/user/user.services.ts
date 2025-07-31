@@ -60,7 +60,10 @@ const patientRegister = async (
   }
 
   // Lấy role bệnh nhân
-  const patientRole = await Role.findOne({ roleName: "PATIENT", status: "active" });
+  const patientRole = await Role.findOne({
+    roleName: "PATIENT",
+    status: "active",
+  });
   if (!patientRole) {
     throw new Error("Không tìm thấy vai trò bệnh nhân.");
   }
@@ -91,16 +94,16 @@ const getAllUsers = async () => {
 
 // Lấy user theo ID
 const getUserByID = async (id: string) => {
-const user = await User.findById(id)
-  .populate("departmentId", "name image description")
-  .populate("positionId", "name image description")
-  .populate("roleId", "roleName");
+  const user = await User.findById(id)
+    .populate("departmentId", "name image description")
+    .populate("positionId", "name image description")
+    .populate("roleId", "roleName");
 
-if (!user) {
-  throw new Error("Người dùng không tồn tại");
-}
+  if (!user) {
+    throw new Error("Người dùng không tồn tại");
+  }
 
-return user;
+  return user;
 };
 
 // Cập nhật user
@@ -112,28 +115,30 @@ const handleUpdateUser = async (
   phone?: string,
   email?: string,
   address?: string,
-  avatar?: string | null,
+  avatar?: string,
   price?: number | null,
   positionId: string[] = [],
-  departmentId: string[] = []
+  departmentId: string[] = [],
+  description?: string | null
 ) => {
- const updateData: any = {
-  ...(fullName !== undefined && { fullName }),
-  ...(gender !== undefined && { gender }),
-  ...(dateOfBirth !== undefined && { dateOfBirth }),
-  ...(phone !== undefined && { phone }),
-  ...(email !== undefined && { email }),
-  ...(address !== undefined && { address }),
-  ...(avatar !== undefined && { avatar }),
-  ...(price !== undefined && { price }),
-  ...(Array.isArray(positionId) && { positionId }),
-  ...(Array.isArray(departmentId) && { departmentId }),
-};
+  const updateData: any = {
+    ...(fullName !== undefined && { fullName }),
+    ...(gender !== undefined && { gender }),
+    ...(dateOfBirth !== undefined && { dateOfBirth }),
+    ...(phone !== undefined && { phone }),
+    ...(email !== undefined && { email }),
+    ...(address !== undefined && { address }),
+    ...(avatar !== undefined && { avatar }),
+    ...(price !== undefined && { price }),
+    ...(Array.isArray(positionId) && { positionId }),
+    ...(Array.isArray(departmentId) && { departmentId }),
+    ...(description !== undefined && { description }),
+  };
 
   const result = await User.updateOne({ _id: id }, updateData);
 
   if (result.modifiedCount === 0) {
-    throw new Error('Cập nhật không thành công hoặc không có thay đổi nào.');
+    throw new Error("Cập nhật không thành công hoặc không có thay đổi nào.");
   }
 
   return result;
@@ -186,7 +191,6 @@ const handleUpdatePassword = async (
   return result;
 };
 
-
 // Đăng nhập
 const handleUserLogin = async (username: string, password: string) => {
   await getConnection();
@@ -195,7 +199,7 @@ const handleUserLogin = async (username: string, password: string) => {
     throw new Error(`User with username is ${username} not found.`);
   }
 
-const user = await userRaw.populate("roleId", "roleName");
+  const user = await userRaw.populate("roleId", "roleName");
 
   const isMatch = await comparePassword(password, user.password);
   if (!isMatch) {
@@ -204,23 +208,22 @@ const user = await userRaw.populate("roleId", "roleName");
 
   const roleName = (user.roleId as any)?.roleName || "unknown";
 
-
   const payload = {
     _id: user._id,
     username: user.username,
-    fullName:  user.fullName,
+    fullName: user.fullName,
     gender: user.gender,
-    email:  user.email,
-    address:  user.address,
-    phone:  user.phone,
-    avatar:  user.avatar,
-    role:  roleName,
+    email: user.email,
+    address: user.address,
+    phone: user.phone,
+    avatar: user.avatar,
+    role: roleName,
   };
 
   const secret = process.env.JWT_SECRET;
   const accessToken = jwt.sign(payload, secret as string, {
-        expiresIn: '1d' // thời gian hết hạn của token
-    });
+    expiresIn: "1d", // thời gian hết hạn của token
+  });
 
   return { accessToken, user: payload };
 };
@@ -228,7 +231,7 @@ const user = await userRaw.populate("roleId", "roleName");
 const handleUserLogout = async (token: string) => {
   try {
     // Nếu bạn không có blacklist thì không cần verify
-    jwt.verify(token, process.env.JWT_SECRET as string); 
+    jwt.verify(token, process.env.JWT_SECRET as string);
     return { success: true, message: "Logout successful" };
   } catch (err) {
     throw new Error("Invalid or expired token");
@@ -246,7 +249,6 @@ const getCoordinators = async () => {
   return coordinators;
 };
 
-
 export {
   patientRegister,
   getAllUsers,
@@ -259,5 +261,5 @@ export {
   isEmailExist,
   handleUserLogout,
   handleUpdatePassword,
-  getCoordinators
+  getCoordinators,
 };

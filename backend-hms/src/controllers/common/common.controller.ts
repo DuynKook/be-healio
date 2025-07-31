@@ -3,6 +3,8 @@ import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trư�
 import {
   getAllTimeSlots,
   getArticle,
+  getDanhMucChanDoanHinhAnh,
+  getDanhMucXetNghiem,
   getDepartmentById,
   getDoctorsByDepartmentID,
   getListDepartment,
@@ -195,6 +197,32 @@ const extractKeywordSuggestions = (results: any) => {
     .slice(0, 10); // giới hạn số lượng gợi ý
 };
 
+
+const getDMXetNghiem = async (req: Request, res: Response) => {
+  try {
+    const danhMucXetNghiem = await getDanhMucXetNghiem();
+    res.status(200).json({ data: danhMucXetNghiem });
+    return;
+  }
+  catch (error) {
+    console.error("Error fetching danh muc xet nghiem:", error);
+    res.status(500).json({ message: "Internal server error" });
+    return;
+  }
+}
+
+const getDMChanDoanHinhAnh = async (req: Request, res: Response) => {
+  try {
+    const danhMucChanDoanHinhAnh = await getDanhMucChanDoanHinhAnh();
+    res.status(200).json({ data: danhMucChanDoanHinhAnh });
+    return;
+  }
+  catch (error) {
+    console.error("Error fetching danh muc chan doan hinh anh:", error);
+    res.status(500).json({ message: "Internal server error" });
+    return;
+  }
+}
 export {
   getDoctorByDeptID,
   getDepartment,
@@ -206,4 +234,6 @@ export {
   getPriceByDoctorId,
   getListArticles,
   globalSearch,
+  getDMXetNghiem,
+  getDMChanDoanHinhAnh
 };

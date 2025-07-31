@@ -60,59 +60,33 @@ const BangGia = () => {
   return (
     <>
       <div
+        className="banner-section"
         style={{
           backgroundImage: `url('/public/assets/images/Banner_2.jpg')`,
-          backgroundSize: "cover",
-          height: "450px",
         }}
       >
-        <Row justify="space-between" align="middle" style={{ height: "100%" }}>
-          <Col xs={24} md={12}>
-            <div
-              style={{
-                marginLeft: 70,
-                marginTop: 50,
-                padding: "20px 30px",
-                borderRadius: 40,
-                backgroundColor: "white",
-                boxShadow: "0 4px 16px rgba(0, 0, 0, 0.15)",
-              }}
-            >
-              <h2
-                style={{
-                  fontSize: "clamp(20px, 5vw, 30px)",
-                  fontWeight: "bold",
-                  color: "#00B0F0",
-                }}
-              >
-                BẢNG GIÁ DỊCH VỤ
-              </h2>
-              <ul
-                style={{
-                  listStyleType: "none",
-                  paddingLeft: 0,
-                  lineHeight: 1.8,
-                }}
-              >
-                <li> Giá niêm yết từ bệnh viện</li>
-                <li> Phân loại theo hình thức ONLINE / OFFLINE</li>
-                <li> Cập nhật mới nhất theo từng khoa</li>
+        <Row justify="center" align="middle" className="banner-row">
+          <Col xs={24} md={12} className="banner-text">
+            <div className="banner-box">
+              <h2>ĐẶT KHÁM THEO BÁC SĨ</h2>
+              <ul>
+                <li>
+                  Chủ động chọn bác sĩ tin tưởng, đặt càng sớm, càng dễ có số
+                  thứ tự thấp
+                </li>
+                <li>
+                  Đặt khám theo giờ, không cần chờ lấy số, thanh toán online
+                  tiện lợi
+                </li>
+                <li>Được hoàn phí khám nếu hủy phiếu</li>
+                <li>Chính sách hoàn tiền khi đặt lịch trên Medpro</li>
               </ul>
             </div>
           </Col>
-          <Col
-            xs={0}
-            md={12}
-            style={{ display: "flex", justifyContent: "flex-end" }}
-          >
+          <Col xs={0} md={12} className="banner-image">
             <img
               src="/public/assets/images/banner_1-removebg-preview.png"
-              alt="Banner doctor"
-              style={{
-                maxHeight: "350px",
-                marginRight: "50px",
-                marginTop: "100px",
-              }}
+              alt="Doctors"
             />
           </Col>
         </Row>

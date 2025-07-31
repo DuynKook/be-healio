@@ -8,7 +8,7 @@ import BreadcrumbCustom from "components/Breadcum/BreadcrumbCustom";
 import SpecialtyCard from "components/Shapes/SpecialtyCard";
 import CardSkeleton from "components/Skeletons/CardSkeleton";
 import "./ChuyenKhoa.scss";
-import "../BodyHomePage/bodyHomePage.scss"; 
+import "../BodyHomePage/bodyHomePage.scss";
 
 const ChuyenKhoa = () => {
   const [listDepartments, setListDepartments] = useState([]);
@@ -57,72 +57,33 @@ const ChuyenKhoa = () => {
   return (
     <>
       <div
-        className=""
+        className="banner-section"
         style={{
-          backgroundImage: `url('/assets/images/Banner_2.jpg')`,
-          height: "450px",
+          backgroundImage: `url('/public/assets/images/Banner_2.jpg')`,
         }}
       >
-        <Row justify="space-between" align="middle" gutter={16}>
-          <Col xs={24} md={12} className="">
-            <div
-              className=""
-              style={{
-                marginLeft: "70px",
-                padding: "10px 20px",
-                borderRadius: "40px",
-                backgroundColor: "white",
-                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
-                marginTop: "50px",
-              }}
-            >
-              <h2
-                className=""
-                style={{
-                  fontSize: "clamp(20px, 5vw, 30px)",
-                  fontWeight: "bold",
-                  color: "#00B0F0",
-                }}
-              >
-                ĐẶT KHÁM THEO BÁC SĨ
-              </h2>
-              <ul
-                className=""
-                style={{
-                  listStyleType: "none",
-                  paddingLeft: "0",
-                  lineHeight: "1.8",
-                  color: "#333",
-                }}
-              >
+        <Row justify="center" align="middle" className="banner-row">
+          <Col xs={24} md={12} className="banner-text">
+            <div className="banner-box">
+              <h2>ĐẶT KHÁM THEO BÁC SĨ</h2>
+              <ul>
                 <li>
-                  Chủ động chọn bác sĩ tin tưởng, đặt càng sớm, càng có cơ hội
-                  có số thứ tự thấp nhất, tránh hết số
+                  Chủ động chọn bác sĩ tin tưởng, đặt càng sớm, càng dễ có số
+                  thứ tự thấp
                 </li>
                 <li>
-                  Đặt khám theo giờ, không cần chờ lấy số thứ tự, chờ thanh toán
-                  (đối với cơ sở mở thanh toán online)
+                  Đặt khám theo giờ, không cần chờ lấy số, thanh toán online
+                  tiện lợi
                 </li>
-                <li> Được hoàn phí khám nếu hủy phiếu</li>
-                <li>
-                  Được hưởng chính sách hoàn tiền khi đặt lịch trên Medpro (đối
-                  với các cơ sở tư có áp dụng)
-                </li>
+                <li>Được hoàn phí khám nếu hủy phiếu</li>
+                <li>Chính sách hoàn tiền khi đặt lịch trên Medpro</li>
               </ul>
             </div>
           </Col>
-
-          <Col xs={4} md={12} className="z-0 flex justify-end">
+          <Col xs={0} md={12} className="banner-image">
             <img
-              src="/assets/images/banner_1-removebg-preview.png"
-              alt="Doctors illustration"
-              className=""
-              style={{
-                maxHeight: "350px",
-                float: "right",
-                marginTop: "100px",
-                marginRight: "50px",
-              }}
+              src="/public/assets/images/banner_1-removebg-preview.png"
+              alt="Doctors"
             />
           </Col>
         </Row>
@@ -154,7 +115,9 @@ const ChuyenKhoa = () => {
           ) : (
             <Row gutter={[16, 24]}>
               {formatDepartments(listDepartments).map((item) => (
-                <Col key={item.id} xs={24} sm={12} md={8} lg={6}> {/* sl={4} */}
+                <Col key={item.id} xs={24} sm={12} md={8} lg={6}>
+                  {" "}
+                  {/* sl={4} */}
                   <SpecialtyCard
                     imageSrc={item.src}
                     alt={item.txtP || "Ảnh chuyên khoa"}

@@ -1,5 +1,5 @@
 import "./UserInfor.css";
-import { getUserById, fetchDoctorByID } from "services/chatbox/api.chat";
+import { getUserById } from "services/chatbox/api.chat";
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 
@@ -14,10 +14,10 @@ const Userinfor = () => {
     const fetchUserData = async () => {
       try {
         let res;
-        if (currentUserRole === "benhnhan") {
+        if (currentUserRole === "PATIENT") {
           res = await getUserById(currentUserID);
-        } else if (currentUserRole === "bacsi") {
-          res = await fetchDoctorByID(currentUserID);
+        } else if (currentUserRole === "DOCTOR") {
+          res = await getUserById(currentUserID);
         }
 
         if (res && res.data) {
@@ -35,10 +35,9 @@ const Userinfor = () => {
 
   // Tạo đường dẫn hình ảnh dựa trên vai trò
   const getAvatarUrl = () => {
-    if (userData?.hinhAnh) {
-      const folder = currentUserRole === "benhnhan" ? "benhnhan" : "bacsi";
-      return `${import.meta.env.VITE_BACKEND_URL}/public/${folder}/${
-        userData.hinhAnh
+    if (userData?.avatar) {
+      return `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${
+        userData.avatar
       }`;
     }
     return "/assets/images/chat-icon/avatar.png"; // fallback nếu không có hình ảnh
@@ -48,7 +47,7 @@ const Userinfor = () => {
     <div className="userInfo">
       <div className="user">
         <img src={getAvatarUrl()} alt="avatar" className="avatar" />
-        <h5>{userData?.hoTen || "Người dùng"}</h5>
+        <h5>{userData?.fullName || "Người dùng"}</h5>
       </div>
       <div className="icons">
         <img src="/assets/images/chat-icon/more.png" alt="more" />

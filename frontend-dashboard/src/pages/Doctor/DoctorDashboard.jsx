@@ -106,83 +106,57 @@ const DoctorDashboard = () => {
   const menuItems = [
     {
       type: "group",
-      label: "Overview",
+      label: "Khám chữa bệnh",
       children: [
-        { label: "Dashboard", key: "dashboard", icon: <DashboardOutlined /> },
+        { label: "Trang chủ", key: "dashboard", icon: <DashboardOutlined /> },
         {
-          label: "Medical Report",
+          label: "Phiếu khám bệnh",
           key: "medical-report",
           icon: <FileTextOutlined />,
         },
         {
-          label: "Calendar",
+          label: "Lịch khám",
           key: "calendar",
           icon: <CalendarOutlined />,
           children: [
             {
-              label: "Appointment",
+              label: "Lịch hẹn",
               key: "appointment",
               icon: <SolutionOutlined />,
             },
             {
-              label: "Work Schedule",
+              label: "Lịch làm việc",
               key: "schedule",
               icon: <ScheduleOutlined />,
             },
           ],
         },
-        {
-          label: "Send Email",
-          key: "send-email",
-          icon: <MailOutlined />,
-        },
-        {
-          label: "Messages",
-          key: "messages",
-          icon: <MessageOutlined />,
-        },
-
-        {
-          label: "Patients Profile",
-          key: "patient",
-          icon: <IdcardOutlined />,
-        },
-
-        {
-          label: "Statistics",
-          key: "statistics",
-          icon: <BarChartOutlined />,
-        },
+        { label: "Hồ sơ bệnh nhân", key: "patient", icon: <IdcardOutlined /> },
+        { label: "Tin nhắn", key: "messages", icon: <MessageOutlined /> },
+        { label: "Gửi Email", key: "send-email", icon: <MailOutlined /> },
       ],
     },
     {
       type: "group",
-      label: "Preference",
+      label: "Tài khoản & Cài đặt",
       children: [
         {
-          label: "Account",
-          key: "account",
-          icon: <UserOutlined />,
-          children: [
-            {
-              label: "Information",
-              key: "doctorinfo",
-              icon: <ProfileOutlined />,
-            },
-            {
-              label: "Change Password",
-              key: "changepassword",
-              icon: <KeyOutlined />,
-            },
-          ],
+          label: "Thông tin bác sĩ",
+          key: "doctorinfo",
+          icon: <ProfileOutlined />,
         },
         {
-          label: "Settings",
+          label: "Đổi mật khẩu",
+          key: "changepassword",
+          icon: <KeyOutlined />,
+        },
+        {
+          label: "Cài đặt",
           key: "settings",
           icon: <SettingOutlined />,
         },
         {
-          label: "Log out",
+          label: "Đăng xuất",
           key: "logout",
           icon: <LogoutOutlined />,
           danger: true,

@@ -76,7 +76,7 @@ const DoctorDetail = () => {
         const doctorData = res.data;
         setDoctor(doctorData);
 
-        if (doctorData.departmentId?.length > 0) {
+        if (doctorData?.departmentId?.length > 0) {
           const defaultDept = doctorData.departmentId[0];
           setSelectedDepartment(defaultDept._id);
           fetchAndSetPrice(defaultDept._id, HINH_THUC[0].value);
@@ -302,166 +302,173 @@ const DoctorDetail = () => {
       <Divider style={{ margin: "16px 100px" }} />
 
       <Row justify="center" className="doctor-detail">
-        <Card className="profile-card">
-          <Row gutter={[24, 24]}>
-            {/* LEFT: Doctor Info */}
-            <Col xs={24} md={10} className="doctor-info">
-              <div className="doctor-info-box">
-                <div className="doctor-header">
-                  <Avatar
-                    size={100}
-                    src={`${
-                      import.meta.env.VITE_BACKEND_URL
-                    }/public/images/upload/${avatar}`}
-                    icon={<UserOutlined />}
-                  />
-
-                  <div>
-                    <Title level={3} className="doctor-name">
-                      {fullName}
-                    </Title>
-                    <Text type="secondary">
-                      {positionId?.[0]?.name || ""} -{" "}
-                      {departmentId?.[0]?.name || ""}
-                    </Text>
-                  </div>
-                </div>
-
-                <Divider />
-                <div className="info-group">
-                  <p className="info-item">
-                    <MailOutlined />{" "}
-                    <span>&nbsp;{email || "Chưa cập nhật"}</span>
-                  </p>
-                  <p className="info-item">
-                    <PhoneOutlined />{" "}
-                    <span>&nbsp;{phone || "Chưa cập nhật"}</span>
-                  </p>
-                  <p className="info-item">
-                    <strong>Địa chỉ:</strong>&nbsp;{address || "Chưa cập nhật"}
-                  </p>
-                  <p className="info-item">
-                    <strong>Giới thiệu:</strong>&nbsp;
-                    {description || "Chưa có mô tả"}
-                  </p>
-
-                  <Divider />
-                  <p className="info-item" style={{ fontSize: "16px" }}>
-                    <strong>Giá khám:</strong>&nbsp;
-                    {price
-                      ? `${price.toLocaleString()} đ`
-                      : "Chưa có thông tin"}
-                  </p>
-                </div>
+        {/* Card LEFT: Thông tin + đặt lịch */}
+        <Col xs={24} md={12}>
+          <Card className="doctor-card-info">
+            {/* Header: Avatar + tên + chức danh */}
+            <div className="doctor-header">
+              <Avatar
+                size={100}
+                src={`${
+                  import.meta.env.VITE_BACKEND_URL
+                }/public/images/upload/${avatar}`}
+                icon={<UserOutlined />}
+              />
+              <div>
+                <Title level={3} className="doctor-name">
+                  {fullName}
+                </Title>
+                <Text type="secondary">
+                  {positionId?.[0]?.name || ""} -{" "}
+                  {departmentId?.[0]?.name || ""}
+                </Text>
               </div>
-            </Col>
+            </div>
 
-            {/* RIGHT: Booking Info */}
-            <Col xs={24} md={14} className="booking-section">
-              <div className="schedule-group">
-                <Row gutter={[16, 16]}>
-                  <Col xs={24} md={8}>
-                    <Text strong>Chuyên khoa</Text>
-                    <Select
-                      value={selectedDepartment}
-                      onChange={handleDepartmentChange}
-                      style={{ width: "100%" }}
-                    >
-                      {departmentId?.map((dept) => (
-                        <Option key={dept._id} value={dept._id}>
-                          {dept.name}
-                        </Option>
-                      ))}
-                    </Select>
-                  </Col>
+            <Divider />
 
-                  <Col xs={24} md={8}>
-                    <Text strong>Hình thức</Text>
-                    <Radio.Group
-                      options={HINH_THUC}
-                      value={selected?.hinhThuc}
-                      onChange={(e) => handleHinhThucChange(e.target.value)}
-                      optionType="button"
-                      buttonStyle="solid"
-                      style={{ width: "100%" }}
-                    />
-                  </Col>
+            {/* Thông tin liên hệ */}
+            <div className="info-group">
+              <p>
+                <MailOutlined /> {email || "Chưa cập nhật"}
+              </p>
+              <p>
+                <PhoneOutlined /> {phone || "Chưa cập nhật"}
+              </p>
+              <p>
+                <strong>Địa chỉ:</strong> {address || "Chưa cập nhật"}
+              </p>
+              <p>
+                <strong>Giá khám:</strong>{" "}
+                {price ? `${price.toLocaleString()} đ` : "Chưa có thông tin"}
+              </p>
+            </div>
 
-                  <Col xs={24} md={8}>
-                    <Text strong>Ngày khám</Text>
-                    <DatePicker
-                      selected={selected?.date?.toDate()}
-                      onChange={handleDateChange}
-                      dateFormat="dd/MM/yyyy"
-                      includeDates={availableDates?.map((d) => d.toDate())}
-                      placeholderText="Chọn ngày"
-                      className="custom-datepicker"
-                      customInput={
-                        <Input
-                          prefix={<CalendarOutlined />}
-                          style={{ width: "100%" }}
-                        />
-                      }
-                    />
-                  </Col>
-                </Row>
+            <Divider />
 
-                <Divider />
-                <div className="slots-grid">
-                  {slots.length === 0 ? (
-                    <Text type="danger">Không có khung giờ khám nào</Text>
-                  ) : (
-                    <Row gutter={[8, 8]}>
-                      {slots.map((slot) => (
-                        <Col key={slot._id} xs={8}>
-                          <Button
-                            block
-                            className={`slot-button
-    ${selected?.timeSlot === slot.timeSlotId.timeRange ? "selected" : ""}
-    ${slot.status === "booked" ? "booked" : ""}`}
-                            disabled={slot.status === "booked"}
-                            onClick={() =>
-                              setWorkData((prev) => ({
-                                ...prev,
-                                selected: {
-                                  ...prev.selected,
-                                  timeSlot: slot.timeSlotId.timeRange,
-                                },
-                              }))
-                            }
-                          >
-                            <div className="time-slot-content">
-                              <span>{slot.timeSlotId.timeRange}</span>
-                              {slot.status === "booked" && (
-                                <span className="slot-full-text">Hết slot</span>
-                              )}
-                            </div>
-                          </Button>
-                        </Col>
-                      ))}
-                    </Row>
-                  )}
-                </div>
-                <Divider />
-
-                <div style={{ textAlign: "center" }}>
-                  <Button
-                    type="primary"
-                    className="booking-button"
-                    loading={loadingSubmit}
-                    disabled={!selected?.timeSlot}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleBooking(doctor);
-                    }}
+            {/* Form đặt lịch */}
+            <div className="schedule-group">
+              <Row gutter={[16, 16]}>
+                <Col xs={24} md={8}>
+                  <Text strong>Chuyên khoa</Text>
+                  <Select
+                    value={selectedDepartment}
+                    onChange={handleDepartmentChange}
+                    style={{ width: "100%" }}
                   >
-                    Đặt lịch ngay
-                  </Button>
-                </div>
+                    {departmentId?.map((dept) => (
+                      <Option key={dept._id} value={dept._id}>
+                        {dept.name}
+                      </Option>
+                    ))}
+                  </Select>
+                </Col>
+                <Col xs={24} md={8}>
+                  <Text strong>Ngày khám</Text>
+                  <DatePicker
+                    selected={selected?.date?.toDate()}
+                    onChange={handleDateChange}
+                    dateFormat="dd/MM/yyyy"
+                    includeDates={availableDates?.map((d) => d.toDate())}
+                    placeholderText="Chọn ngày"
+                    className="custom-datepicker"
+                    customInput={
+                      <Input
+                        prefix={<CalendarOutlined />}
+                        style={{ width: "100%" }}
+                      />
+                    }
+                  />
+                </Col>
+
+                <Col xs={24} md={8}>
+                  <Text strong>Hình thức</Text>
+                  <Radio.Group
+                    options={HINH_THUC}
+                    value={selected?.hinhThuc}
+                    onChange={(e) => handleHinhThucChange(e.target.value)}
+                    optionType="button"
+                    buttonStyle="solid"
+                    style={{ width: "100%" }}
+                  />
+                </Col>
+              </Row>
+
+              <Divider />
+
+              {/* Slots */}
+              <div className="slots-grid">
+                {slots.length === 0 ? (
+                  <Text type="danger">Không có khung giờ khám nào</Text>
+                ) : (
+                  <Row gutter={[8, 8]}>
+                    {slots.map((slot) => (
+                      <Col key={slot._id} xs={8}>
+                        <Button
+                          block
+                          className={`slot-button
+                      ${
+                        selected?.timeSlot === slot.timeSlotId.timeRange
+                          ? "selected"
+                          : ""
+                      }
+                      ${slot.status === "booked" ? "booked" : ""}`}
+                          disabled={slot.status === "booked"}
+                          onClick={() =>
+                            setWorkData((prev) => ({
+                              ...prev,
+                              selected: {
+                                ...prev.selected,
+                                timeSlot: slot.timeSlotId.timeRange,
+                              },
+                            }))
+                          }
+                        >
+                          <div className="time-slot-content">
+                            <span>{slot.timeSlotId.timeRange}</span>
+                            {slot.status === "booked" && (
+                              <span className="slot-full-text">Hết slot</span>
+                            )}
+                          </div>
+                        </Button>
+                      </Col>
+                    ))}
+                  </Row>
+                )}
               </div>
-            </Col>
-          </Row>
-        </Card>
+
+              <Divider />
+
+              <div style={{ textAlign: "center" }}>
+                <Button
+                  type="primary"
+                  className="booking-button"
+                  loading={loadingSubmit}
+                  disabled={!selected?.timeSlot}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleBooking(doctor);
+                  }}
+                >
+                  Đặt lịch ngay
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </Col>
+
+        {/* Card RIGHT: Giới thiệu bác sĩ */}
+        <Col xs={24} md={10}>
+          <Card className="doctor-card-description">
+            <Title level={4}>Giới thiệu bác sĩ</Title>
+            <div
+              className="doctor-description-content"
+              dangerouslySetInnerHTML={{
+                __html: description || "Chưa có mô tả",
+              }}
+            />
+          </Card>
+        </Col>
       </Row>
     </>
   );

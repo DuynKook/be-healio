@@ -9,6 +9,8 @@ import {
   getPriceByDoctorId,
   getListArticles,
   globalSearch,
+  getDMXetNghiem,
+  getDMChanDoanHinhAnh,
 } from "../controllers/common/common.controller";
 import { getWorkScheduleByDoctor } from "controllers/doctor/doctor.controller";
 
@@ -28,6 +30,8 @@ const publicRoutes = (app: Express) => {
   router.get("/get-price-list-by-doctor/:id", getPriceByDoctorId);
   router.get("/get-list-articles", getListArticles);
   router.get("/search", globalSearch);
+  router.get("/get-danh-muc-xet-nghiem", getDMXetNghiem);
+  router.get("/get-danh-muc-chan-doan-hinh-anh", getDMChanDoanHinhAnh);
   app.use("/api/public", router);
 };
 

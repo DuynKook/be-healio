@@ -8,6 +8,7 @@ import uploadRoutes from './file.upload.routes';
 import publicRoutes from './public.routes'; 
 import vnpayRoutes from './payment.routes';
 import mailRoutes from './email.routes';
+import chatRoutes from './chatbox.routes';
 
 
 const webRoutes = (app: Express) => {
@@ -20,6 +21,7 @@ const webRoutes = (app: Express) => {
     publicRoutes(app);
     vnpayRoutes(app);
     mailRoutes(app);
+    chatRoutes(app);
 };
 
 export default webRoutes;

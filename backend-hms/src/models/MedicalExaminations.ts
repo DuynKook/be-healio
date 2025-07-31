@@ -103,11 +103,49 @@ const MedicalExaminationSchema = new mongoose.Schema(
       enum: ["ONLINE", "OFFLINE"],
       required: false,
     },
-    
+
     queueNumber: {
       type: Number,
-      required: false, // hoặc true nếu bạn muốn bắt buộc
+      required: false,
       default: null,
+    },
+
+    // Liên kết phiếu xét nghiệm và chẩn đoán hình ảnh
+    phieuXetNghiemIds: [
+      { type: mongoose.Types.ObjectId, ref: "PhieuXetNghiem" },
+    ],
+    phieuChanDoanHinhAnhIds: [
+      { type: mongoose.Types.ObjectId, ref: "PhieuChanDoanHinhAnh" },
+    ],
+
+    // === Thêm các trường mới (Vital signs & dị ứng) ===
+    vitalSigns: {
+      heartRate: { type: Number, default: null },    // Nhịp tim
+      bloodPressure: { type: String, default: "" },  // Huyết áp (vd: 120/80 mmHg)
+      temperature: { type: Number, default: null },  // Nhiệt độ (°C)
+      respiratoryRate: { type: Number, default: null }, // Nhịp thở
+      weight: { type: Number, default: null },       // Cân nặng (kg)
+      height: { type: Number, default: null },       // Chiều cao (cm)
+      drugAllergy: { type: String, default: "" },    // Dị ứng thuốc
+    },
+
+    // === Các trường phục vụ tái khám ===
+    isFollowUp: {
+      type: Boolean,
+      default: false, // true = tái khám
+    },
+    followUpFor: {
+      type: mongoose.Types.ObjectId,
+      ref: "MedicalExamination", // tham chiếu đến lần khám gốc
+      default: null,
+    },
+    followUpNote: {
+      type: String,
+      default: "", // Ghi chú lý do hẹn tái khám
+    },
+    nextFollowUpDate: {
+      type: Date,
+      default: null, // Ngày gợi ý tái khám tiếp theo (nếu có)
     },
   },
 

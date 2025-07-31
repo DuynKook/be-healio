@@ -1,150 +1,4 @@
-.doctor-detail {
-  padding: 24px 16px;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
 
-  .profile-card {
-    width: 100%;
-    max-width: 1200px;
-    border-radius: 16px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-    padding: 24px;
-    margin-bottom: 50px;
-
-    .ant-row {
-      align-items: stretch;
-    }
-
-    .ant-col {
-      padding: 8px;
-    }
-
-    .doctor-info-box {
-      height: 100%;
-
-      .doctor-header {
-        display: flex;
-        gap: 16px;
-        align-items: center;
-        margin-bottom: 16px;
-
-        .ant-avatar {
-          width: 100px !important;
-          height: 100px !important;
-          border: 2px solid #e6f4ff;
-        }
-      }
-
-      .info-group {
-        p {
-          display: flex;
-          align-items: center;
-          margin-bottom: 10px;
-          font-size: 14px;
-
-          span {
-            margin-left: 6px;
-          }
-
-          svg {
-            color: #1677ff;
-          }
-        }
-      }
-    }
-  }
-
-  .booking-section {
-    .schedule-group {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-
-      .ant-row {
-        align-items: flex-end;
-      }
-
-      .custom-datepicker {
-        width: 100%;
-      }
-
-      .slots-grid {
-        .slot-button {
-          &.active {
-            font-weight: 600;
-            border: 2px solid #1677ff;
-          }
-        }
-      }
-    }
-
-    .booking-button {
-      margin-top: 16px;
-      width: 100%;
-      max-width: 200px;
-      height: 40px;
-      font-size: 14px;
-      border-radius: 8px;
-    }
-  }
-
-  @media (max-width: 768px) {
-    padding: 16px;
-
-    .profile-card {
-      padding: 16px;
-    }
-
-    .doctor-info-box .doctor-header {
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-
-      .ant-avatar {
-        margin-bottom: 12px;
-      }
-    }
-
-    .booking-button {
-      width: 100%;
-    }
-
-    .slot-button {
-      font-size: 12px;
-    }
-  }
-}
-
-.doctor-detail {
-  .profile-card {
-    .ant-row {
-      display: flex;
-      flex-wrap: wrap;
-    }
-
-    .doctor-info {
-      border-right: 1px solid #e0e0e0;
-
-      @media (max-width: 768px) {
-        border-right: none;
-        border-bottom: 1px solid #e0e0e0;
-        margin-bottom: 24px;
-        padding-right: 0;
-        padding-bottom: 24px;
-      }
-    }
-
-    .booking-section {
-      padding-left: 24px;
-
-      @media (max-width: 768px) {
-        padding-left: 0;
-      }
-    }
-  }
-}
 
 .slot-button {
   padding: 10px 12px;
@@ -192,4 +46,123 @@
   color: #ff4d4f;
   display: block;
   margin-top: 2px;
+}
+
+.doctor-detail {
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .doctor-card-info,
+  .doctor-card-description {
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    padding: 12px 16px;
+    background-color: #fff;
+  }
+
+  /* Card bên trái (Thông tin + đặt lịch) */
+  .doctor-card-info {
+    flex: 1;
+    min-width: 280px;
+    max-width: 700px;
+
+    .doctor-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+
+      .ant-avatar {
+        width: 70px !important;
+        height: 70px !important;
+        border: 2px solid #e6f4ff;
+      }
+
+      .doctor-name {
+        font-size: 18px;
+        margin-bottom: 2px;
+      }
+
+      .ant-typography-secondary {
+        font-size: 14px;
+      }
+    }
+
+    .info-group {
+      p {
+        margin-bottom: 6px;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+
+        svg {
+          color: #1677ff;
+          margin-right: 4px;
+        }
+      }
+    }
+
+    .schedule-group {
+      margin-top: 8px;
+
+      .ant-row {
+        align-items: flex-end;
+        margin-bottom: 8px;
+      }
+
+      .custom-datepicker {
+        width: 100%;
+      }
+
+      .slots-grid {
+        .slot-button {
+          padding: 6px 8px;
+          font-size: 15px;
+          height: 36px;
+        }
+      }
+
+      .booking-button {
+        margin-top: 12px;
+        width: 100%;
+        max-width: 160px;
+        height: 32px;
+        font-size: 14px;
+      }
+    }
+  }
+
+  /* Card bên phải (Giới thiệu) */
+  .doctor-card-description {
+    flex: 0 0 280px;
+    max-width: 700px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Responsive cho mobile */
+  @media (max-width: 768px) {
+    flex-direction: column;
+
+    .doctor-card-info,
+    .doctor-card-description {
+      max-width: 100%;
+    }
+
+    .doctor-header {
+      flex-direction: column;
+      text-align: center;
+
+      .ant-avatar {
+        margin-bottom: 8px;
+      }
+    }
+
+    .booking-button {
+      width: 100%;
+    }
+  }
 }

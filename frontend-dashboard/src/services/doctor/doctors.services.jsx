@@ -155,6 +155,21 @@ const fetchPatientProfiles = (id) => {
   );
 };
 
+const fetchDanhMucXetNghiem = () => {
+  return axios.get(`/api/public/get-danh-muc-xet-nghiem`);
+};
+
+const fetchDanhMucChanDoanHinhAnh = () => {
+  return axios.get(`/api/public/get-danh-muc-chan-doan-hinh-anh`);
+};
+
+const guiChiDinhCanLamSang = (payload) => {
+  return axios.post(
+    `/api/doctor/gui-chi-dinh-can-lam-sang`,
+    payload,
+    getAuthHeader()
+  );
+};  
 // ==================== EXPORT ====================
 export {
   fetchMedicalExaminationsByDoctor,
@@ -178,4 +193,7 @@ export {
   getWorkScheduleByDoctor,
   sendEmailResultAppointment,
   fetchPatientProfiles,
+  fetchDanhMucXetNghiem,
+  fetchDanhMucChanDoanHinhAnh,
+  guiChiDinhCanLamSang
 };

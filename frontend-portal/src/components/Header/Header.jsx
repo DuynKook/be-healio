@@ -85,18 +85,67 @@ const Header = () => {
       // icon: <HomeOutlined />,
     },
     {
-      key: "consult",
-      label: <Link to="/tu-van">Tư vấn</Link>,
+      key: "gioi-thieu",
+      label: <Link to="/gioi-thieu">Giới thiệu</Link>,
+      // icon: <HomeOutlined />,
+    },
+    {
+      key: "chuyenkhoa",
+      label: <Link to="/chuyen-khoa-kham">Chuyên khoa</Link>,
+      // icon: <SolutionOutlined />,
+    },
+    {
+      key: "doctor",
+      label: <Link to="/doctor">Bác sĩ</Link>,
       // icon: <SolutionOutlined />,
     },
     {
       key: "booking",
-      label: "Đặt lịch",
-      // icon: <CalendarOutlined />,
+      label: (
+        <span style={{ display: "flex", alignItems: "center" }}>
+          Đặt lịch <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
+        </span>
+      ),
       children: departments.map((dept) => ({
         key: `dept-${dept._id}`,
         label: <Link to={`/chuyen-khoa/${dept._id}`}>{dept.name}</Link>,
       })),
+    },
+    {
+      key: "consult",
+      label: (
+        <span style={{ display: "flex", alignItems: "center" }}>
+          Tư vấn <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
+        </span>
+      ),
+      children: [
+        {
+          key: "tam-ly",
+          label: <Link to="/tam-ly">Tâm lý</Link>,
+        },
+        {
+          key: "dinh-duong",
+          label: <Link to="/dinh-duong">Dinh dưỡng</Link>,
+        },
+      ],
+    },
+    {
+      key: "dich-vu",
+      label: (
+        <span style={{ display: "flex", alignItems: "center" }}>
+          Dịch vụ <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
+        </span>
+      ),
+      children: [
+        {
+          key: "xet-nghiem",
+          label: <Link to="/xet-nghiem">Xét nghiệm</Link>,
+        },
+        {
+          key: "tiem-chung",
+          label: <Link to="/tiem-chung">Tiêm chủng</Link>,
+        },
+      ],
     },
     {
       key: "pricing",
@@ -179,7 +228,9 @@ const Header = () => {
                 <Avatar
                   src={
                     user?.avatar
-                      ? `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${user.avatar}`
+                      ? `${
+                          import.meta.env.VITE_BACKEND_URL
+                        }/public/images/upload/${user.avatar}`
                       : undefined
                   }
                   icon={<UserOutlined />}

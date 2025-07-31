@@ -39,6 +39,7 @@ import { triggerReloadMedicalData } from "@redux/app/globalSlice";
 import { sendCancellationEmailToPatient } from "../../../services/doctor/doctors.services";
 import "./Appointment.css";
 import ModalBooking from "../BookingAppointment/ModalBooking";
+import { useNavigate } from "react-router-dom";
 // ---- Constants ----
 const STATUS_MAP = {
   pending: "Chờ khám",
@@ -109,6 +110,7 @@ const Appointment = () => {
   const today = moment().startOf("day");
   const sevenDaysAgo = moment().subtract(7, "days").startOf("day");
   const [isloading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   const reloadMedicalData = useSelector(
     (state) => state.global.reloadMedicalData
@@ -394,9 +396,8 @@ const Appointment = () => {
             style={commonProps("#52c41a")}
             onClick={() => {
               if (!isDisabled) {
-                window.open(
-                  `http://localhost:3003/chat?appointmentId=${record._id}&patientId=${record.patientId}&doctorId=${record.doctorId}`,
-                  "_blank"
+                navigate(
+                  `/doctor/messages?appointmentId=${record._id}&patientId=${record.patientId}&doctorId=${record.doctorId._id}&currentUserID=${user?._id}&currentRole=${user?.role}`
                 );
               }
             }}
@@ -411,6 +412,14 @@ const Appointment = () => {
       title: "STT",
       render: (_, __, index) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
+    },
+    {
+      title: "STT khám",
+      render: (_, r) => (
+        <>
+          <span>{r.queueNumber}</span>
+        </>
+      ),
     },
     {
       title: "Thông tin bệnh nhân",
@@ -460,18 +469,18 @@ const Appointment = () => {
         />
       ),
     },
-    {
-      title: "Thanh toán",
-      render: (_, r) => (
-        <Tag
-          color={PAYMENT_COLOR_MAP[r.paymentStatus]}
-          icon={PAYMENT_ICON_MAP[r.paymentStatus]}
-          style={{ margin: 0 }}
-        >
-          {PAYMENT_STATUS_MAP[r.paymentStatus] || "Không rõ"}
-        </Tag>
-      ),
-    },
+    // {
+    //   title: "Thanh toán",
+    //   render: (_, r) => (
+    //     <Tag
+    //       color={PAYMENT_COLOR_MAP[r.paymentStatus]}
+    //       icon={PAYMENT_ICON_MAP[r.paymentStatus]}
+    //       style={{ margin: 0 }}
+    //     >
+    //       {PAYMENT_STATUS_MAP[r.paymentStatus] || "Không rõ"}
+    //     </Tag>
+    //   ),
+    // },
     { title: "Chức năng", render: (_, r) => renderActions(r) },
   ];
 

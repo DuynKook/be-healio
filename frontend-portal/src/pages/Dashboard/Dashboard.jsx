@@ -4,6 +4,7 @@ import {
   UserOutlined,
   KeyOutlined,
   LogoutOutlined,
+  MessageOutlined,
 } from "@ant-design/icons";
 
 import {
@@ -26,6 +27,7 @@ import PatientUpdate from "../../components/PatientInformation/PatientUpdate";
 import ChangePasswordForm from "../../components/ModalChangePassword/ModalChangePassword";
 
 import "./Dashboard.scss";
+import ChatPage from "../ChatBox/ChatPage";
 
 const { Sider, Content } = Layout;
 
@@ -77,6 +79,12 @@ const Dashboard = () => {
           icon: <FileTextOutlined />,
         },
       ],
+    },
+    {
+      type: "messages",
+      label: "Tin nhắn",
+      key: "messages",
+      icon: <MessageOutlined />,
     },
     {
       type: "group",
@@ -140,6 +148,7 @@ const Dashboard = () => {
 
         <Content style={{ padding: 24, background: "#fff" }}>
           <Routes>
+            <Route path="messages" element={<ChatPage />} />
             <Route path="profile" element={<ProfilePatient />} />
             <Route path="examination" element={<MedicalExaminationsList />} />
             <Route path="userinfo" element={<PatientUpdate />} />

@@ -9,10 +9,15 @@ import TimeSlot from "models/TimeSlot";
 import Prescription from "models/Prescription";
 import PrescriptionItem from "models/PrescriptionItem";
 import Medication from "models/Medication";
+import PhieuXetNghiem from "models/PhieuXetNghiem";
+import PhieuChanDoanHinhAnh from "models/PhieuChanDoanHinhAnh";
 
 const findMedicalExaminationByPatientID = async (patientId: string) => {
   return await MedicalExamination.find({ patientId })
-    .populate("patientProfileId", "fullName email phoneNumber address")
+    .populate(
+      "patientProfileId",
+      "fullName email phoneNumber address dayOfBirth"
+    )
     .populate("doctorId", "fullName email")
     .populate({
       path: "prescriptionId",
@@ -23,15 +28,23 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
         //   select: "name unit usage ingredient",
         // },
       },
+    })
+    .populate({
+      path: "phieuXetNghiemIds",
+      populate: { path: "danhSachXetNghiem.danhMucXetNghiemId" },
+    })
+    .populate({
+      path: "phieuChanDoanHinhAnhIds",
+      populate: { path: "danhSachChiDinh.danhMucChanDoanHinhAnhId" },
     })
     .lean();
 };
 
 const findMedicalExaminationByDoctorID = async (doctorId: string) => {
   return await MedicalExamination.find({ doctorId })
-    .populate("patientProfileId", "fullName email phoneNumber address")
-    .populate("doctorId", "fullName email")
-    .populate("departmentId", "name")
+    .populate("patientProfileId")
+    .populate("doctorId")
+    .populate("departmentId")
     .populate({
       path: "prescriptionId",
       populate: {
@@ -42,12 +55,23 @@ const findMedicalExaminationByDoctorID = async (doctorId: string) => {
         // },
       },
     })
+    .populate({
+      path: "phieuXetNghiemIds",
+      populate: { path: "danhSachXetNghiem.danhMucXetNghiemId" },
+    })
+    .populate({
+      path: "phieuChanDoanHinhAnhIds",
+      populate: { path: "danhSachChiDinh.danhMucChanDoanHinhAnhId" },
+    })
     .lean();
 };
 
 const findMedicalExaminationByID = async (id: string) => {
   return await MedicalExamination.findById(id)
-    .populate("patientProfileId", "fullName email phoneNumber address")
+    .populate(
+      "patientProfileId",
+      "fullName email phoneNumber address dateOfBirth"
+    )
     .populate("doctorId", "fullName email")
     .populate({
       path: "prescriptionId",
@@ -58,6 +82,14 @@ const findMedicalExaminationByID = async (id: string) => {
         //   select: "name unit usage ingredient",
         // },
       },
+    })
+    .populate({
+      path: "phieuXetNghiemIds",
+      populate: { path: "danhSachXetNghiem.danhMucXetNghiemId" },
+    })
+    .populate({
+      path: "phieuChanDoanHinhAnhIds",
+      populate: { path: "danhSachChiDinh.danhMucChanDoanHinhAnhId" },
     })
     .lean();
 };
@@ -152,8 +184,18 @@ const updateStatusMedicalExamination = async (id: string, status: string) => {
 const updateResultMedicalExamination = async (
   id: string,
   result: {
+    passMedicalHistory: string;
     diagnosis: string;
     conclusion: string;
+    vitalSigns: {
+      temperature?: number;
+      bloodPressure?: string;
+      heartRate?: number;
+      respiratoryRate?: number;
+      weight?: number;
+      height?: number;
+      drugAllergy?: string;
+    };
     prescriptionItems: {
       tenThuoc: string;
       lieuLuong: string;
@@ -167,8 +209,20 @@ const updateResultMedicalExamination = async (
   if (!medicalExam) throw new Error("Không tìm thấy phiếu khám");
 
   // Cập nhật thông tin cơ bản
+  medicalExam.passMedicalHistory = result.passMedicalHistory;
   medicalExam.diagnosis = result.diagnosis;
   medicalExam.conclusion = result.conclusion;
+  // === Cập nhật đầy đủ Vital Signs ===
+  medicalExam.vitalSigns = {
+    heartRate: result.vitalSigns?.heartRate ?? null,
+    bloodPressure: result.vitalSigns?.bloodPressure ?? "",
+    temperature: result.vitalSigns?.temperature ?? null,
+    respiratoryRate: result.vitalSigns?.respiratoryRate ?? null,
+    weight: result.vitalSigns?.weight ?? null,
+    height: result.vitalSigns?.height ?? null,
+    drugAllergy: result.vitalSigns?.drugAllergy ?? "",
+  };
+
   medicalExam.status = "completed";
 
   // Xoá Prescription cũ (nếu có)
@@ -326,6 +380,61 @@ const createWorkSchedule = async (workScheduleData: any) => {
   return schedule;
 };
 
+const getPhieuXetNghiemByMedicalId = async (medicalId: string) => {
+  return await PhieuXetNghiem.find({ medicalId });
+};
+
+const taoChiDinhCanLamSang = async ({
+  appointmentId,
+  xetNghiem,
+  chanDoanHinhAnh,
+}) => {
+  const medicalExam = await MedicalExamination.findById(appointmentId);
+  if (!medicalExam) throw new Error("Không tìm thấy phiếu khám");
+
+  // --- Tạo phiếu xét nghiệm ---
+  let phieuXetNghiemDoc = null;
+  if (xetNghiem?.length) {
+    const count = await PhieuXetNghiem.countDocuments();
+    const nextSTT = count + 1;
+
+    phieuXetNghiemDoc = await PhieuXetNghiem.create({
+      medicalExaminationId: appointmentId,
+      benhNhanId: medicalExam.patientId,
+      bacSiChiDinhId: medicalExam.doctorId,
+      soThuTu: nextSTT,
+      danhSachXetNghiem: xetNghiem.map((x) => ({
+        danhMucXetNghiemId: x.id,
+        tenXetNghiem: x.ten,
+        nhom: x.nhom,
+        donVi: x.donVi,
+        giaTriThamChieu: x.giaTriThamChieu,
+      })),
+    });
+
+    medicalExam.phieuXetNghiemIds.push(phieuXetNghiemDoc._id);
+  }
+
+  // --- Tạo phiếu chẩn đoán hình ảnh ---
+  let phieuChanDoanDoc = null;
+  if (chanDoanHinhAnh?.length) {
+    phieuChanDoanDoc = await PhieuChanDoanHinhAnh.create({
+      medicalExaminationId: appointmentId,
+      benhNhanId: medicalExam.patientId,
+      bacSiChiDinhId: medicalExam.doctorId,
+      danhSachChiDinh: chanDoanHinhAnh.map((c) => ({
+        danhMucChanDoanHinhAnhId: c.id,
+      })),
+    });
+
+    medicalExam.phieuChanDoanHinhAnhIds.push(phieuChanDoanDoc._id);
+  }
+
+  await medicalExam.save();
+
+  return { phieuXetNghiemDoc, phieuChanDoanDoc };
+};
+
 export {
   findMedicalExaminationByPatientID,
   findMedicalExaminationByDoctorID,
@@ -339,4 +448,6 @@ export {
   getListPosition,
   getAllTimeSlots,
   createWorkSchedule,
+  getPhieuXetNghiemByMedicalId,
+  taoChiDinhCanLamSang,
 };

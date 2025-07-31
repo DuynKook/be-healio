@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import 'dotenv/config'; // sử dụng dotenv để quản lý biến môi trường
-import { createWorkSchedule, findMedicalExaminationByDoctorID, findMedicalExaminationByID, findMedicalExaminationByPatientID, findWorkScheduleByDate, findWorkScheduleByDoctorID, getAllTimeSlots, getListDepartment, getListPosition, updateResultMedicalExamination, updateStatusMedicalExamination } from "services/doctor/doctor.services";
+import { createWorkSchedule, findMedicalExaminationByDoctorID, findMedicalExaminationByID, findMedicalExaminationByPatientID, findWorkScheduleByDate, findWorkScheduleByDoctorID, getAllTimeSlots, getListDepartment, getListPosition, getPhieuXetNghiemByMedicalId, taoChiDinhCanLamSang, updateResultMedicalExamination, updateStatusMedicalExamination } from "services/doctor/doctor.services";
 
 
 const getMedicalExaminationsByPatient = async (req: Request, res: Response) => {
@@ -148,6 +148,33 @@ const postCreateWorkSchedule = async (req: Request, res: Response) => {
 };
 
 
+const getPhieuXetNghiem = async (req: Request, res: Response) => {
+  try {
+    const phieuXetNghiem = await getPhieuXetNghiemByMedicalId(req.params.id);
+    res.status(200).json({ data: phieuXetNghiem });
+    return;
+  } catch (error) {
+    console.error("Error fetching phieu xet nghiem:", error);
+    res.status(500).json({ message: "Internal server error" });
+    return;
+  }
+};
+
+const createChiDinhCanLamSang = async (req: Request, res: Response) => {
+  try {
+    const { appointmentId, xetNghiem, chanDoanHinhAnh } = req.body;
+    const result = await taoChiDinhCanLamSang({ appointmentId, xetNghiem, chanDoanHinhAnh });
+
+    return res.json({
+      success: true,
+      message: "Tạo chỉ định cận lâm sàng thành công",
+      data: result
+    });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 export {
   getMedicalExaminationsByPatient,
   getMedicalExaminationsByDoctor,
@@ -159,7 +186,9 @@ export {
   getDepartment,
   getPosition,
   getTimeSlots,
-  postCreateWorkSchedule
+  postCreateWorkSchedule,
+  getPhieuXetNghiem,
+  createChiDinhCanLamSang
 };
 
 

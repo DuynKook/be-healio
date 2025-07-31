@@ -9,6 +9,8 @@ import PriceList from "models/PriceList";
 import ArticleTopic from "models/ArticleTopic";
 import Article from "models/Article";
 import Position from "models/Position";
+import DanhMucXetNghiem from "models/DanhMucXetNghiem";
+import DanhMucChanDoanHinhAnh from "models/DanhMucChanDoanHinhAnh";
 
 const getListDepartment = async () => {
   return await Department.find().lean();
@@ -175,6 +177,13 @@ const searchAllCollections = async (query: string) => {
   };
 };
 
+const getDanhMucXetNghiem = async () => {
+  return await DanhMucXetNghiem.find().lean();
+}
+
+const getDanhMucChanDoanHinhAnh = async () => {
+  return await DanhMucChanDoanHinhAnh.find().lean();  
+}
 
 export {
   getListDepartment,
@@ -187,4 +196,6 @@ export {
   getPriceListByDoctorId,
   getArticle,
   searchAllCollections,
+  getDanhMucXetNghiem,
+  getDanhMucChanDoanHinhAnh
 };

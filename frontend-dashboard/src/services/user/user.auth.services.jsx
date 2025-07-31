@@ -1,4 +1,4 @@
-import axios from "utils/axios-customize"
+import axios from "utils/axios-customize";
 
 const getAuthHeader = () => {
   const token = localStorage.getItem("access_token");
@@ -21,7 +21,7 @@ const logoutUser = () => {
     "/api/user/auth/logout",
     {},
     {
-       headers: {
+      headers: {
         Authorization: `Bearer ${localStorage.getItem("access_token")}`,
       },
     }
@@ -61,6 +61,7 @@ const updateUserInfo = ({
   price,
   positionId,
   departmentId,
+  description,
 }) => {
   return axios.put("/api/user/update-user", {
     id,
@@ -74,6 +75,7 @@ const updateUserInfo = ({
     price,
     positionId,
     departmentId,
+    description
   });
 };
 
@@ -84,19 +86,19 @@ const getAllCoordinators = () => {
 // Upload ảnh bác sĩ
 const uploadFile = (file) => {
   const formData = new FormData();
-  formData.append("image", file); 
+  formData.append("image", file);
 
   return axios.post("/api/upload-file/single", formData, {
     headers: {
       "Content-Type": "multipart/form-data",
-      Authorization: `Bearer ${localStorage.getItem("access_token")}`, 
+      Authorization: `Bearer ${localStorage.getItem("access_token")}`,
     },
   });
 };
 
 const fectchListUser = () => {
   return axios.get("/api/user/user-list");
-}
+};
 
 export {
   loginUser,
@@ -107,6 +109,5 @@ export {
   updateUserInfo,
   uploadFile,
   getAllCoordinators,
-  fectchListUser
+  fectchListUser,
 };
-

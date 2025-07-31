@@ -88,7 +88,6 @@ const AppointmentDetails = ({
       children: (
         <>
           {dataViewDH?.patientProfileId?.fullName || "N/A"}
-          <br />({formatDate(dataViewDH?.dataOrder)})
         </>
       ),
       span: 3,
@@ -151,6 +150,12 @@ const AppointmentDetails = ({
       label: "Hình thức khám",
       children:
         CONSULTATION_TYPE_MAP[dataViewDH?.consultationType] || "Không rõ",
+      span: 1.5,
+    },
+     {
+      key: "soThuTuKham",
+      label: "Số thứ tự khám",
+      children: dataViewDH?.queueNumber || "N/A",
       span: 1.5,
     },
   ];

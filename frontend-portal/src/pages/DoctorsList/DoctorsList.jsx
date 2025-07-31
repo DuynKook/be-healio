@@ -398,10 +398,10 @@ const DoctorsList = () => {
                       <strong>Địa chỉ:</strong> {doc.address || "Chưa cập nhật"}
                     </p>
 
-                    <p>
+                    {/* <p>
                       <strong>Giới thiệu:</strong>{" "}
                       {doc.description || "Chưa có mô tả"}
-                    </p>
+                    </p> */}
                   </div>
                   <Divider style={{ margin: "16px 0" }} />
                   <Paragraph>

@@ -9,15 +9,12 @@ import { Download } from "lucide-react";
 import { format } from "timeago.js";
 import {
   getUserById,
-  fetchDoctorByID,
-  callUploadChatFile,
   saveMessage,
   fetchMessages,
+  uploadFile,
 } from "services/chatbox/api.chat";
 import { useSearchParams } from "react-router-dom";
 import "./Chat.css";
-
-const socket = io("http://localhost:5000"); // Server Socket.IO
 
 const Chat = () => {
   const [searchParams] = useSearchParams();
@@ -34,19 +31,17 @@ const Chat = () => {
   const [img, setImg] = useState({ file: null, url: "" });
   const [emojiOpen, setEmojiOpen] = useState(false);
 
-  const scrollRef = useRef();
-
   // Lấy thông tin người dùng
   useEffect(() => {
     const fetchData = async () => {
       try {
-        if (currentUserRole === "benhnhan") {
+        if (currentUserRole === "PATIENT") {
           const currentUser = await getUserById(currentUserID);
-          const receiverUser = await fetchDoctorByID(doctorId);
+          const receiverUser = await getUserById(doctorId);
           setCurrentUserData(currentUser.data);
           setReceiverUserData(receiverUser.data);
-        } else if (currentUserRole === "bacsi") {
-          const currentUser = await fetchDoctorByID(currentUserID);
+        } else if (currentUserRole === "DOCTOR") {
+          const currentUser = await getUserById(currentUserID);
           const receiverUser = await getUserById(patientId);
           setCurrentUserData(currentUser.data);
           setReceiverUserData(receiverUser.data);
@@ -59,42 +54,52 @@ const Chat = () => {
     fetchData();
   }, [currentUserID, currentUserRole, doctorId, patientId]);
 
-  // Kết nối socket
+  const socketRef = useRef(null);
+
+  
   useEffect(() => {
+    socketRef.current = io("http://localhost:8080", {
+      transports: ["websocket"],
+    });
+
     if (currentUserID) {
-      socket.emit("addUser", currentUserID);
+      socketRef.current.emit("addUser", currentUserID);
     }
 
-    socket.on("receiveMessage", (message) => {
+    socketRef.current.on("receiveMessage", (message) => {
       setChatMessages((prev) => [...prev, message]);
     });
 
     return () => {
-      socket.off("receiveMessage");
+      socketRef.current.disconnect();
     };
   }, [currentUserID]);
 
   useEffect(() => {
     const getMessages = async () => {
       try {
-        const res = await fetchMessages(appointmentId);
-        if (res.success && Array.isArray(res.data)) {
-          const formattedMessages = res.data.map((msg) => {
+        const res = await fetchMessages(doctorId, patientId);
+        console.log("Fetched messages:", res);
+
+        // Vì API trả về thẳng mảng nên check trực tiếp res
+        if (Array.isArray(res)) {
+          const formatMessage = (msg) => {
             const isImage = msg.loaitinnhan === "image";
             const isFile = msg.loaitinnhan === "file";
 
             return {
-              senderId: msg.nguoigui_id,
-              receiverId: currentUserRole === "benhnhan" ? doctorId : patientId,
-              text: msg.noidung,
-              img: isImage ? msg.file_url : null,
-              file_url: isFile ? msg.file_url : null,
-              createdAt: msg.thoigian,
+              senderId: msg.nguoigui_id || msg.senderId,
+              text: msg.noidung || msg.text,
+              img: isImage ? msg.file_url || msg.img : null,
+              file_url: isFile ? msg.file_url || msg.file_url : null,
+              createdAt: msg.thoigian || msg.createdAt,
               role: msg.role,
             };
-          });
+          };
 
+          const formattedMessages = res.map(formatMessage);
           setChatMessages(formattedMessages);
+          console.log("Tin nhắn đã được cập nhật:", formattedMessages);
         } else {
           console.warn("Không lấy được tin nhắn từ API");
         }
@@ -103,192 +108,139 @@ const Chat = () => {
       }
     };
 
-    if (appointmentId) {
+    if (doctorId && patientId) {
       getMessages();
     }
-  }, [appointmentId, currentUserRole, doctorId, patientId]);
+  }, [doctorId, patientId]);
 
+  const messageEndRef = useRef(null);
   useEffect(() => {
-    return () => {
-      socket.disconnect();
-    };
-  }, []);
-
-  const handleSendMessage = async () => {
-    if (text.trim() !== "" || img.file) {
-      const receiverId = currentUserRole === "benhnhan" ? doctorId : patientId;
-      const now = new Date().toISOString();
-
-      // Thiết lập tin nhắn cơ bản, ban đầu lấy nội dung là text (nếu có)
-      const baseMessage = {
-        nguoigui_id: currentUserID,
-        role: currentUserRole,
-        lichhen_id: appointmentId,
-        noidung: text, // Nếu không có text, sau này sẽ cập nhật thành filename
-        file_url: null,
-        loaitinnhan: img.file ? "image" : "text", // tạm thời set là "text" nếu không có file
-        thoigian: now,
-      };
-
-      // Payload gửi qua socket
-      let socketPayload = {
-        senderId: currentUserID,
-        receiverId,
-        text: text || null, // Nếu không có text, sẽ cập nhật thành filename nếu gửi file
-        img: null,
-        createdAt: now,
-        role: currentUserRole,
-      };
-
-      try {
-        // Nếu có file, upload file trước
-        if (img.file) {
-          const res = await callUploadChatFile(img.file);
-          const data = res;
-          if (!data?.url) throw new Error("Lỗi upload file");
-
-          baseMessage.file_url = data.url;
-          console.log("File URL:", data.url);
-          // Kiểm tra xem file upload có phải ảnh không:
-          const isImage = /^image\//.test(data.type);
-
-          // Cập nhật loại tin nhắn: "image" nếu là ảnh, "file" nếu không phải ảnh
-          baseMessage.loaitinnhan = isImage ? "image" : "file";
-
-          // Nếu người dùng không nhập text, dùng tên file để lưu nội dung cho tin nhắn
-          if (!text.trim()) {
-            baseMessage.noidung = data.filename;
-          }
-
-          // Cập nhật socketPayload:
-          socketPayload.img = isImage ? data.url : null;
-          socketPayload.text = text.trim() || data.filename;
-          socketPayload.file_url = data.url;
-        }
-
-        // Nếu không có file thì vẫn là tin nhắn văn bản
-        if (!img.file) {
-          socketPayload.img = null;
-        }
-
-        // Gửi tin nhắn qua socket để hiển thị ngay cho cả hai bên
-        socket.emit("sendMessage", socketPayload);
-        setChatMessages((prev) => [...prev, socketPayload]);
-        // Reset giao diện
-        setText("");
-        setImg({ file: null, url: "" });
-        setEmojiOpen(false);
-
-        // Lưu tin nhắn vào DB
-        const saveRes = await saveMessage(baseMessage);
-        if (!saveRes.success) throw new Error(saveRes.error || "Lỗi lưu DB");
-      } catch (err) {
-        console.error("Lỗi gửi/lưu tin nhắn:", err);
-        // Optional: roll back UI nếu cần
-      }
+    if (messageEndRef.current) {
+      messageEndRef.current.scrollTop = messageEndRef.current.scrollHeight;
     }
-  };
-
-  // const handleEmoji = (e) => {
-  //   setText((prev) => prev + e.emoji);
-  // };
-
-  const handleEmoji = (emoji) => {
-    setText((prev) => prev + emoji.native);
-  };
+  }, [chatMessages]);
 
   useEffect(() => {
     init({ data });
   }, []);
-  const handleImg = async (e, type) => {
+
+  /** ==========================
+   * Hàm gửi tin nhắn (text / file / image)
+   ========================== */
+  const sendMessage = async (options = {}) => {
+    const now = new Date().toISOString();
+    const receiverId = currentUserRole === "PATIENT" ? doctorId : patientId;
+
+    // Dữ liệu mặc định
+    let messageContent = {
+      lichhen_id: appointmentId,
+      nguoigui_id: currentUserID,
+      role: currentUserRole,
+      noidung: text || "",
+      file_url: null,
+      loaitinnhan: "text",
+      thoigian: now,
+    };
+
+    let socketPayload = {
+      senderId: currentUserID,
+      receiverId,
+      text: text || null,
+      img: null,
+      file_url: null,
+      createdAt: now,
+      role: currentUserRole,
+    };
+
+    try {
+      // Nếu có file thì upload
+      if (options.file) {
+        const res = await uploadFile(options.file);
+        console.log("Kết quả upload:", res);
+        const uploadedPath = res.data?.path;
+        if (!uploadedPath) throw new Error("Lỗi upload file");
+
+        const isImage = /^image\//.test(options.file.type);
+        const fileUrl = `/public/images/upload/${uploadedPath}`;
+
+        messageContent.file_url = fileUrl;
+        messageContent.loaitinnhan = isImage ? "image" : "file";
+        if (!text) messageContent.noidung = options.file.name;
+
+        socketPayload.img = isImage ? fileUrl : null;
+        socketPayload.file_url = !isImage ? fileUrl : null; // <-- file_url chỉ dùng cho file
+        socketPayload.text = text || options.file.name;
+      }
+
+      // Emit qua socket
+      socketRef.current.emit("sendMessage", socketPayload);
+      setChatMessages((prev) => [...prev, socketPayload]);
+
+      // Reset input
+      setText("");
+      setImg({ file: null, url: "" });
+      setEmojiOpen(false);
+
+      // Lưu vào DB
+      const saveRes = await saveMessage(messageContent);
+      if (!saveRes.success) throw new Error(saveRes.error || "Lỗi lưu DB");
+    } catch (err) {
+      console.error("Lỗi gửi/lưu tin nhắn:", err);
+    }
+  };
+
+  /** ==========================
+   * Gửi text
+   ========================== */
+  const handleSendMessage = () => {
+    if (text.trim() !== "" || img.file) {
+      sendMessage({ file: img.file });
+    }
+  };
+
+  /** ==========================
+   * Gửi file/ảnh từ input
+   ========================== */
+  const handleImg = (e, type) => {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
 
     const isImage = /^image\//.test(selectedFile.type);
-
     if (type === "image" && !isImage) {
       alert("Chỉ được chọn file ảnh!");
       return;
     }
-
     if (type === "file" && isImage) {
       alert("Chỉ được chọn file tài liệu!");
       return;
     }
 
-    const previewUrl = isImage ? URL.createObjectURL(selectedFile) : "";
-
-    // Cập nhật ảnh đã chọn (chỉ để preview tạm thời nếu là ảnh)
     setImg({
       file: selectedFile,
-      url: previewUrl,
+      url: isImage ? URL.createObjectURL(selectedFile) : "",
     });
 
-    // Gửi tin nhắn tự động
-    try {
-      const receiverId = currentUserRole === "benhnhan" ? doctorId : patientId;
-      const now = new Date().toISOString();
+    // Gửi trực tiếp file
+    sendMessage({ file: selectedFile });
+  };
 
-      const uploadRes = await callUploadChatFile(selectedFile);
-      const data = uploadRes;
-      if (!data?.url) throw new Error("Lỗi upload file");
-
-      const isImageFile = /^image\//.test(data.type);
-      const fileUrl = data.url;
-      const displayName = text || data.filename;
-
-      const socketPayload = {
-        senderId: currentUserID,
-        receiverId,
-        text: displayName,
-        img: isImageFile ? fileUrl : null,
-        file_url: fileUrl,
-        createdAt: now,
-        role: currentUserRole,
-      };
-
-      const baseMessage = {
-        nguoigui_id: currentUserID,
-        role: currentUserRole,
-        lichhen_id: appointmentId,
-        noidung: displayName,
-        file_url: fileUrl,
-        loaitinnhan: isImageFile ? "image" : "file",
-        thoigian: now,
-      };
-
-      socket.emit("sendMessage", socketPayload);
-      setChatMessages((prev) => [...prev, socketPayload]);
-      setText("");
-      setImg({ file: null, url: "" });
-      setEmojiOpen(false);
-
-      const saveRes = await saveMessage(baseMessage);
-      if (!saveRes.success) throw new Error(saveRes.error || "Lỗi lưu DB");
-    } catch (err) {
-      console.error("Lỗi gửi/lưu file:", err);
-    }
+  const handleEmoji = (emoji) => {
+    setText((prev) => prev + emoji.native);
   };
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {
-      e.preventDefault(); // Ngăn form submit hoặc reload
+      e.preventDefault();
       handleSendMessage();
     }
   };
 
   const avatarUrl = (user) => {
-    if (!user || !user.hinhAnh) return "/assets/images/chat-icon/avatar.png";
-    const isDoctor = Object.prototype.hasOwnProperty.call(user, "maBacSi");
-    const folder = isDoctor ? "bacsi" : "benhnhan";
-    return `${import.meta.env.VITE_BACKEND_URL}/public/${folder}/${
-      user.hinhAnh
+    if (!user || !user.avatar) return "/assets/images/chat-icon/avatar.png";
+    return `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${
+      user.avatar
     }`;
   };
-
-  useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatMessages]);
 
   return (
     <div className="chat">
@@ -296,7 +248,7 @@ const Chat = () => {
         <div className="user">
           <img src={avatarUrl(receiverUserData)} alt="" />
           <div className="texts">
-            <span>{receiverUserData?.hoTen || "Người dùng"}</span>
+            <span>{receiverUserData?.fullName || "Người dùng"}</span>
             <p>Đang trò chuyện</p>
           </div>
         </div>
@@ -304,36 +256,18 @@ const Chat = () => {
 
       <div
         className="center"
+        ref={messageEndRef}
         style={{ overflowY: "auto", flex: 1, overflowX: "hidden" }}
       >
         {chatMessages.map((msg, index) => {
-          const isOwn = msg.senderId === currentUserID;
+          const isOwn = msg.senderId === currentUserID; // So sánh ID
           const fileName = decodeURIComponent(
             msg.text || msg.file_url?.split("/").pop()
           );
 
           return (
-            <div
-              key={index}
-              ref={scrollRef}
-              className={isOwn ? "message own" : "message"}
-            >
+            <div key={index} className={isOwn ? "message own" : "message"}>
               <div className="texts">
-                {/* Hiển thị hình ảnh nếu có */}
-                {msg.img && (
-                  <img
-                    src={
-                      msg.img.startsWith("http")
-                        ? msg.img
-                        : import.meta.env.VITE_BACKEND_URL + msg.img
-                    }
-                    alt="chat-img"
-                    className="chat-image"
-                    style={{ maxWidth: "200px", borderRadius: "8px" }}
-                  />
-                )}
-
-                {/* Hiển thị file nếu là tài liệu */}
                 {(() => {
                   if (msg.img) {
                     return (
@@ -345,7 +279,11 @@ const Chat = () => {
                         }
                         alt="chat-img"
                         className="chat-image"
-                        style={{ maxWidth: "200px", borderRadius: "8px" }}
+                        style={{
+                          maxWidth: "200px",
+                          borderRadius: "8px",
+                          alignSelf: isOwn ? "flex-end" : "flex-start",
+                        }}
                       />
                     );
                   } else if (msg.file_url) {
@@ -379,7 +317,7 @@ const Chat = () => {
                       <p
                         style={{
                           padding: 8,
-                          backgroundColor: "#ffffff",
+                          backgroundColor: isOwn ? "#dcf8c6" : "#ffffff", // khác màu người gửi/nhận
                           borderRadius: "8px",
                         }}
                       >

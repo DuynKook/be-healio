@@ -45,7 +45,10 @@ const AuthPage = () => {
       const { user, accessToken: token } = res.data;
 
       if (remember) {
-        localStorage.setItem("rememberedUser", JSON.stringify({ username, password }));
+        localStorage.setItem(
+          "rememberedUser",
+          JSON.stringify({ username, password })
+        );
       } else {
         localStorage.removeItem("rememberedUser");
       }
@@ -59,17 +62,14 @@ const AuthPage = () => {
         duration: 3,
       });
 
-<<<<<<< HEAD
       // === FIX REDIRECT: về trang trước khi login ===
       const redirectPath = localStorage.getItem("redirectBooking");
-=======
-      const redirectPath = localStorage.getItem("redirectAfterLogin");
->>>>>>> 0dac9483c20abb4245990a12911617e8a78c4a7a
       const finalPath = redirectPath || "/";
 
       navigate(finalPath, { replace: true });
     } catch (err) {
-      const msg = err?.response?.data?.message || err?.message || "Đã có lỗi xảy ra";
+      const msg =
+        err?.response?.data?.message || err?.message || "Đã có lỗi xảy ra";
       notification.error({
         message: "Đăng nhập thất bại",
         description: msg,
@@ -82,7 +82,6 @@ const AuthPage = () => {
   const handleRegister = async (values) => {
     setIsLoadingRegister(true);
     try {
-<<<<<<< HEAD
       const {
         fullName,
         email,
@@ -92,9 +91,6 @@ const AuthPage = () => {
         address,
         dateOfBirth,
       } = values;
-=======
-      const { fullName, email, phone, username, password, address, dateOfBirth } = values;
->>>>>>> 0dac9483c20abb4245990a12911617e8a78c4a7a
       await createUser({
         fullName,
         email,
@@ -123,7 +119,8 @@ const AuthPage = () => {
   };
 
   const generateRandomPassword = (length = 10) => {
-    const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
+    const characters =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
     return Array.from({ length }, () =>
       characters.charAt(Math.floor(Math.random() * characters.length))
     ).join("");
@@ -143,9 +140,19 @@ const AuthPage = () => {
         padding: 24,
       }}
     >
-      <div style={{ background: "white", padding: 24, borderRadius: 8, maxWidth: 600, width: "100%" }}>
+      <div
+        style={{
+          background: "white",
+          padding: 24,
+          borderRadius: 8,
+          maxWidth: 600,
+          width: "100%",
+        }}
+      >
         <Tabs
-          defaultActiveKey={location.pathname === "/register" ? "register" : "login"}
+          defaultActiveKey={
+            location.pathname === "/register" ? "register" : "login"
+          }
           activeKey={location.pathname === "/register" ? "register" : "login"}
           onChange={(key) => navigate(`/${key}`)}
           centered
@@ -169,15 +176,25 @@ const AuthPage = () => {
                 rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
                 hasFeedback
               >
-                <Input.Password onKeyDown={(e) => e.key === "Enter" && formLogin.submit()} />
+                <Input.Password
+                  onKeyDown={(e) => e.key === "Enter" && formLogin.submit()}
+                />
               </Form.Item>
               <Form.Item>
-                <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
+                <Checkbox
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                >
                   Ghi nhớ tài khoản
                 </Checkbox>
               </Form.Item>
               <Form.Item>
-                <Button loading={isLoadingLogin} type="primary" htmlType="submit" block>
+                <Button
+                  loading={isLoadingLogin}
+                  type="primary"
+                  htmlType="submit"
+                  block
+                >
                   Đăng nhập
                 </Button>
               </Form.Item>
@@ -185,7 +202,11 @@ const AuthPage = () => {
           </Tabs.TabPane>
 
           <Tabs.TabPane tab="Đăng Ký" key="register">
-            <Form form={formRegister} layout="vertical" onFinish={handleRegister}>
+            <Form
+              form={formRegister}
+              layout="vertical"
+              onFinish={handleRegister}
+            >
               <Form.Item
                 label="Họ tên"
                 name="fullName"
@@ -229,8 +250,6 @@ const AuthPage = () => {
                 name="dateOfBirth"
                 rules={[
                   { required: true, message: "Vui lòng chọn ngày sinh!" },
-<<<<<<< HEAD
-=======
                   () => ({
                     validator(_, value) {
                       if (!value || value.isBefore(dayjs(), "day")) {
@@ -239,7 +258,6 @@ const AuthPage = () => {
                       return Promise.reject("Ngày sinh không hợp lệ!");
                     },
                   }),
->>>>>>> 0dac9483c20abb4245990a12911617e8a78c4a7a
                 ]}
               >
                 <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
@@ -249,13 +267,11 @@ const AuthPage = () => {
                 name="phone"
                 rules={[
                   { required: true, message: "Vui lòng nhập số điện thoại!" },
-<<<<<<< HEAD
-=======
                   {
                     pattern: /^0\d{9}$/,
-                    message: "Số điện thoại phải có 10 chữ số và bắt đầu bằng 0!",
+                    message:
+                      "Số điện thoại phải có 10 chữ số và bắt đầu bằng 0!",
                   },
->>>>>>> 0dac9483c20abb4245990a12911617e8a78c4a7a
                 ]}
                 hasFeedback
               >
@@ -271,7 +287,12 @@ const AuthPage = () => {
               </Form.Item>
               <Form.Item>
                 <div style={{ display: "flex", gap: 10 }}>
-                  <Button type="primary" htmlType="submit" loading={isLoadingRegister} block>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    loading={isLoadingRegister}
+                    block
+                  >
                     Đăng ký
                   </Button>
                   <Button

@@ -13,7 +13,7 @@ const DoctorCard = ({ imageSrc, title, description, onClick }) => {
 
         <div className="doctor-text">
           <p className="doctor-title">{title}</p>
-          {description && <p className="doctor-description">{description}</p>}
+          {/* {description && <p className="doctor-description">{description}</p>} */}
         </div>
 
         <div className="doctor-card-footer">

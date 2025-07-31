@@ -41,7 +41,7 @@ const createPatientProfile = async (
     address,
   });
 
-  return newProfile; 
+  return newProfile;
 };
 
 const updatePatientProfile = async (
@@ -94,12 +94,10 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
       model: "Prescription",
       populate: {
         path: "items",
-        model: "Prescription_Item", 
-        populate: {
-          path: "medication",
-          model: "Medication", 
-          select: "name unit usage ingredient",
-        },
+        // populate: {
+        //   path: "medication",
+        //   select: "name unit usage ingredient",
+        // },
       },
     })
     .lean();

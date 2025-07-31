@@ -9,7 +9,7 @@ const SpecialtyCard = ({ imageSrc, title, description, onClick }) => {
         <img src={imageSrc} alt={title} className="specialty-images" />
         <div className="specialty-texts">
           <p className="specialty-titles">{title}</p>
-          <p className="specialty-descriptions">{description}</p>
+          {/* <p className="specialty-descriptions">{description}</p> */}
         </div>
       </Card>
     </div>

@@ -131,6 +131,7 @@ const putUpdateUser = async (req: Request, res: Response) => {
       price,
       positionId,
       departmentId,
+      description
     } = req.body;
 
     await handleUpdateUser(
@@ -153,6 +154,7 @@ const putUpdateUser = async (req: Request, res: Response) => {
         : departmentId
         ? [departmentId]
         : []
+      , description ? description : undefined
     );
 
     res.status(200).json({ message: "Cập nhật thông tin thành công" });

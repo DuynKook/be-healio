@@ -4,14 +4,10 @@ import {
   BellOutlined,
   MenuUnfoldOutlined,
   MenuFoldOutlined,
-  DownOutlined
+  DownOutlined,
 } from "@ant-design/icons";
 
-import {
-  useNavigate,
-  Navigate,
-  useLocation,
-} from "react-router-dom";
+import { useNavigate, Navigate, useLocation } from "react-router-dom";
 
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
@@ -49,78 +45,87 @@ const HeaderDashboard = ({ collapsed, setCollapsed }) => {
     }
   };
 
-  if (!isUserAuthenticated) return <Navigate to="/login" replace />;
+  if (!user._id) return <Navigate to="/login" replace />;
 
+  const roleLabels = {
+    DOCTOR: "BÁC SĨ",
+    NURSE: "Y TÁ",
+    ADMIN: "QUẢN TRỊ VIÊN",
+    RECEPTIONIST: "LỄ TÂN",
+  };
 
+  const getRoleLabel = (role) => roleLabels[role] || role;
   return (
-      <Header className="dashboard-header">
-        <div className="header-left">
-          {collapsed ? (
-            <MenuUnfoldOutlined
-              className="toggle-icon"
-              onClick={() => setCollapsed(false)}
-            />
-          ) : (
-            <MenuFoldOutlined
-              className="toggle-icon"
-              onClick={() => setCollapsed(true)}
-            />
-          )}
-          <div className="header-brand">
-            <img
-              src="/assets/images/logo/healio_logo-removebg-preview.png"
-              alt="Healio Logo"
-              className="logo-image"
-            />
-            <span className="logo-text">Healio</span>
-          </div>
-          <Input.Search placeholder="Search..." className="custom-search-input" />
+    <Header className="dashboard-header">
+      <div className="header-left">
+        {collapsed ? (
+          <MenuUnfoldOutlined
+            className="toggle-icon"
+            onClick={() => setCollapsed(false)}
+          />
+        ) : (
+          <MenuFoldOutlined
+            className="toggle-icon"
+            onClick={() => setCollapsed(true)}
+          />
+        )}
+        <div className="header-brand">
+          <img
+            src="/assets/images/logo/healio_logo-removebg-preview.png"
+            alt="Healio Logo"
+            className="logo-image"
+          />
+          <span className="logo-text">Healio</span>
         </div>
+        <Input.Search placeholder="Search..." className="custom-search-input" />
+      </div>
 
-        <div className="header-right">
-          <Badge count={3} offset={[-2, 2]}>
-            <BellOutlined className="notification-icon" />
-          </Badge>
+      <div className="header-right">
+        <Badge count={3} offset={[-2, 2]}>
+          <BellOutlined className="notification-icon" />
+        </Badge>
 
-          <Dropdown
-            overlay={
-              <Menu>
-                <Menu.Item key="logout" onClick={handleLogoutClick} danger>
-                  <LogoutOutlined style={{ marginRight: 8 }} />Logout
-                </Menu.Item>
-              </Menu>
-            }
-            placement="bottomRight"
-            trigger={["click"]}
+        <Dropdown
+          overlay={
+            <Menu>
+              <Menu.Item key="logout" onClick={handleLogoutClick} danger>
+                <LogoutOutlined style={{ marginRight: 8 }} />
+                Logout
+              </Menu.Item>
+            </Menu>
+          }
+          placement="bottomRight"
+          trigger={["click"]}
+        >
+          <div
+            className="user-dropdown"
+            style={{
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+            }}
           >
-            <div
-              className="user-dropdown"
-              style={{
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-              }}
-            >
-              <div className="user-info" style={{ textAlign: "right" }}>
-                <div className="doctor-name">{user?.fullName}</div>
-                <div className="doctor-role">{user?.role}</div>
-              </div>
-              <Avatar
-                src={
-                  dataUpdateDoctor?.avatar
-                    ? `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${user?.avatar || dataUpdateDoctor?.avatar}`
-                    : undefined
-                }
-                alt="avatar"
-                className="doctor-avatar"
-              />
-              <DownOutlined style={{ fontSize: 12, color: "#999" }} />
+            <div className="user-info" style={{ textAlign: "right" }}>
+              <div className="doctor-name">{user?.fullName}</div>
+              <div className="doctor-role">{getRoleLabel(user?.role)}</div>
             </div>
-          </Dropdown>
-
-        </div>
-      </Header>
+            <Avatar
+              src={
+                dataUpdateDoctor?.avatar
+                  ? `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${
+                      user?.avatar || dataUpdateDoctor?.avatar
+                    }`
+                  : undefined
+              }
+              alt="avatar"
+              className="doctor-avatar"
+            />
+            <DownOutlined style={{ fontSize: 12, color: "#999" }} />
+          </div>
+        </Dropdown>
+      </div>
+    </Header>
   );
 };
 
