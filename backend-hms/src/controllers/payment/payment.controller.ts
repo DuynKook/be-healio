@@ -84,6 +84,8 @@ const handleCreatePayment = async (req: Request, res: Response) => {
           : "Chưa rõ",
       queueNumber: appointment.queueNumber || "Đang cập nhật",
       maLichKham: appointment._id,
+      paymentStatus: appointment.paymentStatus,
+      paymentDeadline: appointment.paymentDeadline,
     };
     res.status(201).json({
       success: true,
@@ -122,7 +124,7 @@ const getExaminationType = async (appointmentId, date, doctorId) => {
   }
   return "N/A";
 };
-const handleCreateVnPayUrl = (req: Request, res: Response) => {
+const handleCreateVnPayUrl = async (req: Request, res: Response) => {
   try {
     const { maLichKham, amount, tenNguoiDung } = req.body;
 
@@ -138,7 +140,7 @@ const handleCreateVnPayUrl = (req: Request, res: Response) => {
     const ip =
       req.headers["x-forwarded-for"] || req.socket.remoteAddress || "127.0.0.1";
 
-    const result = createVnPayUrl({
+    const result = await createVnPayUrl({
       maLichKham,
       amount,
       tenNguoiDung,
@@ -161,17 +163,25 @@ const checkPaymentExists = async (req: Request, res: Response) => {
   const { maLichKham } = req.params;
 
   try {
-    const exists = await checkPaymentExist(maLichKham);
-     res.status(200).json({ success: true, exists });
-     return;
+    const result = await checkPaymentExist(maLichKham);
+
+    return res.status(200).json({
+      success: true,
+      data: result, // gồm exists và appointment
+    });
   } catch (error) {
     console.error("Lỗi khi kiểm tra thanh toán:", error);
-     res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Đã xảy ra lỗi khi kiểm tra thông tin thanh toán",
     });
-    return;
   }
 };
 
-export { handleCreatePayment, handleCreateVnPayUrl, getExaminationType, checkPaymentExists };
+export {
+  handleCreatePayment,
+  handleCreateVnPayUrl,
+  getExaminationType,
+  checkPaymentExists,
+};
+

@@ -10,6 +10,7 @@ import {
   createPatientProfile,
   findPatientProfilesByUserID,
   findPatientProfilesById,
+  findMedicalExaminationById,
 } from "services/patient/patient.services";
 import { getListDoctor } from "services/admin/admin.services";
 import WorkSchedule from "models/WorkSchedules";
@@ -154,6 +155,22 @@ const getMedicalExaminationsByPatient = async (req: Request, res: Response) => {
   }
 };
 
+const getMedicalExaminationById = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    const examination = await findMedicalExaminationById(id);
+    if (!examination) {
+      res.status(404).json({ message: "Không tìm thấy phiếu khám" });
+      return;
+    }
+    res.status(200).json({ data: examination });
+    return;
+  } catch (error) {
+    console.error("Error fetching medical examination:", error);
+    res.status(500).json({ message: "Internal server error" });
+    return;
+  }
+};
 const putCancelMedicalExamination = async (req: Request, res: Response) => {
   const { id, status } = req.body;
   try {
@@ -192,7 +209,6 @@ const getProfilePatientByUserID = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
-
 
 const getProfilePatientById = async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -307,4 +323,5 @@ export {
   postCreatePatientProfile,
   getProfilePatientById,
   getProfilePatientByUserID,
+  getMedicalExaminationById,
 };

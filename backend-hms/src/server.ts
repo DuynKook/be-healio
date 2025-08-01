@@ -48,6 +48,8 @@ import "models/DanhMucChanDoanHinhAnh";
 import TimeSlot from "./models/TimeSlot";
 import MedicalExamination from "./models/MedicalExaminations";
 
+import { cancelUnpaidAppointments } from "./cron/cancel.appointment";
+
 const app = express();
 const server = http.createServer(app);
 const PORT = process.env.PORT || 8080;
@@ -145,7 +147,7 @@ connection().then(async () => {
   // }
 
   // console.log("All data seeded!");
-
+  cancelUnpaidAppointments();
   server.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
   });

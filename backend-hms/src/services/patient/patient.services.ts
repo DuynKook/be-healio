@@ -103,6 +103,13 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
     .lean();
 };
 
+const findMedicalExaminationById = async (id: string) => {
+  return await MedicalExamination.findById(id)
+    .populate("patientProfileId")
+    .populate("doctorId", "fullName email")
+    .populate("departmentId", "name")
+};
+
 const cancelMedicalExamination = async (id: string, status: string) => {};
 
 //fetch doctor
@@ -201,4 +208,5 @@ export {
   getListDoctor,
   createMedicalExamination,
   updatePaymentStatus,
+  findMedicalExaminationById,
 };

@@ -9,6 +9,7 @@ import {
   handleCreatePayment,
   sendAppointmentConfirmationEmail,
   updatePaymentStatus,
+  fectchMedicalExaminationById,
 } from "services/patient/patient.services";
 import { Card, Button, Spin, notification, Row, Col, Descriptions } from "antd";
 import dayjs from "dayjs";
@@ -16,7 +17,6 @@ import dayjs from "dayjs";
 import "./ThongBao.css";
 import { handleCheckPaymentExist } from "../../services/patient/patient.services";
 
-// Hàm parse vnp_PayDate về kiểu Date
 const parseVNPayDate = (raw) => {
   const year = parseInt(raw.slice(0, 4));
   const month = parseInt(raw.slice(4, 6)) - 1;
@@ -27,7 +27,6 @@ const parseVNPayDate = (raw) => {
   return new Date(year, month, day, hour, minute, second);
 };
 
-// Chuyển chuỗi Unicode thành base64
 const utf8ToBase64 = (str) => {
   return window.btoa(unescape(encodeURIComponent(str)));
 };
@@ -39,7 +38,10 @@ const PaymentNotificationPage = () => {
   const [status, setStatus] = useState(null);
   const [message, setMessage] = useState("Đang xử lý kết quả thanh toán...");
   const [appointmentInfo, setAppointmentInfo] = useState(null);
+  const [countdown, setCountdown] = useState("");
+  const [notifiedCancelled, setNotifiedCancelled] = useState(false);
 
+  // ========== Handle response từ VNPay ==========
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
     const vnp_ResponseCode = queryParams.get("vnp_ResponseCode");
@@ -64,7 +66,6 @@ const PaymentNotificationPage = () => {
 
       try {
         const response = await handleCheckPaymentExist(vnp_TxnRef);
-        console.log("Payment exists:", response);
 
         if (response?.data?.exists) {
           setStatus(true);
@@ -119,8 +120,6 @@ const PaymentNotificationPage = () => {
               soTienConLai:
                 res.appointmentInfo.price - res.appointmentInfo.amount,
             });
-
-
           } else {
             setStatus(false);
             setMessage(res?.message || "Không lưu được thanh toán.");
@@ -148,18 +147,71 @@ const PaymentNotificationPage = () => {
     if (vnp_ResponseCode === "00") {
       handleSuccess();
     } else {
+      (async () => {
+        try {
+          const res = await handleCheckPaymentExist(vnp_TxnRef);
+          setAppointmentInfo(res?.data?.appointment || null);
+        } catch (err) {
+          console.error("Lỗi lấy thông tin lịch khám:", err);
+        }
+      })();
       setStatus(false);
-      setMessage(
-        `Thanh toán không thành công. Mã phản hồi: ${vnp_ResponseCode}`
-      );
+      setMessage(`Giao dịch thất bại. Mã phản hồi: ${vnp_ResponseCode}`);
     }
   }, [location]);
 
-  //DECODE MÃ QR:
-  //   const base64 = "eyJtYUxpY2hLaGFtIjoiNjg3NzRhMzcyODM3NGJjYzQ1NDgyMTAzIiwicGF0aWVudCI6IiIsImRlcGFydG1lbnQiOiJLaG9hIE7hu5lpIiwiZG9jdG9yIjoiVHLhuqduIFRo4buLIEtow6FuaCBMaW5oIiwiZGF0ZSI6IjIyLzA3LzIwMjUiLCJ0aW1lIjoiMDg6MzAtMDk6MDAiLCJsb2NhdGlvbiI6Iktow6FtIHRy4buxYyB0dXnhur9uIiwicXVldWVOdW1iZXIiOjMwfQ==";
+  // ========== Countdown ==========
+  const formatCountdown = (seconds) => {
+    const h = String(Math.floor(seconds / 3600)).padStart(2, "0");
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+    const s = String(seconds % 60).padStart(2, "0");
+    return `${h}:${m}:${s}`;
+  };
 
-  // const decoded = JSON.parse(decodeURIComponent(escape(window.atob(base64))));
-  // console.log(decoded);
+  const fetchLatestAppointment = async () => {
+    try {
+      const res = await fectchMedicalExaminationById(appointmentInfo._id);
+      if (res?.data) {
+        setAppointmentInfo(res.data);
+      }
+    } catch (err) {
+      console.error("Lỗi fetch latest appointment:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (!appointmentInfo?.paymentDeadline) return;
+
+    const deadline = dayjs(appointmentInfo.paymentDeadline);
+
+    const timer = setInterval(async () => {
+      const diffSec = deadline.diff(dayjs(), "second");
+
+      if (diffSec <= 0) {
+        clearInterval(timer);
+        setCountdown("00:00:00");
+
+        if (!notifiedCancelled) {
+          await fetchLatestAppointment();
+          setNotifiedCancelled(true);
+        }
+        return;
+      }
+
+      setCountdown(formatCountdown(diffSec));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [appointmentInfo?._id]);
+
+  // ========== Watch status change ==========
+  useEffect(() => {
+    if (appointmentInfo?.status === "cancelled") {
+      setStatus(false);
+    }
+  }, [appointmentInfo?.status]);
+
+  // ========== Helpers ==========
   const formatCurrency = (value) => {
     if (value == null) return "0 VNĐ";
     return new Intl.NumberFormat("vi-VN", {
@@ -168,6 +220,7 @@ const PaymentNotificationPage = () => {
       minimumFractionDigits: 0,
     }).format(value);
   };
+
   return (
     <>
       <Header />
@@ -208,6 +261,24 @@ const PaymentNotificationPage = () => {
           </Card>
         )}
 
+        {/* CARD HỦY ƯU TIÊN HIỂN THỊ */}
+        {appointmentInfo?.status === "cancelled" && (
+          <Card
+            style={{
+              maxWidth: 500,
+              margin: "20px auto",
+              borderRadius: 12,
+              textAlign: "center",
+              border: "1px solid #ff4d4f",
+            }}
+          >
+            <h4 style={{ color: "red", fontWeight: "bold" }}>
+              Phiếu khám đã bị hủy do quá thời gian thanh toán
+            </h4>
+          </Card>
+        )}
+
+        {/* CARD THANH TOÁN THÀNH CÔNG */}
         {appointmentInfo && status && (
           <Card
             title="THÔNG TIN ĐẶT LỊCH KHÁM"
@@ -289,8 +360,87 @@ const PaymentNotificationPage = () => {
             </Row>
           </Card>
         )}
+
+        {/* CARD THANH TOÁN THẤT BẠI + COUNTDOWN */}
+        {!status &&
+          appointmentInfo &&
+          appointmentInfo.status !== "cancelled" && (
+            <Card
+              title={
+                <span
+                  style={{
+                    fontSize: "18px",
+                    fontWeight: "bold",
+                    color: "#1890ff",
+                  }}
+                >
+                  THÔNG TIN THANH TOÁN
+                </span>
+              }
+              style={{
+                maxWidth: 800,
+                margin: "30px auto",
+                borderRadius: 12,
+                boxShadow: "0 4px 16px rgba(0,0,0,0.1)",
+                padding: "20px 24px",
+                textAlign: "center",
+              }}
+            >
+              <h3 style={{ marginBottom: 8, fontWeight: 500 }}>
+                Thời gian thanh toán còn lại
+              </h3>
+              <h2
+                style={{
+                  color: "#ff4d4f",
+                  fontWeight: "bold",
+                  fontSize: "32px",
+                  marginBottom: "16px",
+                }}
+              >
+                {countdown}
+              </h2>
+
+              <p style={{ fontSize: 16 }}>
+                Phiếu khám{" "}
+                <b style={{ color: "#333" }}>{appointmentInfo._id}</b>
+              </p>
+
+              <p style={{ color: "#fa541c", fontWeight: "bold", fontSize: 16 }}>
+                Chưa thanh toán
+              </p>
+
+              <p style={{ lineHeight: 1.6, marginTop: 8 }}>
+                Quý khách vừa thực hiện thanh toán bằng <b>VNPAY</b> cho Phiếu
+                khám: <b>{appointmentInfo._id}</b>, giao dịch thất bại. Khung
+                giờ khám dự kiến của bạn là{" "}
+                <b>{appointmentInfo.scheduledTimeSlot}</b> ngày{" "}
+                <b>
+                  {dayjs(appointmentInfo.scheduledDate).format("DD/MM/YYYY")}
+                </b>
+                . Để giữ được khung giờ khám này, vui lòng hoàn tất thanh toán
+                trong thời gian quy định.
+              </p>
+
+              <p style={{ fontSize: 13, color: "#888", marginTop: 16 }}>
+                Lưu ý: Phiếu khám này <b>không hợp lệ</b>, không được sử dụng.
+                Nếu tài khoản bị trừ tiền thì sẽ được hoàn lại. Vui lòng liên hệ{" "}
+                <b>19002115</b> để biết thêm thông tin.
+              </p>
+
+              <div style={{ marginTop: 20 }}>
+                <Button
+                  type="primary"
+                  style={{ width: "auto" }}
+                  onClick={() => {
+                    navigate(`/payment/retry/${appointmentInfo._id}`);
+                  }}
+                >
+                  Thanh toán lại
+                </Button>
+              </div>
+            </Card>
+          )}
       </div>
-      <Footer />
     </>
   );
 };

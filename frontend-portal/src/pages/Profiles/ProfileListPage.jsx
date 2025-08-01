@@ -62,7 +62,7 @@ const ProfileListPage = () => {
 
   const handleEdit = (id) => {
     message.info(`Sửa hồ sơ ${id}`);
-    navigate(`/cap-nhat-ho-so/${id}`);
+    navigate(`/user/dashboard/cap-nhat-ho-so/${id}`);
   };
 
   const handleContinue = (profileId) => {
@@ -211,7 +211,7 @@ const ProfileListPage = () => {
                 width: "auto",
                 fontSize: 16,
               }}
-              onClick={() => navigate("/tao-ho-so")}
+              onClick={() => navigate("/user/dashboard/tao-ho-so")}
             >
               Thêm hồ sơ
             </Button>

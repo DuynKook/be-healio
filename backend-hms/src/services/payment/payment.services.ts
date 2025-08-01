@@ -2,6 +2,12 @@ import Payment from "models/Payments";
 import { vnpayConfig } from "config/payment.config";
 import crypto from "crypto";
 import qs from "qs";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc.js";
+import timezone from "dayjs/plugin/timezone.js";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 import MedicalExamination from "models/MedicalExaminations";
 
 const createPayment = async (paymentData: any) => {
@@ -50,7 +56,7 @@ const createPayment = async (paymentData: any) => {
   return newPayment;
 };
 
-const createVnPayUrl = ({
+const createVnPayUrl = async ({
   maLichKham,
   amount,
   tenNguoiDung,
@@ -61,19 +67,14 @@ const createVnPayUrl = ({
   tenNguoiDung: string;
   ipAddr?: string;
 }) => {
-  const now = new Date(Date.now() + 7 * 60 * 60 * 1000); // +7h VN
-  const formatDate = (d: Date) =>
-    `${d.getFullYear()}${(d.getMonth() + 1).toString().padStart(2, "0")}${d
-      .getDate()
-      .toString()
-      .padStart(2, "0")}${d.getHours().toString().padStart(2, "0")}${d
-      .getMinutes()
-      .toString()
-      .padStart(2, "0")}${d.getSeconds().toString().padStart(2, "0")}`;
-
-  const vnp_CreateDate = formatDate(now);
-  const vnp_ExpireDate = formatDate(new Date(now.getTime() + 15 * 60 * 1000));
-
+  const now = dayjs().tz("Asia/Ho_Chi_Minh");
+  const vnp_CreateDate = now.format("YYYYMMDDHHmmss");
+  const expireDate = now.add(1, "minutes");
+  const vnp_ExpireDate = expireDate.format("YYYYMMDDHHmmss");
+  await MedicalExamination.findByIdAndUpdate(maLichKham, {
+    paymentDeadline: expireDate.toDate(),
+    paymentStatus: "pending",
+  });
   const inputData: Record<string, string> = {
     vnp_Version: "2.1.0",
     vnp_Command: "pay",
@@ -118,9 +119,20 @@ const createVnPayUrl = ({
   };
 };
 
-const checkPaymentExist = async (maLichKham: string): Promise<boolean> => {
+const checkPaymentExist = async (maLichKham: string) => {
+  // Tìm payment
   const payment = await Payment.findOne({ maLichKham });
-  return !!payment;
+
+  // Tìm thông tin phiếu khám liên quan
+  const appointment = await MedicalExamination.findById(maLichKham)
+    .populate("doctorId", "fullName position")
+    .populate("departmentId", "name")
+    .lean();
+
+  return {
+    exists: !!payment,
+    appointment, // có thể null nếu không tìm thấy
+  };
 };
 
 export { createPayment, createVnPayUrl, checkPaymentExist };

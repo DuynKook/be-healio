@@ -243,7 +243,7 @@ const DoctorsList = () => {
         "redirectBooking",
         `/page-dat-lich-kham?${queryString}`
       );
-      navigate("/tao-ho-so");
+      navigate("/user/dashboard/tao-ho-so");
       return;
     }
 
@@ -252,7 +252,7 @@ const DoctorsList = () => {
       "redirectBooking",
       `/page-dat-lich-kham?${queryString}`
     );
-    navigate("/chon-ho-so");
+    navigate("/user/dashboard/chon-ho-so");
   };
 
   const buildBookingQuery = (doctor, selected) => {
@@ -284,14 +284,14 @@ const DoctorsList = () => {
     if (user?._id && pendingBookingInfo) {
       if (!profiles?.length) {
         // Đã login nhưng chưa có hồ sơ
-        navigate("/tao-ho-so");
+        navigate("/user/dashboard/tao-ho-so");
       } else {
         // Đã login và có hồ sơ → chọn hồ sơ
         const queryString = buildBookingQuery(
           pendingBookingInfo.doctor,
           pendingBookingInfo.selected
         );
-        navigate(`/chon-ho-so?${queryString}`);
+        navigate(`/user/dashboard/chon-ho-so?${queryString}`);
       }
       setPendingBookingInfo(null);
     }
@@ -325,7 +325,7 @@ const DoctorsList = () => {
   const notificationContentProfile = () => (
     <div>
       <span>Vui lòng cập nhật hồ sơ trước khi đặt lịch!</span>
-      <Button type="link" onClick={() => navigate("/tao-ho-so")}>
+      <Button type="link" onClick={() => navigate("/user/dashboard/tao-ho-so")}>
         Tiến hành cập nhật
       </Button>
     </div>

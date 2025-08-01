@@ -87,7 +87,21 @@ const MedicalExaminationSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    paymentDeadline: {
+      type: Date,
+      default: null, // sẽ set khi tạo URL thanh toán
+    },
 
+    cancelledBy: {
+      type: String,
+      enum: ["system", "user", null],
+      default: null,
+    },
+
+    cancelReason: {
+      type: String,
+      default: "", // Lý do hủy (nếu có)
+    },
     scheduledDate: {
       type: Date,
       required: true,
@@ -120,13 +134,13 @@ const MedicalExaminationSchema = new mongoose.Schema(
 
     // === Thêm các trường mới (Vital signs & dị ứng) ===
     vitalSigns: {
-      heartRate: { type: Number, default: null },    // Nhịp tim
-      bloodPressure: { type: String, default: "" },  // Huyết áp (vd: 120/80 mmHg)
-      temperature: { type: Number, default: null },  // Nhiệt độ (°C)
+      heartRate: { type: Number, default: null }, // Nhịp tim
+      bloodPressure: { type: String, default: "" }, // Huyết áp (vd: 120/80 mmHg)
+      temperature: { type: Number, default: null }, // Nhiệt độ (°C)
       respiratoryRate: { type: Number, default: null }, // Nhịp thở
-      weight: { type: Number, default: null },       // Cân nặng (kg)
-      height: { type: Number, default: null },       // Chiều cao (cm)
-      drugAllergy: { type: String, default: "" },    // Dị ứng thuốc
+      weight: { type: Number, default: null }, // Cân nặng (kg)
+      height: { type: Number, default: null }, // Chiều cao (cm)
+      drugAllergy: { type: String, default: "" }, // Dị ứng thuốc
     },
 
     // === Các trường phục vụ tái khám ===

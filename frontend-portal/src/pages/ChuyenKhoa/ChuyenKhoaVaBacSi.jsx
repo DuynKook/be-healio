@@ -298,7 +298,7 @@ const ChuyenKhoaVaBacSi = () => {
       "redirectBooking",
       `/page-dat-lich-kham?${queryString}`
     );
-    navigate("/chon-ho-so");
+    navigate("/user/dashboard/chon-ho-so");
   };
 
   const buildBookingQuery = (doctor, selected) => {
@@ -363,7 +363,7 @@ const ChuyenKhoaVaBacSi = () => {
   const notificationContentProfile = () => (
     <div>
       <span>Vui lòng cập nhật hồ sơ trước khi đặt lịch!</span>
-      <Button type="link" onClick={() => navigate("/tao-ho-so")}>
+      <Button type="link" onClick={() => navigate("/user/dashboard/tao-ho-so")}>
         Tiến hành cập nhật
       </Button>
     </div>

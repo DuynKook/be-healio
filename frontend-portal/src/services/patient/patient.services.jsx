@@ -112,6 +112,9 @@ const getMedicalExaminationsByPatientId = (patientId) => {
   );
 };
 
+const fectchMedicalExaminationById = (id) => {
+  return axios.get(`/api/patient/get-medical-examination-by-id/${id}`, getAuthHeader());
+};
 const handleSearchOption = async (value) => {
   return axios.get(`/api/public/search?keyword=${encodeURIComponent(value)}`);
 };
@@ -150,4 +153,5 @@ export {
   getWorkScheduleByDates,
   fetchPatientProfiles,
   fetchPatientProfilesById,
+  fectchMedicalExaminationById,
 };
