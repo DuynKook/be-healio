@@ -103,6 +103,7 @@ const DoctorDetail = () => {
     fetchProfiles();
   }, [user]);
 
+  // Khi load doctor → lấy lịch làm việc
   useEffect(() => {
     if (!doctor?._id) return;
 
@@ -111,35 +112,46 @@ const DoctorDetail = () => {
         moment(s.date).isSameOrAfter(moment().add(3, "days"), "day")
       );
 
-      const hinhThuc = HINH_THUC[0].value;
-      const validDates = data
-        .filter((s) =>
-          s.slots?.some((slot) => slot.examinationType === hinhThuc)
-        )
-        .map((s) => moment(s.date).startOf("day"));
+      // Lấy tất cả ngày có lịch (bất kể hình thức)
+      const allDates = data.map((s) => moment(s.date).startOf("day"));
 
-      const selectedDate = validDates[0] || null;
+      // Ngày đầu tiên
+      const selectedDate = allDates[0] || null;
+
+      // Mặc định hình thức: OFFLINE
+      const defaultHinhThuc = HINH_THUC[0].value;
+
+      // Lọc slot theo ngày + hình thức
       const matchedSchedule = data.find((s) =>
         moment(s.date).isSame(selectedDate, "day")
       );
+
       const slots =
-        matchedSchedule?.slots?.filter((s) => s.examinationType === hinhThuc) ||
-        [];
+        matchedSchedule?.slots?.filter(
+          (slot) => slot.examinationType === defaultHinhThuc
+        ) || [];
 
       setWorkData({
-        selected: { date: selectedDate, hinhThuc, timeSlot: null },
+        selected: {
+          date: selectedDate,
+          hinhThuc: defaultHinhThuc,
+          timeSlot: null,
+        },
         workSchedules: data,
-        availableDates: validDates,
+        availableDates: allDates, // tất cả ngày
         slots,
       });
     });
   }, [doctor]);
 
+  // Khi chọn ngày
   const handleDateChange = (date) => {
     const momentDate = moment(date);
+
     const schedule = workData.workSchedules.find((s) =>
       moment(s.date).isSame(momentDate, "day")
     );
+
     const slots =
       schedule?.slots?.filter(
         (s) => s.examinationType === workData.selected.hinhThuc
@@ -152,25 +164,22 @@ const DoctorDetail = () => {
     }));
   };
 
-  const handleHinhThucChange = async (val) => {
-    const dates = workData.workSchedules
-      .filter((s) => s.slots?.some((slot) => slot.examinationType === val))
-      .map((s) => moment(s.date).startOf("day"));
-
-    const selectedDate = dates[0] || null;
+  // Khi đổi hình thức khám
+  const handleHinhThucChange = (val) => {
     const schedule = workData.workSchedules.find((s) =>
-      moment(s.date).isSame(selectedDate, "day")
+      moment(s.date).isSame(workData.selected.date, "day")
     );
+
     const slots =
       schedule?.slots?.filter((s) => s.examinationType === val) || [];
 
     setWorkData((prev) => ({
       ...prev,
-      selected: { hinhThuc: val, date: selectedDate, timeSlot: null },
-      availableDates: dates,
+      selected: { ...prev.selected, hinhThuc: val, timeSlot: null },
       slots,
     }));
 
+    // Cập nhật giá khám theo hình thức mới
     if (selectedDepartment) {
       fetchAndSetPrice(selectedDepartment, val);
     }

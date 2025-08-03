@@ -395,7 +395,7 @@ const BodyHomePage = () => {
               <div className="section-header">
                 <h2 className="section-title">Bác sĩ phù hợp</h2>
               </div>
-              <Row gutter={[24, 24]}>
+              <Row>
                 {formatItems(searchResults.doctors, "doctor").map((item) => (
                   <DoctorCard
                     imageSrc={item.src}
@@ -705,7 +705,7 @@ const BodyHomePage = () => {
               </button>
             </div>
             <Slider
-              slidesToShow={Math.min(4, dataBacSi.length)}
+              slidesToShow={Math.min(3, dataBacSi.length)}
               slidesToScroll={1}
               arrows
               infinite={false}
@@ -717,7 +717,7 @@ const BodyHomePage = () => {
               className="custom-slider"
             >
               {loadingCard ? (
-                <CardSkeleton count={4} />
+                <CardSkeleton count={3} />
               ) : (
                 formatItems(dataBacSi, "doctor").map((item) => (
                   <div key={item.id} className="slider-item">

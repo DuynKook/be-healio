@@ -1,5 +1,4 @@
-// Form nhập phiếu khám bệnh đầy đủ cho khám OFFLINE
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   Form,
   Input,
@@ -17,6 +16,8 @@ import {
   Card,
   Descriptions,
   Tooltip,
+  Table,
+  notification,
 } from "antd";
 import {
   DeleteOutlined,
@@ -26,7 +27,14 @@ import {
 import html2pdf from "html2pdf.js";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import "./Report.css"; // Import CSS for styling the report
+import "./Report.css";
+
+import {
+  fetchDanhMucXetNghiem,
+  fetchDanhMucChanDoanHinhAnh,
+  guiChiDinhCanLamSang,
+} from "services/doctor/doctors.services";
+import { FaPlus, FaTrashAlt } from "react-icons/fa";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -35,6 +43,11 @@ const { TabPane } = Tabs;
 
 const MedicalReport = () => {
   const [form] = Form.useForm();
+  const [isloading, setIsLoading] = useState(false);
+  const [danhMucXetNghiem, setDanhMucXetNghiem] = useState([]);
+  const [danhMucChanDoanHinhAnh, setDanhMucChanDoanHinhAnh] = useState([]);
+  const [ketQuaXetNghiem, setKetQuaXetNghiem] = useState([]);
+  const [isSendingCLS, setIsSendingCLS] = useState(false);
 
   const handleSubmit = (values) => {
     console.log("Dữ liệu gửi lên:", values);
@@ -90,56 +103,89 @@ const MedicalReport = () => {
     html2pdf().set(opt).from(element).save();
   };
 
-  const ketQuaXetNghiem = [
-    {
-      maPhieu: "XN20240701",
-      ngayThucHien: "2025-07-01",
-      bacSiThucHien: "BS. Nguyễn Văn A",
-      chiSo: [
-        { ten: "Glucose", giaTri: "5.8 mmol/L", binhThuong: "3.9 - 6.4" },
-        {
-          ten: "Cholesterol toàn phần",
-          giaTri: "4.5 mmol/L",
-          binhThuong: "< 5.2",
-        },
-      ],
-      ketLuan: "Các chỉ số trong giới hạn bình thường.",
-    },
-    {
-      maPhieu: "XN20240702",
-      ngayThucHien: "2025-07-02",
-      bacSiThucHien: "BS. Lê Thị B",
-      chiSo: [
-        { ten: "Hồng cầu", giaTri: "4.7 T/L", binhThuong: "4.2 - 5.4" },
-        { ten: "Bạch cầu", giaTri: "6.1 G/L", binhThuong: "4.0 - 10.0" },
-      ],
-      ketLuan: "Huyết học bình thường.",
-    },
-  ];
-
-  const ketQuaCanLamSang = [
-    {
-      maPhieu: "CLS20240701",
-      ngayThucHien: "2025-07-01",
-      kyThuat: "Siêu âm bụng tổng quát",
-      bacSiThucHien: "BS. Trần Văn C",
-      ketLuan: "Gan không to, không thấy u. Thận 2 bên bình thường.",
-    },
-    {
-      maPhieu: "CLS20240702",
-      ngayThucHien: "2025-07-03",
-      kyThuat: "X-quang tim phổi",
-      bacSiThucHien: "BS. Hồ Thị D",
-      ketLuan: "Phổi không thấy tổn thương. Tim bình thường.",
-    },
-  ];
-
   const styles = {
     "@media print": {
       ".no-print": {
         display: "none !important",
       },
     },
+  };
+
+  const fetchDanhMucData = async () => {
+    try {
+      const [xetNghiemRes, chanDoanRes] = await Promise.all([
+        fetchDanhMucXetNghiem(),
+        fetchDanhMucChanDoanHinhAnh(),
+      ]);
+      setDanhMucXetNghiem(xetNghiemRes.data);
+      setDanhMucChanDoanHinhAnh(chanDoanRes.data);
+    } catch (error) {
+      notification.error({
+        message: "Lỗi tải danh mục",
+        description: "Không thể tải danh mục xét nghiệm và chẩn đoán hình ảnh.",
+      });
+    }
+  };
+
+  useEffect(() => {
+    fetchDanhMucData();
+  }, []);
+
+  const handleSendCLSRequest = async () => {
+    try {
+      setIsSendingCLS(true);
+      const values = form.getFieldsValue([
+        "deXuatXetNghiem",
+        "deXuatChanDoanHinhAnh",
+      ]);
+
+      const xetNghiem = (values.deXuatXetNghiem || []).flatMap((item) =>
+        (item.ten || [])
+          .map((id) => {
+            const found = danhMucXetNghiem.find((x) => x._id === id);
+            return found
+              ? {
+                  id: found._id,
+                  ten: found.ten,
+                  nhom: found.nhom,
+                  donVi: found.donVi,
+                  giaTriThamChieu: found.giaTriThamChieu,
+                }
+              : null;
+          })
+          .filter(Boolean)
+      );
+
+      const chanDoanHinhAnh = (values.deXuatChanDoanHinhAnh || []).flatMap(
+        (item) =>
+          (item.ten || [])
+            .map((id) => {
+              const found = danhMucChanDoanHinhAnh.find((x) => x._id === id);
+              return found ? { id: found._id } : null;
+            })
+            .filter(Boolean)
+      );
+
+      // const res = await guiChiDinhCanLamSang({
+      //   appointmentId: editingRecord._id,
+      //   xetNghiem,
+      //   chanDoanHinhAnh,
+      // });
+
+      if (!res || res.success === false) {
+        throw new Error(res?.message || "Lỗi không xác định từ server");
+      }
+
+      form.resetFields(["deXuatXetNghiem", "deXuatChanDoanHinhAnh"]);
+      message.success("Đã gửi yêu cầu cận lâm sàng!");
+    } catch (error) {
+      notification.error({
+        message: "Gửi yêu cầu thất bại",
+        description: error.message || "Lỗi hệ thống",
+      });
+    } finally {
+      setIsSendingCLS(false);
+    }
   };
 
   return (
@@ -250,63 +296,232 @@ const MedicalReport = () => {
 
           {/* 4. Đề nghị xét nghiệm & chẩn đoán hình ảnh học */}
           <Panel header="4. Đề nghị cận lâm sàng" key="4">
-            <Form.Item label="Đề nghị xét nghiệm">
-              <Form.Item name="xetNghiem_checkboxes" noStyle>
-                <Checkbox.Group>
-                  <Row gutter={[8, 8]}>
-                    <Col span={12}>
-                      <Checkbox value="Xét nghiệm máu">Xét nghiệm máu</Checkbox>
-                    </Col>
-                    <Col span={12}>
-                      <Checkbox value="Xét nghiệm nước tiểu">
-                        Xét nghiệm nước tiểu
-                      </Checkbox>
-                    </Col>
-                    <Col span={12}>
-                      <Checkbox value="Đường huyết">Đường huyết</Checkbox>
-                    </Col>
-                    <Col span={12}>
-                      <Checkbox value="Men gan">Men gan</Checkbox>
-                    </Col>
-                    <Col span={12}>
-                      <Checkbox value="Điện giải đồ">Điện giải đồ</Checkbox>
-                    </Col>
-                  </Row>
-                </Checkbox.Group>
-              </Form.Item>
-              <Form.Item name="xetNghiem_khac" style={{ marginTop: 12 }}>
-                <Input placeholder="Khác (nếu có)" />
-              </Form.Item>
+            <Form.List name="deXuatXetNghiem">
+              {(fields, { add, remove }) => (
+                <>
+                  <Button
+                    onClick={() => add()}
+                    icon={<FaPlus />}
+                    block
+                    style={{ marginBottom: 10 }}
+                  >
+                    Thêm xét nghiệm
+                  </Button>
+                  {fields.map(({ key, name, ...restField }) => (
+                    <Card key={key} size="small" style={{ marginBottom: 10 }}>
+                      <Row gutter={16}>
+                        {/* Chọn nhóm */}
+                        <Col span={8}>
+                          <Form.Item
+                            {...restField}
+                            name={[name, "nhom"]}
+                            label="Nhóm xét nghiệm"
+                            rules={[{ required: true }]}
+                          >
+                            <Select
+                              placeholder="Chọn nhóm"
+                              onChange={() =>
+                                form.setFieldsValue({
+                                  deXuatXetNghiem: form
+                                    .getFieldValue("deXuatXetNghiem")
+                                    .map((item, idx) =>
+                                      idx === name ? { nhom: item.nhom } : item
+                                    ),
+                                })
+                              }
+                            >
+                              {[
+                                ...new Set(danhMucXetNghiem.map((x) => x.nhom)),
+                              ].map((nhom) => (
+                                <Select.Option key={nhom} value={nhom}>
+                                  {nhom}
+                                </Select.Option>
+                              ))}
+                            </Select>
+                          </Form.Item>
+                        </Col>
+
+                        {/* Chọn tên xét nghiệm */}
+                        <Col span={10}>
+                          <Form.Item
+                            {...restField}
+                            name={[name, "ten"]}
+                            label="Tên xét nghiệm"
+                            // rules={[{ required: true }]}
+                          >
+                            <Select
+                              placeholder="Chọn xét nghiệm"
+                              mode="multiple"
+                            >
+                              {danhMucXetNghiem
+                                .filter(
+                                  (item) =>
+                                    item.nhom ===
+                                    form.getFieldValue([
+                                      "deXuatXetNghiem",
+                                      name,
+                                      "nhom",
+                                    ])
+                                )
+                                .map((item) => (
+                                  <Select.Option
+                                    key={item._id}
+                                    value={item._id}
+                                  >
+                                    {item.ten}
+                                  </Select.Option>
+                                ))}
+                            </Select>
+                          </Form.Item>
+                        </Col>
+
+                        <Col
+                          span={2}
+                          style={{ display: "flex", alignItems: "center" }}
+                        >
+                          <Button
+                            type="text"
+                            danger
+                            icon={<FaTrashAlt />}
+                            onClick={() => remove(name)}
+                          />
+                        </Col>
+                      </Row>
+                    </Card>
+                  ))}
+                </>
+              )}
+            </Form.List>
+            <Form.Item name="xetNghiem_khac" style={{ marginTop: 12 }}>
+              <Input placeholder="Khác (nếu có)" />
             </Form.Item>
 
             <Form.Item label="Chẩn đoán hình ảnh">
-              <Form.Item name="chanDoanHinhAnh_checkboxes" noStyle>
-                <Checkbox.Group>
-                  <Row gutter={[8, 8]}>
-                    <Col span={12}>
-                      <Checkbox value="Chụp X-quang">Chụp X-quang</Checkbox>
-                    </Col>
-                    <Col span={12}>
-                      <Checkbox value="Siêu âm bụng">Siêu âm bụng</Checkbox>
-                    </Col>
-                    <Col span={12}>
-                      <Checkbox value="Chụp CT Scanner">
-                        Chụp CT Scanner
-                      </Checkbox>
-                    </Col>
-                    <Col span={12}>
-                      <Checkbox value="Chụp MRI">Chụp MRI</Checkbox>
-                    </Col>
-                    <Col span={12}>
-                      <Checkbox value="Điện tim (ECG)">Điện tim (ECG)</Checkbox>
-                    </Col>
-                  </Row>
-                </Checkbox.Group>
-              </Form.Item>
-              <Form.Item name="chanDoanHinhAnh_khac" style={{ marginTop: 12 }}>
-                <Input placeholder="Khác (nếu có)" />
-              </Form.Item>
+              <Form.List name="deXuatChanDoanHinhAnh">
+                {(fields, { add, remove }) => (
+                  <>
+                    <Button
+                      onClick={() => add()}
+                      icon={<FaPlus />}
+                      block
+                      style={{ marginBottom: 10 }}
+                    >
+                      Thêm chẩn đoán hình ảnh
+                    </Button>
+                    {fields.map(({ key, name, ...restField }) => (
+                      <Card key={key} size="small" style={{ marginBottom: 10 }}>
+                        <Row gutter={16}>
+                          <Col span={20}>
+                            <Form.Item
+                              {...restField}
+                              name={[name, "ten"]}
+                              label="Tên chẩn đoán hình ảnh"
+                            >
+                              <Select
+                                placeholder="Chọn chẩn đoán hình ảnh"
+                                mode="multiple"
+                              >
+                                {danhMucChanDoanHinhAnh.map((item) => (
+                                  <Select.Option
+                                    key={item._id}
+                                    value={item._id}
+                                  >
+                                    {item.ten}
+                                  </Select.Option>
+                                ))}
+                              </Select>
+                            </Form.Item>
+                          </Col>
+                          <Col
+                            span={2}
+                            style={{ display: "flex", alignItems: "center" }}
+                          >
+                            <Button
+                              type="text"
+                              danger
+                              icon={<FaTrashAlt />}
+                              onClick={() => remove(name)}
+                            />
+                          </Col>
+                        </Row>
+                      </Card>
+                    ))}
+                  </>
+                )}
+              </Form.List>
             </Form.Item>
+            <Divider orientation="left">Đề xuất đã chỉ định</Divider>
+
+            {/* Bảng xét nghiệm cũ */}
+            <Table
+              columns={[
+                {
+                  title: "Nhóm",
+                  dataIndex: ["danhMucXetNghiemId", "nhom"],
+                  key: "nhom",
+                },
+                {
+                  title: "Tên xét nghiệm",
+                  dataIndex: ["danhMucXetNghiemId", "ten"],
+                  key: "ten",
+                },
+                {
+                  title: "Trạng thái",
+                  dataIndex: "trangThai",
+                  key: "trangThai",
+                },
+              ]}
+              // dataSource={
+              //   editingRecord?.phieuXetNghiemIds?.flatMap((phieu) =>
+              //     phieu.danhSachXetNghiem.map((item) => ({
+              //       ...item,
+              //       key: item._id,
+              //     }))
+              //   ) || []
+              // }
+              pagination={false}
+              size="small"
+              bordered
+              style={{ marginBottom: 16 }}
+            />
+
+            {/* Bảng chẩn đoán hình ảnh cũ */}
+            <Table
+              columns={[
+                {
+                  title: "Tên CĐHA",
+                  dataIndex: ["danhMucChanDoanHinhAnhId", "ten"],
+                  key: "ten",
+                },
+                {
+                  title: "Trạng thái",
+                  dataIndex: "trangThai",
+                  key: "trangThai",
+                },
+              ]}
+              // dataSource={
+              //   editingRecord?.phieuChanDoanHinhAnhIds?.flatMap((phieu) =>
+              //     phieu.danhSachChiDinh.map((item) => ({
+              //       ...item,
+              //       key: item._id,
+              //     }))
+              //   ) || []
+              // }
+              pagination={false}
+              size="small"
+              bordered
+            />
+
+            <Col span={24} style={{ textAlign: "center", marginTop: 10 }}>
+              <Button
+                type="primary"
+                style={{ width: "auto" }}
+                onClick={handleSendCLSRequest}
+                loading={isSendingCLS}
+              >
+                Gửi yêu cầu cận lâm sàng
+              </Button>
+            </Col>
           </Panel>
 
           {/* 5. Kết quả cận lâm sàng */}
@@ -314,7 +529,7 @@ const MedicalReport = () => {
             <Tabs type="card">
               {/* TAB: Kết quả Xét nghiệm */}
               <TabPane tab="Kết quả Xét nghiệm" key="xn">
-                {ketQuaXetNghiem.map((phieu, index) => (
+                {/* {ketQuaXetNghiem.map((phieu, index) => (
                   <Card
                     key={index}
                     title={`Phiếu XN: ${phieu.maPhieu}`}
@@ -345,12 +560,12 @@ const MedicalReport = () => {
                       </Descriptions.Item>
                     </Descriptions>
                   </Card>
-                ))}
+                ))} */}
               </TabPane>
 
               {/* TAB: Kết quả Cận lâm sàng */}
               <TabPane tab="Kết quả Cận lâm sàng" key="6">
-                {ketQuaCanLamSang.map((phieu, index) => (
+                {/* {ketQuaCanLamSang.map((phieu, index) => (
                   <Card
                     key={index}
                     title={`Phiếu CLS: ${phieu.maPhieu}`}
@@ -372,7 +587,7 @@ const MedicalReport = () => {
                       </Descriptions.Item>
                     </Descriptions>
                   </Card>
-                ))}
+                ))} */}
               </TabPane>
             </Tabs>
           </Panel>

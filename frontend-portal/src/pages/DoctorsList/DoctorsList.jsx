@@ -133,18 +133,12 @@ const DoctorsList = () => {
     const defaultDepartment = doctors.find((d) => d._id === doctorId)
       ?.departmentId?.[0]?._id;
 
-    const validDates = workSchedules
-      .filter(
-        (s) =>
-          moment(s.date).isSameOrAfter(minDate, "day") &&
-          s.slots?.some(
-            (slot) =>
-              slot.examinationType === hinhThuc && slot.status === "available"
-          )
-      )
+    // Lấy tất cả ngày có lịch (không lọc theo hình thức)
+    const allDates = workSchedules
+      .filter((s) => moment(s.date).isSameOrAfter(minDate, "day"))
       .map((s) => moment(s.date).startOf("day"));
 
-    const selectedDate = validDates[0] || null;
+    const selectedDate = allDates[0] || null;
     const slots = getSlotsForDoctor(workSchedules, selectedDate, hinhThuc);
 
     setExpandedData((prev) => ({
@@ -157,7 +151,7 @@ const DoctorsList = () => {
           date: selectedDate,
           timeSlot: null,
         },
-        availableDates: validDates,
+        availableDates: allDates, // tất cả ngày
         slots,
       },
     }));
@@ -178,28 +172,22 @@ const DoctorsList = () => {
       updatedSelected.timeSlot = null;
     }
 
-    let availableDates = doctorData.availableDates;
     let slots = doctorData.slots;
 
     if (field === "hinhThuc") {
-      availableDates = doctorData.workSchedules
-        .filter(
-          (s) =>
-            moment(s.date).isSameOrAfter(moment().add(3, "days"), "day") &&
-            s.slots?.some(
-              (slot) =>
-                slot.examinationType === value && slot.status === "available"
-            )
-        )
-        .map((s) => moment(s.date).startOf("day"));
-
-      updatedSelected.date = availableDates[0] || null;
-    }
-
-    if (field === "hinhThuc" || field === "date") {
+      // Khi đổi hình thức → giữ nguyên ngày → chỉ lọc lại slot
       slots = getSlotsForDoctor(
         doctorData.workSchedules,
         updatedSelected.date,
+        value
+      );
+    }
+
+    if (field === "date") {
+      // Khi đổi ngày → giữ nguyên hình thức → lọc lại slot
+      slots = getSlotsForDoctor(
+        doctorData.workSchedules,
+        value,
         updatedSelected.hinhThuc
       );
     }
@@ -209,7 +197,6 @@ const DoctorsList = () => {
       [doctorId]: {
         ...prev[doctorId],
         selected: updatedSelected,
-        availableDates,
         slots,
       },
     }));
@@ -445,25 +432,9 @@ const DoctorsList = () => {
                           </Col>
 
                           <Col xs={24} md={8}>
-                            <Radio.Group
-                              className="radio-custom"
-                              options={HINH_THUC}
-                              value={selected.hinhThuc}
-                              onChange={(e) =>
-                                handleSelectionChange(
-                                  doc._id,
-                                  "hinhThuc",
-                                  e.target.value
-                                )
-                              }
-                              optionType="button"
-                              buttonStyle="solid"
-                            />
-                          </Col>
-
-                          <Col xs={24} md={8}>
                             <DatePicker
                               selected={selected.date?.toDate?.()}
+                              dateFormat="dd/MM/yyyy"
                               onChange={(date) =>
                                 handleSelectionChange(
                                   doc._id,
@@ -484,6 +455,24 @@ const DoctorsList = () => {
                               }
                             />
                           </Col>
+
+                          <Col xs={24} md={8}>
+                            <Radio.Group
+                              className="radio-custom"
+                              options={HINH_THUC}
+                              value={selected.hinhThuc}
+                              onChange={(e) =>
+                                handleSelectionChange(
+                                  doc._id,
+                                  "hinhThuc",
+                                  e.target.value
+                                )
+                              }
+                              optionType="button"
+                              buttonStyle="solid"
+                            />
+                          </Col>
+
                           <Divider />
                         </Row>
 

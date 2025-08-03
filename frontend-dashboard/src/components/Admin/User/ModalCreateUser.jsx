@@ -40,40 +40,38 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
   const selectedRole = roles.find((role) => role._id === selectedRoleId);
   const isDoctor = selectedRole?.roleName === "DOCTOR";
 
-useEffect(() => {
-  const fetchData = async () => {
-  setLoading(true);
-  try {
-    const [roleRes, deptRes, posRes] = await Promise.all([
-      fetchAllRole(),
-      fetchAllDepartment(),
-      fetchAllPosition(),
-    ]);
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const [roleRes, deptRes, posRes] = await Promise.all([
+          fetchAllRole(),
+          fetchAllDepartment(),
+          fetchAllPosition(),
+        ]);
 
-    setRoles(roleRes?.data || []);
+        setRoles(roleRes?.data || []);
 
-    setDepartments(deptRes?.data || []); // thêm dòng này
-    setPositions(posRes?.data || []);    // thêm dòng này
+        setDepartments(deptRes?.data || []); // thêm dòng này
+        setPositions(posRes?.data || []); // thêm dòng này
 
-    setDepartmentOptions(
-      (deptRes?.data || []).map((d) => ({ label: d.name, value: d._id }))
-    );
-    setPositionOptions(
-      (posRes?.data || []).map((p) => ({ label: p.name, value: p._id }))
-    );
-  } catch (error) {
-    message.error("Lỗi khi tải dữ liệu hệ thống");
-  } finally {
-    setLoading(false);
-  }
-};
+        setDepartmentOptions(
+          (deptRes?.data || []).map((d) => ({ label: d.name, value: d._id }))
+        );
+        setPositionOptions(
+          (posRes?.data || []).map((p) => ({ label: p.name, value: p._id }))
+        );
+      } catch (error) {
+        message.error("Lỗi khi tải dữ liệu hệ thống");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-
-  if (open) {
-    fetchData();
-  }
-}, [open]);
-
+    if (open) {
+      fetchData();
+    }
+  }, [open]);
 
   useEffect(() => {
     // Nếu vai trò không phải bác sĩ thì xóa giá trị phòng ban và chức vụ
@@ -82,79 +80,83 @@ useEffect(() => {
     }
   }, [isDoctor]);
 
-
-useEffect(() => {
-  console.log("selectedUser:", selectedUser);
-  if (
-    selectedUser &&
-    roles.length > 0 &&
-    departmentOptions.length > 0 &&
-    positionOptions.length > 0
-  ) {
-    form.setFieldsValue({
-      fullName: selectedUser.fullName,
-      username: selectedUser.username,
-      email: selectedUser.email,
-      phone: selectedUser.phone,
-      gender: selectedUser.gender?.toString(),
-      address: selectedUser.address,
-      dateOfBirth: selectedUser.dateOfBirth ? dayjs(selectedUser.dateOfBirth, "YYYY-MM-DD") : null,
-      roleId: selectedUser.roleId?._id || null,
-      departmentId: selectedUser.departmentId?.map((dep) => dep._id),
-      positionId: selectedUser.positionId?.map((pos) => pos._id),
-      price: selectedUser.price,
-      avatar: selectedUser.avatar,
-    });
-  }
-}, [selectedUser, roles, departmentOptions, positionOptions]);
+  useEffect(() => {
+    console.log("selectedUser:", selectedUser);
+    if (
+      selectedUser &&
+      roles.length > 0 &&
+      departmentOptions.length > 0 &&
+      positionOptions.length > 0
+    ) {
+      form.setFieldsValue({
+        fullName: selectedUser.fullName,
+        username: selectedUser.username,
+        email: selectedUser.email,
+        phone: selectedUser.phone,
+        gender: selectedUser.gender?.toString(),
+        address: selectedUser.address,
+        dateOfBirth: selectedUser.dateOfBirth
+          ? dayjs(selectedUser.dateOfBirth, "YYYY-MM-DD")
+          : null,
+        roleId: selectedUser.roleId?._id || null,
+        departmentId: selectedUser.departmentId?.map((dep) => dep._id),
+        positionId: selectedUser.positionId?.map((pos) => pos._id),
+        price: selectedUser.price,
+        avatar: selectedUser.avatar,
+      });
+    }
+  }, [selectedUser, roles, departmentOptions, positionOptions]);
 
   const handleSubmit = async () => {
-  try {
-    const values = await form.validateFields();
-    const payload = {
-      ...values,
-      gender: values.gender === "true",
-      dateOfBirth: values.dateOfBirth
-  ? values.dateOfBirth.format("YYYY-MM-DD")
-  : null,
-    };
+    try {
+      const values = await form.validateFields();
+      const payload = {
+        ...values,
+        gender: values.gender === "true" || values.gender === true,
+        dateOfBirth: values.dateOfBirth
+          ? dayjs(values.dateOfBirth).format("YYYY-MM-DD")
+          : null,
+      };
 
-    // ✅ Nếu là update thì thêm id
-    if (selectedUser?._id) {
-      payload.id = selectedUser._id;
+      if (selectedUser?._id) {
+        payload.id = selectedUser._id;
+      }
+
+      console.log("Payload gửi lên:", payload);
+
+      let res;
+      if (selectedUser) {
+        res = await updateUserByAdmin(payload);
+      } else {
+        res = await createUserByAdmin(payload);
+      }
+
+      if (!res?.success) {
+        throw new Error(res?.message || "Xử lý thất bại");
+      }
+
+      message.success(
+        selectedUser ? "Cập nhật thành công" : "Tạo tài khoản thành công"
+      );
+      form.resetFields();
+      onSuccess?.();
+      onCancel?.();
+    } catch (error) {
+      console.error("Lỗi:", error);
+      message.error(
+        error?.response?.data?.message || error.message || "Có lỗi xảy ra"
+      );
     }
-
-    console.log("Payload gửi lên:", payload);
-
-    let res;
-    if (selectedUser) {
-      res = await updateUserByAdmin(payload);
-    } else {
-      res = await createUserByAdmin(payload);
-    }
-
-    if (!res || res.success === false) {
-      throw new Error(res?.message || "Xử lý thất bại");
-    }
-
-    message.success(selectedUser ? "Cập nhật thành công" : "Tạo tài khoản thành công");
-    form.resetFields();
-    onSuccess?.();
-    onCancel?.();
-  } catch (error) {
-    console.error("Lỗi:", error);
-    message.error(error?.response?.data?.message || error.message || "Có lỗi xảy ra");
-  }
-};
+  };
 
   return (
     <Modal
       open={open}
-        title={
-          <div style={{ textAlign: "center", fontSize: 24, marginBottom: 16, }}>
-            {selectedUser ? "Cập nhật người dùng" : "Tạo tài khoản người dùng"}
-          </div>
-        }
+      title={
+        <div style={{ textAlign: "center", fontSize: 24, marginBottom: 16 }}>
+          {selectedUser ? "Cập nhật người dùng" : "Tạo tài khoản người dùng"}
+        </div>
+      }
       onCancel={() => {
         form.resetFields();
         onCancel();
@@ -226,7 +228,6 @@ useEffect(() => {
             <Input />
           </Form.Item>
 
-
           <Form.Item
             label="Số điện thoại"
             name="phone"
@@ -252,7 +253,9 @@ useEffect(() => {
             <DatePicker
               style={{ width: "100%" }}
               format="DD/MM/YYYY"
-              disabledDate={(current) => current && current > dayjs().endOf("day")}
+              disabledDate={(current) =>
+                current && current > dayjs().endOf("day")
+              }
               placeholder="Chọn ngày sinh"
             />
           </Form.Item>
@@ -279,38 +282,38 @@ useEffect(() => {
           {isDoctor && (
             <>
               <Form.Item
-  name="departmentId"
-  label="Chuyên khoa"
-  rules={[{ required: true, message: "Vui lòng chọn chuyên khoa" }]}
->
-  <Checkbox.Group>
-    <Row>
-      {departmentOptions.map((item) => (
-        <Col span={12} key={item.value}>
-          <Checkbox value={item.value}>{item.label}</Checkbox>
-        </Col>
-      ))}
-    </Row>
-  </Checkbox.Group>
-</Form.Item>
+                name="departmentId"
+                label="Chuyên khoa"
+                rules={[
+                  { required: true, message: "Vui lòng chọn chuyên khoa" },
+                ]}
+              >
+                <Checkbox.Group>
+                  <Row>
+                    {departmentOptions.map((item) => (
+                      <Col span={12} key={item.value}>
+                        <Checkbox value={item.value}>{item.label}</Checkbox>
+                      </Col>
+                    ))}
+                  </Row>
+                </Checkbox.Group>
+              </Form.Item>
 
-<Form.Item
-  name="positionId"
-  label="Vị trí"
-  rules={[{ required: true, message: "Vui lòng chọn vị trí" }]}
->
-  <Checkbox.Group>
-    <Row>
-      {positionOptions.map((item) => (
-        <Col span={12} key={item.value}>
-          <Checkbox value={item.value}>{item.label}</Checkbox>
-        </Col>
-      ))}
-    </Row>
-  </Checkbox.Group>
-</Form.Item>
-
-
+              <Form.Item
+                name="positionId"
+                label="Vị trí"
+                rules={[{ required: true, message: "Vui lòng chọn vị trí" }]}
+              >
+                <Checkbox.Group>
+                  <Row>
+                    {positionOptions.map((item) => (
+                      <Col span={12} key={item.value}>
+                        <Checkbox value={item.value}>{item.label}</Checkbox>
+                      </Col>
+                    ))}
+                  </Row>
+                </Checkbox.Group>
+              </Form.Item>
             </>
           )}
 
@@ -323,38 +326,41 @@ useEffect(() => {
                   if (value === undefined || Number.isInteger(value)) {
                     return Promise.resolve();
                   }
-                  return Promise.reject(new Error("Giá phải là số nguyên, không được là số thập phân"));
+                  return Promise.reject(
+                    new Error(
+                      "Giá phải là số nguyên, không được là số thập phân"
+                    )
+                  );
                 },
               },
             ]}
           >
-            <InputNumber
-              min={0}
-              style={{ width: "100%" }}
-            />
+            <InputNumber min={0} style={{ width: "100%" }} />
           </Form.Item>
-<Form.Item wrapperCol={{ span: 24 }} style={{ textAlign: "center", marginTop: 24 }}>
-  <div style={{ display: "inline-flex", gap: "12px" }}>
-    <Button
-      onClick={() => {
-        form.resetFields();
-        onCancel();
-      }}
-      style={{ padding: "0 24px", height: 40 }}
-    >
-      Hủy
-    </Button>
+          <Form.Item
+            wrapperCol={{ span: 24 }}
+            style={{ textAlign: "center", marginTop: 24 }}
+          >
+            <div style={{ display: "inline-flex", gap: "12px" }}>
+              <Button
+                onClick={() => {
+                  form.resetFields();
+                  onCancel();
+                }}
+                style={{ padding: "0 24px", height: 40 }}
+              >
+                Hủy
+              </Button>
 
-    <Button
-      type="primary"
-      onClick={handleSubmit}
-      style={{ padding: "0 30px", height: 40 }}
-    >
-      {selectedUser ? "Cập nhật" : "Tạo"}
-    </Button>
-  </div>
-</Form.Item>
-
+              <Button
+                type="primary"
+                onClick={handleSubmit}
+                style={{ padding: "0 30px", height: 40 }}
+              >
+                {selectedUser ? "Cập nhật" : "Tạo"}
+              </Button>
+            </div>
+          </Form.Item>
         </Form>
       )}
     </Modal>

@@ -196,11 +196,6 @@ const ModalMedicalExamination = ({
           })) || [],
       };
       form.setFieldsValue(initValues);
-
-      setKetQuaXetNghiem([
-        { key: 1, ten: "Huyết học toàn phần", giaTri: "4.5", donVi: "10^9/L" },
-        { key: 2, ten: "Đường huyết", giaTri: "5.6", donVi: "mmol/L" },
-      ]);
     }
   }, [editingRecord]);
 
