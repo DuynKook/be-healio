@@ -103,7 +103,7 @@ const Header = () => {
       key: "booking",
       label: (
         <span style={{ display: "flex", alignItems: "center" }}>
-          Đặt lịch <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
+          Đặt lịch khám <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
         </span>
       ),
       children: departments.map((dept) => ({
@@ -111,26 +111,26 @@ const Header = () => {
         label: <Link to={`/chuyen-khoa/${dept._id}`}>{dept.name}</Link>,
       })),
     },
+    // {
+    //   key: "consult",
+    //   label: (
+    //     <span style={{ display: "flex", alignItems: "center" }}>
+    //       Tư vấn <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
+    //     </span>
+    //   ),
+    //   children: [
+    //     {
+    //       key: "tam-ly",
+    //       label: <Link to="/tam-ly">Tâm lý</Link>,
+    //     },
+    //     {
+    //       key: "dinh-duong",
+    //       label: <Link to="/dinh-duong">Dinh dưỡng</Link>,
+    //     },
+    //   ],
+    // },
     {
-      key: "consult",
-      label: (
-        <span style={{ display: "flex", alignItems: "center" }}>
-          Tư vấn <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
-        </span>
-      ),
-      children: [
-        {
-          key: "tam-ly",
-          label: <Link to="/tam-ly">Tâm lý</Link>,
-        },
-        {
-          key: "dinh-duong",
-          label: <Link to="/dinh-duong">Dinh dưỡng</Link>,
-        },
-      ],
-    },
-    {
-      key: "dich-vu",
+      key: "services",
       label: (
         <span style={{ display: "flex", alignItems: "center" }}>
           Dịch vụ <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
@@ -138,12 +138,20 @@ const Header = () => {
       ),
       children: [
         {
+          key: "psychiatry",
+          label: <Link to="/tu-van/tam-ly">Tư vấn tâm lý</Link>,
+        },
+        {
+          key: "nutrition",
+          label: <Link to="/tu-van/dinh-duong">Tư vấn dinh dưỡng</Link>,
+        },
+        {
           key: "xet-nghiem",
-          label: <Link to="/xet-nghiem">Xét nghiệm</Link>,
+          label: <Link to="/dich-vu/xet-nghiem">Xét nghiệm</Link>,
         },
         {
           key: "tiem-chung",
-          label: <Link to="/tiem-chung">Tiêm chủng</Link>,
+          label: <Link to="/dich-vu/tiem-chung">Tiêm chủng</Link>,
         },
       ],
     },
@@ -153,9 +161,27 @@ const Header = () => {
       // icon: <DollarOutlined />,
     },
     {
-      key: "articles",
-      label: <Link to="/bai-viet">Bài viết</Link>,
+      key: "news",
+      label: <Link to="/tin-tuc">Tin tức</Link>,
       // icon: <FileTextOutlined />,
+    },
+    {
+      key: "guide",
+      label: (
+        <span style={{ display: "flex", alignItems: "center" }}>
+          Hướng dẫn <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
+        </span>
+      ),
+      children: [
+        {
+          key: "booking",
+          label: <Link to="/huong-dan/dat-lich-kham">Đặt lịch khám</Link>,
+        },
+        {
+          key: "returning",
+          label: <Link to="/huong-dan/quy-dinh-hoan-tien">Quy định hoàn tiền</Link>,
+        },
+      ],
     },
   ];
 

@@ -37,7 +37,8 @@ import ArticlesPage from "./pages/Articles/ArticlesPage";
 import ArticleDetailPage from "./pages/Articles/ArticleDetailPage";
 import AuthPage from "./pages/Login/Login";
 import AbouPage from "./pages/AboutPage/AboutPage";
-
+import RefundPolicyPage from "./pages/PagesGuide/QuyDinhHoanTien";
+import BookingGuidePage from "./pages/PagesGuide/HuongDanDatLich";
 
 // Router config
 const router = createBrowserRouter([
@@ -78,22 +79,21 @@ const router = createBrowserRouter([
       { path: "chuyen-khoa-kham", element: <ChuyenKhoa /> },
       { path: "chuyen-khoa/:id", element: <ChuyenKhoaVaBacSi /> },
       { path: "lien-he", element: <LienHe /> },
-      { path: "tu-van", element: <TuVan /> },
+      { path: "tu-van/tam-ly", element: <TuVan /> },
+      { path: "tu-van/dinh-duong", element: <TuVan /> },
       { path: "bang-gia", element: <BangGia /> },
-      { path: "bai-viet", element: <ArticlesPage /> },
-      { path: "bai-viet/:slug", element: <ArticleDetailPage /> },
+      { path: "tin-tuc", element: <ArticlesPage /> },
+      { path: "tin-tuc/:slug", element: <ArticleDetailPage /> },
+      { path: "huong-dan/quy-dinh-hoan-tien", element: <RefundPolicyPage /> },
+      { path: "huong-dan/dat-lich-kham", element: <BookingGuidePage /> },
       {
         path: "user/thong-bao-thanh-toan",
         element: <PaymentNotificationPage />,
       },
       { path: "/login", element: <AuthPage /> },
       { path: "/register", element: <AuthPage /> },
-
-
     ],
   },
-  
-  
   { path: "*", element: <ErrorPage /> },
 ]);
 

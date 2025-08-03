@@ -92,6 +92,16 @@ const MedicalExaminationSchema = new mongoose.Schema(
       default: null, // sẽ set khi tạo URL thanh toán
     },
 
+    depositType: {
+      type: String,
+      enum: ["FULL", "PARTIAL"],
+      default: "PARTIAL",
+    },
+    remainingPaymentDeadline: {
+      type: Date,
+      default: null,
+    },
+
     cancelledBy: {
       type: String,
       enum: ["system", "user", null],
@@ -100,7 +110,7 @@ const MedicalExaminationSchema = new mongoose.Schema(
 
     cancelReason: {
       type: String,
-      default: "", // Lý do hủy (nếu có)
+      default: "", 
     },
     scheduledDate: {
       type: Date,
