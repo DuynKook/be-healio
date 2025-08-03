@@ -38,7 +38,7 @@ const PAYMENT_COLOR_MAP = {
   refunded: "blue",
 };
 
-const MedicalExaminationsList = () => {
+const MedicalHistory = () => {
   const user = useSelector((state) => state.account.user);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -238,4 +238,4 @@ const MedicalExaminationsList = () => {
   );
 };
 
-export default MedicalExaminationsList;
+export default MedicalHistory;

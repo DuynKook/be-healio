@@ -42,16 +42,20 @@ const ProfilePatient = () => {
 
 const getProfile = async () => {
   if (!acc?._id) return;
-  console.log("acc._id:", acc._id); // kiểm tra ID
+  console.log("acc._id:", acc._id);
 
   setLoading(true);
   try {
     const res = await fetchPatientProfiles(acc._id);
-    console.log("Profile data:", res?.data); // in kết quả
+    console.log("Full API response:", res.data);
 
-    if (Array.isArray(res?.data) && res.data.length > 0) {
-      setProfile(res.data);
-      setSelectedProfile(res.data[0]);
+    // ✅ Nếu backend trả trực tiếp mảng:
+    const profiles = Array.isArray(res.data) ? res.data : [];
+    console.log("Profile data:", profiles);
+
+    if (profiles.length > 0) {
+      setProfile(profiles);
+      setSelectedProfile(profiles[0]);
     } else {
       setProfile([]);
       setSelectedProfile(null);
@@ -64,6 +68,7 @@ const getProfile = async () => {
     setLoading(false);
   }
 };
+
 
 
   useEffect(() => {
