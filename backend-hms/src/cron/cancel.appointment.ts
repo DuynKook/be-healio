@@ -1,27 +1,81 @@
 import cron from "node-cron";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
 import MedicalExamination from "models/MedicalExaminations";
 
+dayjs.extend(utc);
+
 const cancelUnpaidAppointments = () => {
-  // Chạy mỗi phút (test); production có thể đổi */5 * * * *
+  // Chạy mỗi phút
   cron.schedule("* * * * *", async () => {
-    const now = new Date();
+    console.log("[Cron] Tick at", new Date().toISOString());
+    const now = dayjs().utc().toDate();
 
     try {
-      const expiredAppointments = await MedicalExamination.find({
+      /** 1. Hủy nếu không thanh toán đủ 30% trước deadline cọc */
+      const unpaidDepositsAll = await MedicalExamination.find({
         status: "pending",
-        paymentStatus: { $in: ["unpaid", "pending"] }, // cho cả 2 trạng thái
+        paymentStatus: "pending",
+        depositType: "PARTIAL",
         paymentDeadline: { $lte: now },
       });
 
-      for (const appointment of expiredAppointments) {
+      const unpaidDeposits = unpaidDepositsAll.filter(
+        (a) => a.amountPaid < a.price * 0.3
+      );
+
+      for (const appointment of unpaidDeposits) {
         appointment.status = "cancelled";
         appointment.paymentStatus = "unpaid";
         appointment.cancelledBy = "system";
-        appointment.cancelReason = "Hết thời gian thanh toán";
+        appointment.cancelReason = "Quá hạn thanh toán cọc 30%";
         await appointment.save();
-
-        console.log(`Hủy phiếu khám ${appointment._id} do quá hạn thanh toán`);
       }
+      if (unpaidDeposits.length > 0)
+        console.log(`Đã hủy ${unpaidDeposits.length} phiếu do không cọc 30%`);
+
+      /** 2. Hủy nếu đã cọc 30% nhưng không thanh toán phần còn lại trước 12h */
+      const partialPaidAll = await MedicalExamination.find({
+        status: "pending",
+        depositType: "PARTIAL",
+        remainingPaymentDeadline: { $lte: now },
+      });
+
+      const partialPaidAppointments = partialPaidAll.filter(
+        (a) => a.amountPaid >= a.price * 0.3 && a.amountPaid < a.price
+      );
+
+      for (const appointment of partialPaidAppointments) {
+        appointment.status = "cancelled";
+        appointment.paymentStatus = "paid";
+        appointment.cancelledBy = "system";
+        appointment.cancelReason =
+          "Không thanh toán phần còn lại trước 12h so với giờ khám - giữ lại cọc 30%";
+        await appointment.save();
+      }
+      if (partialPaidAppointments.length > 0)
+        console.log(
+          `Đã hủy ${partialPaidAppointments.length} phiếu do thiếu phần còn lại`
+        );
+
+      /** 3. Hủy nếu FULL nhưng không trả đủ và quá hạn */
+      const unpaidFullAll = await MedicalExamination.find({
+        status: "pending",
+        depositType: "FULL",
+        paymentDeadline: { $lte: now },
+      });
+
+      const unpaidFull = unpaidFullAll.filter((a) => a.amountPaid < a.price);
+
+      for (const appointment of unpaidFull) {
+        appointment.status = "cancelled";
+        appointment.paymentStatus = "unpaid";
+        appointment.cancelledBy = "system";
+        appointment.cancelReason = "Quá hạn thanh toán toàn bộ phí";
+        await appointment.save();
+      }
+      if (unpaidFull.length > 0)
+        console.log(`Đã hủy ${unpaidFull.length} phiếu do không trả full phí`);
     } catch (error) {
       console.error("Lỗi cron job hủy phiếu khám:", error);
     }

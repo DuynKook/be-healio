@@ -9,6 +9,7 @@ import {
 } from "@fortawesome/free-brands-svg-icons";
 
 import "./Footer.css";
+import { Link } from "react-router-dom";
 
 function Footer() {
   return (
@@ -33,10 +34,18 @@ function Footer() {
         <div className="footer-col about">
           <h4>Quick Links</h4>
           <ul>
-            <li>Về chúng tôi</li>
-            <li>Dịch vụ</li>
-            <li>Đặt lịch</li>
-            <li>bài viết</li>
+            <li>
+              <Link to="/gioi-thieu">Về chúng tôi</Link>
+            </li>
+            <li>
+              <Link to="/dich-vu">Dịch vụ</Link>
+            </li>
+            <li>
+              <Link to="/chuyen-khoa-kham">Đặt lịch</Link>
+            </li>
+            <li>
+              <Link to="/tin-tuc">Tin tức</Link>
+            </li>
           </ul>
         </div>
 
@@ -44,8 +53,12 @@ function Footer() {
         <div className="footer-col about">
           <h4>Dịch vụ của chúng tôi</h4>
           <ul>
-            <li>Đặt lịch khám tại bệnh viện</li>
-            <li>Đặt lịch tư vấn trực tuyến</li>
+            <li>
+              <Link to="/chuyen-khoa-kham">Đặt lịch khám tại bệnh viện</Link>
+            </li>
+            <li>
+              <Link to="/chuyen-khoa-kham">Đặt lịch tư vấn trực tuyến</Link>
+            </li>
           </ul>
         </div>
 

@@ -222,6 +222,10 @@ const BookingAppointment = () => {
         return;
       }
 
+      // Tính depositType dựa trên số tiền thanh toán
+      const isFullPayment = values.soTienThanhToan === "100";
+      const depositType = isFullPayment ? "FULL" : "PARTIAL";
+
       const payload = {
         patientProfileId: selectedProfile?._id || null,
         patientId: acc?._id,
@@ -230,7 +234,6 @@ const BookingAppointment = () => {
         scheduledTimeSlot: khungGioKham,
         reasonForVisit: values.lyDoKham,
         paymentMethod: values.hinhThucTT,
-        paymentStatus: "PENDING",
         fullName: values.patientName,
         email: values.email,
         phone: values.phone,
@@ -238,9 +241,10 @@ const BookingAppointment = () => {
         address: values.address,
         dateOfBirth: values.dateBenhNhan,
         price: giaKham,
-        amountPaid: tongThanhToan,
+        amountPaid: "", // số tiền ban đầu (30% hoặc 100%)
         consultationType: hinhThucKham,
         departmentId: deptId,
+        depositType, 
       };
 
       const resCreate = await handleCreateAppointment(payload);

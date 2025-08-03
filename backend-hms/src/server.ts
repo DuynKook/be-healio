@@ -147,7 +147,9 @@ connection().then(async () => {
   // }
 
   // console.log("All data seeded!");
+
   cancelUnpaidAppointments();
+  console.log("cancelUnpaidAppointments initialized");
   server.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
   });

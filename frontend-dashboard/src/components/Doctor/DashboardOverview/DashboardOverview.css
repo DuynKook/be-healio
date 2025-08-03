@@ -1,67 +1,30 @@
-/* ===== Dashboard Overview CSS ===== */
-
-.dashboard-overview {
-  width: 100%;
-  padding: 0;
-  background-color: transparent;
-  box-sizing: border-box;
-}
-.chart-card,
-.statistic-card {
-  width: 100%;
+/* Bo góc input và button */
+.custom-search .ant-input {
+  border-radius: 8px 0 0 8px !important;
 }
 
-@media (max-width: 768px) {
-  .dashboard-overview {
-    padding: 0 !important;
-  }
+.custom-search .ant-input-group-addon .ant-btn {
+  border-radius: 0 8px 8px 0 !important;
+}
+
+/* Tắt shadow xanh khi focus */
+.custom-search .ant-input:focus,
+.custom-search .ant-input-focused {
+  box-shadow: none !important;
+  outline: none !important;
+  border-color: #d9d9d9 !important; /* cho viền xám nhẹ */
+}
+
+/* Tăng padding đẹp hơn */
+.custom-search .ant-input-affix-wrapper {
+  padding: 6px 10px !important;
 }
 
 
-/* Statistic Cards */
-.statistic-card {
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  transition: transform 0.3s ease;
-  background-color: #ffffff;
+.ant-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-
-.statistic-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-}
-
-/* Chart Card */
-.chart-card {
-  border-radius: 12px;
-  background-color: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-}
-
-/* Chart Tooltip */
-.recharts-tooltip-wrapper {
-  z-index: 10;
-  font-size: 14px;
-  font-family: "Segoe UI", sans-serif;
-}
-
-/* Chart Axes */
-.recharts-cartesian-axis-tick-value {
-  font-size: 13px;
-  fill: #595959;
-}
-
-/* Responsive Tweaks */
-@media (max-width: 768px) {
-  .dashboard-overview {
-    padding: 12px;
-  }
-
-  .chart-card {
-    padding: 0;
-  }
-
-  .statistic-card {
-    text-align: center;
-  }
+.ant-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }

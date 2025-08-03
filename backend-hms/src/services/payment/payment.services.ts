@@ -33,10 +33,34 @@ const createPayment = async (paymentData: any) => {
   // const newQueueNumber = (currentMax?.queueNumber || 0) + 1;
 
   // appointment.queueNumber = newQueueNumber;
-  appointment.paymentStatus = "paid";
-  appointment.paymentMethod = method.toLowerCase(); // VNPAY → "vnpay"
+  // Cập nhật thông tin thanh toán
+  appointment.amountPaid += amount; // cộng dồn nếu nhiều lần thanh toán
+  appointment.paymentMethod = method.toLowerCase();
+
+  // Xác định depositType và remainingPaymentDeadline
+  if (appointment.amountPaid >= appointment.price) {
+    // Đã thanh toán toàn bộ
+    appointment.depositType = "FULL";
+    appointment.paymentStatus = "paid";
+    appointment.remainingPaymentDeadline = null;
+  } else if (appointment.amountPaid >= appointment.price * 0.3) {
+    // Đã thanh toán cọc 30%
+    appointment.depositType = "PARTIAL";
+    appointment.paymentStatus = "paid";
+
+    // Tính deadline thanh toán phần còn lại = 12h trước giờ khám
+    const deadline = new Date(appointment.scheduledDate);
+    deadline.setHours(deadline.getHours() - 12);
+    appointment.remainingPaymentDeadline = deadline;
+  } else {
+    // Chưa đủ cọc
+    appointment.depositType = "PARTIAL";
+    appointment.paymentStatus = "pending";
+  }
+
   await appointment.save();
 
+  // Lưu lịch sử thanh toán vào collection Payment
   const newPayment = new Payment({
     maLichKham,
     method,
@@ -71,10 +95,22 @@ const createVnPayUrl = async ({
   const vnp_CreateDate = now.format("YYYYMMDDHHmmss");
   const expireDate = now.add(1, "minutes");
   const vnp_ExpireDate = expireDate.format("YYYYMMDDHHmmss");
+  // Lấy thông tin lịch khám để tính deadline remaining
+  const appointment = await MedicalExamination.findById(maLichKham);
+  if (!appointment) throw new Error("Không tìm thấy lịch khám");
+
+  const isPartial = amount < appointment.price;
+  const remainingDeadline = isPartial
+    ? dayjs(appointment.scheduledDate).subtract(12, "hour").toDate()
+    : null;
+
   await MedicalExamination.findByIdAndUpdate(maLichKham, {
     paymentDeadline: expireDate.toDate(),
     paymentStatus: "pending",
+    depositType: isPartial ? "PARTIAL" : "FULL",
+    remainingPaymentDeadline: remainingDeadline,
   });
+
   const inputData: Record<string, string> = {
     vnp_Version: "2.1.0",
     vnp_Command: "pay",

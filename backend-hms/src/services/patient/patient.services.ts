@@ -107,7 +107,7 @@ const findMedicalExaminationById = async (id: string) => {
   return await MedicalExamination.findById(id)
     .populate("patientProfileId")
     .populate("doctorId", "fullName email")
-    .populate("departmentId", "name")
+    .populate("departmentId", "name");
 };
 
 const cancelMedicalExamination = async (id: string, status: string) => {};
@@ -141,10 +141,12 @@ const createMedicalExamination = async (data: any) => {
     scheduledTimeSlot,
     reasonForVisit,
     paymentMethod,
+    paymentStatus,
     price,
     amountPaid = 0,
     consultationType,
     departmentId,
+    depositType,
   } = data;
 
   if (!departmentId) {
@@ -172,12 +174,13 @@ const createMedicalExamination = async (data: any) => {
     scheduledTimeSlot,
     reasonForVisit,
     paymentMethod: paymentMethod?.toLowerCase(),
+    paymentStatus: paymentStatus || "pending",
     price,
     amountPaid,
     consultationType,
     departmentId,
-    paymentStatus: paymentMethod === "cash" ? "pending" : "paid",
     queueNumber: newQueueNumber,
+    depositType: depositType,
   });
 
   return newExam;
