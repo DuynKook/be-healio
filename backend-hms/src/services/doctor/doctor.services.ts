@@ -23,12 +23,13 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
       path: "prescriptionId",
       populate: {
         path: "items",
-        // populate: {
-        //   path: "medication",
-        //   select: "name unit usage ingredient",
-        // },
+        populate: {
+          path: "medication",
+          select: "name unit usage ingredient",
+        },
       },
     })
+
     .populate({
       path: "phieuXetNghiemIds",
       populate: { path: "danhSachXetNghiem.danhMucXetNghiemId" },
@@ -49,10 +50,10 @@ const findMedicalExaminationByDoctorID = async (doctorId: string) => {
       path: "prescriptionId",
       populate: {
         path: "items",
-        // populate: {
-        //   path: "medication",
-        //   select: "name unit usage ingredient",
-        // },
+        populate: {
+          path: "medication",
+          select: "name unit usage ingredient",
+        },
       },
     })
     .populate({
@@ -77,12 +78,13 @@ const findMedicalExaminationByID = async (id: string) => {
       path: "prescriptionId",
       populate: {
         path: "items",
-        // populate: {
-        //   path: "medication",
-        //   select: "name unit usage ingredient",
-        // },
+        populate: {
+          path: "medication",
+          select: "name unit usage ingredient",
+        },
       },
     })
+
     .populate({
       path: "phieuXetNghiemIds",
       populate: { path: "danhSachXetNghiem.danhMucXetNghiemId" },
@@ -116,11 +118,116 @@ const updateStatusMedicalExamination = async (id: string, status: string) => {
   return await medicalExamination.save();
 };
 
+const updateResultMedicalExamination = async (
+  id: string,
+  result: {
+    passMedicalHistory: string;
+    diagnosis: string;
+    conclusion: string;
+    vitalSigns: {
+      temperature?: number;
+      bloodPressure?: string;
+      heartRate?: number;
+      respiratoryRate?: number;
+      weight?: number;
+      height?: number;
+      drugAllergy?: string;
+    };
+    prescriptionItems: {
+      medicationId: string; // đổi từ tenThuoc -> medicationId
+      lieuLuong: string;
+      soLanDungTrongNgay: number;
+      soNgayDung: number;
+      ghiChu?: string;
+    }[];
+  }
+) => {
+  const medicalExam = await MedicalExamination.findById(id);
+  if (!medicalExam) throw new Error("Không tìm thấy phiếu khám");
+
+  // Cập nhật thông tin cơ bản
+  medicalExam.passMedicalHistory = result.passMedicalHistory;
+  medicalExam.diagnosis = result.diagnosis;
+  medicalExam.conclusion = result.conclusion;
+  medicalExam.vitalSigns = {
+    heartRate: result.vitalSigns?.heartRate ?? null,
+    bloodPressure: result.vitalSigns?.bloodPressure ?? "",
+    temperature: result.vitalSigns?.temperature ?? null,
+    respiratoryRate: result.vitalSigns?.respiratoryRate ?? null,
+    weight: result.vitalSigns?.weight ?? null,
+    height: result.vitalSigns?.height ?? null,
+    drugAllergy: result.vitalSigns?.drugAllergy ?? "",
+  };
+  medicalExam.status = "completed";
+
+  // Xoá Prescription cũ nếu có
+  if (medicalExam.prescriptionId) {
+    const oldPrescription = await Prescription.findById(
+      medicalExam.prescriptionId
+    );
+    if (oldPrescription) {
+      await PrescriptionItem.deleteMany({
+        _id: { $in: oldPrescription.items },
+      });
+      await Prescription.findByIdAndDelete(oldPrescription._id);
+    }
+    medicalExam.prescriptionId = undefined;
+  }
+
+  // Tạo Prescription mới nếu có item
+  if (result.prescriptionItems && result.prescriptionItems.length > 0) {
+    const prescriptionItemIds = [];
+
+    let totalPrice = 0;
+
+    for (const item of result.prescriptionItems) {
+      const med = await Medication.findById(item.medicationId);
+      if (!med)
+        throw new Error(`Không tìm thấy thuốc ID: ${item.medicationId}`);
+
+      const quantity = item.soLanDungTrongNgay * item.soNgayDung;
+      const newItem = await PrescriptionItem.create({
+        medication: med._id,
+        dosage: item.lieuLuong,
+        frequency: item.soLanDungTrongNgay,
+        duration: item.soNgayDung,
+        quantity,
+        instructions: item.ghiChu || "",
+      });
+
+      // cộng tiền
+      totalPrice += med.price * quantity;
+
+      prescriptionItemIds.push(newItem._id);
+    }
+
+    const newPrescription = await Prescription.create({
+      medicalExaminationId: medicalExam._id,
+      items: prescriptionItemIds,
+      totalPrice, // lưu tổng tiền
+    });
+
+    medicalExam.prescriptionId = newPrescription._id;
+  }
+
+  return await medicalExam.save();
+};
+
 // const updateResultMedicalExamination = async (
 //   id: string,
 //   result: {
+//     passMedicalHistory: string;
 //     diagnosis: string;
 //     conclusion: string;
+//     vitalSigns: {
+//       temperature?: number;
+//       bloodPressure?: string;
+//       heartRate?: number;
+//       respiratoryRate?: number;
+//       weight?: number;
+//       height?: number;
+//       drugAllergy?: string;
+//     };
 //     prescriptionItems: {
 //       tenThuoc: string;
 //       lieuLuong: string;
@@ -134,32 +241,43 @@ const updateStatusMedicalExamination = async (id: string, status: string) => {
 //   if (!medicalExam) throw new Error("Không tìm thấy phiếu khám");
 
 //   // Cập nhật thông tin cơ bản
+//   medicalExam.passMedicalHistory = result.passMedicalHistory;
 //   medicalExam.diagnosis = result.diagnosis;
 //   medicalExam.conclusion = result.conclusion;
+//   // === Cập nhật đầy đủ Vital Signs ===
+//   medicalExam.vitalSigns = {
+//     heartRate: result.vitalSigns?.heartRate ?? null,
+//     bloodPressure: result.vitalSigns?.bloodPressure ?? "",
+//     temperature: result.vitalSigns?.temperature ?? null,
+//     respiratoryRate: result.vitalSigns?.respiratoryRate ?? null,
+//     weight: result.vitalSigns?.weight ?? null,
+//     height: result.vitalSigns?.height ?? null,
+//     drugAllergy: result.vitalSigns?.drugAllergy ?? "",
+//   };
+
 //   medicalExam.status = "completed";
 
-//   // Nếu phiếu khám đã có đơn thuốc, xóa Prescription và các PrescriptionItem liên quan
+//   // Xoá Prescription cũ (nếu có)
 //   if (medicalExam.prescriptionId) {
-//     const oldPrescription = await Prescription.findById(medicalExam.prescriptionId);
+//     const oldPrescription = await Prescription.findById(
+//       medicalExam.prescriptionId
+//     );
 //     if (oldPrescription) {
-//       // Xoá từng PrescriptionItem
-//       await PrescriptionItem.deleteMany({ _id: { $in: oldPrescription.items } });
-//       // Xoá Prescription
+//       await PrescriptionItem.deleteMany({
+//         _id: { $in: oldPrescription.items },
+//       });
 //       await Prescription.findByIdAndDelete(oldPrescription._id);
 //     }
 //     medicalExam.prescriptionId = undefined;
 //   }
 
-//   // Nếu có đơn thuốc mới -> tạo mới Prescription
+//   // Tạo Prescription mới nếu có đơn thuốc
 //   if (result.prescriptionItems && result.prescriptionItems.length > 0) {
 //     const newPrescriptionItems = [];
 
 //     for (const item of result.prescriptionItems) {
-//       const med = await Medication.findOne({ name: item.tenThuoc });
-//       if (!med) throw new Error(`Không tìm thấy thuốc: ${item.tenThuoc}`);
-
 //       const newItem = await PrescriptionItem.create({
-//         medication: med._id,
+//         medicationName: item.tenThuoc, // Lưu trực tiếp tên thuốc
 //         dosage: item.lieuLuong,
 //         frequency: `${item.soLanDungTrongNgay} lần/ngày`,
 //         duration: `${item.soNgayDung} ngày`,
@@ -180,92 +298,6 @@ const updateStatusMedicalExamination = async (id: string, status: string) => {
 
 //   return await medicalExam.save();
 // };
-
-const updateResultMedicalExamination = async (
-  id: string,
-  result: {
-    passMedicalHistory: string;
-    diagnosis: string;
-    conclusion: string;
-    vitalSigns: {
-      temperature?: number;
-      bloodPressure?: string;
-      heartRate?: number;
-      respiratoryRate?: number;
-      weight?: number;
-      height?: number;
-      drugAllergy?: string;
-    };
-    prescriptionItems: {
-      tenThuoc: string;
-      lieuLuong: string;
-      soLanDungTrongNgay: number;
-      soNgayDung: number;
-      ghiChu?: string;
-    }[];
-  }
-) => {
-  const medicalExam = await MedicalExamination.findById(id);
-  if (!medicalExam) throw new Error("Không tìm thấy phiếu khám");
-
-  // Cập nhật thông tin cơ bản
-  medicalExam.passMedicalHistory = result.passMedicalHistory;
-  medicalExam.diagnosis = result.diagnosis;
-  medicalExam.conclusion = result.conclusion;
-  // === Cập nhật đầy đủ Vital Signs ===
-  medicalExam.vitalSigns = {
-    heartRate: result.vitalSigns?.heartRate ?? null,
-    bloodPressure: result.vitalSigns?.bloodPressure ?? "",
-    temperature: result.vitalSigns?.temperature ?? null,
-    respiratoryRate: result.vitalSigns?.respiratoryRate ?? null,
-    weight: result.vitalSigns?.weight ?? null,
-    height: result.vitalSigns?.height ?? null,
-    drugAllergy: result.vitalSigns?.drugAllergy ?? "",
-  };
-
-  medicalExam.status = "completed";
-
-  // Xoá Prescription cũ (nếu có)
-  if (medicalExam.prescriptionId) {
-    const oldPrescription = await Prescription.findById(
-      medicalExam.prescriptionId
-    );
-    if (oldPrescription) {
-      await PrescriptionItem.deleteMany({
-        _id: { $in: oldPrescription.items },
-      });
-      await Prescription.findByIdAndDelete(oldPrescription._id);
-    }
-    medicalExam.prescriptionId = undefined;
-  }
-
-  // Tạo Prescription mới nếu có đơn thuốc
-  if (result.prescriptionItems && result.prescriptionItems.length > 0) {
-    const newPrescriptionItems = [];
-
-    for (const item of result.prescriptionItems) {
-      const newItem = await PrescriptionItem.create({
-        medicationName: item.tenThuoc, // Lưu trực tiếp tên thuốc
-        dosage: item.lieuLuong,
-        frequency: `${item.soLanDungTrongNgay} lần/ngày`,
-        duration: `${item.soNgayDung} ngày`,
-        quantity: item.soLanDungTrongNgay * item.soNgayDung,
-        instructions: item.ghiChu || "",
-      });
-
-      newPrescriptionItems.push(newItem._id);
-    }
-
-    const newPrescription = await Prescription.create({
-      medicalExaminationId: medicalExam._id,
-      items: newPrescriptionItems,
-    });
-
-    medicalExam.prescriptionId = newPrescription._id as any;
-  }
-
-  return await medicalExam.save();
-};
 
 const findWorkScheduleByDoctorID = async (doctorId: string) => {
   return await WorkSchedule.find({ doctorId })
@@ -435,6 +467,10 @@ const taoChiDinhCanLamSang = async ({
   return { phieuXetNghiemDoc, phieuChanDoanDoc };
 };
 
+const findListMedication = async () => {
+  return await Medication.find().lean();
+};
+
 export {
   findMedicalExaminationByPatientID,
   findMedicalExaminationByDoctorID,
@@ -450,4 +486,5 @@ export {
   createWorkSchedule,
   getPhieuXetNghiemByMedicalId,
   taoChiDinhCanLamSang,
+  findListMedication,
 };

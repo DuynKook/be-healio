@@ -52,7 +52,7 @@ const MedicalExaminationSchema = new mongoose.Schema(
 
     // Phiếu kê đơn thuốc
     prescriptionId: {
-      type: mongoose.Types.ObjectId,
+      type: mongoose.Schema.Types.ObjectId,
       ref: "Prescription",
     },
 
@@ -110,7 +110,7 @@ const MedicalExaminationSchema = new mongoose.Schema(
 
     cancelReason: {
       type: String,
-      default: "", 
+      default: "",
     },
     scheduledDate: {
       type: Date,

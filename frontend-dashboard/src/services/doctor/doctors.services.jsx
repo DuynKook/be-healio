@@ -170,6 +170,10 @@ const guiChiDinhCanLamSang = (payload) => {
     getAuthHeader()
   );
 };  
+
+const fetchListMedication = () => {
+  return axios.get(`/api/doctor/get-list-medication`, getAuthHeader());
+};
 // ==================== EXPORT ====================
 export {
   fetchMedicalExaminationsByDoctor,
@@ -195,5 +199,6 @@ export {
   fetchPatientProfiles,
   fetchDanhMucXetNghiem,
   fetchDanhMucChanDoanHinhAnh,
-  guiChiDinhCanLamSang
+  guiChiDinhCanLamSang,
+  fetchListMedication
 };

@@ -49,6 +49,7 @@ import TimeSlot from "./models/TimeSlot";
 import MedicalExamination from "./models/MedicalExaminations";
 
 import { cancelUnpaidAppointments } from "./cron/cancel.appointment";
+import { updateWorkScheduleStatus } from "./cron/updateWorkScheduleStatus";
 
 const app = express();
 const server = http.createServer(app);
@@ -150,6 +151,8 @@ connection().then(async () => {
 
   cancelUnpaidAppointments();
   console.log("cancelUnpaidAppointments initialized");
+  updateWorkScheduleStatus();
+  console.log("updateWorkScheduleStatus initialized");
   server.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
   });

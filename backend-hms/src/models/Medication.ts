@@ -1,14 +1,18 @@
 import mongoose from "mongoose";
 
-const MedicationSchema = new mongoose.Schema({
-    name: { type: String, required: true },
-    ingredient: String,
-    usage: String,
-    unit: { type: String, required: true },
-    stock: { type: Number, default: 0 },
+const MedicationSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true }, // Tên thương mại hoặc hoạt chất
+    ingredient: { type: String }, // Thành phần hoạt chất
+    description: { type: String }, // Mô tả/ghi chú
+    unit: { type: String, required: true }, // Viên, ống, chai...
+    usage: { type: String }, // Công dụng / chỉ định
     price: { type: Number, default: 0 },
-    status: { type: String, enum: ['ACTIVE', 'INACTIVE'], default: 'ACTIVE' },
-}, { timestamps: true });
+    stock: { type: Number, default: 0 }, // Số lượng tồn kho
+    status: { type: String, enum: ["ACTIVE", "INACTIVE"], default: "ACTIVE" },
+  },
+  { timestamps: true }
+);
 
-const Medication = mongoose.model('Medication', MedicationSchema);
+const Medication = mongoose.model("Medication", MedicationSchema);
 export default Medication;

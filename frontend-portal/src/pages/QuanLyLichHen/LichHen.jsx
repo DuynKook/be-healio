@@ -386,7 +386,7 @@ const LichHenCard = () => {
                           }}
                           onClick={() => {
                             if (item.trangThai === "Đã hủy") return;
-                            const videoCallUrl = `http://localhost:3003/video-call?appointmentId=${item.maLich}&patientId=${item.maBenhNhan}&doctorId=${item.maBacSi}&currentUserID=${acc?.user?.maBenhNhan}&currentRole=${acc?.user?.tenVaiTro}`;
+                            const videoCallUrl = `http://localhost:3000/video-call?appointmentId=${item.maLich}&patientId=${item.maBenhNhan}&doctorId=${item.maBacSi}&currentUserID=${acc?.user?.maBenhNhan}&currentRole=${acc?.user?.tenVaiTro}`;
                             window.open(videoCallUrl, "_blank");
                           }}
                         />
@@ -414,7 +414,7 @@ const LichHenCard = () => {
                           }}
                           onClick={() => {
                             if (item.trangThai === "Đã hủy") return;
-                            const chatUrl = `http://localhost:3003/chat?appointmentId=${item.maLich}&patientId=${item.maBenhNhan}&doctorId=${item.maBacSi}&currentUserID=${acc?.user?.maBenhNhan}&currentRole=${acc?.user?.tenVaiTro}`;
+                            const chatUrl = `http://localhost:3000/chat?appointmentId=${item.maLich}&patientId=${item.maBenhNhan}&doctorId=${item.maBacSi}&currentUserID=${acc?.user?.maBenhNhan}&currentRole=${acc?.user?.tenVaiTro}`;
                             window.open(chatUrl, "_blank");
                           }}
                         />

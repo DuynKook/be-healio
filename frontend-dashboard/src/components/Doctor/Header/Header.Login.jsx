@@ -1,5 +1,5 @@
 import { Layout } from "antd";
-import "./Header.Login.css";
+import "./Header.Login.scss";
 
 const { Header } = Layout;
 
@@ -16,7 +16,6 @@ const HeaderLogin = () => {
           <span className="logo-text">Healio</span>
         </div>
       </div>
-      <div className="header-right"></div>
     </Header>
   );
 };

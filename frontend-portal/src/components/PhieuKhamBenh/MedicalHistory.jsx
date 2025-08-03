@@ -144,31 +144,31 @@ const MedicalHistory = () => {
   };
 
   const handlePay = async (record) => {
-  try {
-    const remain = (record.price || 0) - (record.amountPaid || 0);
+    try {
+      const remain = (record.price || 0) - (record.amountPaid || 0);
 
-    if (remain <= 0) {
-      message.info("Phiếu này đã thanh toán đủ.");
-      return;
+      if (remain <= 0) {
+        message.info("Phiếu này đã thanh toán đủ.");
+        return;
+      }
+
+      // 🔵 Gọi API VNPay (có thể mở modal chọn phương thức nếu muốn)
+      const res = await createVnpayPaymentUrl(
+        record._id,
+        remain,
+        record.patientProfileId?.fullName || "Khách hàng"
+      );
+
+      if (res?.data?.paymentUrl || res?.data?.payment_url) {
+        window.location.href = res.data.paymentUrl || res.data.payment_url;
+      } else {
+        message.error("Không tạo được link thanh toán.");
+      }
+    } catch (err) {
+      console.error("Lỗi thanh toán:", err);
+      message.error("Thanh toán thất bại.");
     }
-
-    // 🔵 Gọi API VNPay (có thể mở modal chọn phương thức nếu muốn)
-    const res = await createVnpayPaymentUrl(
-      record._id,
-      remain,
-      record.patientProfileId?.fullName || "Khách hàng"
-    );
-
-    if (res?.data?.paymentUrl || res?.data?.payment_url) {
-      window.location.href = res.data.paymentUrl || res.data.payment_url;
-    } else {
-      message.error("Không tạo được link thanh toán.");
-    }
-  } catch (err) {
-    console.error("Lỗi thanh toán:", err);
-    message.error("Thanh toán thất bại.");
-  }
-};
+  };
 
   const columns = [
     { title: "STT", render: (_, __, index) => index + 1 },
@@ -201,61 +201,62 @@ const MedicalHistory = () => {
       title: "Trạng thái khám",
       dataIndex: "status",
       render: (status) => (
-        <Tag color={STATUS_COLOR_MAP[status] || "default"}>{STATUS_MAP[status] || status}</Tag>
+        <Tag color={STATUS_COLOR_MAP[status] || "default"}>
+          {STATUS_MAP[status] || status}
+        </Tag>
       ),
     },
-{
-  title: "Thanh toán",
-  dataIndex: "paymentStatus",
-  render: (_, record) => {
-    const paid = record.amountPaid || 0;
-    const total = record.price || 0;
-    const remain = total - paid;
+    {
+      title: "Thanh toán",
+      dataIndex: "paymentStatus",
+      render: (_, record) => {
+        const paid = record.amountPaid || 0;
+        const total = record.price || 0;
+        const remain = total - paid;
 
-    if (paid > 0 && paid < total) {
-      return (
-        <Space direction="vertical">
-          <Tag color="orange">
-            Đã thanh toán: {paid.toLocaleString()}đ / {total.toLocaleString()}đ
+        if (paid > 0 && paid < total) {
+          return (
+            <Space direction="vertical">
+              <Tag color="orange">
+                Đã thanh toán: {paid.toLocaleString()}đ /{" "}
+                {total.toLocaleString()}đ
+              </Tag>
+              <Button
+                type="primary"
+                size="small"
+                onClick={() => handlePay(record)}
+              >
+                Thanh toán tiếp {remain.toLocaleString()}đ
+              </Button>
+            </Space>
+          );
+        }
+
+        if (paid >= total && total > 0) {
+          return (
+            <Tag color="green">Đã thanh toán đủ {total.toLocaleString()}đ</Tag>
+          );
+        }
+
+        if (paid === 0 && total > 0) {
+          return (
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => handlePay(record)}
+            >
+              Thanh toán {total.toLocaleString()}đ
+            </Button>
+          );
+        }
+
+        return (
+          <Tag color={PAYMENT_COLOR_MAP[record.paymentStatus] || "default"}>
+            {record.paymentStatus}
           </Tag>
-          <Button
-            type="primary"
-            size="small"
-            onClick={() => handlePay(record)}
-          >
-            Thanh toán tiếp {remain.toLocaleString()}đ
-          </Button>
-        </Space>
-      );
-    }
-
-    if (paid >= total && total > 0) {
-      return (
-        <Tag color="green">
-          Đã thanh toán đủ {total.toLocaleString()}đ
-        </Tag>
-      );
-    }
-
-    if (paid === 0 && total > 0) {
-      return (
-        <Button
-          type="primary"
-          size="small"
-          onClick={() => handlePay(record)}
-        >
-          Thanh toán {total.toLocaleString()}đ
-        </Button>
-      );
-    }
-
-    return (
-      <Tag color={PAYMENT_COLOR_MAP[record.paymentStatus] || "default"}>
-        {record.paymentStatus}
-      </Tag>
-    );
-  },
-},
+        );
+      },
+    },
 
     {
       title: "Chức năng",
@@ -281,7 +282,7 @@ const MedicalHistory = () => {
               style={commonProps("#1890ff")}
               onClick={() => {
                 window.open(
-                  `http://localhost:3000/video-call?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user._id}&currentRole=${user.roleId.roleName}`,
+                  `http://localhost:3000/user/dashboard/video-call?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user?._id}&currentRole=${user?.roleId?.roleName}`,
                   "_blank"
                 );
               }}
@@ -292,7 +293,7 @@ const MedicalHistory = () => {
               style={commonProps("#52c41a")}
               onClick={() => {
                 navigate(
-                  `/user/dashboard/messages?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user._id}&currentRole=${user.roleId.roleName}`
+                  `/user/dashboard/messages?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user?._id}&currentRole=${user?.roleId?.roleName}`
                 );
               }}
             />

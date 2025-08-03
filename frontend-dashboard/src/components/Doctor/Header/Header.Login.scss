@@ -7,11 +7,17 @@
   color: #2a95bf;
   letter-spacing: 1px;
   white-space: nowrap;
-}
+  .logo-image {
+    height: 70px;
+    width: auto;
+    object-fit: contain;
+  }
 
-.logo-image {
-  height: 50px;
-  object-fit: contain;
+  @media (max-width: 768px) {
+    .logo-image {
+      height: 40px;
+    }
+  }
 }
 
 .logo-text {

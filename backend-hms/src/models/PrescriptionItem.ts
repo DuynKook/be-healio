@@ -1,16 +1,20 @@
 import mongoose from "mongoose";
 
-export const PrescriptionItemSchema = new mongoose.Schema({
-  medicationName: { type: String, required: true }, // chỉ lưu tên thuốc
-  dosage: { type: String, required: true },
-  frequency: { type: String, required: true },
-  duration: { type: String, required: true },
-  quantity: { type: Number, required: true },
-  instructions: { type: String },
-});
-
-const PrescriptionItem = mongoose.model(
-  "Prescription_Item",
-  PrescriptionItemSchema
+const PrescriptionItemSchema = new mongoose.Schema(
+  {
+    medication: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Medication",
+      required: true,
+    },
+    dosage: { type: String, required: true }, // 500mg
+    frequency: { type: String, required: true }, // Sáng 1, Chiều 1
+    duration: { type: String, required: true }, // 5 ngày
+    quantity: { type: Number, required: true }, // Tổng số viên
+    instructions: { type: String }, // Ghi chú thêm
+  },
+  { _id: true }
 );
+
+const PrescriptionItem = mongoose.model("PrescriptionItem", PrescriptionItemSchema);
 export default PrescriptionItem;

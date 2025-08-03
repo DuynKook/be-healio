@@ -30,6 +30,7 @@ import {
   handleCreateAppointment,
   sendAppointmentConfirmationEmail,
   fetchPriceByDepartment,
+  fetchListMedication,
 } from "services/doctor/doctors.services";
 import { triggerReloadMedicalData } from "@redux/app/globalSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -41,6 +42,7 @@ import "dayjs/locale/vi";
 import Title from "antd/es/skeleton/Title";
 import { CalendarOutlined } from "@ant-design/icons";
 const { TabPane } = Tabs;
+const { Option } = Select;
 
 const ModalMedicalExamination = ({
   isModalOpen,
@@ -65,6 +67,7 @@ const ModalMedicalExamination = ({
   const [priceList, setPriceList] = useState([]);
   const [schedule, setSchedule] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [listMedication, setListMedication] = useState([]);
   const [selected, setSelected] = useState({
     date: null,
     hinhThuc: "OFFLINE", // ← mặc định là khám tại bệnh viện
@@ -143,6 +146,20 @@ const ModalMedicalExamination = ({
     fetchDanhMucData();
   }, []);
 
+  const fetchMedications = async () => {
+    try {
+      const res = await fetchListMedication();
+      console.log("Fetched medications:", res.data);
+      setListMedication(res.data || []);
+    } catch (error) {
+      console.error("Error fetching medications:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchMedications();
+  }, []);
+
   useEffect(() => {
     if (editingRecord) {
       const formattedDate = editingRecord?.scheduledDate
@@ -188,10 +205,10 @@ const ModalMedicalExamination = ({
         ketLuan: editingRecord?.conclusion || "",
         donThuoc:
           editingRecord?.prescriptionId?.items?.map((item) => ({
-            tenThuoc: item.medicationName,
+            medicationId: item.medication?._id || "",
             lieuLuong: item.dosage,
-            soLanDungTrongNgay: parseInt(item.frequency),
-            soNgayDung: parseInt(item.duration),
+            soLanDungTrongNgay: item.frequency, // nếu đổi sang number
+            soNgayDung: item.duration, // nếu đổi sang number
             ghiChu: item.instructions,
           })) || [],
       };
@@ -993,16 +1010,37 @@ const ModalMedicalExamination = ({
                           style={{ marginBottom: 10 }}
                         >
                           <Row gutter={16}>
-                            <Col span={5}>
+                            {/* --- TÊN THUỐC: dùng Select search --- */}
+                            <Col span={6}>
                               <Form.Item
                                 {...restField}
-                                name={[name, "tenThuoc"]}
+                                name={[name, "medicationId"]}
                                 label="Tên thuốc"
                                 rules={[{ required: true }]}
                               >
-                                <Input />
+                                <Select
+                                  showSearch
+                                  placeholder="Chọn thuốc"
+                                  optionFilterProp="children"
+                                  filterOption={(input, option) =>
+                                    (option?.children ?? "")
+                                      .toLowerCase()
+                                      .includes(input.toLowerCase())
+                                  }
+                                >
+                                  {listMedication.map((med) => (
+                                    <Select.Option
+                                      key={med._id}
+                                      value={med._id}
+                                    >
+                                      {med.name}
+                                    </Select.Option>
+                                  ))}
+                                </Select>
                               </Form.Item>
                             </Col>
+
+                            {/* --- LIỀU LƯỢNG --- */}
                             <Col span={4}>
                               <Form.Item
                                 {...restField}
@@ -1013,6 +1051,8 @@ const ModalMedicalExamination = ({
                                 <Input />
                               </Form.Item>
                             </Col>
+
+                            {/* --- LẦN/NGÀY --- */}
                             <Col span={4}>
                               <Form.Item
                                 {...restField}
@@ -1023,6 +1063,8 @@ const ModalMedicalExamination = ({
                                 <InputNumber min={1} />
                               </Form.Item>
                             </Col>
+
+                            {/* --- SỐ NGÀY --- */}
                             <Col span={4}>
                               <Form.Item
                                 {...restField}
@@ -1033,7 +1075,9 @@ const ModalMedicalExamination = ({
                                 <InputNumber min={1} />
                               </Form.Item>
                             </Col>
-                            <Col span={6}>
+
+                            {/* --- GHI CHÚ --- */}
+                            <Col span={5}>
                               <Form.Item
                                 {...restField}
                                 name={[name, "ghiChu"]}
@@ -1042,6 +1086,8 @@ const ModalMedicalExamination = ({
                                 <Input />
                               </Form.Item>
                             </Col>
+
+                            {/* --- XÓA --- */}
                             <Col
                               span={1}
                               style={{ display: "flex", alignItems: "center" }}
