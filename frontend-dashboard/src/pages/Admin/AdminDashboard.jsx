@@ -108,41 +108,41 @@ const AdminDashboard = () => {
       children: [
         { label: "Dashboard", key: "dashboard", icon: <DashboardOutlined /> },
         {
-          label: "Calendar",
+          label: "Lịch",
           key: "calendar",
           icon: <CalendarOutlined />,
           children: [
             {
-              label: "Work Schedule",
+              label: "Lịch làm việc",
               key: "schedule",
               icon: <ScheduleOutlined />,
             },
             {
-              label: "Appointment",
+              label: "Cuộc họp",
               key: "appointment",
               icon: <SolutionOutlined />,
             },
           ],
         },
         {
-          label: "Category",
-          key: "medical-report",
+          label: "Quản lý danh mục",
+          key: "category",
           icon: <FileTextOutlined />,
           children: [
             {
-              label: "Department",
+              label: "Chuyên khoa",
               key: "department",
               icon: <ScheduleOutlined />,
             },
             {
-              label: "Position",
+              label: "Chức vụ",
               key: "position",
               icon: <MessageOutlined />,
             },
           ],
         },
         { 
-          label: "User", 
+          label: "Người dùng", 
           key: "user", 
           icon: <IdcardOutlined /> 
         },
@@ -153,29 +153,29 @@ const AdminDashboard = () => {
       label: "Preference",
       children: [
         {
-          label: "Account",
+          label: "Quản lý tài khoản",
           key: "account",
           icon: <UserOutlined />,
           children: [
             {
-              label: "Information",
+              label: "Thông tin cá nhân",
               key: "doctorinfo",
               icon: <ProfileOutlined />,
             },
             {
-              label: "Change Password",
+              label: "Đổi mật khẩu ",
               key: "changepassword",
               icon: <KeyOutlined />,
             },
           ],
         },
         {
-          label: "Settings",
+          label: "Cài đặt",
           key: "settings",
           icon: <SettingOutlined />,
         },
         {
-          label: "Log out",
+          label: "Đăng xuất",
           key: "logout",
           icon: <LogoutOutlined />,
           danger: true,

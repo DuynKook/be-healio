@@ -51,6 +51,14 @@ const router = createBrowserRouter([
       { path: "doctor/:id", element: <DoctorDetail /> },
       { path: "page-dat-lich-kham", element: <BookingAppointment /> },
       {
+        path: "user/dashboard",
+        element: (
+          <PrivateRoute allowedRoles={["PATIENT"]}>
+            <Navigate to="profile" replace />
+          </PrivateRoute>
+        ),
+      },
+      {
         path: "user/dashboard/*",
         element: (
           <PrivateRoute allowedRoles={["PATIENT"]}>

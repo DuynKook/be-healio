@@ -19,11 +19,26 @@ import {
   fetchAllDepartments,
   fetchAllDoctor,
   getMedicalExaminationsByPatientId,
+  createVnpayPaymentUrl,
   // updateMedicalExamination,
   // cancelMedicalExamination,
 } from "../../services/patient/patient.services";
 import dayjs from "dayjs";
 import EditMedicalExaminationModal from "./EditMedicalExamination";
+
+const STATUS_MAP = {
+  pending: "Chờ khám",
+  in_progress: "Đang khám",
+  completed: "Đã khám",
+  cancelled: "Đã hủy",
+};
+
+const PAYMENT_STATUS_MAP = {
+  unpaid: "Chưa thanh toán",
+  paid: "Đã thanh toán",
+  pending: "Chờ thanh toán",
+  refunded: "Hoàn tiền",
+};
 
 const STATUS_COLOR_MAP = {
   pending: "gold",
@@ -38,7 +53,7 @@ const PAYMENT_COLOR_MAP = {
   refunded: "blue",
 };
 
-const MedicalExaminationsList = () => {
+const MedicalHistory = () => {
   const user = useSelector((state) => state.account.user);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -128,6 +143,33 @@ const MedicalExaminationsList = () => {
     }
   };
 
+  const handlePay = async (record) => {
+  try {
+    const remain = (record.price || 0) - (record.amountPaid || 0);
+
+    if (remain <= 0) {
+      message.info("Phiếu này đã thanh toán đủ.");
+      return;
+    }
+
+    // 🔵 Gọi API VNPay (có thể mở modal chọn phương thức nếu muốn)
+    const res = await createVnpayPaymentUrl(
+      record._id,
+      remain,
+      record.patientProfileId?.fullName || "Khách hàng"
+    );
+
+    if (res?.data?.paymentUrl || res?.data?.payment_url) {
+      window.location.href = res.data.paymentUrl || res.data.payment_url;
+    } else {
+      message.error("Không tạo được link thanh toán.");
+    }
+  } catch (err) {
+    console.error("Lỗi thanh toán:", err);
+    message.error("Thanh toán thất bại.");
+  }
+};
+
   const columns = [
     { title: "STT", render: (_, __, index) => index + 1 },
     {
@@ -159,31 +201,81 @@ const MedicalExaminationsList = () => {
       title: "Trạng thái khám",
       dataIndex: "status",
       render: (status) => (
-        <Tag color={STATUS_COLOR_MAP[status] || "default"}>{status}</Tag>
+        <Tag color={STATUS_COLOR_MAP[status] || "default"}>{STATUS_MAP[status] || status}</Tag>
       ),
     },
-    {
-      title: "Thanh toán",
-      dataIndex: "paymentStatus",
-      render: (status) => (
-        <Tag color={PAYMENT_COLOR_MAP[status] || "default"}>{status}</Tag>
-      ),
-    },
+{
+  title: "Thanh toán",
+  dataIndex: "paymentStatus",
+  render: (_, record) => {
+    const paid = record.amountPaid || 0;
+    const total = record.price || 0;
+    const remain = total - paid;
+
+    if (paid > 0 && paid < total) {
+      return (
+        <Space direction="vertical">
+          <Tag color="orange">
+            Đã thanh toán: {paid.toLocaleString()}đ / {total.toLocaleString()}đ
+          </Tag>
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => handlePay(record)}
+          >
+            Thanh toán tiếp {remain.toLocaleString()}đ
+          </Button>
+        </Space>
+      );
+    }
+
+    if (paid >= total && total > 0) {
+      return (
+        <Tag color="green">
+          Đã thanh toán đủ {total.toLocaleString()}đ
+        </Tag>
+      );
+    }
+
+    if (paid === 0 && total > 0) {
+      return (
+        <Button
+          type="primary"
+          size="small"
+          onClick={() => handlePay(record)}
+        >
+          Thanh toán {total.toLocaleString()}đ
+        </Button>
+      );
+    }
+
+    return (
+      <Tag color={PAYMENT_COLOR_MAP[record.paymentStatus] || "default"}>
+        {record.paymentStatus}
+      </Tag>
+    );
+  },
+},
+
     {
       title: "Chức năng",
       render: (_, record) => (
         <Space>
-          <Button
-            icon={<EditOutlined />}
-            type="text"
-            onClick={() => handleEdit(record)}
-          />
-          <Popconfirm
-            title="Hủy phiếu khám này?"
-            onConfirm={() => handleCancel(record._id)}
-          >
-            <Button icon={<DeleteOutlined />} type="text" danger />
-          </Popconfirm>
+          <Tooltip title="Sửa phiếu khám">
+            <Button
+              icon={<EditOutlined />}
+              type="text"
+              onClick={() => handleEdit(record)}
+            />
+          </Tooltip>
+          <Tooltip title="Hủy phiếu khám">
+            <Popconfirm
+              title="Hủy phiếu khám này?"
+              onConfirm={() => handleCancel(record._id)}
+            >
+              <Button icon={<DeleteOutlined />} type="text" danger />
+            </Popconfirm>
+          </Tooltip>
           <Tooltip title="Gọi video tư vấn">
             <BsCameraVideoFill
               style={commonProps("#1890ff")}
@@ -217,7 +309,7 @@ const MedicalExaminationsList = () => {
   });
   return (
     <Spin spinning={loading}>
-      <h3>Danh sách phiếu khám</h3>
+      <h3>Lịch sử khám bệnh</h3>
       <Table
         columns={columns}
         dataSource={data}
@@ -238,4 +330,4 @@ const MedicalExaminationsList = () => {
   );
 };
 
-export default MedicalExaminationsList;
+export default MedicalHistory;
