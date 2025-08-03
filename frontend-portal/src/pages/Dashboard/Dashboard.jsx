@@ -23,6 +23,7 @@ import { doLogoutAction } from "@redux/account/accountSlice";
 
 import ProfilePatient from "components/ProfilePatient/ProfilePatient";
 import MedicalHistory from "../../components/PhieuKhamBenh/MedicalHistory";
+import ListMedicalExamination from "../../components/PhieuKhamBenh/ListMedicalExamination";
 // import PhieuKhamTable from "components/PhieuKhamBenh/PhieuKhamBenh";
 import PatientUpdate from "components/PatientInformation/PatientUpdate";
 import ChangePasswordForm from "components/ModalChangePassword/ModalChangePassword";
@@ -160,6 +161,7 @@ const Dashboard = () => {
             <Route path="messages" element={<ChatPage />} />
             <Route path="profile" element={<ProfilePatient />} />
             <Route path="medical-history" element={<MedicalHistory />} />
+            <Route path="list-examination" element={<ListMedicalExamination />} />
             <Route path="userinfo" element={<PatientUpdate />} />
             <Route path="changepassword" element={<ChangePasswordForm />} />
             <Route path="video-call" element={<VideoCallPage />} />
