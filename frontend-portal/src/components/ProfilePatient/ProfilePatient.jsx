@@ -40,52 +40,50 @@ const ProfilePatient = () => {
   const acc = useSelector((state) => state.account.user);
   console.log("Account data:", acc);
 
-const getProfile = async () => {
-  if (!acc?._id) return;
-  console.log("acc._id:", acc._id);
+  const getProfile = async () => {
+    if (!acc?._id) return;
+    console.log("acc._id:", acc._id);
 
-  setLoading(true);
-  try {
-    const res = await fetchPatientProfiles(acc._id);
-    console.log("Full API response:", res.data);
+    setLoading(true);
+    try {
+      const res = await fetchPatientProfiles(acc._id);
+      console.log("Full API response:", res);
 
-    // ✅ Nếu backend trả trực tiếp mảng:
-    const profiles = Array.isArray(res.data) ? res.data : [];
-    console.log("Profile data:", profiles);
+      // Nếu backend trả trực tiếp mảng:
+      const profiles = Array.isArray(res.data) ? res.data : [];
+      console.log("Profile data:", profiles);
 
-    if (profiles.length > 0) {
-      setProfile(profiles);
-      setSelectedProfile(profiles[0]);
-    } else {
+      if (profiles.length > 0) {
+        setProfile(profiles);
+        setSelectedProfile(profiles[0]);
+      } else {
+        setProfile([]);
+        setSelectedProfile(null);
+      }
+    } catch (error) {
+      console.error("Lỗi khi lấy hồ sơ:", error);
       setProfile([]);
       setSelectedProfile(null);
+    } finally {
+      setLoading(false);
     }
-  } catch (error) {
-    console.error("Lỗi khi lấy hồ sơ:", error);
-    setProfile([]);
-    setSelectedProfile(null);
-  } finally {
-    setLoading(false);
-  }
-};
-
-
+  };
 
   useEffect(() => {
     getProfile();
   }, [acc?._id]);
 
   const renderGender = (value) => {
-  // Nếu backend trả về boolean
-  if (value === false) return "Nam";
-  if (value === true) return "Nữ";
-  
-  return "Khác";
-};
+    // Nếu backend trả về boolean
+    if (value === false) return "Nam";
+    if (value === true) return "Nữ";
+
+    return "Khác";
+  };
 
   const showEditModal = () => {
     if (!selectedProfile) return;
-    console.log('insuranceNumber:', selectedProfile.insuranceNumber);
+    console.log("insuranceNumber:", selectedProfile.insuranceNumber);
     formEdit.setFieldsValue({
       fullName: selectedProfile.fullName || "",
       phoneNumber: selectedProfile.phoneNumber || "",
@@ -113,16 +111,16 @@ const getProfile = async () => {
       const dataToSend = {
         patientId: selectedProfile.patientId, // đảm bảo backend nhận đúng ID
         fullName: values.fullName?.trim(),
-        phoneNumber: values.phoneNumber?.trim(),
         dateOfBirth: values.dateOfBirth
           ? values.dateOfBirth.format("YYYY-MM-DD")
           : null,
-        gender: values.gender,
-        email: values.email?.trim(),
-        identityNumber: values.identityNumber?.trim(),
+        phoneNumber: values.phoneNumber?.trim(),
+        gender: values.gender === "1" ? true : false,
         occupation: values.occupation?.trim(),
+        identityNumber: values.identityNumber?.trim(),
+        email: values.email?.trim(),
         ethnicity: values.ethnicity?.trim(),
-        insuranceNumber: values.insuranceNumber?.trim() || "",
+        insuranceNumber: values.insuranceNumber?.trim(),
         address: {
           province: values.address?.province?.trim() || "",
           district: values.address?.district?.trim() || "",
@@ -161,6 +159,8 @@ const getProfile = async () => {
         identityNumber: values.identityNumber?.trim() || "",
         occupation: values.occupation?.trim() || "",
         ethnicity: values.ethnicity?.trim() || "",
+        insuranceNumber: values.insuranceNumber?.trim(),
+
         address: {
           province: values.address?.province?.trim() || "",
           district: values.address?.district?.trim() || "",
@@ -195,7 +195,6 @@ const getProfile = async () => {
       cancelText: "Hủy",
       onOk() {
         message.success("Hủy hồ sơ thành công (giả lập)");
-        // TODO: Gọi API xóa nếu có
       },
     });
   };
@@ -274,6 +273,7 @@ const getProfile = async () => {
                   label="Họ tên"
                   name="fullName"
                   rules={[{ required: true, message: "Vui lòng nhập họ tên" }]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -288,6 +288,7 @@ const getProfile = async () => {
                         "Số điện thoại không hợp lệ (10 số, bắt đầu bằng 0)",
                     },
                   ]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -297,6 +298,7 @@ const getProfile = async () => {
                   rules={[
                     { required: true, message: "Vui lòng chọn ngày sinh" },
                   ]}
+                  hasFeedback
                 >
                   <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
                 </Form.Item>
@@ -306,6 +308,7 @@ const getProfile = async () => {
                   rules={[
                     { required: true, message: "Vui lòng chọn giới tính" },
                   ]}
+                  hasFeedback
                 >
                   <Select placeholder="Chọn giới tính">
                     <Select.Option value="0">Nam</Select.Option>
@@ -317,6 +320,7 @@ const getProfile = async () => {
                   label="Email"
                   name="email"
                   rules={[{ type: "email", message: "Email không hợp lệ" }]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -330,6 +334,7 @@ const getProfile = async () => {
                       message: "CCCD/CMND phải từ 9 đến 12 chữ số",
                     },
                   ]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -337,6 +342,7 @@ const getProfile = async () => {
                   label="Bảo hiểm y tế"
                   name="insuranceNumber"
                   rules={[{ required: false }]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -347,6 +353,7 @@ const getProfile = async () => {
                   rules={[
                     { required: true, message: "Vui lòng nhập nghề nghiệp" },
                   ]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -356,6 +363,7 @@ const getProfile = async () => {
                   label="Dân tộc"
                   name="ethnicity"
                   rules={[{ required: true, message: "Vui lòng nhập dân tộc" }]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -365,6 +373,7 @@ const getProfile = async () => {
                   rules={[
                     { required: true, message: "Vui lòng nhập tỉnh/thành phố" },
                   ]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -375,6 +384,7 @@ const getProfile = async () => {
                   rules={[
                     { required: true, message: "Vui lòng nhập quận/huyện" },
                   ]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -385,6 +395,7 @@ const getProfile = async () => {
                   rules={[
                     { required: true, message: "Vui lòng nhập phường/xã" },
                   ]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -398,6 +409,7 @@ const getProfile = async () => {
                       message: "Vui lòng nhập địa chỉ chi tiết",
                     },
                   ]}
+                  hasFeedback
                 >
                   <Input />
                 </Form.Item>
@@ -481,7 +493,9 @@ const getProfile = async () => {
                       <b>Mã BHYT:</b>
                     </Col>
                     <Col span={16}>
-                      <Text strong>{selectedProfile.insuranceNumber || "Chưa cập nhật"}</Text>
+                      <Text strong>
+                        {selectedProfile.insuranceNumber || "Chưa cập nhật"}
+                      </Text>
                     </Col>
 
                     <Col span={8}>
@@ -566,19 +580,19 @@ const getProfile = async () => {
           labelCol={{ span: 6 }}
           wrapperCol={{ span: 18 }}
         >
-          <Form.Item label="Họ tên" name="fullName">
+          <Form.Item label="Họ tên" name="fullName" hasFeedback>
             <Input />
           </Form.Item>
 
-          <Form.Item label="Số điện thoại" name="phoneNumber">
+          <Form.Item label="Số điện thoại" name="phoneNumber" hasFeedback>
             <Input />
           </Form.Item>
 
-          <Form.Item label="Ngày sinh" name="dateOfBirth">
+          <Form.Item label="Ngày sinh" name="dateOfBirth" hasFeedback>
             <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
           </Form.Item>
 
-          <Form.Item label="Giới tính" name="gender">
+          <Form.Item label="Giới tính" name="gender" hasFeedback>
             <Select>
               <Option value="0">Nam</Option>
               <Option value="1">Nữ</Option>
@@ -586,38 +600,50 @@ const getProfile = async () => {
             </Select>
           </Form.Item>
 
-          <Form.Item label="Email" name="email">
+          <Form.Item label="Email" name="email" hasFeedback>
             <Input />
           </Form.Item>
 
-          <Form.Item label="Mã CCCD" name="identityNumber">
+          <Form.Item label="Mã CCCD" name="identityNumber" hasFeedback>
             <Input />
           </Form.Item>
 
-          <Form.Item label="Mã CCCD" name="insuranceNumber">
+          <Form.Item label="Bảo hiểm YT" name="insuranceNumber" hasFeedback>
             <Input />
           </Form.Item>
 
-          <Form.Item label="Nghề nghiệp" name="occupation">
+          <Form.Item label="Nghề nghiệp" name="occupation" hasFeedback>
             <Input />
           </Form.Item>
 
-          <Form.Item label="Dân tộc" name="ethnicity">
+          <Form.Item label="Dân tộc" name="ethnicity" hasFeedback>
             <Input />
           </Form.Item>
-          <Form.Item label="Tỉnh/Thành phố" name={["address", "province"]}>
-            <Input />
-          </Form.Item>
-
-          <Form.Item label="Quận/Huyện" name={["address", "district"]}>
-            <Input />
-          </Form.Item>
-
-          <Form.Item label="Phường/Xã" name={["address", "ward"]}>
+          <Form.Item
+            label="Tỉnh/Thành phố"
+            name={["address", "province"]}
+            hasFeedback
+          >
             <Input />
           </Form.Item>
 
-          <Form.Item label="Chi tiết" name={["address", "streetDetail"]}>
+          <Form.Item
+            label="Quận/Huyện"
+            name={["address", "district"]}
+            hasFeedback
+          >
+            <Input />
+          </Form.Item>
+
+          <Form.Item label="Phường/Xã" name={["address", "ward"]} hasFeedback>
+            <Input />
+          </Form.Item>
+
+          <Form.Item
+            label="Chi tiết"
+            name={["address", "streetDetail"]}
+            hasFeedback
+          >
             <Input />
           </Form.Item>
         </Form>

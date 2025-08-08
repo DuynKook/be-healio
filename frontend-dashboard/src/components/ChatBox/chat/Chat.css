@@ -75,7 +75,7 @@
 
         .texts {
           p {
-            background-color: #e3e3e3; 
+            background-color: #e3e3e3;
           }
         }
       }
@@ -212,4 +212,15 @@
   max-width: 320px;
   border-radius: 10px;
   box-shadow: 0 0 12px rgba(0, 0, 0, 0.2);
+}
+
+.icon-wrapper {
+  padding: 8px;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+  margin-right: 40px;
+}
+
+.icon-wrapper:hover {
+  background-color: rgba(0, 0, 0, 0.1); /* hoặc màu bạn muốn */
 }

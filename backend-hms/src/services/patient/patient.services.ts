@@ -56,10 +56,15 @@ const updatePatientProfile = async (
   gender?: boolean,
   occupation?: string,
   identityNumber?: string,
-  insuranceNumber?: string,
   email?: string,
   ethnicity?: string,
-  address?: string
+  insuranceNumber?: string,
+  address?: {
+    province: string;
+    district: string;
+    ward: string;
+    streetDetail: string;
+  }
 ) => {
   const updateData: any = {
     ...(fullName !== undefined && { fullName }),
@@ -68,9 +73,10 @@ const updatePatientProfile = async (
     ...(gender !== undefined && { gender }),
     ...(occupation !== undefined && { occupation }),
     ...(identityNumber !== undefined && { identityNumber }),
-    ...(insuranceNumber !== undefined && { insuranceNumber }),
     ...(email !== undefined && { email }),
     ...(ethnicity !== undefined && { ethnicity }),
+    ...(insuranceNumber !== undefined && { insuranceNumber }),
+
     ...(address !== undefined && { address }),
   };
 
@@ -115,7 +121,7 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
     })
     .populate({
       path: "scheduledTimeSlot",
-      select: "timeRange start end"  // lấy chuỗi giờ (timeRange) và thời gian bắt đầu, kết thúc
+      select: "timeRange start end", // lấy chuỗi giờ (timeRange) và thời gian bắt đầu, kết thúc
     })
     .lean();
 };
@@ -218,16 +224,19 @@ const updatePaymentStatus = async (id: string, status: string) => {
   return result;
 };
 
-const findAvailableDates = async (doctorId: string, consultationType: string) => {
+const findAvailableDates = async (
+  doctorId: string,
+  consultationType: string
+) => {
   const schedules = await WorkSchedule.find({
     doctorId,
     "slots.examinationType": consultationType, // ✅ Lọc ngay từ DB
-    "slots.status": "available"                // ✅ Chỉ lấy slot còn trống
+    "slots.status": "available", // ✅ Chỉ lấy slot còn trống
   })
     .select("date")
     .lean();
 
-  return schedules.map(s => s.date.toISOString().split("T")[0]);
+  return schedules.map((s) => s.date.toISOString().split("T")[0]);
 };
 
 const findAvailableTimeSlots = async (
@@ -243,7 +252,7 @@ const findAvailableTimeSlots = async (
 
   const schedules = await WorkSchedule.find({
     doctorId,
-    date: { $gte: startOfDay, $lte: endOfDay }
+    date: { $gte: startOfDay, $lte: endOfDay },
   })
     .populate({
       path: "slots.timeSlotId",
@@ -256,17 +265,18 @@ const findAvailableTimeSlots = async (
     })
     .lean();
 
-  const availableSlots = schedules.flatMap(s =>
+  const availableSlots = schedules.flatMap((s) =>
     s.slots
-      .filter(slot =>
-        slot.examinationType === consultationType && // ✅ Chỉ lấy đúng hình thức khám
-        !((slot.examinationIds as any) || []).some(
-          (e: any) =>
-            e.status === "confirmed" &&
-            e.consultationType !== consultationType
-        )
+      .filter(
+        (slot) =>
+          slot.examinationType === consultationType && // ✅ Chỉ lấy đúng hình thức khám
+          !((slot.examinationIds as any) || []).some(
+            (e: any) =>
+              e.status === "confirmed" &&
+              e.consultationType !== consultationType
+          )
       )
-      .map(slot => {
+      .map((slot) => {
         const ts = slot.timeSlotId as any;
         return {
           time: ts?.timeRange,
@@ -299,14 +309,18 @@ const updateMedicalExamination = async (
     session.startTransaction();
 
     // 1. Lấy timeSlotId từ timeRange (chuỗi giờ)
-    const timeSlotDoc = await TimeSlot.findOne({ timeRange: scheduledTimeSlot });
+    const timeSlotDoc = await TimeSlot.findOne({
+      timeRange: scheduledTimeSlot,
+    });
     if (!timeSlotDoc) {
       throw new Error("Khung giờ không hợp lệ");
     }
     const timeSlotId = timeSlotDoc._id;
 
     // 2. Lấy phiếu khám cũ trong session
-    const oldExam = await MedicalExamination.findById(examinationId).session(session);
+    const oldExam = await MedicalExamination.findById(examinationId).session(
+      session
+    );
     if (!oldExam) {
       throw new Error("Không tìm thấy phiếu khám");
     }
@@ -318,7 +332,9 @@ const updateMedicalExamination = async (
       const now = new Date();
 
       if (now > deadline) {
-        throw new Error("Không thể sửa phiếu khám vì đã quá hạn 12 giờ trước giờ khám");
+        throw new Error(
+          "Không thể sửa phiếu khám vì đã quá hạn 12 giờ trước giờ khám"
+        );
       }
     }
     // -------------------------------------------------------------------------
@@ -329,14 +345,23 @@ const updateMedicalExamination = async (
 
     // 4. Giải phóng slot cũ (status = 'available')
     await WorkSchedule.updateOne(
-      { doctorId: oldExam.doctorId, date: oldDate, "slots.timeSlotId": oldExam.scheduledTimeSlot },
+      {
+        doctorId: oldExam.doctorId,
+        date: oldDate,
+        "slots.timeSlotId": oldExam.scheduledTimeSlot,
+      },
       { $set: { "slots.$.status": "available" } },
       { session }
     );
 
     // 5. Đặt slot mới (status = 'booked') chỉ nếu còn trống (available)
     const res = await WorkSchedule.updateOne(
-      { doctorId, date: parsedDate, "slots.timeSlotId": timeSlotId, "slots.status": "available" },
+      {
+        doctorId,
+        date: parsedDate,
+        "slots.timeSlotId": timeSlotId,
+        "slots.status": "available",
+      },
       { $set: { "slots.$.status": "booked" } },
       { session }
     );
@@ -369,8 +394,6 @@ const updateMedicalExamination = async (
   }
 };
 
-
-
 const cancelMedicalExamination = async (examinationId) => {
   const exam = await MedicalExamination.findById(examinationId);
   if (!exam) throw new Error("Không tìm thấy phiếu khám");
@@ -382,7 +405,9 @@ const cancelMedicalExamination = async (examinationId) => {
 
     const now = new Date();
     if (now > deadline) {
-      throw new Error("Không thể hủy phiếu khám vì đã quá hạn 12 giờ trước giờ khám");
+      throw new Error(
+        "Không thể hủy phiếu khám vì đã quá hạn 12 giờ trước giờ khám"
+      );
     }
   }
 
@@ -404,10 +429,6 @@ const cancelMedicalExamination = async (examinationId) => {
 
   return exam;
 };
-
-
-
-
 
 export {
   findMedicalExaminationByPatientID,

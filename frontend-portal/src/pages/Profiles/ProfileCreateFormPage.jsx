@@ -77,6 +77,8 @@ const ProfileCreateFormPage = () => {
         identityNumber: values.identityNumber?.trim() || "",
         occupation: values.occupation?.trim() || "",
         ethnicity: values.ethnicity?.trim() || "",
+        insuranceNumber: values.insuranceNumber?.trim(),
+
         address: {
           province: values.address?.province?.trim() || "",
           district: values.address?.district?.trim() || "",
@@ -102,7 +104,6 @@ const ProfileCreateFormPage = () => {
         const redirectUrl = localStorage.getItem("redirectBooking") || "/";
         localStorage.removeItem("redirectBooking");
         navigate(redirectUrl);
-        
       } else {
         message.error(res?.data?.message || "Thêm hồ sơ thất bại");
       }
@@ -153,6 +154,7 @@ const ProfileCreateFormPage = () => {
                     rules={[
                       { required: true, message: "Vui lòng nhập họ tên" },
                     ]}
+                    hasFeedback
                   >
                     <Input placeholder="VD: NGUYỄN VĂN BẢO" />
                   </Form.Item>
@@ -164,6 +166,7 @@ const ProfileCreateFormPage = () => {
                     rules={[
                       { required: true, message: "Vui lòng chọn ngày sinh" },
                     ]}
+                    hasFeedback
                   >
                     <DatePicker
                       format="DD/MM/YYYY"
@@ -190,6 +193,7 @@ const ProfileCreateFormPage = () => {
                         message: "Số điện thoại phải 10 số",
                       },
                     ]}
+                    hasFeedback
                   >
                     <Input placeholder="Nhập số điện thoại" />
                   </Form.Item>
@@ -201,6 +205,7 @@ const ProfileCreateFormPage = () => {
                     rules={[
                       { required: true, message: "Vui lòng chọn giới tính" },
                     ]}
+                    hasFeedback
                   >
                     <Select placeholder="Chọn giới tính">
                       <Option value="0">Nam</Option>
@@ -218,6 +223,7 @@ const ProfileCreateFormPage = () => {
                     label="Email"
                     name="email"
                     rules={[{ type: "email", message: "Email không hợp lệ" }]}
+                    hasFeedback
                   >
                     <Input placeholder="Nhập địa chỉ email" />
                   </Form.Item>
@@ -230,8 +236,25 @@ const ProfileCreateFormPage = () => {
                       { required: true, message: "Vui lòng nhập CCCD/CMND" },
                       { pattern: /^\d{9,12}$/, message: "Từ 9-12 chữ số" },
                     ]}
+                    hasFeedback
                   >
                     <Input placeholder="Nhập số CCCD/CMND" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    label="Bảo hiểm YT"
+                    name="insuranceNumber"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Vui lòng nhập số bảo hiểm YT",
+                      },
+                      { pattern: /^\d{9,12}$/, message: "Từ 9-12 chữ số" },
+                    ]}
+                    hasFeedback
+                  >
+                    <Input placeholder="Nhập số bảo hiểm YT" />
                   </Form.Item>
                 </Col>
               </Row>
@@ -243,6 +266,7 @@ const ProfileCreateFormPage = () => {
                     label="Nghề nghiệp"
                     name="occupation"
                     rules={[{ required: true }]}
+                    hasFeedback
                   >
                     <Input placeholder="Nhập nghề nghiệp" />
                   </Form.Item>
@@ -252,6 +276,7 @@ const ProfileCreateFormPage = () => {
                     label="Dân tộc"
                     name="ethnicity"
                     rules={[{ required: true }]}
+                    hasFeedback
                   >
                     <Input placeholder="Nhập dân tộc" />
                   </Form.Item>
@@ -265,6 +290,7 @@ const ProfileCreateFormPage = () => {
                     label="Tỉnh/Thành phố"
                     name={["address", "province"]}
                     rules={[{ required: true }]}
+                    hasFeedback
                   >
                     <Input placeholder="Nhập tỉnh/thành phố" />
                   </Form.Item>
@@ -274,6 +300,7 @@ const ProfileCreateFormPage = () => {
                     label="Quận/Huyện"
                     name={["address", "district"]}
                     rules={[{ required: true }]}
+                    hasFeedback
                   >
                     <Input placeholder="Nhập quận/huyện" />
                   </Form.Item>
@@ -283,6 +310,7 @@ const ProfileCreateFormPage = () => {
                     label="Phường/Xã"
                     name={["address", "ward"]}
                     rules={[{ required: true }]}
+                    hasFeedback
                   >
                     <Input placeholder="Nhập phường/xã" />
                   </Form.Item>
@@ -293,6 +321,7 @@ const ProfileCreateFormPage = () => {
                 label="Địa chỉ chi tiết"
                 name={["address", "streetDetail"]}
                 rules={[{ required: true }]}
+                hasFeedback
               >
                 <Input placeholder="Nhập số nhà, tên đường, thôn xóm..." />
               </Form.Item>

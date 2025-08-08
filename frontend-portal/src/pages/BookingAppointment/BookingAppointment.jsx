@@ -100,37 +100,44 @@ const BookingAppointment = () => {
     localStorage.getItem("selectedProfile") || "{}"
   );
 
+  const hasInsurance = !!selectedProfile?.insuranceNumber;
+  const giaKhamSauKhauTru = hasInsurance ? Math.floor(giaKham * 0.5) : giaKham;
   console.log("Selected Profile:", selectedProfile);
 
   console.log(hinhThucKham);
 
   useEffect(() => {
-    if (!acc?._id) {
+    if (!acc?._id || acc._id === "null") {
       navigate("/login");
       return;
     }
 
-    // Kiểm tra nếu đã có selectedProfile thì không redirect nữa
     const savedProfile = localStorage.getItem("selectedProfile");
-
     console.log("Saved Profile:", savedProfile);
+
     if (!savedProfile) {
       fetchPatientProfiles(acc._id).then((res) => {
         if (!Array.isArray(res.data) || res.data.length === 0) {
           navigate(`/tao-ho-so${location.search}`);
-        } else {
-          navigate(`/chon-ho-so${location.search}`);
         }
       });
     }
   }, [acc?._id]);
 
+  // useEffect(() => {
+  //   const percent = Number(selectedSoTienTT);
+  //   if (!isNaN(percent)) {
+  //     setTongThanhToan(Math.floor((percent / 100) * giaKham));
+  //   }
+  // }, [selectedSoTienTT, giaKham]);
+
   useEffect(() => {
     const percent = Number(selectedSoTienTT);
     if (!isNaN(percent)) {
-      setTongThanhToan(Math.floor((percent / 100) * giaKham));
+      const thanhToan = Math.floor((percent / 100) * giaKhamSauKhauTru);
+      setTongThanhToan(thanhToan);
     }
-  }, [selectedSoTienTT, giaKham]);
+  }, [selectedSoTienTT, giaKhamSauKhauTru]);
 
   const maBenhNhan = acc?._id;
 
@@ -341,6 +348,9 @@ const BookingAppointment = () => {
       <Typography.Title level={3} style={{ textAlign: "center" }}>
         ĐẶT LỊCH KHÁM BỆNH
       </Typography.Title>
+      <Typography.Paragraph style={{ textAlign: "center", color: "#666" }}>
+        Vui lòng điền đầy đủ thông tin để hoàn tất quá trình đặt lịch
+      </Typography.Paragraph>
       <Divider style={{ borderBlockWidth: 1, borderColor: "#40a9ff" }} />
       {formReady && (
         <Form form={form} layout="vertical" onFinish={handleDatLich}>
@@ -355,12 +365,12 @@ const BookingAppointment = () => {
                 </Typography.Text>
                 <Divider />
                 <Form.Item
-                  label="Họ tên bệnh nhân"
+                  label="Họ và tên"
                   name="patientName"
                   rules={[
                     {
                       required: true,
-                      message: "Vui lòng nhập họ tên bệnh nhân",
+                      message: "Vui lòng nhập họ và tên bệnh nhân",
                     },
                   ]}
                 >
@@ -380,7 +390,7 @@ const BookingAppointment = () => {
                   </Radio.Group>
                 </Form.Item>
                 <Form.Item
-                  label="Số điện thoại"
+                  label="Số điện thoại liên hệ"
                   name="phone"
                   rules={[
                     { required: true, message: "Vui lòng nhập số điện thoại" },
@@ -400,10 +410,13 @@ const BookingAppointment = () => {
                   <Input prefix={<HiOutlineMailOpen />} />
                 </Form.Item>
                 <Form.Item
-                  label="Ngày sinh"
+                  label="Ngày tháng năm sinh"
                   name="dateBenhNhan"
                   rules={[
-                    { required: true, message: "Vui lòng chọn ngày sinh" },
+                    {
+                      required: true,
+                      message: "Vui lòng chọn ngày tháng năm sinh",
+                    },
                   ]}
                   getValueProps={(value) => ({
                     value: value ? new Date(value) : null,
@@ -436,10 +449,13 @@ const BookingAppointment = () => {
                   <Input prefix={<IoLocationSharp />} />
                 </Form.Item>
                 <Form.Item
-                  label="Lý do khám"
+                  label="Lý do khám bệnh/triệu chứng"
                   name="lyDoKham"
                   rules={[
-                    { required: true, message: "Vui lòng nhập lý do khám" },
+                    {
+                      required: true,
+                      message: "Vui lòng nhập lý do khám bệnh/triệu chứng",
+                    },
                   ]}
                 >
                   <TextArea
@@ -467,7 +483,6 @@ const BookingAppointment = () => {
                         display: "flex",
                         alignItems: "center",
                         marginBottom: 16,
-                        textAlign: "center",
                         // justifyContent: "center",
                       }}
                     >
@@ -479,11 +494,11 @@ const BookingAppointment = () => {
                       />
                       <div style={{ marginLeft: 16 }}>
                         <Typography.Text strong style={{ fontSize: 16 }}>
-                          {dataBacSi.fullName}
+                          Bác sĩ: {dataBacSi.fullName}
                         </Typography.Text>{" "}
-                        {" - "}
+                        <br />
                         <Typography.Text strong style={{ fontSize: 16 }}>
-                          {decodeURIComponent(chuyenkhoa)}
+                          Chuyên khoa: {decodeURIComponent(chuyenkhoa)}
                         </Typography.Text>
                       </div>
                     </div>
@@ -497,24 +512,35 @@ const BookingAppointment = () => {
                         Hình thức khám:{" "}
                         <strong>
                           {hinhThucKham === "ONLINE"
-                            ? "Khám trực tuyến"
-                            : "Khám tại cơ sở"}
+                            ? "Khám trực tuyến quan video call"
+                            : "Khám tại phòng khám"}
                         </strong>
                       </Typography.Text>
                     </div>
                     <Divider />
                     <div>
                       <Typography.Text>
-                        <strong> Phí khám: {giaKham.toLocaleString()}đ</strong>
+                        <strong>Phí khám: {giaKham.toLocaleString()}đ</strong>
                       </Typography.Text>
-                      <br></br>
+                      <br />
+                      <Typography.Text>
+                        {hasInsurance && (
+                          <strong style={{ color: "green" }}>
+                            Phí khám đã khấu trừ BHYT:{" "}
+                            {giaKhamSauKhauTru.toLocaleString()}đ
+                          </strong>
+                        )}
+                      </Typography.Text>
+                      <br />
                       <Typography.Text>
                         <strong>
-                          Phí đặt lịch (30%):{" "}
-                          {Math.floor(giaKham * 0.3).toLocaleString()}đ
+                          Phí đặt lịch (30% phí khám):{" "}
+                          {Math.floor(giaKhamSauKhauTru * 0.3).toLocaleString()}
+                          đ
                         </strong>
                       </Typography.Text>
                     </div>
+
                     <Divider />
                     <Form.Item
                       label="Phương thức thanh toán"
@@ -661,7 +687,7 @@ const BookingAppointment = () => {
 
                     <Divider />
                     <Typography.Text strong>
-                      Tổng thanh toán: {tongThanhToan.toLocaleString()}đ
+                      TỔNG THANH TOÁN: {tongThanhToan.toLocaleString()}đ
                     </Typography.Text>
                     <Divider />
 

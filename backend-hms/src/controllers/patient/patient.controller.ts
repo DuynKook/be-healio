@@ -182,18 +182,15 @@ const putCancelMedicalExamination = async (req: Request, res: Response) => {
   const { id } = req.body;
   console.log("Received cancel request for id:", id);
   try {
-  const updatedExam = await cancelMedicalExamination(id);
-  res.status(200).json({ data: updatedExam });
-} catch (error) {
-  if (error.message.includes("không thể hủy")) {
-    return res.status(400).json({ message: error.message });
+    const updatedExam = await cancelMedicalExamination(id);
+    res.status(200).json({ data: updatedExam });
+  } catch (error) {
+    if (error.message.includes("không thể hủy")) {
+      return res.status(400).json({ message: error.message });
+    }
+    res.status(500).json({ message: "Internal server error" });
   }
-  res.status(500).json({ message: "Internal server error" });
-}
-
 };
-
-
 
 //fetch doctor:
 const getAllDoctors = async (req: Request, res: Response) => {
@@ -239,14 +236,15 @@ const putUpdatePatientProfile = async (req: Request, res: Response) => {
     const {
       patientId,
       fullName,
-      gender,
       dateOfBirth,
       phoneNumber,
-      email,
-      address,
-      ethnicity,
+      gender,
       occupation,
       identityNumber,
+      email,
+      ethnicity,
+      insuranceNumber,
+      address,
     } = req.body;
 
     // Gọi hàm xử lý update, nhận về profile vừa cập nhật
@@ -260,6 +258,7 @@ const putUpdatePatientProfile = async (req: Request, res: Response) => {
       identityNumber,
       email,
       ethnicity,
+      insuranceNumber,
       address
     );
 
@@ -331,10 +330,15 @@ const getAvailableDates = async (req: Request, res: Response) => {
     const { doctorId, consultationType } = req.query;
 
     if (!doctorId || !consultationType) {
-      return res.status(400).json({ message: "Thiếu doctorId hoặc consultationType" });
+      return res
+        .status(400)
+        .json({ message: "Thiếu doctorId hoặc consultationType" });
     }
 
-    const dates = await findAvailableDates(doctorId as string, consultationType as string);
+    const dates = await findAvailableDates(
+      doctorId as string,
+      consultationType as string
+    );
     res.json({ data: dates });
   } catch (err) {
     res.status(500).json({ message: "Lỗi lấy danh sách ngày" });
@@ -346,7 +350,9 @@ const getAvailableTimeSlots = async (req: Request, res: Response) => {
     const { doctorId, date, consultationType } = req.query;
 
     if (!doctorId || !date || !consultationType) {
-      return res.status(400).json({ message: "Thiếu doctorId, date hoặc consultationType" });
+      return res
+        .status(400)
+        .json({ message: "Thiếu doctorId, date hoặc consultationType" });
     }
 
     const slots = await findAvailableTimeSlots(

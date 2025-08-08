@@ -197,7 +197,7 @@ const ProfileListPage = () => {
               ),
             }}
           />
-          <div style={{ textAlign: "center", marginTop: 16 }}>
+          {/* <div style={{ textAlign: "center", marginTop: 16 }}>
             <Button
               type="dashed"
               icon={<PlusOutlined />}
@@ -215,7 +215,7 @@ const ProfileListPage = () => {
             >
               Thêm hồ sơ
             </Button>
-          </div>
+          </div> */}
         </Card>
       </Col>
     </Row>

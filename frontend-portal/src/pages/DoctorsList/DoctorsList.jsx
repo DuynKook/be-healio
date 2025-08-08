@@ -272,13 +272,13 @@ const DoctorsList = () => {
       if (!profiles?.length) {
         // Đã login nhưng chưa có hồ sơ
         navigate("/user/dashboard/tao-ho-so");
-      } else {
-        // Đã login và có hồ sơ → chọn hồ sơ
-        const queryString = buildBookingQuery(
-          pendingBookingInfo.doctor,
-          pendingBookingInfo.selected
-        );
-        navigate(`/user/dashboard/chon-ho-so?${queryString}`);
+        // } else {
+        //   // Đã login và có hồ sơ → chọn hồ sơ
+        //   const queryString = buildBookingQuery(
+        //     pendingBookingInfo.doctor,
+        //     pendingBookingInfo.selected
+        //   );
+        //   navigate(`/user/dashboard/chon-ho-so?${queryString}`);
       }
       setPendingBookingInfo(null);
     }

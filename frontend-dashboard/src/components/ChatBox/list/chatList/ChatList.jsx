@@ -71,7 +71,7 @@ const ChatList = () => {
           </div>
         ))
       ) : (
-        <p>Không có cuộc trò chuyện nào</p>
+        <p style={{ textAlign: "center" }}>Không có cuộc trò chuyện nào</p>
       )}
     </div>
   );

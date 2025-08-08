@@ -34,6 +34,7 @@
     "dompurify": "^3.2.6",
     "emoji-mart": "^5.6.0",
     "emoji-picker-react": "^4.13.2",
+    "framer-motion": "^12.23.12",
     "html-react-parser": "^5.1.17",
     "lodash.debounce": "^4.0.8",
     "lucide-react": "^0.503.0",

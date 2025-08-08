@@ -14,6 +14,7 @@ import {
   uploadFile,
 } from "services/chatbox/api.chat";
 import { useSearchParams } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import "./Chat.css";
 
 const Chat = () => {
@@ -242,174 +243,244 @@ const Chat = () => {
   };
 
   return (
-    <div className="chat">
-      <div className="top">
-        <div className="user">
-          <img src={avatarUrl(receiverUserData)} alt="" />
-          <div className="texts">
-            <span>{receiverUserData?.fullName || "Người dùng"}</span>
-            <p>Đang trò chuyện</p>
-          </div>
-        </div>
-      </div>
+    <>
+      <AnimatePresence mode="wait">
+        {!receiverUserData ? (
+          <motion.div
+            key="loading"
+            initial={{ opacity: 0, x: -100 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 100 }}
+            transition={{ duration: 0.01, ease: [0.17, 0.67, 0.83, 0.67] }}
+            className="chat"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              height: "100%",
+              flexDirection: "column",
+            }}
+          >
+            <img
+              src="/assets/images/logo/healio_logo.png"
+              alt="Loading"
+              style={{
+                width: 120,
+                height: 120,
+                borderRadius: "50%",
+                objectFit: "cover",
+                marginBottom: 20,
+              }}
+            />
+            <p style={{ fontSize: "16px", color: "#fffbfbff" }}>
+              Đang kết nối với người dùng...
+            </p>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="chat"
+            initial={{ opacity: 0, x: 100 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -100 }}
+            transition={{ duration: 0.01, ease: [0.17, 0.67, 0.83, 0.67] }}
+            className="chat"
+          >
+            <div className="top">
+              <div className="user">
+                <img src={avatarUrl(receiverUserData)} alt="" />
+                <div className="texts">
+                  <span>{receiverUserData?.fullName || "Người dùng"}</span>
+                  <p>Đang trò chuyện</p>
+                </div>
+              </div>
+              <div className="icons">
+                <div className="icon-wrapper">
+                  <img
+                    style={{
+                      transform: "rotate(-90deg)",
+                      cursor: "pointer",
+                    }}
+                    src="/assets/images/chat-icon/video.png"
+                    alt="video"
+                    onClick={() => {
+                      if (
+                        !appointmentId ||
+                        !patientId ||
+                        !doctorId ||
+                        !currentUserID ||
+                        !currentUserRole
+                      )
+                        return;
 
-      <div
-        className="center"
-        ref={messageEndRef}
-        style={{ overflowY: "auto", flex: 1, overflowX: "hidden" }}
-      >
-        {chatMessages.map((msg, index) => {
-          const isOwn = msg.senderId === currentUserID; // So sánh ID
-          const fileName = decodeURIComponent(
-            msg.text || msg.file_url?.split("/").pop()
-          );
-
-          return (
-            <div
-              key={index}
-              className={isOwn ? "message own" : "message other"}
-            >
-              <div className="texts">
-                {(() => {
-                  if (msg.img) {
-                    return (
-                      <img
-                        src={
-                          msg.img.startsWith("http")
-                            ? msg.img
-                            : import.meta.env.VITE_BACKEND_URL + msg.img
-                        }
-                        alt="chat-img"
-                        className="chat-image"
-                        style={{
-                          maxWidth: "200px",
-                          borderRadius: "8px",
-                          alignSelf: isOwn ? "flex-end" : "flex-start",
-                        }}
-                      />
-                    );
-                  } else if (msg.file_url) {
-                    return (
-                      <div
-                        className="file-message"
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                        }}
-                      >
-                        <span
-                          style={{ wordBreak: "break-word", color: "#007bff" }}
-                        >
-                          📎 {fileName}
-                        </span>
-                        <a
-                          href={import.meta.env.VITE_BACKEND_URL + msg.file_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download
-                          title="Tải xuống"
-                        >
-                          <Download size={18} />
-                        </a>
-                      </div>
-                    );
-                  } else if (msg.text) {
-                    return (
-                      <span
-                        style={{
-                          padding: 8,
-                          backgroundColor: isOwn
-                            ? "#dcf8c6"
-                            : "rgba(255, 255, 255, 1)",
-                          borderRadius: "8px",
-                        }}
-                      >
-                        {msg.text}
-                      </span>
-                    );
-                  } else {
-                    return null;
-                  }
-                })()}
-
-                <span style={{ marginTop: 8, fontSize: 13 }}>
-                  {format(msg.createdAt)}
-                </span>
+                      const url = `http://localhost:3001/doctor/video-call?appointmentId=${appointmentId}&patientId=${patientId}&doctorId=${doctorId}&currentUserID=${currentUserID}&currentRole=${currentUserRole}`;
+                      window.open(url, "_blank");
+                    }}
+                  />
+                </div>
               </div>
             </div>
-          );
-        })}
-      </div>
-      <div className="bottom">
-        <div className="icons">
-          {/* Gửi ảnh */}
-          <label htmlFor="img-upload">
-            <img
-              src="/assets/images/chat-icon/img.png"
-              alt="upload-image"
-              title="Gửi ảnh"
-            />
-          </label>
-          <input
-            type="file"
-            id="img-upload"
-            accept="image/*"
-            style={{ display: "none" }}
-            onChange={(e) => handleImg(e, "image")}
-          />
 
-          {/* Gửi file */}
-          <label htmlFor="file-upload">
-            <img
-              src="/assets/images/chat-icon/attach_file_24dp_FFFF.png"
-              alt="upload-file"
-              title="Gửi file"
-            />
-          </label>
-          <input
-            type="file"
-            id="file-upload"
-            style={{ display: "none" }}
-            onChange={(e) => handleImg(e, "file")}
-          />
-          {/* <img src="./camera.png" alt="" />
-            <img src="./mic.png" alt="" /> */}
-        </div>
-        <input
-          type="text"
-          placeholder="Nhập tin nhắn..."
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={handleKeyDown}
-          style={{ height: "40px", flex: 1, padding: "0 10px" }}
-        />
-        <div className="emoji-wrapper">
-          <img
-            src="/assets/images/chat-icon/emoji.png"
-            alt="emoji"
-            onClick={() => setEmojiOpen((prev) => !prev)}
-            className="emoji-icon"
-          />
-          {emojiOpen && (
-            <div className="emoji-picker-container">
-              <Picker
-                data={data}
-                onEmojiSelect={handleEmoji}
-                theme="light"
-                perLine={8}
-                navPosition="top"
-                previewPosition="none"
-              />
+            <div
+              className="center"
+              ref={messageEndRef}
+              style={{ overflowY: "auto", flex: 1, overflowX: "hidden" }}
+            >
+              {chatMessages.map((msg, index) => {
+                const isOwn = msg.senderId === currentUserID;
+                const fileName = decodeURIComponent(
+                  msg.text || msg.file_url?.split("/").pop()
+                );
+
+                return (
+                  <div
+                    key={index}
+                    className={isOwn ? "message own" : "message other"}
+                  >
+                    <div className="texts">
+                      {(() => {
+                        if (msg.img) {
+                          return (
+                            <img
+                              src={
+                                msg.img.startsWith("http")
+                                  ? msg.img
+                                  : import.meta.env.VITE_BACKEND_URL + msg.img
+                              }
+                              alt="chat-img"
+                              className="chat-image"
+                              style={{
+                                maxWidth: "200px",
+                                borderRadius: "8px",
+                                alignSelf: isOwn ? "flex-end" : "flex-start",
+                              }}
+                            />
+                          );
+                        } else if (msg.file_url) {
+                          return (
+                            <div
+                              className="file-message"
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  wordBreak: "break-word",
+                                  color: "#007bff",
+                                }}
+                              >
+                                📎 {fileName}
+                              </span>
+                              <a
+                                href={
+                                  import.meta.env.VITE_BACKEND_URL +
+                                  msg.file_url
+                                }
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                download
+                                title="Tải xuống"
+                              >
+                                <Download size={18} />
+                              </a>
+                            </div>
+                          );
+                        } else if (msg.text) {
+                          return (
+                            <span
+                              style={{
+                                padding: 8,
+                                backgroundColor: isOwn
+                                  ? "#dcf8c6"
+                                  : "rgba(255, 255, 255, 1)",
+                                borderRadius: "8px",
+                              }}
+                            >
+                              {msg.text}
+                            </span>
+                          );
+                        } else {
+                          return null;
+                        }
+                      })()}
+                      <span style={{ marginTop: 8, fontSize: 13 }}>
+                        {format(msg.createdAt)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          )}
-        </div>
 
-        <button className="sendButton" onClick={handleSendMessage}>
-          Gửi
-        </button>
-      </div>
-    </div>
+            <div className="bottom">
+              <div className="icons">
+                <label htmlFor="img-upload">
+                  <img
+                    src="/assets/images/chat-icon/img.png"
+                    alt="upload-image"
+                    title="Gửi ảnh"
+                  />
+                </label>
+                <input
+                  type="file"
+                  id="img-upload"
+                  accept="image/*"
+                  style={{ display: "none" }}
+                  onChange={(e) => handleImg(e, "image")}
+                />
+
+                <label htmlFor="file-upload">
+                  <img
+                    src="/assets/images/chat-icon/attach_file_24dp_FFFF.png"
+                    alt="upload-file"
+                    title="Gửi file"
+                  />
+                </label>
+                <input
+                  type="file"
+                  id="file-upload"
+                  style={{ display: "none" }}
+                  onChange={(e) => handleImg(e, "file")}
+                />
+              </div>
+              <input
+                type="text"
+                placeholder="Nhập tin nhắn..."
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={handleKeyDown}
+                style={{ height: "40px", flex: 1, padding: "0 10px" }}
+              />
+              <div className="emoji-wrapper">
+                <img
+                  src="/assets/images/chat-icon/emoji.png"
+                  alt="emoji"
+                  onClick={() => setEmojiOpen((prev) => !prev)}
+                  className="emoji-icon"
+                />
+                {emojiOpen && (
+                  <div className="emoji-picker-container">
+                    <Picker
+                      data={data}
+                      onEmojiSelect={handleEmoji}
+                      theme="light"
+                      perLine={8}
+                      navPosition="top"
+                      previewPosition="none"
+                    />
+                  </div>
+                )}
+              </div>
+              <button className="sendButton" onClick={handleSendMessage}>
+                Gửi
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 
