@@ -30,7 +30,7 @@ const doctorRoutes = (app: Express) => {
     getMedicalExaminationsByPatient
   );
   router.get("/view-examination-by-doctor/:id", getMedicalExaminationsByDoctor);
-  router.get("view-examination/:id", getMedicalExaminationById); // Lấy thông tin khám bệnh theo ID
+  router.get("/view-examination/:id", getMedicalExaminationById); // Lấy thông tin khám bệnh theo ID
   router.put("/update-examination-status", updateMedicalExaminationStatus); // Cập nhật trạng thái khám bệnh
   router.put("/update-examination-result", updateMedicalExaminationResult); // Cập nhật kết quả khám bệnh
   router.get("/view-work-schedule/:doctorId", getWorkScheduleByDoctor); // Lấy lịch làm việc theo bác sĩ

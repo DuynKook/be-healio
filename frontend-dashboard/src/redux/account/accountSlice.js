@@ -1,11 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 // Khởi tạo state từ localStorage
+const role = JSON.parse(localStorage.getItem("user"))?.role || "GUEST";
+
 const initialState = {
-  isUserAuthenticated: !!localStorage.getItem("access_token"),
+  isUserAuthenticated: !!localStorage.getItem(`access_token_${role}`),
   isLoading: true,
-  user: JSON.parse(localStorage.getItem("user")) || {},
-  access_token: localStorage.getItem("access_token") || null,
+  user: JSON.parse(localStorage.getItem(`user_${role}`)) || {},
+  access_token: localStorage.getItem(`access_token_${role}`) || null,
 };
 
 export const accountSlice = createSlice({
@@ -14,36 +16,32 @@ export const accountSlice = createSlice({
   reducers: {
     doLoginAction: (state, action) => {
       const { user, token } = action.payload;
+      const role = user?.role?.toUpperCase() || "GUEST";
+
       state.isUserAuthenticated = true;
       state.isLoading = false;
       state.user = user;
+      state.access_token = token;
 
-      localStorage.setItem("isUserAuthenticated", "true");
-      localStorage.setItem("user", JSON.stringify(user));
-      localStorage.setItem("access_token", token);
+      localStorage.setItem(`user_${role}`, JSON.stringify(user));
+      localStorage.setItem(`access_token_${role}`, token);
     },
+
+    doLogoutAction: (state) => {
+      const role = state.user?.role?.toUpperCase() || "GUEST";
+      localStorage.removeItem(`user_${role}`);
+      localStorage.removeItem(`access_token_${role}`);
+
+      state.isUserAuthenticated = false;
+      state.isLoading = false;
+      state.user = {};
+      state.access_token = null;
+    },
+
     doGetAccountAction: (state, action) => {
       state.isUserAuthenticated = true;
       state.isLoading = false;
       state.user = action.payload.user;
-    },
-    doLogoutAction: (state) => {
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("isUserAuthenticated");
-      localStorage.removeItem("user");
-
-      state.isUserAuthenticated = false;
-      state.isLoading = false;
-      state.user = {
-        _id: "",
-        fullName: "",
-        gender: "",
-        email: "",
-        address: "",
-        phone: "",
-        avatar: "",
-        role: "",
-      };
     },
 
     doUpdateAccountAction: (state, action) => {
@@ -51,7 +49,8 @@ export const accountSlice = createSlice({
         ...state.user,
         ...action.payload,
       };
-      localStorage.setItem("user", JSON.stringify(state.user));
+      const role = state.user?.role?.toUpperCase();
+      localStorage.setItem(`user_${role}`, JSON.stringify(state.user));
     },
   },
 });

@@ -282,7 +282,7 @@ const MedicalHistory = () => {
               style={commonProps("#1890ff")}
               onClick={() => {
                 window.open(
-                  `http://localhost:3000/user/dashboard/video-call?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user?._id}&currentRole=${user?.roleId?.roleName}`,
+                  `http://localhost:3000/user/dashboard/video-call?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user?._id}&currentRole=${user?.role}`,
                   "_blank"
                 );
               }}

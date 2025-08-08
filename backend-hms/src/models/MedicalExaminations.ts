@@ -73,7 +73,7 @@ const MedicalExaminationSchema = new mongoose.Schema(
     // Phương thức thanh toán (nếu có)
     paymentMethod: {
       type: String,
-      enum: ["cash", "momo", "banking", "vnpay", null],
+      enum: ["cod", "momo", "banking", "vnpay", null],
       default: null,
     },
 

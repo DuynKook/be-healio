@@ -23,19 +23,17 @@ const Login = () => {
   const user = useSelector((state) => state.account?.user);
 
   useEffect(() => {
-    const token = localStorage.getItem("access_token");
-    const user = JSON.parse(localStorage.getItem("user") || "null");
-
-    if (token && user?.role) {
-      const redirectMap = {
-        DOCTOR: "/doctor/dashboard",
-        ADMIN: "/admin",
-      };
-
-      const redirectPath = redirectMap[user.role];
-
-      if (redirectPath) {
-        navigate(redirectPath, { replace: true });
+    const roles = ["ADMIN", "DOCTOR"];
+    for (const role of roles) {
+      const token = localStorage.getItem(`access_token_${role}`);
+      const user = JSON.parse(localStorage.getItem(`user_${role}`) || "null");
+      if (token && user?.role === role) {
+        const redirectMap = {
+          DOCTOR: "/doctor/dashboard",
+          ADMIN: "/admin",
+        };
+        navigate(redirectMap[role], { replace: true });
+        break;
       }
     }
   }, []);
@@ -76,7 +74,8 @@ const Login = () => {
       }
 
       dispatch(doLoginAction({ user, token }));
-      localStorage.setItem("access_token", token);
+      localStorage.setItem(`access_token_${user.role}`, token);
+      localStorage.setItem(`user_${user.role}`, JSON.stringify(user));
       form.resetFields();
 
       notification.success({
@@ -167,17 +166,98 @@ const Login = () => {
                 label="Tên đăng nhập"
                 rules={[
                   { required: true, message: "Vui lòng nhập tên đăng nhập!" },
+                  {
+                    validator: (_, value) => {
+                      if (!value) return Promise.resolve();
+
+                      const allowedPattern = /^[a-zA-Z0-9@_]+$/;
+
+                      if (!allowedPattern.test(value)) {
+                        return Promise.reject(
+                          "Username chỉ được chứa chữ, số, và các ký tự đặc biệt: @, _"
+                        );
+                      }
+
+                      if (value.length < 4) {
+                        return Promise.reject(
+                          "Username phải có ít nhất 4 ký tự!"
+                        );
+                      }
+
+                      return Promise.resolve();
+                    },
+                  },
                 ]}
               >
                 <Input size="large" placeholder="Nhập username" />
               </Form.Item>
 
-              <Form.Item
-                name="password"
-                label="Mật khẩu"
-                rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
+              {/* <Form.Item
+                name="username"
+                label="Tên đăng nhập"
+                rules={[
+                  { required: true, message: "Vui lòng nhập tên đăng nhập!" },
+                ]}
               >
-                <Input.Password size="large" placeholder="Nhập mật khẩu" />
+                <Input size="large" placeholder="Nhập username" />
+              </Form.Item> */}
+
+              {/* <Form.Item
+                label="Mật khẩu"
+                name="password"
+                rules={[{ required: true, message: "Vui lòng nhập mật khẩu!" }]}
+                hasFeedback
+              >
+                <Input.Password
+                  onKeyDown={(e) => e.key === "Enter" && formLogin.submit()}
+                />
+              </Form.Item> */}
+
+              <Form.Item
+                label="Mật khẩu"
+                name="password"
+                rules={[
+                  { required: true, message: "Vui lòng nhập mật khẩu!" },
+                  {
+                    validator: (_, value) => {
+                      if (!value) return Promise.resolve();
+
+                      const rules = [
+                        { regex: /.{8,}/, message: "phải có ít nhất 8 ký tự!" },
+                        {
+                          regex: /[A-Z]/,
+                          message: "phải chứa ít nhất 1 chữ hoa!",
+                        },
+                        {
+                          regex: /[0-9]/,
+                          message: "phải chứa ít nhất 1 chữ số!",
+                        },
+                        {
+                          regex: /[!@#$%^&*(),.?":{}|<>]/,
+                          message: "phải chứa ít nhất 1 ký tự đặc biệt!",
+                        },
+                        {
+                          regex: /^\S*$/,
+                          message: "không được chứa khoảng trắng!",
+                        },
+                      ];
+
+                      for (const rule of rules) {
+                        if (!rule.regex.test(value)) {
+                          return Promise.reject(`Mật khẩu ${rule.message}`);
+                        }
+                      }
+
+                      return Promise.resolve();
+                    },
+                  },
+                ]}
+                hasFeedback
+              >
+                <Input.Password
+                  placeholder="Nhập mật khẩu"
+                  onKeyDown={(e) => e.key === "Enter" && formLogin.submit()}
+                />
               </Form.Item>
 
               <Form.Item name="remember" valuePropName="checked">

@@ -93,6 +93,8 @@ const BookingAppointment = () => {
   const [dateOfBirth, setDateOfBirth] = useState(null);
   const [tongThanhToan, setTongThanhToan] = useState(0);
   const [profiles, setProfiles] = useState([]);
+  const [isCOD, setIsCOD] = useState(false);
+  const [selectedDepositMethod, setSelectedDepositMethod] = useState("");
   const navigate = useNavigate();
   const selectedProfile = JSON.parse(
     localStorage.getItem("selectedProfile") || "{}"
@@ -212,6 +214,7 @@ const BookingAppointment = () => {
   const handleDatLich = async (values) => {
     setLoadingSubmit(true);
     try {
+      // Kiểm tra cơ bản
       if (!values.hinhThucTT) {
         message.warning("Vui lòng chọn hình thức thanh toán");
         return;
@@ -222,10 +225,22 @@ const BookingAppointment = () => {
         return;
       }
 
-      // Tính depositType dựa trên số tiền thanh toán
-      const isFullPayment = values.soTienThanhToan === "100";
+      // Tính loại đặt cọc
+      const soTienTT = values.soTienThanhToan || "30";
+      const isFullPayment = soTienTT === "100";
       const depositType = isFullPayment ? "FULL" : "PARTIAL";
 
+      // Nếu là COD thì cần phương thức đặt cọc
+      let actualPaymentMethod = values.hinhThucTT;
+      if (values.hinhThucTT === "COD") {
+        if (!values.phuongThucDatCoc) {
+          message.warning("Vui lòng chọn phương thức thanh toán cọc");
+          return;
+        }
+        actualPaymentMethod = values.phuongThucDatCoc;
+      }
+
+      // Tạo phiếu khám
       const payload = {
         patientProfileId: selectedProfile?._id || null,
         patientId: acc?._id,
@@ -233,7 +248,7 @@ const BookingAppointment = () => {
         scheduledDate: ngayKham,
         scheduledTimeSlot: khungGioKham,
         reasonForVisit: values.lyDoKham,
-        paymentMethod: values.hinhThucTT,
+        paymentMethod: values.hinhThucTT, // vẫn là COD nếu chọn khám tại cơ sở
         fullName: values.patientName,
         email: values.email,
         phone: values.phone,
@@ -241,22 +256,23 @@ const BookingAppointment = () => {
         address: values.address,
         dateOfBirth: values.dateBenhNhan,
         price: giaKham,
-        amountPaid: "", // số tiền ban đầu (30% hoặc 100%)
+        amountPaid: "", // server cập nhật sau khi thanh toán xong
         consultationType: hinhThucKham,
         departmentId: deptId,
-        depositType, 
+        depositType,
       };
 
       const resCreate = await handleCreateAppointment(payload);
       localStorage.removeItem("selectedProfile");
-      const maPhieuKham = resCreate?.data?._id;
 
+      const maPhieuKham = resCreate?.data?._id;
       if (!maPhieuKham) {
         message.error("Không tạo được phiếu khám");
         return;
       }
 
-      if (values.hinhThucTT === "VNPAY") {
+      // Điều hướng đến thanh toán dựa trên actualPaymentMethod
+      if (actualPaymentMethod === "VNPAY") {
         const res = await createVnpayPaymentUrl(
           maPhieuKham,
           tongThanhToan,
@@ -264,14 +280,20 @@ const BookingAppointment = () => {
         );
         if (res?.data?.paymentUrl || res?.data?.payment_url) {
           window.location.href = res.data.paymentUrl || res.data.payment_url;
+          return;
         } else {
           message.error("Không lấy được link thanh toán");
+          return;
         }
-      } else if (values.hinhThucTT === "MOMO") {
-        message.warning("Hiện chưa hỗ trợ MOMO");
-      } else {
-        message.warning("Hình thức thanh toán không hợp lệ");
       }
+
+      if (actualPaymentMethod === "MOMO") {
+        message.warning("Hiện chưa hỗ trợ MoMo");
+        return;
+      }
+
+      // Nếu không phải VNPAY/MOMO
+      message.warning("Hình thức thanh toán không hợp lệ");
     } catch (err) {
       console.error("Đặt lịch lỗi:", err);
       notification.error({
@@ -494,44 +516,6 @@ const BookingAppointment = () => {
                       </Typography.Text>
                     </div>
                     <Divider />
-                    {hinhThucKham === "ONLINE" && (
-                      <Form.Item
-                        label="Số tiền thanh toán"
-                        name="soTienThanhToan"
-                        rules={[
-                          {
-                            required: true,
-                            message: "Vui lòng chọn số tiền thanh toán",
-                          },
-                        ]}
-                      >
-                        <Radio.Group
-                          onChange={(e) => setSelectedSoTienTT(e.target.value)}
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 8,
-                          }}
-                        >
-                          <Radio value="30">Thanh toán trước 30%</Radio>
-                          <Radio value="100">Thanh toán toàn bộ</Radio>
-                        </Radio.Group>
-                      </Form.Item>
-                    )}
-                    {hinhThucKham === "OFFLINE" && (
-                      <Form.Item
-                        name="soTienThanhToan"
-                        initialValue="30"
-                        hidden
-                      >
-                        <Input />
-                      </Form.Item>
-                    )}
-                    <Divider />
-                    <Typography.Text strong>
-                      Tổng thanh toán: {tongThanhToan.toLocaleString()}đ
-                    </Typography.Text>
-                    <Divider />
                     <Form.Item
                       label="Phương thức thanh toán"
                       name="hinhThucTT"
@@ -549,24 +533,29 @@ const BookingAppointment = () => {
                           flexDirection: "column",
                           gap: 12,
                         }}
-                        onChange={(e) =>
-                          setSelectedPaymentMethod(e.target.value)
-                        }
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setSelectedPaymentMethod(value);
+                          setIsCOD(value === "COD");
+                          if (hinhThucKham === "OFFLINE" && value === "COD") {
+                            setSelectedSoTienTT("30"); // COD thì chỉ cọc 30%
+                          }
+                        }}
                       >
-                        {/* <Radio value="COD" style={radioStyle}>
-                            {" "}
+                        {hinhThucKham === "OFFLINE" && (
+                          <Radio value="COD" style={radioStyle}>
                             <div style={optionStyle}>
-                              {" "}
                               <DollarOutlined
                                 style={{
                                   fontSize: 20,
-                                  color: "#1890ff",
                                   marginRight: 10,
+                                  color: "#1890ff",
                                 }}
-                              />{" "}
-                              Thanh toán khi nhận hàng (COD){" "}
-                            </div>{" "}
-                          </Radio>{" "} */}
+                              />
+                              Thanh toán tại cơ sở (cọc trước 30%)
+                            </div>
+                          </Radio>
+                        )}
                         <Radio value="VNPAY" style={radioStyle}>
                           <div style={optionStyle}>
                             <img
@@ -589,6 +578,93 @@ const BookingAppointment = () => {
                         </Radio>
                       </Radio.Group>
                     </Form.Item>
+
+                    <Divider />
+                    {selectedPaymentMethod &&
+                      selectedPaymentMethod !== "COD" && (
+                        <Form.Item
+                          label="Số tiền thanh toán"
+                          name="soTienThanhToan"
+                          rules={[
+                            {
+                              required: true,
+                              message: "Vui lòng chọn số tiền thanh toán",
+                            },
+                          ]}
+                        >
+                          <Radio.Group
+                            onChange={(e) =>
+                              setSelectedSoTienTT(e.target.value)
+                            }
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: 8,
+                            }}
+                          >
+                            <Radio value="30">Thanh toán trước 30%</Radio>
+                            <Radio value="100">Thanh toán toàn bộ</Radio>
+                          </Radio.Group>
+                        </Form.Item>
+                      )}
+                    {selectedPaymentMethod === "COD" && (
+                      <Form.Item
+                        name="soTienThanhToan"
+                        initialValue="30"
+                        hidden
+                      >
+                        <Input />
+                      </Form.Item>
+                    )}
+
+                    <Divider />
+
+                    {hinhThucKham === "OFFLINE" &&
+                      selectedPaymentMethod === "COD" && (
+                        <>
+                          <Typography.Text type="secondary">
+                            * Quý khách cần thanh toán <strong>30%</strong> phí
+                            khám để giữ chỗ. Phần còn lại thanh toán tại cơ sở.
+                          </Typography.Text>
+
+                          <Form.Item
+                            label="Chọn phương thức thanh toán đặt cọc"
+                            name="phuongThucDatCoc"
+                            rules={[
+                              {
+                                required: true,
+                                message:
+                                  "Vui lòng chọn phương thức thanh toán cọc",
+                              },
+                            ]}
+                          >
+                            <Radio.Group
+                              onChange={(e) =>
+                                setSelectedDepositMethod(e.target.value)
+                              }
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: 12,
+                              }}
+                            >
+                              <Radio value="VNPAY" style={radioStyle}>
+                                Thanh toán qua VNPay
+                              </Radio>
+                              <Radio value="MOMO" style={radioStyle}>
+                                Thanh toán qua MoMo
+                              </Radio>
+                            </Radio.Group>
+                          </Form.Item>
+                        </>
+                      )}
+
+                    <Divider />
+                    <Typography.Text strong>
+                      Tổng thanh toán: {tongThanhToan.toLocaleString()}đ
+                    </Typography.Text>
+                    <Divider />
+
                     <Typography.Paragraph
                       type="secondary"
                       style={{

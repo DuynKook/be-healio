@@ -68,6 +68,9 @@ const DoctorWorkSchedule = () => {
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [userOptions, setUserOptions] = useState([]);
   const [isloading, setIsLoading] = useState(false);
+  const [emailTouched, setEmailTouched] = useState(false);
+  const [subjectTouched, setSubjectTouched] = useState(false);
+  const [contentTouched, setContentTouched] = useState(false);
   const user = useSelector((state) => state.account.user);
 
   useEffect(() => {
@@ -349,6 +352,22 @@ const DoctorWorkSchedule = () => {
     }
   };
 
+  function stripHtml(html) {
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    return div.textContent || div.innerText || "";
+  }
+
+  const resetForm = () => {
+    setReceiverEmail("");
+    setSelectedUserId(null);
+    setMailSubject("");
+    setMailContent("");
+    setEmailTouched(false);
+    setSubjectTouched(false);
+    setContentTouched(false);
+  };
+
   return (
     <>
       <Row>
@@ -522,15 +541,43 @@ const DoctorWorkSchedule = () => {
           </div>
         }
         open={isModalOpen}
-        onCancel={() => setIsModalOpen(false)}
-        footer={null} // ✨ Ẩn footer mặc định
+        onCancel={() => {
+          resetForm();
+          setIsModalOpen(false);
+        }}
+        footer={null}
         width={800}
       >
         <Form layout="vertical">
-          <Form.Item label="Email người nhận">
+          <Form.Item
+            label="Email người nhận"
+            required
+            validateStatus={
+              emailTouched &&
+              ((!receiverEmail && !selectedUserId) ||
+                (receiverEmail &&
+                  !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(receiverEmail)))
+                ? "error"
+                : ""
+            }
+            help={
+              emailTouched &&
+              (!receiverEmail && !selectedUserId
+                ? "Vui lòng nhập email hoặc chọn từ danh sách"
+                : receiverEmail &&
+                  !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(receiverEmail)
+                ? "Email không hợp lệ"
+                : "")
+            }
+          >
             <Input
               value={receiverEmail}
-              onChange={(e) => setReceiverEmail(e.target.value)}
+              onChange={(e) => {
+                setReceiverEmail(e.target.value);
+                setSelectedUserId(null); // reset nếu nhập tay
+              }}
+              onBlur={() => setEmailTouched(true)}
+              // disabled={!!selectedUserId}
               placeholder="Nhập email người nhận"
             />
           </Form.Item>
@@ -553,19 +600,47 @@ const DoctorWorkSchedule = () => {
               }
             />
           </Form.Item>
-          <Form.Item label="Tiêu đề email">
+          <Form.Item
+            label="Tiêu đề email"
+            required
+            validateStatus={
+              subjectTouched && !mailSubject.trim() ? "error" : ""
+            }
+            help={
+              subjectTouched && !mailSubject.trim()
+                ? "Vui lòng nhập tiêu đề email"
+                : ""
+            }
+          >
             <Input
               value={mailSubject}
               onChange={(e) => setMailSubject(e.target.value)}
+              onBlur={() => setSubjectTouched(true)}
               placeholder="Ví dụ: Yêu cầu điều chỉnh lịch làm việc tuần sau"
               style={{ color: "#8e9091ff" }}
             />
           </Form.Item>
 
-          <Form.Item label="Nội dung email">
+          <Form.Item
+            label="Nội dung email"
+            required
+            validateStatus={
+              contentTouched && !stripHtml(mailContent).trim() ? "error" : ""
+            }
+            help={
+              contentTouched && !stripHtml(mailContent).trim()
+                ? "Vui lòng nhập nội dung email"
+                : ""
+            }
+          >
             <CKEditor
               editor={ClassicEditor}
               data={mailContent}
+              onReady={(editor) => {
+                editor.editing.view.document.on("focus", () => {
+                  setContentTouched(true);
+                });
+              }}
               onChange={(_, editor) => {
                 const data = editor.getData();
                 setMailContent(data);
@@ -587,7 +662,14 @@ const DoctorWorkSchedule = () => {
               <Button
                 type="primary"
                 loading={isloading}
-                disabled={!receiverEmail || !mailSubject || !mailContent}
+                disabled={
+                  // Không có người nhận hợp lệ
+                  (!receiverEmail && !selectedUserId) ||
+                  (receiverEmail &&
+                    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(receiverEmail)) ||
+                  !mailSubject.trim() ||
+                  !stripHtml(mailContent).trim()
+                }
                 onClick={() => {
                   console.log("Tiêu đề:", mailSubject);
                   console.log("Nội dung:", mailContent);

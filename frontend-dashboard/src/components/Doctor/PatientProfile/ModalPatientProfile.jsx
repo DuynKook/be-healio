@@ -16,6 +16,7 @@ const ModalPatientProfile = ({
     setDataView([]);
   };
 
+  console.log("ModalPatientProfile dataView:", dataView);
   const renderTrangThai = (tt) => {
     if (tt === "completed") return <Tag color="green">Đã khám</Tag>;
     if (tt === "pending") return <Tag color="orange">Đang chờ</Tag>;
@@ -56,8 +57,8 @@ const ModalPatientProfile = ({
   const columnsDonThuoc = [
     {
       title: "Tên thuốc",
-      dataIndex: "medicationName",
       key: "name",
+      render: (_, record) => record.medication?.name || "Không xác định",
     },
     {
       title: "Liều lượng",
@@ -76,8 +77,8 @@ const ModalPatientProfile = ({
     },
     {
       title: "Ghi chú",
-      dataIndex: "note",
-      key: "note",
+      dataIndex: "instructions",
+      key: "instructions",
     },
   ];
 
@@ -139,6 +140,7 @@ const ModalPatientProfile = ({
             >
               <div style={{ textAlign: "center", marginBottom: 10 }}>
                 <Button
+                style={{width: "auto"}}
                   onClick={() => handleDownloadPDF(`printArea-${item._id}`)}
                   type="primary"
                 >

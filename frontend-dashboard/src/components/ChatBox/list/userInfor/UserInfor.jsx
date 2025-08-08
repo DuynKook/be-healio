@@ -47,7 +47,9 @@ const Userinfor = () => {
     <div className="userInfo">
       <div className="user">
         <img src={getAvatarUrl()} alt="avatar" className="avatar" />
-        <h5>{userData?.fullName || "Người dùng"}</h5>
+        <p style={{ color: "black", fontWeight: 500 }}>
+          {userData?.fullName || "Người dùng"}
+        </p>
       </div>
       <div className="icons">
         <img src="/assets/images/chat-icon/more.png" alt="more" />

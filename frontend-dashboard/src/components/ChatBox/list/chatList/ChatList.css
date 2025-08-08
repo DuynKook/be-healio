@@ -4,6 +4,7 @@
   overflow-x: hidden;
   overflow-y: hidden;
   flex: 1;
+  
   .search {
     display: flex;
     align-items: center;
@@ -50,6 +51,8 @@
     gap: 10px;
     padding: 10px;
     cursor: pointer;
+    border-top: 1px solid #dddddd35;
+
     border-bottom: 1px solid #dddddd35;
 
     img {
@@ -57,11 +60,11 @@
       height: 50px;
       border-radius: 50%;
       object-fit: cover;
-      transform: rotate(-90deg);
+      /* transform: rotate(-90deg); */
     }
-    .avatar {
+    /* .avatar {
       transform: rotate(-90deg);
-    }
+    } */
 
     .texts {
       display: flex;
@@ -73,8 +76,9 @@
       }
 
       p {
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 300;
+        color: #ffffff;
       }
     }
   }

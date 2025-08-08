@@ -17,9 +17,10 @@ import {
   Radio,
   Space,
 } from "antd";
-import { useEffect, useState } from "react";
-import { FaSave, FaTrashAlt, FaPlus } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import { FaSave, FaTrashAlt, FaPlus, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { useReactToPrint } from "react-to-print";
 import {
   updateMedicalExaminationResult,
   sendEmailResultAppointment,
@@ -31,6 +32,7 @@ import {
   sendAppointmentConfirmationEmail,
   fetchPriceByDepartment,
   fetchListMedication,
+  fetchMedicalExaminationById,
 } from "services/doctor/doctors.services";
 import { triggerReloadMedicalData } from "@redux/app/globalSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -41,6 +43,7 @@ import dayjs from "dayjs";
 import "dayjs/locale/vi";
 import Title from "antd/es/skeleton/Title";
 import { CalendarOutlined } from "@ant-design/icons";
+import PrescriptionPrint from "../TemplatePrint/PrescriptionPrint";
 const { TabPane } = Tabs;
 const { Option } = Select;
 
@@ -48,6 +51,7 @@ const ModalMedicalExamination = ({
   isModalOpen,
   setIsModalOpen,
   editingRecord,
+  setEditingRecord,
 }) => {
   const [form] = Form.useForm();
   const navigate = useNavigate();
@@ -72,6 +76,19 @@ const ModalMedicalExamination = ({
     date: null,
     hinhThuc: "OFFLINE", // ← mặc định là khám tại bệnh viện
     timeSlot: "",
+  });
+
+  const printRef = useRef();
+
+  const [prescriptionData, setPrescriptionData] = useState({
+    patientName: "",
+    patientDOB: "",
+    gender: "",
+    doctorName: "",
+    department: "",
+    date: "",
+    items: [],
+    totalPrice: 0,
   });
   console.log("Editing Record:", editingRecord);
 
@@ -263,6 +280,11 @@ const ModalMedicalExamination = ({
 
       form.resetFields(["deXuatXetNghiem", "deXuatChanDoanHinhAnh"]);
       message.success("Đã gửi yêu cầu cận lâm sàng!");
+
+      const updated = await fetchMedicalExaminationById(editingRecord._id);
+      if (updated?.data) {
+        setEditingRecord(updated.data);
+      }
     } catch (error) {
       notification.error({
         message: "Gửi yêu cầu thất bại",
@@ -378,6 +400,60 @@ const ModalMedicalExamination = ({
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handlePrintPrescription = useReactToPrint({
+    contentRef: printRef,
+  });
+
+  const onPrint = () => {
+    const values = form.getFieldsValue();
+
+    const mappedData = {
+      patientName:
+        editingRecord?.patientProfileId?.fullName || "Không xác định",
+      diagnosis: values.chuanDoan || editingRecord?.diagnosis || "Không rõ",
+      doctorInstructions: values.doctorInstructions || "",
+      patientDOB: editingRecord?.patientProfileId?.dateOfBirth
+        ? new Date(
+            editingRecord.patientProfileId.dateOfBirth
+          ).toLocaleDateString("vi-VN")
+        : "Không rõ",
+      gender: editingRecord?.patientProfileId?.gender ? "Nữ" : "Nam",
+      doctorName: editingRecord?.doctorId?.fullName || "Không rõ",
+      department: editingRecord?.departmentId?.name || "Không rõ",
+      date: new Date().toLocaleDateString("vi-VN"),
+
+      items: (values.donThuoc || []).map((item) => {
+        const med =
+          listMedication.find((m) => m._id === item.medicationId) || {};
+        return {
+          medication: {
+            name: med.name || "Không xác định",
+            price: med.price || 0,
+            unit: med.unit || "",
+          },
+          dosage: item.lieuLuong,
+          frequency: item.soLanDungTrongNgay,
+          duration: item.soNgayDung,
+          instructions: item.ghiChu,
+          quantity: item.soLanDungTrongNgay * item.soNgayDung,
+        };
+      }),
+
+      totalPrice: (values.donThuoc || []).reduce((sum, item) => {
+        const med = listMedication.find((m) => m._id === item.medicationId);
+        return (
+          sum + (med?.price || 0) * (item.soLanDungTrongNgay * item.soNgayDung)
+        );
+      }, 0),
+    };
+
+    // Cập nhật state và in
+    setPrescriptionData(mappedData);
+    setTimeout(() => {
+      handlePrintPrescription();
+    }, 0);
   };
 
   const columnsKetQuaXN = [
@@ -857,6 +933,16 @@ const ModalMedicalExamination = ({
                 )}
               </Form.List>
             </Col>
+            <Col span={24} style={{ textAlign: "center", marginTop: 10 }}>
+              <Button
+                type="primary"
+                style={{ width: "auto" }}
+                onClick={handleSendCLSRequest}
+                loading={isSendingCLS}
+              >
+                Gửi yêu cầu cận lâm sàng
+              </Button>
+            </Col>
 
             <Divider orientation="left">Đề xuất đã chỉ định</Divider>
 
@@ -919,17 +1005,6 @@ const ModalMedicalExamination = ({
               size="small"
               bordered
             />
-
-            <Col span={24} style={{ textAlign: "center", marginTop: 10 }}>
-              <Button
-                type="primary"
-                style={{ width: "auto" }}
-                onClick={handleSendCLSRequest}
-                loading={isSendingCLS}
-              >
-                Gửi yêu cầu cận lâm sàng
-              </Button>
-            </Col>
 
             <Divider orientation="left" style={{ marginTop: 20 }}>
               Kết quả cận lâm sàng
@@ -995,14 +1070,44 @@ const ModalMedicalExamination = ({
                 <Form.List name="donThuoc">
                   {(fields, { add, remove }) => (
                     <>
-                      <Button
-                        onClick={() => add()}
-                        icon={<FaPlus />}
-                        block
-                        style={{ marginBottom: 10 }}
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          marginBottom: 10,
+                          gap: "10px",
+                        }}
                       >
-                        Thêm thuốc
-                      </Button>
+                        <Button
+                          onClick={() => add()}
+                          icon={<FaPlus />}
+                          style={{ flex: 1 }}
+                        >
+                          Thêm thuốc
+                        </Button>
+
+                        <Button
+                          type="primary"
+                          icon={<FaPrint />}
+                          onClick={onPrint}
+                          style={{
+                            flex: 1,
+                            padding: "0 16px",
+                            fontSize: "14px",
+                            borderRadius: "6px",
+                          }}
+                        >
+                          In đơn thuốc
+                        </Button>
+                      </div>
+
+                      {/* Component in ẩn */}
+                      <div style={{ display: "none" }}>
+                        <PrescriptionPrint
+                          ref={printRef}
+                          data={prescriptionData}
+                        />
+                      </div>
                       {fields.map(({ key, name, ...restField }) => (
                         <Card
                           key={key}
@@ -1105,6 +1210,17 @@ const ModalMedicalExamination = ({
                     </>
                   )}
                 </Form.List>
+              </Col>
+              <Divider orientation="left" style={{ marginTop: 20 }}>
+                Lời dặn của bác sĩ
+              </Divider>
+              <Col span={24}>
+                <Form.Item name="doctorInstructions" label="">
+                  <Input.TextArea
+                    rows={3}
+                    placeholder="Nhập lời dặn của bác sĩ..."
+                  />
+                </Form.Item>
               </Col>
 
               <Col span={24}>

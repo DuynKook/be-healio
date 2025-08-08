@@ -1,8 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import bcrypt from 'bcrypt'; // sử dụng bcrypt để mã hóa mật khẩu
-import jwt from 'jsonwebtoken'
 import 'dotenv/config'; // sử dụng dotenv để quản lý biến môi trường
-import { ACCOUNT_TYPE } from "config/constants";
 import { getListDepartment, getListDoctor, getListPosition, createDepartment, createPosition, 
   updateDepartment, updatePosition, getListUser, createUserByAdmin, updateUserByAdmin, getListRole, searchUserByName} from "services/admin/admin.services";
 

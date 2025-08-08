@@ -49,7 +49,13 @@ const ChangePasswordModal = () => {
   }, [doctor]);
 
   const onFinish = async (values) => {
-    const { idUser, oldPassword, newPassword, confirmNewPassword, newUsername } = values;
+    const {
+      idUser,
+      oldPassword,
+      newPassword,
+      confirmNewPassword,
+      newUsername,
+    } = values;
 
     if (newPassword !== confirmNewPassword) {
       return notification.error({
@@ -59,7 +65,12 @@ const ChangePasswordModal = () => {
     }
 
     try {
-      const res = await changeUserPassword(idUser, oldPassword, newPassword, newUsername);
+      const res = await changeUserPassword(
+        idUser,
+        oldPassword,
+        newPassword,
+        newUsername
+      );
       if (res?.success || res.status === 200) {
         message.success("Đổi mật khẩu thành công!");
         dispatch(doLogoutAction());
@@ -103,11 +114,11 @@ const ChangePasswordModal = () => {
             <Row gutter={[20, 16]}>
               <Col xs={24} sm={12}>
                 <Form.Item
-                  label="Tên đăng nhập mới"
+                  label="Tên đăng nhập"
                   name="newUsername"
                   rules={[
                     { required: true, message: "Vui lòng nhập tên đăng nhập!" },
-                    { min: 6, message: "Tối thiểu 6 ký tự." },
+                    { min: 4, message: "Tối thiểu 4 ký tự." },
                   ]}
                   hasFeedback
                 >
@@ -119,7 +130,9 @@ const ChangePasswordModal = () => {
                 <Form.Item
                   label="Mật khẩu cũ"
                   name="oldPassword"
-                  rules={[{ required: true, message: "Vui lòng nhập mật khẩu cũ!" }]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập mật khẩu cũ!" },
+                  ]}
                   hasFeedback
                 >
                   <Input.Password placeholder="Nhập mật khẩu cũ" />
@@ -132,7 +145,12 @@ const ChangePasswordModal = () => {
                   name="newPassword"
                   rules={[
                     { required: true, message: "Vui lòng nhập mật khẩu mới!" },
-                    { min: 6, message: "Tối thiểu 6 ký tự." },
+                    {
+                      pattern:
+                        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/,
+                      message:
+                        "Mật khẩu phải chứa tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.",
+                    },
                   ]}
                   hasFeedback
                 >

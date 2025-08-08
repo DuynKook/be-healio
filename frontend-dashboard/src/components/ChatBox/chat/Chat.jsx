@@ -56,7 +56,6 @@ const Chat = () => {
 
   const socketRef = useRef(null);
 
-  
   useEffect(() => {
     socketRef.current = io("http://localhost:8080", {
       transports: ["websocket"],
@@ -266,7 +265,10 @@ const Chat = () => {
           );
 
           return (
-            <div key={index} className={isOwn ? "message own" : "message"}>
+            <div
+              key={index}
+              className={isOwn ? "message own" : "message other"}
+            >
               <div className="texts">
                 {(() => {
                   if (msg.img) {
@@ -314,22 +316,26 @@ const Chat = () => {
                     );
                   } else if (msg.text) {
                     return (
-                      <p
+                      <span
                         style={{
                           padding: 8,
-                          backgroundColor: isOwn ? "#dcf8c6" : "#ffffff", // khác màu người gửi/nhận
+                          backgroundColor: isOwn
+                            ? "#dcf8c6"
+                            : "rgba(255, 255, 255, 1)",
                           borderRadius: "8px",
                         }}
                       >
                         {msg.text}
-                      </p>
+                      </span>
                     );
                   } else {
                     return null;
                   }
                 })()}
 
-                <span style={{ marginTop: -40 }}>{format(msg.createdAt)}</span>
+                <span style={{ marginTop: 8, fontSize: 13 }}>
+                  {format(msg.createdAt)}
+                </span>
               </div>
             </div>
           );

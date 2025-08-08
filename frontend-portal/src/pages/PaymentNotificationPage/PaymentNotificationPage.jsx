@@ -254,7 +254,9 @@ const PaymentNotificationPage = () => {
               <Button type="primary" onClick={() => navigate("/")}>
                 Về trang chủ
               </Button>
-              <Button onClick={() => navigate("/user/dashboard/examination")}>
+              <Button
+                onClick={() => navigate("/user/dashboard/medical-history")}
+              >
                 Tới trang quản lý lịch khám
               </Button>
             </div>

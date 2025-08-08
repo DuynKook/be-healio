@@ -130,9 +130,9 @@ const DashboardOverview = () => {
         const oldPatients = totalPatients - newPatients;
 
         setSummaryData([
-          { name: "New Patients", value: newPatients },
-          { name: "Old Patients", value: oldPatients },
-          { name: "Total Patients", value: totalPatients },
+          { name: "Bệnh nhân mới", value: newPatients },
+          { name: "Bệnh nhân cũ", value: oldPatients },
+          { name: "Tổng số bệnh nhân", value: totalPatients },
         ]);
 
         // Today appointments
@@ -226,8 +226,8 @@ const DashboardOverview = () => {
   };
 
   const appointmentTypeChart = [
-    { name: "Online", value: appointmentTypeStats.online },
-    { name: "Offline", value: appointmentTypeStats.offline },
+    { name: "Trực tuyến", value: appointmentTypeStats.online },
+    { name: "Trực tiếp", value: appointmentTypeStats.offline },
   ];
   useEffect(() => {
     fetchData();
@@ -243,7 +243,7 @@ const DashboardOverview = () => {
   return (
     <Layout style={{ minHeight: "100vh", background: "#f5f7fb" }}>
       {/* Header */}
-      <Header
+      {/* <Header
         style={{
           background: "#fff",
           padding: "0 24px",
@@ -259,7 +259,7 @@ const DashboardOverview = () => {
           <BellOutlined style={{ fontSize: 20 }} />
           <MessageOutlined style={{ fontSize: 20 }} />
         </div>
-      </Header>
+      </Header> */}
 
       <Content style={{ padding: 24 }}>
         <Spin spinning={loading}>
@@ -487,7 +487,7 @@ const DashboardOverview = () => {
                         <div>
                           <strong>{appt.patientProfileId?.fullName}</strong>
                           <p style={{ margin: 0, color: "#888" }}>
-                            {appt.reasonForVisit || "Checkup"}
+                            {/* {appt.reasonForVisit || "Checkup"} */}
                           </p>
                         </div>
                       </div>
@@ -503,23 +503,64 @@ const DashboardOverview = () => {
                           {appt.scheduledTimeSlot ||
                             dayjs(appt.scheduledDate).format("HH:mm")}
                         </span>
-                        <Button
-                          type="text"
-                          shape="circle"
-                          icon={<PhoneOutlined style={{ color: "#52c41a" }} />}
-                        />
+
                         <Button
                           type="text"
                           shape="circle"
                           icon={
-                            <MessageOutlined style={{ color: "#1890ff" }} />
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "center",
+                                alignItems: "center",
+                                width: "100%",
+                                height: "100%",
+                              }}
+                            >
+                              <PhoneOutlined
+                                style={{ color: "#52c41a", fontSize: 16 }}
+                              />
+                            </div>
                           }
                         />
+
                         <Button
                           type="text"
                           shape="circle"
                           icon={
-                            <VideoCameraOutlined style={{ color: "#faad14" }} />
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "center",
+                                alignItems: "center",
+                                width: "100%",
+                                height: "100%",
+                              }}
+                            >
+                              <MessageOutlined
+                                style={{ color: "#1890ff", fontSize: 16 }}
+                              />
+                            </div>
+                          }
+                        />
+
+                        <Button
+                          type="text"
+                          shape="circle"
+                          icon={
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "center",
+                                alignItems: "center",
+                                width: "100%",
+                                height: "100%",
+                              }}
+                            >
+                              <VideoCameraOutlined
+                                style={{ color: "#faad14", fontSize: 16 }}
+                              />
+                            </div>
                           }
                         />
                       </div>
@@ -544,7 +585,9 @@ const DashboardOverview = () => {
                     style={{ display: "flex", justifyContent: "space-between" }}
                   >
                     <span>Danh sách bệnh nhân hôm nay</span>
-                    <a style={{ fontSize: 12, color: "#1890ff" }}>Tất cả {"->"}</a>
+                    <a style={{ fontSize: 12, color: "#1890ff" }}>
+                      Tất cả {"->"}
+                    </a>
                   </div>
                 }
               >

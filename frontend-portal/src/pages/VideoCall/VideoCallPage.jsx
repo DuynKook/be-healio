@@ -32,7 +32,7 @@ const VideoCallPage = () => {
 
   const [cameraEnabled, setCameraEnabled] = useState(true);
   const [micEnabled, setMicEnabled] = useState(true);
-  const [callStatus, setCallStatus] = useState("idle"); // idle | ringing | incoming | inCall | rejected
+  const [callStatus, setCallStatus] = useState("idle");
   const ringtone = useRef(null);
 
   const otherUserId = currentUserID === patientId ? doctorId : patientId;
@@ -41,33 +41,50 @@ const VideoCallPage = () => {
     iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
   };
 
-  // Khởi tạo ringtone
+  useEffect(() => {
+    requestCall();
+  }, [currentUserRole]);
+
   useEffect(() => {
     ringtone.current = new Audio("/sounds/ring-call.m4r");
     ringtone.current.loop = true;
   }, []);
 
-  // Tạo peer connection
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const currentUser = await getUserById(currentUserID);
+        const receiverUser =
+          currentUserRole === "PATIENT"
+            ? await getUserById(doctorId)
+            : await getUserById(patientId);
+
+        setCurrentUserData(currentUser.data);
+        setReceiverUserData(receiverUser.data);
+      } catch (error) {
+        console.error("Error fetching user info:", error);
+      }
+    };
+    fetchUsers();
+  }, [currentUserID, currentUserRole, doctorId, patientId]);
+
   const initPeerConnection = () => {
-    if (peerConnection.current) return peerConnection.current; // reuse
+    if (peerConnection.current) return peerConnection.current;
 
     const pc = new RTCPeerConnection(iceServers);
 
-    // Add local tracks
     if (localStream.current) {
       localStream.current.getTracks().forEach((track) => {
         pc.addTrack(track, localStream.current);
       });
     }
 
-    // Khi nhận remote track
     pc.ontrack = (event) => {
       if (peerVideo.current) {
         peerVideo.current.srcObject = event.streams[0];
       }
     };
 
-    // Khi có ICE candidate mới
     pc.onicecandidate = (event) => {
       if (event.candidate) {
         socket.current.emit("webrtc-ice-candidate", {
@@ -82,92 +99,42 @@ const VideoCallPage = () => {
     return pc;
   };
 
-  // Fetch user info
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const currentUser = await getUserById(currentUserID);
-        const receiverUser =
-          currentUserRole === "PATIENT"
-            ? await getUserById(doctorId)
-            : await getUserById(patientId);
+  const setupLocalStream = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true,
+      });
+      localStream.current = stream;
+      if (myVideo.current) myVideo.current.srcObject = stream;
 
-        setCurrentUserData(currentUser.data);
-        setReceiverUserData(receiverUser.data);
-      } catch (error) {
-        console.error("Lỗi khi fetch người dùng:", error);
+      if (peerConnection.current) {
+        stream
+          .getTracks()
+          .forEach((track) => peerConnection.current.addTrack(track, stream));
       }
-    };
-    fetchData();
-  }, [currentUserID, currentUserRole, doctorId, patientId]);
+    } catch (err) {
+      console.error("Error accessing media devices:", err);
+    }
+  };
 
-  // Setup socket + signaling
   useEffect(() => {
     socket.current = io("http://localhost:8080");
     socket.current.emit("addUser", currentUserID);
 
-    // Nhận offer
-    socket.current.on("webrtc-offer", async ({ from, offer }) => {
-      const pc = initPeerConnection();
-
-      await pc.setRemoteDescription(new RTCSessionDescription(offer));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-
-      socket.current.emit("webrtc-answer", {
-        to: from,
-        from: currentUserID,
-        answer,
-      });
-
-      setCallStatus("inCall");
-    });
-
-    // Nhận answer
-    socket.current.on("webrtc-answer", async ({ answer }) => {
-      if (peerConnection.current) {
-        await peerConnection.current.setRemoteDescription(
-          new RTCSessionDescription(answer)
-        );
-      }
-    });
-
-    // Nhận ICE candidate
-    socket.current.on("webrtc-ice-candidate", async ({ candidate }) => {
-      if (peerConnection.current && candidate) {
-        try {
-          await peerConnection.current.addIceCandidate(
-            new RTCIceCandidate(candidate)
-          );
-        } catch (err) {
-          console.error("Lỗi add ICE candidate:", err);
-        }
-      }
-    });
-
-    // Cuộc gọi đến
     socket.current.on("incoming-call", async ({ from }) => {
       try {
         const res = await getUserById(from);
         setCallerData(res.data);
       } catch (e) {
-        console.error("Không lấy được thông tin caller:", e);
+        console.error("Error getting caller info:", e);
       }
       setCallStatus("incoming");
       ringtone.current?.play();
     });
 
-    // Caller kết thúc trước khi nhận
-    socket.current.on("call-ended", () => {
-      setCallStatus("idle");
-      setCallerData(null);
-      ringtone.current?.pause();
-      ringtone.current.currentTime = 0;
-    });
-
-    // Bên kia chấp nhận
     socket.current.on("call-accepted", async () => {
-      // Caller tạo offer
+      await setupLocalStream();
       const pc = initPeerConnection();
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
@@ -181,40 +148,72 @@ const VideoCallPage = () => {
       setCallStatus("inCall");
     });
 
-    // Bên kia từ chối
-    socket.current.on("call-rejected", () => {
-      setCallStatus("rejected");
-      setCallerData(null);
-      setTimeout(() => setCallStatus("idle"), 2000);
+    socket.current.on("webrtc-offer", async ({ from, offer }) => {
+      await setupLocalStream();
+      const pc = initPeerConnection();
+      await pc.setRemoteDescription(new RTCSessionDescription(offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+
+      socket.current.emit("webrtc-answer", {
+        to: from,
+        from: currentUserID,
+        answer,
+      });
+
+      setCallStatus("inCall");
+    });
+
+    socket.current.on("webrtc-answer", async ({ answer }) => {
+      if (peerConnection.current) {
+        await peerConnection.current.setRemoteDescription(
+          new RTCSessionDescription(answer)
+        );
+      }
+    });
+
+    socket.current.on("webrtc-ice-candidate", async ({ candidate }) => {
+      if (peerConnection.current && candidate) {
+        try {
+          await peerConnection.current.addIceCandidate(
+            new RTCIceCandidate(candidate)
+          );
+        } catch (err) {
+          console.error("Error adding ICE candidate:", err);
+        }
+      }
+    });
+
+    socket.current.on("call-ended", () => {
+      cleanupCall();
     });
 
     return () => {
+      cleanupCall();
       socket.current.disconnect();
-      if (peerConnection.current) peerConnection.current.close();
-      peerConnection.current = null;
     };
   }, [appointmentId, currentUserID, otherUserId]);
 
-  // Lấy local stream camera/mic
-  useEffect(() => {
-    navigator.mediaDevices
-      .getUserMedia({ video: true, audio: true })
-      .then((stream) => {
-        localStream.current = stream;
-        if (myVideo.current) myVideo.current.srcObject = stream;
+  const cleanupCall = () => {
+    if (peerConnection.current) {
+      peerConnection.current.close();
+      peerConnection.current = null;
+    }
+    localStream.current?.getTracks().forEach((track) => track.stop());
+    localStream.current = null;
 
-        // Add track vào peerConnection nếu đã init
-        if (peerConnection.current) {
-          stream
-            .getTracks()
-            .forEach((track) => peerConnection.current.addTrack(track, stream));
-        }
-      })
-      .catch((err) => console.error("Lỗi getUserMedia:", err));
-  }, []);
+    if (myVideo.current) myVideo.current.srcObject = null;
+    if (peerVideo.current) peerVideo.current.srcObject = null;
 
-  // Gửi yêu cầu gọi
-  const requestCall = () => {
+    ringtone.current?.pause();
+    ringtone.current.currentTime = 0;
+
+    setCallStatus("idle");
+    setCallerData(null);
+  };
+
+  const requestCall = async () => {
+    await setupLocalStream();
     socket.current.emit("call-request", {
       to: otherUserId,
       from: currentUserID,
@@ -223,27 +222,22 @@ const VideoCallPage = () => {
     setCallStatus("ringing");
   };
 
-  // Chấp nhận cuộc gọi
-  const acceptCall = () => {
+  const acceptCall = async () => {
     ringtone.current?.pause();
     ringtone.current.currentTime = 0;
 
-    initPeerConnection(); // tạo peerConnection và add local tracks
+    await setupLocalStream();
+    initPeerConnection();
 
     socket.current.emit("call-accepted", {
       to: otherUserId,
       from: currentUserID,
     });
 
-    if (myVideo.current && localStream.current) {
-      myVideo.current.srcObject = localStream.current;
-    }
-
     setCallStatus("inCall");
     setCallerData(null);
   };
 
-  // Từ chối cuộc gọi
   const rejectCall = () => {
     ringtone.current?.pause();
     ringtone.current.currentTime = 0;
@@ -255,7 +249,6 @@ const VideoCallPage = () => {
     setCallerData(null);
   };
 
-  // Tắt/bật camera
   const toggleCamera = () => {
     const videoTrack = localStream.current?.getVideoTracks()[0];
     if (videoTrack) {
@@ -264,7 +257,6 @@ const VideoCallPage = () => {
     }
   };
 
-  // Tắt/bật mic
   const toggleMic = () => {
     const audioTrack = localStream.current?.getAudioTracks()[0];
     if (audioTrack) {
@@ -273,21 +265,9 @@ const VideoCallPage = () => {
     }
   };
 
-  // Rời cuộc gọi
   const leaveCall = () => {
-    if (peerConnection.current) {
-      peerConnection.current.close();
-      peerConnection.current = null;
-    }
-    localStream.current?.getTracks().forEach((track) => track.stop());
-    localStream.current = null;
-
-    if (myVideo.current) myVideo.current.srcObject = null;
-    if (peerVideo.current) peerVideo.current.srcObject = null;
-
     socket.current.emit("call-ended", { to: otherUserId });
-
-    setCallStatus("idle");
+    cleanupCall();
   };
 
   const LocalControls = () => (
@@ -326,13 +306,16 @@ const VideoCallPage = () => {
     </div>
   );
 
-  // Màn hình incoming kiểu Zalo
   if (callStatus === "incoming" && callerData) {
     return (
       <div className="incoming-fullscreen">
         <div className="caller-info">
           <img
-            src={callerData.avatar || "/default-avatar.png"}
+            src={
+              `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${
+                callerData?.avatar || `${callerData?.fullName}.jpg`
+              }` || "/default-avatar.png"
+            }
             alt="Caller Avatar"
             className="caller-avatar"
           />
@@ -351,25 +334,19 @@ const VideoCallPage = () => {
     );
   }
 
-  // Màn hình video call 2 khung
   return (
-    <div className="video-container">
-      <div className="video-box">
-        <video ref={myVideo} autoPlay playsInline muted className="video" />
-        <div className="label">
-          Bạn ({currentUserRole === "PATIENT" ? "Bệnh nhân" : "Bác sĩ"})
-        </div>
-        <LocalControls />
-      </div>
+    <div className="video-call-wrapper">
+      <video ref={peerVideo} autoPlay playsInline className="video-main" />
 
-      <div className="video-box">
-        <video ref={peerVideo} autoPlay playsInline className="video" />
-        <div className="label">
-          {currentUserRole === "PATIENT"
-            ? `Bác sĩ (${receiverUserData?.fullName || "Đang tải..."})`
-            : `Bệnh nhân (${receiverUserData?.fullName || "Đang tải..."})`}
+      <video ref={myVideo} autoPlay playsInline muted className="video-mini" />
+
+      {callStatus !== "inCall" && (
+        <div className="connecting-status">
+          <p>Đang kết nối...</p>
         </div>
-      </div>
+      )}
+
+      <LocalControls />
     </div>
   );
 };
