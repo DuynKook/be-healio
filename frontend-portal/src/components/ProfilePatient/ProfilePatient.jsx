@@ -85,6 +85,7 @@ const getProfile = async () => {
 
   const showEditModal = () => {
     if (!selectedProfile) return;
+    console.log('insuranceNumber:', selectedProfile.insuranceNumber);
     formEdit.setFieldsValue({
       fullName: selectedProfile.fullName || "",
       phoneNumber: selectedProfile.phoneNumber || "",
@@ -96,6 +97,7 @@ const getProfile = async () => {
       identityNumber: selectedProfile.identityNumber || "",
       occupation: selectedProfile.occupation || "",
       ethnicity: selectedProfile.ethnicity || "",
+      insuranceNumber: selectedProfile.insuranceNumber || "",
       address: {
         province: selectedProfile.address?.province || "",
         district: selectedProfile.address?.district || "",
@@ -120,6 +122,7 @@ const getProfile = async () => {
         identityNumber: values.identityNumber?.trim(),
         occupation: values.occupation?.trim(),
         ethnicity: values.ethnicity?.trim(),
+        insuranceNumber: values.insuranceNumber?.trim() || "",
         address: {
           province: values.address?.province?.trim() || "",
           district: values.address?.district?.trim() || "",
@@ -330,6 +333,13 @@ const getProfile = async () => {
                 >
                   <Input />
                 </Form.Item>
+                <Form.Item
+                  label="Bảo hiểm y tế"
+                  name="insuranceNumber"
+                  rules={[{ required: false }]}
+                >
+                  <Input />
+                </Form.Item>
                 {/* Nghề nghiệp */}
                 <Form.Item
                   label="Nghề nghiệp"
@@ -468,6 +478,13 @@ const getProfile = async () => {
                     </Col>
 
                     <Col span={8}>
+                      <b>Mã BHYT:</b>
+                    </Col>
+                    <Col span={16}>
+                      <Text strong>{selectedProfile.insuranceNumber || "Chưa cập nhật"}</Text>
+                    </Col>
+
+                    <Col span={8}>
                       <b>Nghề nghiệp:</b>
                     </Col>
                     <Col span={16}>
@@ -574,6 +591,10 @@ const getProfile = async () => {
           </Form.Item>
 
           <Form.Item label="Mã CCCD" name="identityNumber">
+            <Input />
+          </Form.Item>
+
+          <Form.Item label="Mã CCCD" name="insuranceNumber">
             <Input />
           </Form.Item>
 

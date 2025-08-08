@@ -17,6 +17,7 @@ const PatientProfileSchema = new Schema(
     identityNumber: { type: String, required: true }, // CCCD/Passport
     email: { type: String, required: false },
     ethnicity: { type: String, required: false },
+    insuranceNumber: { type: String, required: false }, // Bảo hiểm y tế
 
     // Địa chỉ theo CCCD
     address: {

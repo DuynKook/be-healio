@@ -101,6 +101,15 @@ const ListMedicalExamination = () => {
     },
   ];
 
+  const columnsMedicine = [
+    { title: "STT", render: (_, __, index) => index + 1 },
+    { title: "Tên thuốc", dataIndex: ["medication", "name"] },
+    { title: "Liều lượng", dataIndex: "dosage" },
+    { title: "Lần/ngày", dataIndex: "frequency" },
+    { title: "Số ngày", dataIndex: "duration" },
+    { title: "Ghi chú", dataIndex: "instructions" },
+  ];
+
   return (
     <Spin spinning={loading}>
       <h3>Danh sách phiếu khám đã khám</h3>
@@ -181,6 +190,21 @@ const ListMedicalExamination = () => {
             <Form.Item label="Kết luận">
               <Input.TextArea value={selectedRecord?.conclusion || ""} readOnly rows={2} />
             </Form.Item>
+
+<Typography.Title level={5}>Đơn thuốc</Typography.Title>
+{selectedRecord?.prescriptionId?.items?.length > 0 ? (
+  <Table
+    columns={columnsMedicine}
+    dataSource={selectedRecord.prescriptionId.items}
+    pagination={false}
+    size="small"
+    bordered
+    rowKey={(item, idx) => idx}
+  />
+) : (
+  <p>Không có đơn thuốc</p>
+)}
+
           </Form>
         )}
       </Modal>

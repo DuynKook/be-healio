@@ -130,6 +130,31 @@ const fetchPatientProfiles = (id) => {
 const fetchPatientProfilesById = (id) => {
   return axios.get(`/api/patient/get-profile-patient/${id}`, getAuthHeader());
 }
+
+const getAvailableDates = (doctorId, consultationType) =>
+  axios.get(`/api/patient/available-dates`, {
+    params: { doctorId, consultationType }
+  });
+
+const getAvailableTimeSlots = (doctorId, date, consultationType) =>
+  axios.get(`/api/patient/available-slots`, {
+    params: { doctorId, date, consultationType }
+  });
+
+const updateMedicalExamination = async (id, payload) => {
+  return axios.put(`/api/patient/update-medical-examination/${id}`, payload);
+};
+
+const cancelMedicalExamination = async (id) => {
+  try {
+    const response = await axios.put("/api/patient/cancel-medical-examination", { id });
+    return response.data;
+  } catch (error) {
+    console.error("Error canceling medical examination:", error);
+    throw error;
+  }
+};
+
 export {
   fetchAllDoctor,
   fetchDoctorByDepartment,
@@ -154,4 +179,8 @@ export {
   fetchPatientProfiles,
   fetchPatientProfilesById,
   fectchMedicalExaminationById,
+  getAvailableDates,
+  getAvailableTimeSlots,
+  updateMedicalExamination,
+  cancelMedicalExamination,
 };

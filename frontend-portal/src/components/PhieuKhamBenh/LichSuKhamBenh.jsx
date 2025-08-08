@@ -9,6 +9,7 @@ import {
   message,
   Form,
   Tooltip,
+  Typography,
 } from "antd";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { BsCameraVideoFill } from "react-icons/bs";
@@ -20,11 +21,11 @@ import {
   fetchAllDoctor,
   getMedicalExaminationsByPatientId,
   createVnpayPaymentUrl,
-  // updateMedicalExamination,
-  // cancelMedicalExamination,
+  updateMedicalExamination,
+  cancelMedicalExamination,
 } from "../../services/patient/patient.services";
 import dayjs from "dayjs";
-import EditMedicalExaminationModal from "./EditMedicalExamination";
+import EditMedicalExaminationModal from "./CapNhatPhieuKham";
 
 const STATUS_MAP = {
   pending: "Chờ khám",
@@ -46,6 +47,7 @@ const STATUS_COLOR_MAP = {
   completed: "green",
   cancelled: "red",
 };
+
 const PAYMENT_COLOR_MAP = {
   unpaid: "red",
   paid: "green",
@@ -53,14 +55,21 @@ const PAYMENT_COLOR_MAP = {
   refunded: "blue",
 };
 
+const FILTER_OPTIONS = [
+  { label: "Đã thanh toán", value: "paid" },
+  { label: "Chưa thanh toán", value: "unpaid" },
+  { label: "Đã khám", value: "completed" },
+  { label: "Đã hủy", value: "cancelled" },
+];
+
 const MedicalHistory = () => {
   const user = useSelector((state) => state.account.user);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [departments, setDepartments] = useState([]);
   const [doctors, setDoctors] = useState([]);
+  const [filterType, setFilterType] = useState("paid"); 
   const navigate = useNavigate();
-
   const [editingRecord, setEditingRecord] = useState(null);
   const [form] = Form.useForm();
 
@@ -110,49 +119,51 @@ const MedicalHistory = () => {
     form.resetFields();
   };
 
-  const handleUpdate = async (values) => {
-    if (!editingRecord) return;
+const handleUpdate = async (values) => {
+  if (!editingRecord) return;
 
-    try {
-      const updatedData = {
-        ...editingRecord,
-        scheduledDate: values.scheduledDate.toISOString(),
-        scheduledTimeSlot: { time: values.scheduledTimeSlot.format("HH:mm") },
-        reasonForVisit: values.reasonForVisit,
-        doctorId: values.doctorId,
-        departmentId: values.departmentId,
-      };
+  try {
+    const payload = {
+      doctorId: values.doctorId,
+      departmentId: values.departmentId,
+      scheduledDate: values.scheduledDate ? values.scheduledDate.format("YYYY-MM-DD") : null,
+      scheduledTimeSlot: values.scheduledTimeSlot,
+      reasonForVisit: values.reasonForVisit,
+      consultationType: values.consultationType,
+    };
+console.log(payload);
 
-      await updateMedicalExamination(editingRecord._id, updatedData);
+    await updateMedicalExamination(editingRecord._id, payload);
 
-      message.success("Cập nhật thành công!");
-      handleCloseModal();
-      fetchData();
-    } catch (error) {
-      message.error("Cập nhật thất bại!");
-    }
-  };
+    message.success("Cập nhật thành công!");
+    handleCloseModal();
+    fetchData();
+  } catch (error) {
+    console.error(error);
+    message.error("Cập nhật thất bại!");
+  }
+};
 
-  const handleCancel = async (id) => {
-    try {
-      await cancelMedicalExamination(id);
-      message.success("Đã hủy phiếu khám");
-      fetchData();
-    } catch (err) {
-      message.error("Hủy thất bại");
-    }
-  };
+const handleCancel = async (id) => {
+  try {
+    console.log("Gửi yêu cầu hủy phiếu khám với id:", id);
+    await cancelMedicalExamination(id); // gửi status "cancelled" để hủy
+    message.success("Hủy phiếu khám thành công");
+    fetchData(); // tải lại danh sách sau khi hủy
+  } catch (error) {
+    console.error(error);
+    message.error("Hủy phiếu khám thất bại");
+  }
+};
 
   const handlePay = async (record) => {
     try {
       const remain = (record.price || 0) - (record.amountPaid || 0);
-
       if (remain <= 0) {
         message.info("Phiếu này đã thanh toán đủ.");
         return;
       }
 
-      // 🔵 Gọi API VNPay (có thể mở modal chọn phương thức nếu muốn)
       const res = await createVnpayPaymentUrl(
         record._id,
         remain,
@@ -169,6 +180,14 @@ const MedicalHistory = () => {
       message.error("Thanh toán thất bại.");
     }
   };
+
+  const filteredData = data.filter((record) => {
+    if (filterType === "paid") return record.paymentStatus === "paid";
+    if (filterType === "unpaid") return record.paymentStatus === "unpaid";
+    if (filterType === "completed") return record.status === "completed";
+    if (filterType === "cancelled") return record.status === "cancelled";
+    return true;
+  });
 
   const columns = [
     { title: "STT", render: (_, __, index) => index + 1 },
@@ -221,11 +240,7 @@ const MedicalHistory = () => {
                 Đã thanh toán: {paid.toLocaleString()}đ /{" "}
                 {total.toLocaleString()}đ
               </Tag>
-              <Button
-                type="primary"
-                size="small"
-                onClick={() => handlePay(record)}
-              >
+              <Button type="primary" size="small" onClick={() => handlePay(record)}>
                 Thanh toán tiếp {remain.toLocaleString()}đ
               </Button>
             </Space>
@@ -233,18 +248,12 @@ const MedicalHistory = () => {
         }
 
         if (paid >= total && total > 0) {
-          return (
-            <Tag color="green">Đã thanh toán đủ {total.toLocaleString()}đ</Tag>
-          );
+          return <Tag color="green">Đã thanh toán đủ {total.toLocaleString()}đ</Tag>;
         }
 
         if (paid === 0 && total > 0) {
           return (
-            <Button
-              type="primary"
-              size="small"
-              onClick={() => handlePay(record)}
-            >
+            <Button type="primary" size="small" onClick={() => handlePay(record)}>
               Thanh toán {total.toLocaleString()}đ
             </Button>
           );
@@ -257,17 +266,12 @@ const MedicalHistory = () => {
         );
       },
     },
-
     {
       title: "Chức năng",
       render: (_, record) => (
         <Space>
           <Tooltip title="Sửa phiếu khám">
-            <Button
-              icon={<EditOutlined />}
-              type="text"
-              onClick={() => handleEdit(record)}
-            />
+           <Button icon={<EditOutlined />} type="text" onClick={() => handleEdit(record)}/>
           </Tooltip>
           <Tooltip title="Hủy phiếu khám">
             <Popconfirm
@@ -308,15 +312,52 @@ const MedicalHistory = () => {
     cursor: "pointer",
     fontSize: 18,
   });
+
   return (
     <Spin spinning={loading}>
       <h3>Lịch sử khám bệnh</h3>
+      <Space style={{ marginBottom: 16 }}>
+        {FILTER_OPTIONS.map((opt) => (
+          <Button
+            key={opt.value}
+            type={filterType === opt.value ? "primary" : "default"}
+            onClick={() => setFilterType(opt.value)}
+            style={{
+              borderRadius: 20,
+              fontWeight: 600,
+              background:
+                filterType === opt.value
+                  ? "linear-gradient(to right, #00c6ff, #0072ff)"
+                  : "#f5f5f5",
+              color: filterType === opt.value ? "white" : "#003a8c",
+              border: "none",
+            }}
+          >
+            {opt.label}
+          </Button>
+        ))}
+      </Space>
       <Table
         columns={columns}
-        dataSource={data}
+        dataSource={filteredData}
         rowKey="_id"
         pagination={{ pageSize: 5 }}
         bordered
+        locale={{
+        emptyText: (
+          <Typography.Text
+            strong
+            style={{
+              fontSize: 18,
+              display: "block",
+              textAlign: "center",
+              padding: "20px 0",
+            }}
+          >
+            Bạn chưa có phiếu khám nào
+          </Typography.Text>
+        ),
+      }}
       />
       <EditMedicalExaminationModal
         open={!!editingRecord}
