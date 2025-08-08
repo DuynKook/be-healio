@@ -22,8 +22,8 @@ import { getUserById, logoutUser } from "services/auth.user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import ProfilePatient from "components/ProfilePatient/ProfilePatient";
-import MedicalHistory from "../../components/PhieuKhamBenh/MedicalHistory";
-import ListMedicalExamination from "../../components/PhieuKhamBenh/ListMedicalExamination";
+import MedicalHistory from "../../components/PhieuKhamBenh/LichSuKhamBenh";
+import ListMedicalExamination from "../../components/PhieuKhamBenh/DanhSachPhieuKham";
 // import PhieuKhamTable from "components/PhieuKhamBenh/PhieuKhamBenh";
 import PatientUpdate from "components/PatientInformation/PatientUpdate";
 import ChangePasswordForm from "components/ModalChangePassword/ModalChangePassword";

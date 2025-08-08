@@ -11,6 +11,9 @@ import {
   findPatientProfilesByUserID,
   findPatientProfilesById,
   findMedicalExaminationById,
+  findAvailableDates,
+  findAvailableTimeSlots,
+  updateMedicalExamination,
 } from "services/patient/patient.services";
 import { getListDoctor } from "services/admin/admin.services";
 import WorkSchedule from "models/WorkSchedules";
@@ -176,17 +179,21 @@ const getMedicalExaminationById = async (req: Request, res: Response) => {
   }
 };
 const putCancelMedicalExamination = async (req: Request, res: Response) => {
-  const { id, status } = req.body;
+  const { id } = req.body;
+  console.log("Received cancel request for id:", id);
   try {
-    const updatedExam = await cancelMedicalExamination(id, status);
-    res.status(200).json({ data: updatedExam });
-    return;
-  } catch (error) {
-    console.error("Error updating medical examination status:", error);
-    res.status(500).json({ message: "Internal server error" });
-    return;
+  const updatedExam = await cancelMedicalExamination(id);
+  res.status(200).json({ data: updatedExam });
+} catch (error) {
+  if (error.message.includes("không thể hủy")) {
+    return res.status(400).json({ message: error.message });
   }
+  res.status(500).json({ message: "Internal server error" });
+}
+
 };
+
+
 
 //fetch doctor:
 const getAllDoctors = async (req: Request, res: Response) => {
@@ -282,6 +289,7 @@ const postCreatePatientProfile = async (req: Request, res: Response) => {
       gender,
       occupation,
       identityNumber,
+      insuranceNumber,
       email,
       ethnicity,
       address,
@@ -296,6 +304,7 @@ const postCreatePatientProfile = async (req: Request, res: Response) => {
       gender,
       occupation,
       identityNumber,
+      insuranceNumber,
       email,
       ethnicity,
       address
@@ -317,6 +326,68 @@ const postCreatePatientProfile = async (req: Request, res: Response) => {
   }
 };
 
+const getAvailableDates = async (req: Request, res: Response) => {
+  try {
+    const { doctorId, consultationType } = req.query;
+
+    if (!doctorId || !consultationType) {
+      return res.status(400).json({ message: "Thiếu doctorId hoặc consultationType" });
+    }
+
+    const dates = await findAvailableDates(doctorId as string, consultationType as string);
+    res.json({ data: dates });
+  } catch (err) {
+    res.status(500).json({ message: "Lỗi lấy danh sách ngày" });
+  }
+};
+
+const getAvailableTimeSlots = async (req: Request, res: Response) => {
+  try {
+    const { doctorId, date, consultationType } = req.query;
+
+    if (!doctorId || !date || !consultationType) {
+      return res.status(400).json({ message: "Thiếu doctorId, date hoặc consultationType" });
+    }
+
+    const slots = await findAvailableTimeSlots(
+      doctorId as string,
+      new Date(date as string),
+      consultationType as string
+    );
+    res.json({ data: slots });
+  } catch (err) {
+    res.status(500).json({ message: "Lỗi lấy khung giờ" });
+  }
+};
+
+const putUpdateExamination = async (req: Request, res: Response) => {
+  try {
+    const examinationId = req.params.id;
+    const {
+      doctorId,
+      departmentId,
+      scheduledDate,
+      scheduledTimeSlot,
+      reasonForVisit,
+      consultationType,
+    } = req.body;
+
+    const updatedExam = await updateMedicalExamination(
+      examinationId,
+      doctorId,
+      departmentId,
+      scheduledDate,
+      scheduledTimeSlot,
+      reasonForVisit,
+      consultationType
+    );
+
+    return res.status(200).json({ success: true, data: updatedExam });
+  } catch (error: any) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 export {
   postCreateMedicalExamination,
   getMedicalExaminationsByPatient,
@@ -328,4 +399,7 @@ export {
   getProfilePatientById,
   getProfilePatientByUserID,
   getMedicalExaminationById,
+  getAvailableDates,
+  getAvailableTimeSlots,
+  putUpdateExamination,
 };

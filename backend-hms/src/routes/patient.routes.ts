@@ -12,6 +12,10 @@ import {
   postCreatePatientProfile,
   getProfilePatientByUserID,
   getMedicalExaminationById,
+  getAvailableDates,
+  getAvailableTimeSlots,
+  putUpdateExamination,
+  putCancelMedicalExamination,
 } from "controllers/patient/patient.controller";
 import { getWorkScheduleByDates } from "controllers/doctor/doctor.controller";
 
@@ -23,6 +27,8 @@ const patientRoutes = (app: Express) => {
     authjwt([ACCOUNT_ROLE.PATIENT, ACCOUNT_ROLE.DOCTOR, ACCOUNT_ROLE.ADMIN])
   );
   router.post("/create-medical-examination", postCreateMedicalExamination);
+  router.put("/update-medical-examination/:id", putUpdateExamination);
+  router.put("/cancel-medical-examination", putCancelMedicalExamination);
   router.put("/update-payment-status", putUpdatePaymentStatus);
   // router.get("/get-patient-profiles/:patientId", getPatientProfiles);
   router.get(
@@ -38,6 +44,9 @@ const patientRoutes = (app: Express) => {
   router.put("/update-profile-patient", putUpdatePatientProfile);
   router.post("/create-profile-patient", postCreatePatientProfile);
   router.get("/view-work-schedule/:doctorId/:date", getWorkScheduleByDates);
+  router.get("/available-dates", getAvailableDates);
+  router.get("/available-slots", getAvailableTimeSlots);
+
   app.use("/api/patient", router);
 };
 
