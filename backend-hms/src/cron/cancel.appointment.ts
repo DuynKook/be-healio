@@ -21,12 +21,12 @@ const cancelUnpaidAppointments = () => {
       });
 
       const unpaidDeposits = unpaidDepositsAll.filter(
-        (a) => a.amountPaid < a.price * 0.3
+        (a) => a.amountPaid < a.giaKhamSauGiamBHYT * 0.3
       );
 
       for (const appointment of unpaidDeposits) {
         appointment.status = "cancelled";
-        appointment.paymentStatus = "unpaid";
+        appointment.paymentStatus = "pending";
         appointment.cancelledBy = "system";
         appointment.cancelReason = "Quá hạn thanh toán cọc 30%";
         await appointment.save();
@@ -37,17 +37,20 @@ const cancelUnpaidAppointments = () => {
       /** 2. Hủy nếu đã cọc 30% nhưng không thanh toán phần còn lại trước 12h */
       const partialPaidAll = await MedicalExamination.find({
         status: "pending",
+        paymentStatus: "partial",
         depositType: "PARTIAL",
         remainingPaymentDeadline: { $lte: now },
       });
 
       const partialPaidAppointments = partialPaidAll.filter(
-        (a) => a.amountPaid >= a.price * 0.3 && a.amountPaid < a.price
+        (a) =>
+          a.amountPaid >= a.giaKhamSauGiamBHYT * 0.3 &&
+          a.amountPaid < a.giaKhamSauGiamBHYT
       );
 
       for (const appointment of partialPaidAppointments) {
         appointment.status = "cancelled";
-        appointment.paymentStatus = "paid";
+        appointment.paymentStatus = "partial";
         appointment.cancelledBy = "system";
         appointment.cancelReason =
           "Không thanh toán phần còn lại trước 12h so với giờ khám - giữ lại cọc 30%";
@@ -61,6 +64,7 @@ const cancelUnpaidAppointments = () => {
       /** 3. Hủy nếu FULL nhưng không trả đủ và quá hạn */
       const unpaidFullAll = await MedicalExamination.find({
         status: "pending",
+        paymentStatus: "pending",
         depositType: "FULL",
         paymentDeadline: { $lte: now },
       });

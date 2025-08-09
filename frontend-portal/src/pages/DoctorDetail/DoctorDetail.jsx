@@ -220,12 +220,12 @@ const DoctorDetail = () => {
       return;
     }
 
-    // // Đã login & có hồ sơ → chuyển chọn hồ sơ
-    // localStorage.setItem(
-    //   "redirectBooking",
-    //   `/page-dat-lich-kham?${queryString}`
-    // );
-    // navigate("/user/dashboard/chon-ho-so");
+    // Đã login & có hồ sơ → chuyển chọn hồ sơ
+    localStorage.setItem(
+      "redirectBooking",
+      `/page-dat-lich-kham?${queryString}`
+    );
+    navigate("/user/dashboard/chon-ho-so");
   };
 
   const buildBookingQuery = (doctor, selected) => {

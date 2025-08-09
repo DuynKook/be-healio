@@ -233,8 +233,8 @@ const ProfileUpdateFormPage = () => {
                     hasFeedback
                   >
                     <Select placeholder="Chọn giới tính">
-                      <Option value="0">Nam</Option>
-                      <Option value="1">Nữ</Option>
+                      <Option value="1">Nam</Option>
+                      <Option value="0">Nữ</Option>
                       <Option value="2">Khác</Option>
                     </Select>
                   </Form.Item>

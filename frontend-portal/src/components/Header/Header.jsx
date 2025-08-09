@@ -103,7 +103,8 @@ const Header = () => {
       key: "booking",
       label: (
         <span style={{ display: "flex", alignItems: "center" }}>
-          Đặt lịch khám <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
+          Đặt lịch khám{" "}
+          <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
         </span>
       ),
       children: departments.map((dept) => ({
@@ -174,12 +175,14 @@ const Header = () => {
       ),
       children: [
         {
-          key: "booking",
-          label: <Link to="/huong-dan/dat-lich-kham">Đặt lịch khám</Link>,
+          key: "guide-booking",
+          label: <Link to="/huong-dan/huong-dan-dat-lich">Đặt lịch khám</Link>,
         },
         {
           key: "returning",
-          label: <Link to="/huong-dan/quy-dinh-hoan-tien">Quy định hoàn tiền</Link>,
+          label: (
+            <Link to="/huong-dan/quy-dinh-hoan-tien">Quy định hoàn tiền</Link>
+          ),
         },
       ],
     },

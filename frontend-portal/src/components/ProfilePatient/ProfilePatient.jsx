@@ -74,9 +74,8 @@ const ProfilePatient = () => {
   }, [acc?._id]);
 
   const renderGender = (value) => {
-    // Nếu backend trả về boolean
-    if (value === false) return "Nam";
-    if (value === true) return "Nữ";
+    if (value === true) return "Nam";
+    if (value === false) return "Nữ";
 
     return "Khác";
   };
@@ -319,8 +318,8 @@ const ProfilePatient = () => {
                   hasFeedback
                 >
                   <Select placeholder="Chọn giới tính">
-                    <Select.Option value="0">Nam</Select.Option>
-                    <Select.Option value="1">Nữ</Select.Option>
+                    <Select.Option value="1">Nam</Select.Option>
+                    <Select.Option value="0">Nữ</Select.Option>
                     <Select.Option value="2">Khác</Select.Option>
                   </Select>
                 </Form.Item>
@@ -605,8 +604,8 @@ const ProfilePatient = () => {
 
           <Form.Item label="Giới tính" name="gender" hasFeedback>
             <Select>
-              <Option value="0">Nam</Option>
-              <Option value="1">Nữ</Option>
+              <Option value="1">Nam</Option>
+              <Option value="0">Nữ</Option>
               <Option value="2">Khác</Option>
             </Select>
           </Form.Item>

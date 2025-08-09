@@ -66,10 +66,9 @@ const MedicalExaminationSchema = new mongoose.Schema(
     // Trạng thái thanh toán
     paymentStatus: {
       type: String,
-      enum: ["pending", "unpaid", "paid", "refunded"],
-      default: "unpaid",
+      enum: ["pending", "partial", "paid", "refunded", "failed", "cancelled", "unpaid"],
+      default: "pending",
     },
-
     // Phương thức thanh toán (nếu có)
     paymentMethod: {
       type: String,
@@ -79,6 +78,12 @@ const MedicalExaminationSchema = new mongoose.Schema(
 
     // Giá khám bệnh
     price: {
+      type: Number,
+      default: 0,
+    },
+
+    //Giá khám sau giảm BHYT
+    giaKhamSauGiamBHYT: {
       type: Number,
       default: 0,
     },

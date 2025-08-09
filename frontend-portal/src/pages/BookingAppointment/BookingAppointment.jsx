@@ -263,6 +263,7 @@ const BookingAppointment = () => {
         address: values.address,
         dateOfBirth: values.dateBenhNhan,
         price: giaKham,
+        giaKhamSauGiamBHYT: giaKhamSauKhauTru,
         amountPaid: "", // server cập nhật sau khi thanh toán xong
         consultationType: hinhThucKham,
         departmentId: deptId,
@@ -286,6 +287,7 @@ const BookingAppointment = () => {
           values.patientName
         );
         if (res?.data?.paymentUrl || res?.data?.payment_url) {
+          localStorage.setItem("vnpTxnRef", res?.data?.vnp_TxnRef);
           window.location.href = res.data.paymentUrl || res.data.payment_url;
           return;
         } else {
@@ -384,8 +386,8 @@ const BookingAppointment = () => {
                   ]}
                 >
                   <Radio.Group>
-                    <Radio value="0">Nam</Radio>
-                    <Radio value="1">Nữ</Radio>
+                    <Radio value="1">Nam</Radio>
+                    <Radio value="0">Nữ</Radio>
                     <Radio value="2">Khác</Radio>
                   </Radio.Group>
                 </Form.Item>
@@ -512,7 +514,7 @@ const BookingAppointment = () => {
                         Hình thức khám:{" "}
                         <strong>
                           {hinhThucKham === "ONLINE"
-                            ? "Khám trực tuyến quan video call"
+                            ? "Khám trực tuyến qua video call"
                             : "Khám tại phòng khám"}
                         </strong>
                       </Typography.Text>
@@ -606,33 +608,33 @@ const BookingAppointment = () => {
                     </Form.Item>
 
                     <Divider />
-                    {selectedPaymentMethod &&
-                      selectedPaymentMethod !== "COD" && (
-                        <Form.Item
-                          label="Số tiền thanh toán"
-                          name="soTienThanhToan"
-                          rules={[
-                            {
-                              required: true,
-                              message: "Vui lòng chọn số tiền thanh toán",
-                            },
-                          ]}
+                    {(hinhThucKham === "ONLINE" ||
+                      (hinhThucKham === "OFFLINE" &&
+                        selectedPaymentMethod &&
+                        selectedPaymentMethod !== "COD")) && (
+                      <Form.Item
+                        label="Số tiền thanh toán"
+                        name="soTienThanhToan"
+                        rules={[
+                          {
+                            required: true,
+                            message: "Vui lòng chọn số tiền thanh toán",
+                          },
+                        ]}
+                      >
+                        <Radio.Group
+                          onChange={(e) => setSelectedSoTienTT(e.target.value)}
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 8,
+                          }}
                         >
-                          <Radio.Group
-                            onChange={(e) =>
-                              setSelectedSoTienTT(e.target.value)
-                            }
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: 8,
-                            }}
-                          >
-                            <Radio value="30">Thanh toán trước 30%</Radio>
-                            <Radio value="100">Thanh toán toàn bộ</Radio>
-                          </Radio.Group>
-                        </Form.Item>
-                      )}
+                          <Radio value={30}>Thanh toán trước 30%</Radio>
+                          <Radio value={100}>Thanh toán toàn bộ</Radio>
+                        </Radio.Group>
+                      </Form.Item>
+                    )}
                     {selectedPaymentMethod === "COD" && (
                       <Form.Item
                         name="soTienThanhToan"
@@ -643,16 +645,9 @@ const BookingAppointment = () => {
                       </Form.Item>
                     )}
 
-                    <Divider />
-
                     {hinhThucKham === "OFFLINE" &&
                       selectedPaymentMethod === "COD" && (
                         <>
-                          <Typography.Text type="secondary">
-                            * Quý khách cần thanh toán <strong>30%</strong> phí
-                            khám để giữ chỗ. Phần còn lại thanh toán tại cơ sở.
-                          </Typography.Text>
-
                           <Form.Item
                             label="Chọn phương thức thanh toán đặt cọc"
                             name="phuongThucDatCoc"
@@ -675,10 +670,24 @@ const BookingAppointment = () => {
                               }}
                             >
                               <Radio value="VNPAY" style={radioStyle}>
-                                Thanh toán qua VNPay
+                                <div style={optionStyle}>
+                                  <img
+                                    src="/assets/images/IconVNPAY-QR.png"
+                                    alt="VNPAY"
+                                    style={{ height: 24, marginRight: 10 }}
+                                  />
+                                  Thanh toán qua VNPay
+                                </div>
                               </Radio>
                               <Radio value="MOMO" style={radioStyle}>
-                                Thanh toán qua MoMo
+                                <div style={optionStyle}>
+                                  <img
+                                    src="/assets/images/MoMo_Logo.png"
+                                    alt="MoMo"
+                                    style={{ height: 24, marginRight: 10 }}
+                                  />
+                                  Thanh toán qua Ví MoMo
+                                </div>
                               </Radio>
                             </Radio.Group>
                           </Form.Item>
@@ -710,15 +719,19 @@ const BookingAppointment = () => {
                         }}
                       />
                       <span>
-                        Quý khách vui lòng thanh toán trước <strong>30%</strong>{" "}
-                        phí khám (phí đặt lịch) để hoàn tất xác nhận lịch khám.
-                        {hinhThucKham === "ONLINE" && (
+                        {hinhThucKham === "ONLINE" ? (
                           <>
-                            {" "}
-                            Riêng đối với <strong>Khám trực tuyến</strong>, quý
-                            khách có thể chọn thanh toán trước{" "}
-                            <strong>30%</strong> hoặc thanh toán{" "}
+                            Quý khách vui lòng thanh toán trước{" "}
+                            <strong>30%</strong> phí khám (phí đặt lịch) để hoàn
+                            tất xác nhận lịch khám. Quý khách có thể chọn thanh
+                            toán trước <strong>30%</strong> hoặc thanh toán{" "}
                             <strong>toàn bộ</strong> phí khám.
+                          </>
+                        ) : (
+                          <>
+                            Quý khách vui lòng thanh toán trước{" "}
+                            <strong>30%</strong> phí khám (phí đặt lịch) để giữ
+                            chỗ, phần còn lại sẽ được thanh toán tại phòng khám.
                           </>
                         )}
                       </span>

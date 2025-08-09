@@ -35,10 +35,12 @@ const STATUS_MAP = {
 };
 
 const PAYMENT_STATUS_MAP = {
-  unpaid: "Chưa thanh toán",
-  paid: "Đã thanh toán",
   pending: "Chờ thanh toán",
+  partial: "Đã thanh toán cọc",
+  paid: "Đã thanh toán đủ",
   refunded: "Hoàn tiền",
+  failed: "Thanh toán thất bại",
+  cancelled: "Thanh toán hủy bỏ",
 };
 
 const STATUS_COLOR_MAP = {
@@ -49,26 +51,28 @@ const STATUS_COLOR_MAP = {
 };
 
 const PAYMENT_COLOR_MAP = {
-  unpaid: "red",
-  paid: "green",
   pending: "orange",
+  partial: "gold",
+  paid: "green",
   refunded: "blue",
+  failed: "red",
+  cancelled: "gray",
 };
 
 const FILTER_OPTIONS = [
-  { label: "Đã thanh toán", value: "paid" },
-  { label: "Chưa thanh toán", value: "unpaid" },
+  { label: "Đã thanh toán đủ", value: "paid" },
+  { label: "Đã thanh toán cọc", value: "partial" },
+  { label: "Chưa thanh toán", value: "pending" },
   { label: "Đã khám", value: "completed" },
   { label: "Đã hủy", value: "cancelled" },
 ];
-
 const MedicalHistory = () => {
   const user = useSelector((state) => state.account.user);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [departments, setDepartments] = useState([]);
   const [doctors, setDoctors] = useState([]);
-  const [filterType, setFilterType] = useState("paid"); 
+  const [filterType, setFilterType] = useState("paid");
   const navigate = useNavigate();
   const [editingRecord, setEditingRecord] = useState(null);
   const [form] = Form.useForm();
@@ -79,6 +83,7 @@ const MedicalHistory = () => {
     try {
       const res = await getMedicalExaminationsByPatientId(user._id);
       setData(res.data);
+      console.log("Danh sách phiếu khám:", res.data);
     } catch (error) {
       message.error("Lỗi khi tải danh sách phiếu khám");
     } finally {
@@ -119,53 +124,55 @@ const MedicalHistory = () => {
     form.resetFields();
   };
 
-const handleUpdate = async (values) => {
-  if (!editingRecord) return;
+  const handleUpdate = async (values) => {
+    if (!editingRecord) return;
 
-  try {
-    const payload = {
-      doctorId: values.doctorId,
-      departmentId: values.departmentId,
-      scheduledDate: values.scheduledDate ? values.scheduledDate.format("YYYY-MM-DD") : null,
-      scheduledTimeSlot: values.scheduledTimeSlot,
-      reasonForVisit: values.reasonForVisit,
-      consultationType: values.consultationType,
-    };
-console.log(payload);
+    try {
+      const payload = {
+        doctorId: values.doctorId,
+        departmentId: values.departmentId,
+        scheduledDate: values.scheduledDate
+          ? values.scheduledDate.format("YYYY-MM-DD")
+          : null,
+        scheduledTimeSlot: values.scheduledTimeSlot,
+        reasonForVisit: values.reasonForVisit,
+        consultationType: values.consultationType,
+      };
+      console.log(payload);
 
-    await updateMedicalExamination(editingRecord._id, payload);
+      await updateMedicalExamination(editingRecord._id, payload);
 
-    message.success("Cập nhật thành công!");
-    handleCloseModal();
-    fetchData();
-  } catch (error) {
-    console.error(error);
-    message.error("Cập nhật thất bại!");
-  }
-};
-
-const handleCancel = async (id) => {
-  try {
-    console.log("Gửi yêu cầu hủy phiếu khám với id:", id);
-    const res = await cancelMedicalExamination(id); // API call
-    console.log("Kết quả hủy:", res);
-
-    message.success("Hủy phiếu khám thành công");
-    fetchData(); // tải lại danh sách
-  } catch (error) {
-    console.error("Lỗi khi hủy phiếu khám:", error);
-
-    if (error.response?.data?.message) {
-      message.error(error.response.data.message);
-    } else {
-      message.error("Hủy phiếu khám thất bại");
+      message.success("Cập nhật thành công!");
+      handleCloseModal();
+      fetchData();
+    } catch (error) {
+      console.error(error);
+      message.error("Cập nhật thất bại!");
     }
-  }
-};
+  };
+
+  const handleCancel = async (id) => {
+    try {
+      console.log("Gửi yêu cầu hủy phiếu khám với id:", id);
+      const res = await cancelMedicalExamination(id); // API call
+      console.log("Kết quả hủy:", res);
+
+      message.success("Hủy phiếu khám thành công");
+      fetchData(); // tải lại danh sách
+    } catch (error) {
+      console.error("Lỗi khi hủy phiếu khám:", error);
+
+      if (error.response?.data?.message) {
+        message.error(error.response.data.message);
+      } else {
+        message.error("Hủy phiếu khám thất bại");
+      }
+    }
+  };
 
   const handlePay = async (record) => {
     try {
-      const remain = (record.price || 0) - (record.amountPaid || 0);
+      const remain = (record.giaKhamSauGiamBHYT || 0) - (record.amountPaid || 0);
       if (remain <= 0) {
         message.info("Phiếu này đã thanh toán đủ.");
         return;
@@ -189,8 +196,18 @@ const handleCancel = async (id) => {
   };
 
   const filteredData = data.filter((record) => {
+    const total = record.giaKhamSauGiamBHYT || 0;
+    const paid = record.amountPaid || 0;
+
     if (filterType === "paid") return record.paymentStatus === "paid";
-    if (filterType === "unpaid") return record.paymentStatus === "unpaid";
+    if (filterType === "partial")
+      return (
+        record.paymentStatus === "partial" && record.status !== "cancelled"
+      );
+    if (filterType === "pending")
+      return (
+        record.paymentStatus === "pending" && record.status !== "cancelled"
+      );
     if (filterType === "completed") return record.status === "completed";
     if (filterType === "cancelled") return record.status === "cancelled";
     return true;
@@ -206,7 +223,10 @@ const handleCancel = async (id) => {
     {
       title: "Giờ khám",
       dataIndex: "scheduledTimeSlot",
-      render: (slot) => slot?.timeRange || slot?.time || (typeof slot === "string" ? slot : "--"),
+      render: (slot) =>
+        slot?.timeRange ||
+        slot?.time ||
+        (typeof slot === "string" ? slot : "--"),
     },
     {
       title: "Họ tên",
@@ -236,32 +256,45 @@ const handleCancel = async (id) => {
       title: "Thanh toán",
       dataIndex: "paymentStatus",
       render: (_, record) => {
-        const paid = record.amountPaid || 0;
-        const total = record.price || 0;
-        const remain = total - paid;
+        const formatCurrency = (value) => `${(value || 0).toLocaleString()}đ`;
 
-        if (paid > 0 && paid < total) {
+        const paid = record.amountPaid || 0;
+        const total = record.giaKhamSauGiamBHYT || 0;
+        const remain = Math.max(total - paid, 0);
+
+        if ((paid > 0 && paid < total) || paid === 0) {
           return (
             <Space direction="vertical">
               <Tag color="orange">
-                Đã thanh toán: {paid.toLocaleString()}đ /{" "}
-                {total.toLocaleString()}đ
+                Đã thanh toán: {formatCurrency(paid)} / {formatCurrency(total)}
               </Tag>
-              <Button type="primary" size="small" onClick={() => handlePay(record)}>
-                Thanh toán tiếp {remain.toLocaleString()}đ
-              </Button>
+              {record.status !== "cancelled" && (
+                <Button
+                  type="primary"
+                  size="small"
+                  onClick={() => handlePay(record)}
+                >
+                  Thanh toán tiếp {formatCurrency(remain)}
+                </Button>
+              )}
             </Space>
           );
         }
 
         if (paid >= total && total > 0) {
-          return <Tag color="green">Đã thanh toán đủ {total.toLocaleString()}đ</Tag>;
+          return (
+            <Tag color="green">Đã thanh toán đủ {formatCurrency(total)}</Tag>
+          );
         }
 
         if (paid === 0 && total > 0) {
           return (
-            <Button type="primary" size="small" onClick={() => handlePay(record)}>
-              Thanh toán {total.toLocaleString()}đ
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => handlePay(record)}
+            >
+              Thanh toán {formatCurrency(total)}
             </Button>
           );
         }
@@ -278,24 +311,26 @@ const handleCancel = async (id) => {
       render: (_, record) => (
         <Space>
           <Tooltip title="Sửa phiếu khám">
-           <Button icon={<EditOutlined />} type="text" onClick={() => handleEdit(record)}/>
+            <Button
+              icon={<EditOutlined />}
+              type="text"
+              onClick={() => handleEdit(record)}
+            />
           </Tooltip>
           <Tooltip title="Hủy phiếu khám">
             <Popconfirm
               title={
-                <span style={{ fontSize: "16px" }}>
-                  Hủy phiếu khám này?
-                </span>
+                <span style={{ fontSize: "16px" }}>Hủy phiếu khám này?</span>
               }
               onConfirm={() => handleCancel(record._id)}
               okText="OK"
               cancelText="Hủy"
               okButtonProps={{
                 style: { minWidth: 50, height: 20 },
-                type: "primary"
+                type: "primary",
               }}
               cancelButtonProps={{
-                style: { minWidth: 50, height: 20 }
+                style: { minWidth: 50, height: 20 },
               }}
             >
               <Button icon={<DeleteOutlined />} type="text" danger />
@@ -364,20 +399,20 @@ const handleCancel = async (id) => {
         pagination={{ pageSize: 5 }}
         bordered
         locale={{
-        emptyText: (
-          <Typography.Text
-            strong
-            style={{
-              fontSize: 18,
-              display: "block",
-              textAlign: "center",
-              padding: "20px 0",
-            }}
-          >
-            Bạn chưa có phiếu khám nào
-          </Typography.Text>
-        ),
-      }}
+          emptyText: (
+            <Typography.Text
+              strong
+              style={{
+                fontSize: 18,
+                display: "block",
+                textAlign: "center",
+                padding: "20px 0",
+              }}
+            >
+              Bạn chưa có phiếu khám nào
+            </Typography.Text>
+          ),
+        }}
       />
       <EditMedicalExaminationModal
         open={!!editingRecord}

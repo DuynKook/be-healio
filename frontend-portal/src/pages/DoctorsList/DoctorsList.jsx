@@ -99,7 +99,6 @@ const DoctorsList = () => {
       if (!user?._id) return;
       try {
         const res = await fetchPatientProfiles(user._id);
-        console.log("Fetched profiles:", res);
         setProfiles(res.data);
       } catch (err) {
         console.error("Error fetching profiles:", err);
@@ -107,6 +106,7 @@ const DoctorsList = () => {
     };
     fetchProfiles();
   }, [user]);
+
   const getSlotsForDoctor = (workSchedules, date, hinhThuc) => {
     const schedule = workSchedules.find((s) =>
       moment(s.date).isSame(date, "day")

@@ -10,12 +10,12 @@ import {
   sendAppointmentConfirmationEmail,
   updatePaymentStatus,
   fectchMedicalExaminationById,
+  handleCheckPaymentExist,
 } from "services/patient/patient.services";
 import { Card, Button, Spin, notification, Row, Col, Descriptions } from "antd";
 import dayjs from "dayjs";
 
 import "./ThongBao.css";
-import { handleCheckPaymentExist } from "../../services/patient/patient.services";
 
 const parseVNPayDate = (raw) => {
   const year = parseInt(raw.slice(0, 4));
@@ -45,7 +45,6 @@ const PaymentNotificationPage = () => {
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
     const vnp_ResponseCode = queryParams.get("vnp_ResponseCode");
-
     if (!vnp_ResponseCode) {
       setStatus(false);
       setMessage("Không có thông tin thanh toán để xử lý.");
@@ -65,8 +64,9 @@ const PaymentNotificationPage = () => {
       setMessage("Đang kiểm tra trạng thái giao dịch...");
 
       try {
-        const response = await handleCheckPaymentExist(vnp_TxnRef);
-
+        const vnpTxnRef = queryParams.get("vnp_TxnRef");
+        // localStorage.removeItem("vnpTxnRef");
+        const response = await handleCheckPaymentExist(vnpTxnRef);
         if (response?.data?.exists) {
           setStatus(true);
           setMessage("Thanh toán đã được xác nhận trước đó.");
@@ -78,28 +78,36 @@ const PaymentNotificationPage = () => {
         } else {
           setMessage("Đang lưu thông tin thanh toán...");
 
+          // Tách maLichKham từ txnRef
+          const actualMaLichKham = vnpTxnRef.split("-")[0];
+          const amount = Number(vnp_Amount) / 100;
+
           const payload = {
-            maLichKham: vnp_TxnRef,
+            maLichKham: actualMaLichKham,
+            txnRef: vnpTxnRef,
             method: "vnpay",
-            amount: Number(vnp_Amount) / 100,
+            amount,
             status: "SUCCESS",
             payDate: parseVNPayDate(vnp_PayDate),
             gatewayResponse,
           };
 
           const res = await handleCreatePayment(payload);
-          if (res?.success) {
+          if (res?.success && vnp_ResponseCode === "00") {
             setStatus(true);
             setMessage("Thanh toán thành công!");
             setAppointmentInfo(res.appointmentInfo || null);
 
-            await updatePaymentStatus(vnp_TxnRef, "paid");
+            // Lấy trạng thái thanh toán trực tiếp từ server trả về
+            const paymentStatus =
+              res.appointmentInfo?.paymentStatus || "pending";
 
             notification.success({
               message: "Thanh toán thành công",
-              description: "Thông tin thanh toán đã được lưu thành công.",
+              description: `Trạng thái thanh toán: ${paymentStatus}`,
             });
 
+            // Gửi mail xác nhận ...
             await sendAppointmentConfirmationEmail({
               email: res.appointmentInfo.patientEmail,
               hoTen: res.appointmentInfo.patientName,
@@ -115,10 +123,11 @@ const PaymentNotificationPage = () => {
               khoa: res.appointmentInfo.department,
               diaChi: res.appointmentInfo.location,
               soThuTu: res.appointmentInfo.queueNumber,
-              giaKham: res.appointmentInfo.price,
+              giaKham: res.appointmentInfo.giaKhamSauGiamBHYT,
               daThanhToan: res.appointmentInfo.amount,
               soTienConLai:
-                res.appointmentInfo.price - res.appointmentInfo.amount,
+                res.appointmentInfo.giaKhamSauGiamBHYT -
+                res.appointmentInfo.amount,
             });
           } else {
             setStatus(false);
@@ -323,14 +332,15 @@ const PaymentNotificationPage = () => {
                     {appointmentInfo.location}
                   </Descriptions.Item>
                   <Descriptions.Item label="Giá khám">
-                    {formatCurrency(appointmentInfo.price)}
+                    {formatCurrency(appointmentInfo.giaKhamSauGiamBHYT)}
                   </Descriptions.Item>
                   <Descriptions.Item label="Đã thanh toán">
                     {formatCurrency(appointmentInfo.amount)}
                   </Descriptions.Item>
                   <Descriptions.Item label="Số tiền còn lại cần thanh toán">
                     {formatCurrency(
-                      appointmentInfo.price - appointmentInfo.amount
+                      appointmentInfo.giaKhamSauGiamBHYT -
+                        appointmentInfo.amount
                     )}
                   </Descriptions.Item>
                 </Descriptions>

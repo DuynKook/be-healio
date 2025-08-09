@@ -8,6 +8,12 @@ const paymentSchema = new mongoose.Schema(
       required: true,
     },
 
+    txnRef: {
+      // mã giao dịch (transaction reference) do VNPay cấp, để kiểm tra trùng
+      type: String,
+      required: true,
+      unique: true, // mỗi txnRef chỉ tồn tại 1 lần
+    },
     // Loại phương thức thanh toán: VNPAY, MOMO, QRCODE, CASH...
     method: {
       type: String,

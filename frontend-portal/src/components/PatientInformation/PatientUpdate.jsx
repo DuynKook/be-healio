@@ -62,8 +62,8 @@ const PatientUpdate = () => {
   };
 
   const convertGender = (genderValue) => {
-    if (genderValue === true || genderValue === "0") return "0"; // Nam
-    if (genderValue === false || genderValue === "1") return "1"; // Nữ
+    if (genderValue === true || genderValue === "1") return "1"; // Nam
+    if (genderValue === false || genderValue === "0") return "0"; // Nữ
     return "2"; // Khác
   };
   
@@ -166,7 +166,7 @@ const PatientUpdate = () => {
       const res = await updateUserInfo({
         id: user._id,
         fullName: values.fullName,
-        gender: values.gender === "0" ? true : values.gender === "1" ? false : undefined,
+        gender: values.gender === "1" ? true : values.gender === "0" ? false : undefined,
         phone: values.phoneNumber,
         email: values.email,
         address: values.address,
@@ -179,7 +179,7 @@ const PatientUpdate = () => {
         dispatch(doUpdateAccountAction({
           fullName: values.fullName,
           avatar: fileName, // fileName được set từ kết quả upload
-          gender: values.gender === "0" ? true : values.gender === "1" ? false : undefined,
+          gender: values.gender === "1" ? true : values.gender === "0" ? false : undefined,
           email: values.email,
           address: values.address,
           phone: values.phoneNumber,
@@ -263,8 +263,8 @@ const PatientUpdate = () => {
       <Col span={16}>
         <Form.Item name="gender" noStyle>
           <Radio.Group onChange={(e) => setGenderPatient(e.target.value)}>
-            <Radio value="0">Nam</Radio>
-            <Radio value="1">Nữ</Radio>
+            <Radio value="1">Nam</Radio>
+            <Radio value="0">Nữ</Radio>
             <Radio value="2">Khác</Radio>
           </Radio.Group>
         </Form.Item>

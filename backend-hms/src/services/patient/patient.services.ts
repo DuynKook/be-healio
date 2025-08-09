@@ -142,7 +142,7 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
       path: "scheduledTimeSlot",
       select: "timeRange start end", // lấy chuỗi giờ (timeRange) và thời gian bắt đầu, kết thúc
     })
-    .sort({ scheduledDate: -1 }) 
+    .sort({ scheduledDate: -1 })
     .lean();
 };
 
@@ -186,6 +186,7 @@ const createMedicalExamination = async (data: any) => {
     paymentMethod,
     paymentStatus,
     price,
+    giaKhamSauGiamBHYT,
     amountPaid = 0,
     consultationType,
     departmentId,
@@ -217,8 +218,9 @@ const createMedicalExamination = async (data: any) => {
     scheduledTimeSlot,
     reasonForVisit,
     paymentMethod: paymentMethod?.toLowerCase(),
-    paymentStatus: paymentStatus || "pending",
+    paymentStatus: paymentStatus,
     price,
+    giaKhamSauGiamBHYT,
     amountPaid,
     consultationType,
     departmentId,
@@ -230,7 +232,7 @@ const createMedicalExamination = async (data: any) => {
 };
 
 const updatePaymentStatus = async (id: string, status: string) => {
-  const validStatuses = ["pending", "paid", "cancelled"];
+  const validStatuses = ["pending", "partial", "paid", "refunded", "failed", "cancelled"];
   if (!validStatuses.includes(status)) {
     throw new Error("Trạng thái thanh toán không hợp lệ");
   }
@@ -250,8 +252,8 @@ const findAvailableDates = async (
 ) => {
   const schedules = await WorkSchedule.find({
     doctorId,
-    "slots.examinationType": consultationType, // ✅ Lọc ngay từ DB
-    "slots.status": "available", // ✅ Chỉ lấy slot còn trống
+    "slots.examinationType": consultationType, // Lọc ngay từ DB
+    "slots.status": "available", // Chỉ lấy slot còn trống
   })
     .select("date")
     .lean();
@@ -289,7 +291,7 @@ const findAvailableTimeSlots = async (
     s.slots
       .filter(
         (slot) =>
-          slot.examinationType === consultationType && // ✅ Chỉ lấy đúng hình thức khám
+          slot.examinationType === consultationType && 
           !((slot.examinationIds as any) || []).some(
             (e: any) =>
               e.status === "confirmed" &&
@@ -329,7 +331,7 @@ const updateMedicalExamination = async (
 
     // 1. Lấy timeSlotId mới từ chuỗi giờ
     const timeSlotDoc = await TimeSlot.findOne({
-      timeRange: scheduledTimeSlot.trim()
+      timeRange: scheduledTimeSlot.trim(),
     });
     if (!timeSlotDoc) {
       throw new Error(`Khung giờ không hợp lệ: ${scheduledTimeSlot}`);
@@ -337,7 +339,9 @@ const updateMedicalExamination = async (
     const timeSlotId = timeSlotDoc._id;
 
     // 2. Lấy phiếu khám cũ
-    const oldExam = await MedicalExamination.findById(examinationId).session(session);
+    const oldExam = await MedicalExamination.findById(examinationId).session(
+      session
+    );
     if (!oldExam) {
       throw new Error("Không tìm thấy phiếu khám");
     }
@@ -347,14 +351,18 @@ const updateMedicalExamination = async (
       const deadline = new Date(oldExam.scheduledDate);
       deadline.setHours(deadline.getHours() - 12);
       if (new Date() > deadline) {
-        throw new Error("Không thể sửa phiếu khám vì đã quá hạn 12 giờ trước giờ khám");
+        throw new Error(
+          "Không thể sửa phiếu khám vì đã quá hạn 12 giờ trước giờ khám"
+        );
       }
     }
 
     // 4. Xác định ObjectId slot cũ
     let oldTimeSlotId: mongoose.Types.ObjectId | null = null;
     if (typeof oldExam.scheduledTimeSlot === "string") {
-      const oldTimeSlotDoc = await TimeSlot.findOne({ timeRange: oldExam.scheduledTimeSlot });
+      const oldTimeSlotDoc = await TimeSlot.findOne({
+        timeRange: oldExam.scheduledTimeSlot,
+      });
       if (oldTimeSlotDoc) {
         oldTimeSlotId = oldTimeSlotDoc._id;
       }
@@ -417,7 +425,6 @@ const updateMedicalExamination = async (
   }
 };
 
-
 const cancelMedicalExamination = async (examId: string) => {
   // 1. Kiểm tra id hợp lệ
   if (!mongoose.Types.ObjectId.isValid(examId)) {
@@ -455,8 +462,7 @@ const cancelMedicalExamination = async (examId: string) => {
 
     if (workSchedule) {
       const slot = workSchedule.slots.find(
-        (s) =>
-          s.timeSlotId?.toString() === exam.scheduledTimeSlot.toString()
+        (s) => s.timeSlotId?.toString() === exam.scheduledTimeSlot.toString()
       );
 
       if (slot && slot.status === "booked") {
@@ -471,7 +477,6 @@ const cancelMedicalExamination = async (examId: string) => {
 
   return exam;
 };
-
 
 export {
   findMedicalExaminationByPatientID,

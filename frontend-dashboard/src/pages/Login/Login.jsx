@@ -14,6 +14,7 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingDoiMK, setIsLoadingDoiMK] = useState(false);
   const [openQuenMK, setOpenQuenMK] = useState(false);
+  const [isFormValid, setIsFormValid] = useState(false);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -44,6 +45,7 @@ const Login = () => {
       const { username, password } = JSON.parse(remembered);
       form.setFieldsValue({ username, password, remember: true });
       setRemember(true);
+      handleFormChange();
     }
 
     const handleKeyDown = (e) => e.key === "Enter" && form.submit();
@@ -135,6 +137,16 @@ const Login = () => {
     }
   };
 
+  useEffect(() => {
+    handleFormChange(); // check lần đầu khi mount
+  }, []);
+  const handleFormChange = () => {
+    const hasErrors = form.getFieldsError().some(({ errors }) => errors.length);
+    const values = form.getFieldsValue(true);
+    const allFilled = values.username && values.password;
+    setIsFormValid(!hasErrors && allFilled);
+  };
+
   return (
     <>
       <HeaderLogin />
@@ -160,7 +172,12 @@ const Login = () => {
             >
               ĐĂNG NHẬP HỆ THỐNG
             </h2>
-            <Form form={form} layout="vertical" onFinish={handleLogin}>
+            <Form
+              form={form}
+              layout="vertical"
+              onFinish={handleLogin}
+              onValuesChange={handleFormChange}
+            >
               <Form.Item
                 name="username"
                 label="Tên đăng nhập"
@@ -189,7 +206,13 @@ const Login = () => {
                   },
                 ]}
               >
-                <Input size="large" placeholder="Nhập username" />
+                <Input
+                  size="large"
+                  placeholder="Nhập username"
+                  onChange={handleFormChange} // bắt nhập tay
+                  onBlur={handleFormChange} // bắt khi chọn gợi ý xong
+                  onInput={handleFormChange} // bắt autofill
+                />
               </Form.Item>
 
               {/* <Form.Item
@@ -257,6 +280,9 @@ const Login = () => {
                 <Input.Password
                   placeholder="Nhập mật khẩu"
                   onKeyDown={(e) => e.key === "Enter" && formLogin.submit()}
+                  onChange={handleFormChange} // bắt nhập tay
+                  onBlur={handleFormChange} // bắt khi chọn gợi ý xong
+                  onInput={handleFormChange} // bắt autofill
                 />
               </Form.Item>
 
@@ -295,6 +321,7 @@ const Login = () => {
                     background: "#2A95BF",
                     border: "none",
                   }}
+                  disabled={!isFormValid || isLoading}
                 >
                   ĐĂNG NHẬP
                 </Button>

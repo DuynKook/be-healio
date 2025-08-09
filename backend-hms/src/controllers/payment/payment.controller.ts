@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import MedicalExamination from "models/MedicalExaminations";
+import Payment from "models/Payments";
 import WorkSchedule from "models/WorkSchedules";
 import {
   checkPaymentExist,
@@ -9,17 +10,24 @@ import {
 
 const handleCreatePayment = async (req: Request, res: Response) => {
   try {
-    const { maLichKham, method, amount, status, payDate, gatewayResponse } =
-      req.body;
+    const {
+      maLichKham,
+      method,
+      amount,
+      status,
+      payDate,
+      gatewayResponse,
+      txnRef,
+    } = req.body;
 
-    if (!maLichKham || !method || !amount) {
-      res.status(400).json({
+    if (!maLichKham || !method || amount === undefined) {
+      return res.status(400).json({
         success: false,
         message: "Missing required fields: maLichKham, method, or amount.",
       });
-      return;
     }
 
+    // Tạo record thanh toán mới
     const payment = await createPayment({
       maLichKham,
       method,
@@ -27,8 +35,10 @@ const handleCreatePayment = async (req: Request, res: Response) => {
       status,
       payDate,
       gatewayResponse,
+      txnRef,
     });
 
+    // Lấy lịch khám
     const appointment = await MedicalExamination.findById(maLichKham)
       .populate({
         path: "doctorId",
@@ -41,11 +51,46 @@ const handleCreatePayment = async (req: Request, res: Response) => {
       .populate("patientId", "fullName gender dateOfBirth email phone");
 
     if (!appointment) {
-      res.status(404).json({
+      return res.status(404).json({
         success: false,
         message: "Không tìm thấy lịch khám sau khi tạo thanh toán.",
       });
-      return;
+    }
+
+    // Tính tổng số tiền đã thanh toán của lịch khám này (đã cộng tất cả payment)
+    const payments = await Payment.find({ maLichKham, status: "SUCCESS" });
+    const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0);
+
+    const totalPrice = appointment.giaKhamSauGiamBHYT || appointment.price || 0;
+
+    // Kiểu union của paymentStatus
+    type PaymentStatus =
+      | "pending"
+      | "cancelled"
+      | "partial"
+      | "paid"
+      | "refunded"
+      | "failed"
+      | "unpaid";
+
+    let newPaymentStatus: PaymentStatus = appointment.paymentStatus;
+
+    if (totalPrice > 0) {
+      if (totalPaid >= totalPrice) {
+        newPaymentStatus = "paid";
+      } else if (totalPaid > 0 && totalPaid < totalPrice) {
+        newPaymentStatus = "partial";
+      } else {
+        newPaymentStatus = "pending";
+      }
+    } else {
+      newPaymentStatus = "pending";
+    }
+
+    // Cập nhật trạng thái nếu thay đổi
+    if (newPaymentStatus !== appointment.paymentStatus) {
+      appointment.paymentStatus = newPaymentStatus;
+      await appointment.save();
     }
 
     const doctor: any = appointment.doctorId;
@@ -60,6 +105,7 @@ const handleCreatePayment = async (req: Request, res: Response) => {
       fullName: string;
       email: string;
     };
+
     const resultData = {
       patientName: patient.fullName,
       patientEmail: patient.email || "N/A",
@@ -75,7 +121,8 @@ const handleCreatePayment = async (req: Request, res: Response) => {
       consultationType: examinationType,
       paymentMethod: method,
       price: appointment.price,
-      amount: payment.amount,
+      giaKhamSauGiamBHYT: appointment.giaKhamSauGiamBHYT,
+      amount: totalPaid,
       location:
         examinationType === "OFFLINE"
           ? "Phòng khám A1, Bệnh viện XYZ"
@@ -87,20 +134,19 @@ const handleCreatePayment = async (req: Request, res: Response) => {
       paymentStatus: appointment.paymentStatus,
       paymentDeadline: appointment.paymentDeadline,
     };
-    res.status(201).json({
+
+    return res.status(201).json({
       success: true,
       message: "Tạo thanh toán và cập nhật lịch khám thành công.",
       data: payment,
       appointmentInfo: resultData,
     });
-    return;
   } catch (err: any) {
     console.error("handleCreatePayment error:", err);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: err.message || "Lỗi hệ thống khi tạo thanh toán.",
     });
-    return;
   }
 };
 
@@ -129,16 +175,17 @@ const handleCreateVnPayUrl = async (req: Request, res: Response) => {
     const { maLichKham, amount, tenNguoiDung } = req.body;
 
     if (!maLichKham || !amount || !tenNguoiDung) {
-      res.status(400).json({
+      return res.status(400).json({
         success: false,
         message:
           "Missing required fields: maLichKham, amount, or tenNguoiDung.",
       });
-      return;
     }
 
     const ip =
-      req.headers["x-forwarded-for"] || req.socket.remoteAddress || "127.0.0.1";
+      (req.headers["x-forwarded-for"] as string) ||
+      req.socket.remoteAddress ||
+      "127.0.0.1";
 
     const result = await createVnPayUrl({
       maLichKham,
@@ -147,27 +194,32 @@ const handleCreateVnPayUrl = async (req: Request, res: Response) => {
       ipAddr: Array.isArray(ip) ? ip[0] : ip,
     });
 
-    res.json({ success: true, ...result });
-    return;
+    return res.json({ success: true, ...result });
   } catch (err: any) {
     console.error("handleCreateVnPayUrl error:", err);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: err.message || "Internal server error",
     });
-    return;
   }
 };
 
 const checkPaymentExists = async (req: Request, res: Response) => {
-  const { maLichKham } = req.params;
+  const { txnRef } = req.params;
+
+  if (!txnRef) {
+    return res.status(400).json({
+      success: false,
+      message: "Missing required parameter: txnRef",
+    });
+  }
 
   try {
-    const result = await checkPaymentExist(maLichKham);
+    const result = await checkPaymentExist(txnRef);
 
     return res.status(200).json({
       success: true,
-      data: result, // gồm exists và appointment
+      data: result, // { exists, appointment }
     });
   } catch (error) {
     console.error("Lỗi khi kiểm tra thanh toán:", error);
@@ -184,4 +236,3 @@ export {
   getExaminationType,
   checkPaymentExists,
 };
-

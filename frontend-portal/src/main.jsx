@@ -85,7 +85,7 @@ const router = createBrowserRouter([
       { path: "tin-tuc", element: <ArticlesPage /> },
       { path: "tin-tuc/:slug", element: <ArticleDetailPage /> },
       { path: "huong-dan/quy-dinh-hoan-tien", element: <RefundPolicyPage /> },
-      { path: "huong-dan/dat-lich-kham", element: <BookingGuidePage /> },
+      { path: "/huong-dan/huong-dan-dat-lich", element: <BookingGuidePage /> },
       {
         path: "user/thong-bao-thanh-toan",
         element: <PaymentNotificationPage />,

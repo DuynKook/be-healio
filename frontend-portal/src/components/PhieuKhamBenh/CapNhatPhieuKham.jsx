@@ -160,7 +160,7 @@ const EditMedicalExaminationModal = ({
       setTimeout(() => {
         form.setFieldsValue({
           fullName: patient.fullName || "",
-          gender: patient.gender || "",
+          gender: patient.gender === true ? "1" : "0",
           phoneNumber: patient.phoneNumber || "",
           age,
           address,
@@ -211,30 +211,30 @@ const EditMedicalExaminationModal = ({
             <Typography.Title level={5}>Thông tin bệnh nhân</Typography.Title>
             <Row gutter={8}>
               <Col span={12}>
-                <Form.Item label="Họ và tên" name="fullName">
+                <Form.Item label="Họ và tên" name="fullName" hasFeedback>
                   <Input readOnly />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item label="Giới tính" name="gender">
+                <Form.Item label="Giới tính" name="gender" hasFeedback>
                   <Radio.Group disabled>
-                    <Radio value="Nam">Nam</Radio>
-                    <Radio value="Nữ">Nữ</Radio>
+                    <Radio value="1">Nam</Radio>
+                    <Radio value="0">Nữ</Radio>
                   </Radio.Group>
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item label="Số điện thoại" name="phoneNumber">
+                <Form.Item label="Số điện thoại" name="phoneNumber" hasFeedback>
                   <Input readOnly />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item label="Tuổi" name="age">
+                <Form.Item label="Tuổi" name="age" hasFeedback>
                   <Input readOnly />
                 </Form.Item>
               </Col>
               <Col span={24}>
-                <Form.Item label="Địa chỉ" name="address">
+                <Form.Item label="Địa chỉ" name="address" hasFeedback>
                   <Input readOnly />
                 </Form.Item>
               </Col>
@@ -244,7 +244,7 @@ const EditMedicalExaminationModal = ({
             <Typography.Title level={5}>Thông tin đặt khám</Typography.Title>
             <Row gutter={8}>
               <Col span={12}>
-                <Form.Item label="Chuyên khoa" name="departmentId" rules={[{ required: true, message: "Vui lòng chọn chuyên khoa" }]}>
+                <Form.Item label="Chuyên khoa" name="departmentId" rules={[{ required: true, message: "Vui lòng chọn chuyên khoa" }]} hasFeedback>
                   <Select
                     disabled={hasCompleted}
                     placeholder="Chọn chuyên khoa"
@@ -260,7 +260,7 @@ const EditMedicalExaminationModal = ({
               </Col>
 
               <Col span={12}>
-                <Form.Item label="Bác sĩ" name="doctorId" rules={[{ required: true, message: "Vui lòng chọn bác sĩ" }]}>
+                <Form.Item label="Bác sĩ" name="doctorId" rules={[{ required: true, message: "Vui lòng chọn bác sĩ" }]} hasFeedback>
                   <Select
                     disabled={hasCompleted}
                     placeholder="Chọn bác sĩ"
@@ -276,7 +276,7 @@ const EditMedicalExaminationModal = ({
               </Col>
         
               <Col span={12}>
-                <Form.Item label="Hình thức khám" name="consultationType" rules={[{ required: true, message: "Vui lòng chọn hình thức khám" }]}>
+                <Form.Item label="Hình thức khám" name="consultationType" rules={[{ required: true, message: "Vui lòng chọn hình thức khám" }]} hasFeedback>
                   <Select disabled={hasCompleted} onChange={handleDoctorOrTypeChange}>
                     <Select.Option value="OFFLINE">Khám trực tiếp</Select.Option>
                     <Select.Option value="ONLINE">Khám online</Select.Option>
@@ -287,7 +287,7 @@ const EditMedicalExaminationModal = ({
 
             <Row gutter={8}>
               <Col span={12}>
-                <Form.Item label="Ngày khám" name="scheduledDate" rules={[{ required: true, message: "Vui lòng chọn ngày khám" }]}>
+                <Form.Item label="Ngày khám" name="scheduledDate" rules={[{ required: true, message: "Vui lòng chọn ngày khám" }]} hasFeedback>
                   <DatePicker
                     format="DD/MM/YYYY"
                     style={{ width: "100%" }}
@@ -306,6 +306,7 @@ const EditMedicalExaminationModal = ({
                   name="scheduledTimeSlot"
                   label="Khung giờ"
                   rules={[{ required: true, message: "Vui lòng chọn khung giờ" }]}
+                  hasFeedback
                 >
                   <Select placeholder="Chọn khung giờ" disabled={hasCompleted}>
                     {availableTimeSlots.map((slot) => (
@@ -322,7 +323,7 @@ const EditMedicalExaminationModal = ({
               </Col>
 
               <Col span={24}>
-                <Form.Item label="Lý do khám" name="reasonForVisit" rules={[{ required: true, message: "Vui lòng nhập lý do khám" }]}>
+                <Form.Item label="Lý do khám" name="reasonForVisit" rules={[{ required: true, message: "Vui lòng nhập lý do khám" }]} hasFeedback>
                   <Input.TextArea disabled={hasCompleted} rows={3} />
                 </Form.Item>
               </Col>

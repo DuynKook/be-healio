@@ -102,15 +102,21 @@ const ChuyenKhoaVaBacSi = () => {
         console.log("Giá khám:", prices);
       })
       .catch(console.error);
-
-    fetchPatientProfiles(id)
-      .then((res) => {
-        const profiles = res?.data || [];
-        setProfiles(profiles);
-        console.log("Hồ sơ bệnh nhân:", profiles);
-      })
-      .catch(console.error);
   }, [id]);
+
+  // Lấy hồ sơ bệnh nhân khi user thay đổi
+  useEffect(() => {
+    const fetchProfiles = async () => {
+      if (!user?._id) return;
+      try {
+        const res = await fetchPatientProfiles(user._id);
+        setProfiles(res.data);
+      } catch (err) {
+        console.error("Error fetching profiles:", err);
+      }
+    };
+    fetchProfiles();
+  }, [user]);
 
   const handleCardClick = (doctorId) => {
     if (expandedId === doctorId) {

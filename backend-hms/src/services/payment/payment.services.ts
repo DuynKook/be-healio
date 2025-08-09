@@ -11,8 +11,15 @@ dayjs.extend(timezone);
 import MedicalExamination from "models/MedicalExaminations";
 
 const createPayment = async (paymentData: any) => {
-  const { maLichKham, method, amount, status, payDate, gatewayResponse } =
-    paymentData;
+  const {
+    maLichKham,
+    method,
+    amount,
+    status,
+    payDate,
+    gatewayResponse,
+    txnRef,
+  } = paymentData;
 
   // Kiểm tra lịch khám có tồn tại không
   const appointment = await MedicalExamination.findById(maLichKham);
@@ -68,6 +75,7 @@ const createPayment = async (paymentData: any) => {
     status: status || "SUCCESS",
     payDate: payDate || new Date().toISOString(),
     gatewayResponse: gatewayResponse || {},
+    txnRef,
   });
 
   try {
@@ -111,13 +119,15 @@ const createVnPayUrl = async ({
     remainingPaymentDeadline: remainingDeadline,
   });
 
+  const vnp_TxnRef = `${maLichKham}-${Date.now()}`;
+
   const inputData: Record<string, string> = {
     vnp_Version: "2.1.0",
     vnp_Command: "pay",
     vnp_TmnCode: vnpayConfig.vnp_TmnCode,
     vnp_Amount: (amount * 100).toString(),
     vnp_CurrCode: "VND",
-    vnp_TxnRef: maLichKham,
+    vnp_TxnRef: vnp_TxnRef,
     vnp_OrderInfo: `Thanh toán lịch khám ${maLichKham} của ${tenNguoiDung}`,
     vnp_OrderType: "billpayment",
     vnp_Locale: "vn",
@@ -152,14 +162,16 @@ const createVnPayUrl = async ({
   return {
     status: true,
     paymentUrl,
+    vnp_TxnRef,
   };
 };
 
-const checkPaymentExist = async (maLichKham: string) => {
-  // Tìm payment
-  const payment = await Payment.findOne({ maLichKham });
+const checkPaymentExist = async (txnRef: string) => {
+  const payment = await Payment.findOne({ txnRef });
 
-  // Tìm thông tin phiếu khám liên quan
+  // Lấy maLichKham từ txnRef format: "maLichKham-<timestamp>"
+  const maLichKham = txnRef?.split("-")[0];
+
   const appointment = await MedicalExamination.findById(maLichKham)
     .populate("doctorId", "fullName position")
     .populate("departmentId", "name")
@@ -167,7 +179,7 @@ const checkPaymentExist = async (maLichKham: string) => {
 
   return {
     exists: !!payment,
-    appointment, // có thể null nếu không tìm thấy
+    appointment,
   };
 };
 
