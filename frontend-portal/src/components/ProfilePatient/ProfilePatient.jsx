@@ -296,7 +296,15 @@ const ProfilePatient = () => {
                   label="Ngày sinh"
                   name="dateOfBirth"
                   rules={[
-                    { required: true, message: "Vui lòng chọn ngày sinh" },
+                    { required: true, message: "Vui lòng chọn ngày sinh!" },
+                    () => ({
+                      validator(_, value) {
+                        if (!value || value.isBefore(dayjs(), "day")) {
+                          return Promise.resolve();
+                        }
+                        return Promise.reject("Ngày sinh không hợp lệ!");
+                      },
+                    }),
                   ]}
                   hasFeedback
                 >
@@ -319,7 +327,10 @@ const ProfilePatient = () => {
                 <Form.Item
                   label="Email"
                   name="email"
-                  rules={[{ type: "email", message: "Email không hợp lệ" }]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập email!" },
+                    { type: "email", message: "Email không hợp lệ!" },
+                  ]}
                   hasFeedback
                 >
                   <Input />

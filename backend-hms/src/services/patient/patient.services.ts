@@ -31,6 +31,25 @@ const createPatientProfile = async (
   ethnicity: string,
   address: string
 ) => {
+  // 1. Kiểm tra trùng số điện thoại
+  const existingPhone = await PatientProfile.findOne({ phoneNumber });
+  if (existingPhone) throw new Error("Số điện thoại đã được sử dụng");
+
+  // 2. Kiểm tra trùng email
+  const existingEmail = await PatientProfile.findOne({ email });
+  if (existingEmail) throw new Error("Email đã được sử dụng");
+
+  // 3. Kiểm tra trùng CCCD/CMND (identityNumber)
+  const existingIdentity = await PatientProfile.findOne({ identityNumber });
+  if (existingIdentity) throw new Error("CCCD/CMND đã được sử dụng");
+
+  // 4. Nếu có, kiểm tra trùng bảo hiểm y tế (insuranceNumber)
+  if (insuranceNumber) {
+    const existingInsurance = await PatientProfile.findOne({ insuranceNumber });
+    if (existingInsurance) throw new Error("Số bảo hiểm y tế đã được sử dụng");
+  }
+
+  // 5. Tạo hồ sơ mới
   const newProfile = await PatientProfile.create({
     patientId,
     fullName,
@@ -123,6 +142,7 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
       path: "scheduledTimeSlot",
       select: "timeRange start end", // lấy chuỗi giờ (timeRange) và thời gian bắt đầu, kết thúc
     })
+    .sort({ scheduledDate: -1 }) 
     .lean();
 };
 
@@ -298,7 +318,6 @@ const updateMedicalExamination = async (
   reasonForVisit: string,
   consultationType: string
 ) => {
-  // Parse ngày, chuẩn hóa giờ về 0h sáng
   const parsedDate = new Date(`${scheduledDate}T00:00:00.000Z`);
   if (isNaN(parsedDate.getTime())) {
     throw new Error("Ngày khám không hợp lệ");
@@ -308,53 +327,57 @@ const updateMedicalExamination = async (
   try {
     session.startTransaction();
 
-    // 1. Lấy timeSlotId từ timeRange (chuỗi giờ)
+    // 1. Lấy timeSlotId mới từ chuỗi giờ
     const timeSlotDoc = await TimeSlot.findOne({
-      timeRange: scheduledTimeSlot,
+      timeRange: scheduledTimeSlot.trim()
     });
     if (!timeSlotDoc) {
-      throw new Error("Khung giờ không hợp lệ");
+      throw new Error(`Khung giờ không hợp lệ: ${scheduledTimeSlot}`);
     }
     const timeSlotId = timeSlotDoc._id;
 
-    // 2. Lấy phiếu khám cũ trong session
-    const oldExam = await MedicalExamination.findById(examinationId).session(
-      session
-    );
+    // 2. Lấy phiếu khám cũ
+    const oldExam = await MedicalExamination.findById(examinationId).session(session);
     if (!oldExam) {
       throw new Error("Không tìm thấy phiếu khám");
     }
 
-    // --- Bổ sung kiểm tra hạn sửa: phải trước 12 giờ so với scheduledDate ---
+    // 3. Kiểm tra hạn sửa 12 giờ
     if (oldExam.scheduledDate) {
       const deadline = new Date(oldExam.scheduledDate);
       deadline.setHours(deadline.getHours() - 12);
-      const now = new Date();
-
-      if (now > deadline) {
-        throw new Error(
-          "Không thể sửa phiếu khám vì đã quá hạn 12 giờ trước giờ khám"
-        );
+      if (new Date() > deadline) {
+        throw new Error("Không thể sửa phiếu khám vì đã quá hạn 12 giờ trước giờ khám");
       }
     }
-    // -------------------------------------------------------------------------
 
-    // 3. Chuẩn hóa ngày cũ về 0h sáng để match chính xác trong WorkSchedule
-    const oldDate = new Date(oldExam.scheduledDate);
-    oldDate.setHours(0, 0, 0, 0);
+    // 4. Xác định ObjectId slot cũ
+    let oldTimeSlotId: mongoose.Types.ObjectId | null = null;
+    if (typeof oldExam.scheduledTimeSlot === "string") {
+      const oldTimeSlotDoc = await TimeSlot.findOne({ timeRange: oldExam.scheduledTimeSlot });
+      if (oldTimeSlotDoc) {
+        oldTimeSlotId = oldTimeSlotDoc._id;
+      }
+    } else {
+      oldTimeSlotId = oldExam.scheduledTimeSlot as mongoose.Types.ObjectId;
+    }
 
-    // 4. Giải phóng slot cũ (status = 'available')
-    await WorkSchedule.updateOne(
-      {
-        doctorId: oldExam.doctorId,
-        date: oldDate,
-        "slots.timeSlotId": oldExam.scheduledTimeSlot,
-      },
-      { $set: { "slots.$.status": "available" } },
-      { session }
-    );
+    // 5. Giải phóng slot cũ
+    if (oldTimeSlotId) {
+      const oldDate = new Date(oldExam.scheduledDate);
+      oldDate.setHours(0, 0, 0, 0);
+      await WorkSchedule.updateOne(
+        {
+          doctorId: oldExam.doctorId,
+          date: oldDate,
+          "slots.timeSlotId": oldTimeSlotId,
+        },
+        { $set: { "slots.$.status": "available" } },
+        { session }
+      );
+    }
 
-    // 5. Đặt slot mới (status = 'booked') chỉ nếu còn trống (available)
+    // 6. Đặt slot mới
     const res = await WorkSchedule.updateOne(
       {
         doctorId,
@@ -370,14 +393,14 @@ const updateMedicalExamination = async (
       throw new Error("Slot mới không còn trống hoặc không hợp lệ");
     }
 
-    // 6. Cập nhật phiếu khám với scheduledTimeSlot lưu ObjectId
+    // 7. Cập nhật phiếu khám (lưu chuỗi giờ, không lưu ObjectId)
     const updatedExam = await MedicalExamination.findByIdAndUpdate(
       examinationId,
       {
         doctorId,
         departmentId,
         scheduledDate: parsedDate,
-        scheduledTimeSlot: timeSlotId, // Lưu ObjectId
+        scheduledTimeSlot, // lưu lại chuỗi giờ
         reasonForVisit,
         consultationType,
       },
@@ -394,41 +417,61 @@ const updateMedicalExamination = async (
   }
 };
 
-const cancelMedicalExamination = async (examinationId) => {
-  const exam = await MedicalExamination.findById(examinationId);
-  if (!exam) throw new Error("Không tìm thấy phiếu khám");
 
-  // Kiểm tra thời điểm hiện tại có còn được hủy không
+const cancelMedicalExamination = async (examId: string) => {
+  // 1. Kiểm tra id hợp lệ
+  if (!mongoose.Types.ObjectId.isValid(examId)) {
+    throw new Error("Invalid medical examination id");
+  }
+
+  // 2. Tìm phiếu khám
+  const exam = await MedicalExamination.findById(examId);
+  if (!exam) {
+    throw new Error("Medical examination not found");
+  }
+
+  // 3. Kiểm tra hạn hủy: phải hủy trước 12 giờ so với giờ khám
   if (exam.scheduledDate) {
     const deadline = new Date(exam.scheduledDate);
-    deadline.setHours(deadline.getHours() - 12); // hạn chót được hủy
+    deadline.setHours(deadline.getHours() - 12);
 
-    const now = new Date();
-    if (now > deadline) {
+    if (new Date() > deadline) {
       throw new Error(
         "Không thể hủy phiếu khám vì đã quá hạn 12 giờ trước giờ khám"
       );
     }
   }
 
+  // 4. Cập nhật trạng thái phiếu khám
   exam.status = "cancelled";
   await exam.save();
 
+  // 5. Cập nhật lại trạng thái lịch làm việc của bác sĩ (mở slot ra nếu có)
   if (exam.doctorId && exam.scheduledDate && exam.scheduledTimeSlot) {
-    await WorkSchedule.updateOne(
-      {
-        doctorId: exam.doctorId,
-        date: exam.scheduledDate,
-        "slots.timeSlotId": exam.scheduledTimeSlot,
-      },
-      {
-        $set: { "slots.$.status": "available" },
+    const workSchedule = await WorkSchedule.findOne({
+      doctorId: exam.doctorId,
+      date: exam.scheduledDate,
+    });
+
+    if (workSchedule) {
+      const slot = workSchedule.slots.find(
+        (s) =>
+          s.timeSlotId?.toString() === exam.scheduledTimeSlot.toString()
+      );
+
+      if (slot && slot.status === "booked") {
+        slot.status = "available";
+        slot.examinationIds = slot.examinationIds.filter(
+          (id) => id.toString() !== examId.toString()
+        );
+        await workSchedule.save();
       }
-    );
+    }
   }
 
   return exam;
 };
+
 
 export {
   findMedicalExaminationByPatientID,

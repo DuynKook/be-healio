@@ -28,7 +28,7 @@ const patientRoutes = (app: Express) => {
   );
   router.post("/create-medical-examination", postCreateMedicalExamination);
   router.put("/update-medical-examination/:id", putUpdateExamination);
-  router.put("/cancel-medical-examination", putCancelMedicalExamination);
+  router.put("/cancel-medical-examination/:id", putCancelMedicalExamination);
   router.put("/update-payment-status", putUpdatePaymentStatus);
   // router.get("/get-patient-profiles/:patientId", getPatientProfiles);
   router.get(

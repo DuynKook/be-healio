@@ -147,12 +147,19 @@ console.log(payload);
 const handleCancel = async (id) => {
   try {
     console.log("Gửi yêu cầu hủy phiếu khám với id:", id);
-    await cancelMedicalExamination(id); // gửi status "cancelled" để hủy
+    const res = await cancelMedicalExamination(id); // API call
+    console.log("Kết quả hủy:", res);
+
     message.success("Hủy phiếu khám thành công");
-    fetchData(); // tải lại danh sách sau khi hủy
+    fetchData(); // tải lại danh sách
   } catch (error) {
-    console.error(error);
-    message.error("Hủy phiếu khám thất bại");
+    console.error("Lỗi khi hủy phiếu khám:", error);
+
+    if (error.response?.data?.message) {
+      message.error(error.response.data.message);
+    } else {
+      message.error("Hủy phiếu khám thất bại");
+    }
   }
 };
 
@@ -199,7 +206,7 @@ const handleCancel = async (id) => {
     {
       title: "Giờ khám",
       dataIndex: "scheduledTimeSlot",
-      render: (slot) => (typeof slot === "string" ? slot : slot?.time || "--"),
+      render: (slot) => slot?.timeRange || slot?.time || (typeof slot === "string" ? slot : "--"),
     },
     {
       title: "Họ tên",
@@ -275,8 +282,21 @@ const handleCancel = async (id) => {
           </Tooltip>
           <Tooltip title="Hủy phiếu khám">
             <Popconfirm
-              title="Hủy phiếu khám này?"
+              title={
+                <span style={{ fontSize: "16px" }}>
+                  Hủy phiếu khám này?
+                </span>
+              }
               onConfirm={() => handleCancel(record._id)}
+              okText="OK"
+              cancelText="Hủy"
+              okButtonProps={{
+                style: { minWidth: 50, height: 20 },
+                type: "primary"
+              }}
+              cancelButtonProps={{
+                style: { minWidth: 50, height: 20 }
+              }}
             >
               <Button icon={<DeleteOutlined />} type="text" danger />
             </Popconfirm>

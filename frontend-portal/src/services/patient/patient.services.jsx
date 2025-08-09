@@ -147,13 +147,14 @@ const updateMedicalExamination = async (id, payload) => {
 
 const cancelMedicalExamination = async (id) => {
   try {
-    const response = await axios.put("/api/patient/cancel-medical-examination", { id });
+    const response = await axios.put(`/api/patient/cancel-medical-examination/${id}`);
     return response.data;
   } catch (error) {
     console.error("Error canceling medical examination:", error);
     throw error;
   }
 };
+
 
 export {
   fetchAllDoctor,

@@ -2,10 +2,18 @@ import React, { useEffect, useState } from "react";
 import {
   Modal,
   Form,
-  Input,
+  Row,
+  Col,
+  Typography,
+  Radio,
   DatePicker,
+  Input,
   Select,
+  Button,
+  Space,
+  Table,
   message,
+  Spin,
 } from "antd";
 import dayjs from "dayjs";
 import {
@@ -95,7 +103,7 @@ const EditMedicalExaminationModal = ({
   const handleDateChange = async (date) => {
     const doctorId = form.getFieldValue("doctorId");
     const consultationType = form.getFieldValue("consultationType");
-console.log("Query params:", { doctorId, consultationType });
+    console.log("Query params:", { doctorId, consultationType });
 
     if (!date || !consultationType || !doctorId) return;
 
@@ -121,7 +129,20 @@ console.log("Query params:", { doctorId, consultationType });
   useEffect(() => {
     if (record && doctors.length > 0) {
       const deptId = typeof record.departmentId === "object" ? record.departmentId._id : record.departmentId;
+      const patient = record.patientProfileId || {};
+      const dob = patient.dateOfBirth || patient.dob; // tên trường ngày sinh có thể khác
 
+      const age = dob ? dayjs().diff(dayjs(dob), "year") : "";
+      const address = patient.address
+      ? [
+          patient.address.streetDetail,
+          patient.address.ward,
+          patient.address.district,
+          patient.address.province,
+        ]
+          .filter(Boolean) // loại bỏ phần null/undefined
+          .join(", ")
+      : "";
       const filtered = doctors.filter((doc) => {
         if (Array.isArray(doc.departmentId)) {
           return doc.departmentId.some((d) =>
@@ -138,6 +159,12 @@ console.log("Query params:", { doctorId, consultationType });
 
       setTimeout(() => {
         form.setFieldsValue({
+          fullName: patient.fullName || "",
+          gender: patient.gender || "",
+          phoneNumber: patient.phoneNumber || "",
+          age,
+          address,
+
           departmentId: deptId,
           doctorId: record.doctorId?._id,
           consultationType: record.consultationType,
@@ -169,85 +196,147 @@ console.log("Query params:", { doctorId, consultationType });
   return (
     <Modal
       open={open}
-      title="Cập nhật phiếu khám bệnh"
+      title={
+        <div style={{ textAlign: "center", width: "100%",  fontSize: "20px", }}>
+          Cập nhật phiếu khám bệnh
+        </div>
+      }
       onCancel={onCancel}
-      onOk={() => {
-    form.submit();  // gọi submit form để kích hoạt onFinish của Form
-  }}
-      okText="Lưu"
-      cancelText="Hủy"
+      width={1000} 
+      footer={null}
     >
       <Form form={form} layout="vertical" onFinish={onOk}> 
-        <Form.Item label="Chuyên khoa" name="departmentId" rules={[{ required: true, message: "Vui lòng chọn chuyên khoa" }]}>
-          <Select
-            disabled={hasCompleted}
-            placeholder="Chọn chuyên khoa"
-            onChange={handleDepartmentChange}
-          >
-            {departments.map((dept) => (
-              <Select.Option key={dept._id} value={dept._id}>
-                {dept.name}
-              </Select.Option>
-            ))}
-          </Select>
-        </Form.Item>
+        <Row gutter={16}>
+          <Col span={12}>
+            <Typography.Title level={5}>Thông tin bệnh nhân</Typography.Title>
+            <Row gutter={8}>
+              <Col span={12}>
+                <Form.Item label="Họ và tên" name="fullName">
+                  <Input readOnly />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item label="Giới tính" name="gender">
+                  <Radio.Group disabled>
+                    <Radio value="Nam">Nam</Radio>
+                    <Radio value="Nữ">Nữ</Radio>
+                  </Radio.Group>
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item label="Số điện thoại" name="phoneNumber">
+                  <Input readOnly />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item label="Tuổi" name="age">
+                  <Input readOnly />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item label="Địa chỉ" name="address">
+                  <Input readOnly />
+                </Form.Item>
+              </Col>
+            </Row>
+          </Col>
+          <Col span={12}>
+            <Typography.Title level={5}>Thông tin đặt khám</Typography.Title>
+            <Row gutter={8}>
+              <Col span={12}>
+                <Form.Item label="Chuyên khoa" name="departmentId" rules={[{ required: true, message: "Vui lòng chọn chuyên khoa" }]}>
+                  <Select
+                    disabled={hasCompleted}
+                    placeholder="Chọn chuyên khoa"
+                    onChange={handleDepartmentChange}
+                  >
+                    {departments.map((dept) => (
+                      <Select.Option key={dept._id} value={dept._id}>
+                        {dept.name}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
 
-        <Form.Item label="Bác sĩ" name="doctorId" rules={[{ required: true, message: "Vui lòng chọn bác sĩ" }]}>
-          <Select
-            disabled={hasCompleted}
-            placeholder="Chọn bác sĩ"
-            onChange={handleDoctorOrTypeChange}
-          >
-            {availableDoctors.map((doc) => (
-              <Select.Option key={doc._id} value={doc._id}>
-                {doc.fullName}
-              </Select.Option>
-            ))}
-          </Select>
-        </Form.Item>
+              <Col span={12}>
+                <Form.Item label="Bác sĩ" name="doctorId" rules={[{ required: true, message: "Vui lòng chọn bác sĩ" }]}>
+                  <Select
+                    disabled={hasCompleted}
+                    placeholder="Chọn bác sĩ"
+                    onChange={handleDoctorOrTypeChange}
+                  >
+                    {availableDoctors.map((doc) => (
+                      <Select.Option key={doc._id} value={doc._id}>
+                        {doc.fullName}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+        
+              <Col span={12}>
+                <Form.Item label="Hình thức khám" name="consultationType" rules={[{ required: true, message: "Vui lòng chọn hình thức khám" }]}>
+                  <Select disabled={hasCompleted} onChange={handleDoctorOrTypeChange}>
+                    <Select.Option value="OFFLINE">Khám trực tiếp</Select.Option>
+                    <Select.Option value="ONLINE">Khám online</Select.Option>
+                  </Select>
+                </Form.Item>
+              </Col>
+            </Row>
 
-        <Form.Item label="Hình thức khám" name="consultationType" rules={[{ required: true, message: "Vui lòng chọn hình thức khám" }]}>
-          <Select disabled={hasCompleted} onChange={handleDoctorOrTypeChange}>
-            <Select.Option value="OFFLINE">Khám trực tiếp</Select.Option>
-            <Select.Option value="ONLINE">Khám online</Select.Option>
-          </Select>
-        </Form.Item>
+            <Row gutter={8}>
+              <Col span={12}>
+                <Form.Item label="Ngày khám" name="scheduledDate" rules={[{ required: true, message: "Vui lòng chọn ngày khám" }]}>
+                  <DatePicker
+                    format="DD/MM/YYYY"
+                    style={{ width: "100%" }}
+                    disabled={hasCompleted}
+                    onChange={handleDateChange}
+                    disabledDate={(current) => {
+                      const formatted = current.format("YYYY-MM-DD");
+                      return !availableDates.includes(formatted);
+                    }}
+                  />
+                </Form.Item>
+              </Col>
+        
+              <Col span={12}>
+                <Form.Item
+                  name="scheduledTimeSlot"
+                  label="Khung giờ"
+                  rules={[{ required: true, message: "Vui lòng chọn khung giờ" }]}
+                >
+                  <Select placeholder="Chọn khung giờ" disabled={hasCompleted}>
+                    {availableTimeSlots.map((slot) => (
+                      <Select.Option
+                        key={slot._id}
+                        value={slot.time}
+                        disabled={slot.disabled || false}
+                      >
+                        {slot.time}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
 
-        <Form.Item label="Ngày khám" name="scheduledDate" rules={[{ required: true, message: "Vui lòng chọn ngày khám" }]}>
-          <DatePicker
-            format="DD/MM/YYYY"
-            style={{ width: "100%" }}
-            disabled={hasCompleted}
-            onChange={handleDateChange}
-            disabledDate={(current) => {
-              const formatted = current.format("YYYY-MM-DD");
-              return !availableDates.includes(formatted);
-            }}
-          />
-        </Form.Item>
-
-<Form.Item
-  name="scheduledTimeSlot"
-  label="Khung giờ"
-  rules={[{ required: true, message: "Vui lòng chọn khung giờ" }]}
->
-  <Select placeholder="Chọn khung giờ" disabled={hasCompleted}>
-    {availableTimeSlots.map((slot) => (
-      <Select.Option
-        key={slot._id}
-        value={slot.time}
-        disabled={slot.disabled || false}
-      >
-        {slot.time}
-      </Select.Option>
-    ))}
-  </Select>
-</Form.Item>
-
-
-        <Form.Item label="Lý do khám" name="reasonForVisit" rules={[{ required: true, message: "Vui lòng nhập lý do khám" }]}>
-          <Input.TextArea disabled={hasCompleted} rows={3} />
-        </Form.Item>
+              <Col span={24}>
+                <Form.Item label="Lý do khám" name="reasonForVisit" rules={[{ required: true, message: "Vui lòng nhập lý do khám" }]}>
+                  <Input.TextArea disabled={hasCompleted} rows={3} />
+                </Form.Item>
+              </Col>
+            </Row>
+          </Col>
+        </Row>
+        <div style={{ textAlign: "center", marginTop: 16 }}>
+          <Space>
+            <Button onClick={onCancel}>Hủy bỏ</Button>
+            <Button type="primary" htmlType="submit">
+              Cập nhật
+            </Button>
+          </Space>
+        </div>
       </Form>
     </Modal>
   );

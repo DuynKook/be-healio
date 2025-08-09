@@ -18,6 +18,7 @@ import {
 import { getListDoctor } from "services/admin/admin.services";
 import WorkSchedule from "models/WorkSchedules";
 import MedicalExamination from "models/MedicalExaminations";
+import PatientProfile from "models/PatientProfile";
 import TimeSlot from "models/TimeSlot";
 
 const postCreateMedicalExamination = async (req: Request, res: Response) => {
@@ -179,16 +180,22 @@ const getMedicalExaminationById = async (req: Request, res: Response) => {
   }
 };
 const putCancelMedicalExamination = async (req: Request, res: Response) => {
-  const { id } = req.body;
+  const { id } = req.params;
   console.log("Received cancel request for id:", id);
+
   try {
     const updatedExam = await cancelMedicalExamination(id);
-    res.status(200).json({ data: updatedExam });
+    res.status(200).json({ success: true, data: updatedExam });
   } catch (error) {
-    if (error.message.includes("không thể hủy")) {
-      return res.status(400).json({ message: error.message });
+    console.error("Cancel error:", error);
+
+    if (error.message.includes("Không thể hủy")) {
+      return res.status(400).json({ success: false, message: error.message });
     }
-    res.status(500).json({ message: "Internal server error" });
+    if (error.message.includes("Không tìm thấy")) {
+      return res.status(404).json({ success: false, message: error.message });
+    }
+    res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
 
@@ -294,7 +301,42 @@ const postCreatePatientProfile = async (req: Request, res: Response) => {
       address,
     } = req.body;
 
-    // Gọi service và nhận profile vừa tạo
+    // Kiểm tra trùng
+    const existingPhone = await PatientProfile.findOne({ phoneNumber });
+    if (existingPhone) {
+      return res.status(400).json({
+        success: false,
+        message: "Số điện thoại đã được sử dụng",
+      });
+    }
+
+    const existingEmail = await PatientProfile.findOne({ email });
+    if (existingEmail) {
+      return res.status(400).json({
+        success: false,
+        message: "Email đã được sử dụng",
+      });
+    }
+
+    const existingIdentity = await PatientProfile.findOne({ identityNumber });
+    if (existingIdentity) {
+      return res.status(400).json({
+        success: false,
+        message: "CCCD/CMND đã được sử dụng",
+      });
+    }
+
+    if (insuranceNumber) {
+      const existingInsurance = await PatientProfile.findOne({ insuranceNumber });
+      if (existingInsurance) {
+        return res.status(400).json({
+          success: false,
+          message: "Số bảo hiểm y tế đã được sử dụng",
+        });
+      }
+    }
+
+    // Gọi service tạo mới hồ sơ
     const newProfile = await createPatientProfile(
       patientId,
       fullName,
@@ -309,21 +351,20 @@ const postCreatePatientProfile = async (req: Request, res: Response) => {
       address
     );
 
-    res.status(200).json({
+    res.status(201).json({
       success: true,
       message: "Tạo hồ sơ bệnh nhân thành công",
-      profile: newProfile, // trả về document vừa tạo
+      profile: newProfile,
     });
-    return;
   } catch (err: any) {
     console.error("Lỗi khi tạo hồ sơ bệnh nhân:", err);
     res.status(500).json({
       success: false,
       message: err.message || "Tạo hồ sơ thất bại",
     });
-    return;
   }
 };
+
 
 const getAvailableDates = async (req: Request, res: Response) => {
   try {
