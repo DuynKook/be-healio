@@ -37,7 +37,7 @@ const ChatList = () => {
 
   const handleSelectChat = (chat) => {
     navigate(
-      `/user/dashboard/messages?appointmentId=${chat.appointmentId}&doctorId=${chat.doctorId}&patientId=${chat.patientId}&currentUserID=${user._id}&currentRole=${user.roleId.roleName}`
+      `/user/dashboard/messages?appointmentId=${chat.appointmentId}&doctorId=${chat.doctorId}&patientId=${chat.patientId}&currentUserID=${user._id}&currentRole=${user.role}`
     );
   };
 

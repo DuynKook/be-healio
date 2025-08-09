@@ -172,7 +172,8 @@ const MedicalHistory = () => {
 
   const handlePay = async (record) => {
     try {
-      const remain = (record.giaKhamSauGiamBHYT || 0) - (record.amountPaid || 0);
+      const remain =
+        (record.giaKhamSauGiamBHYT || 0) - (record.amountPaid || 0);
       if (remain <= 0) {
         message.info("Phiếu này đã thanh toán đủ.");
         return;
@@ -352,7 +353,7 @@ const MedicalHistory = () => {
               style={commonProps("#52c41a")}
               onClick={() => {
                 navigate(
-                  `/user/dashboard/messages?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user?._id}&currentRole=${user?.roleId?.roleName}`
+                  `/user/dashboard/messages?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user?._id}&currentRole=${user?.role}`
                 );
               }}
             />
