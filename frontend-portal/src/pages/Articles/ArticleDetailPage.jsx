@@ -66,7 +66,7 @@ const ArticleDetailPage = () => {
               {
                 title: "Bài viết",
                 icon: <FileTextOutlined />,
-                href: "/bai-viet",
+                href: "/tin-tuc",
               },
               {
                 title: article.title,
@@ -205,7 +205,7 @@ const ArticleDetailPage = () => {
                 <Col xs={24} sm={12} md={8} key={rel._id}>
                   <Card
                     hoverable
-                    onClick={() => navigate(`/bai-viet/${rel.slug}`)}
+                    onClick={() => navigate(`/tin-tuc/${rel.slug}`)}
                     style={{ padding: "15px" }}
                     cover={
                       <img

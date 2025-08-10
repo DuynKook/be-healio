@@ -110,11 +110,11 @@ const DoctorDashboard = () => {
       label: "Khám chữa bệnh",
       children: [
         { label: "Trang chủ", key: "dashboard", icon: <DashboardOutlined /> },
-        {
-          label: "Phiếu khám bệnh",
-          key: "medical-report",
-          icon: <FileTextOutlined />,
-        },
+        // {
+        //   label: "Phiếu khám bệnh",
+        //   key: "medical-report",
+        //   icon: <FileTextOutlined />,
+        // },
         {
           label: "Lịch khám",
           key: "calendar",

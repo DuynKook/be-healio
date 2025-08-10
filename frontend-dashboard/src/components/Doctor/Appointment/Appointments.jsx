@@ -10,6 +10,7 @@ import {
   Table,
   Tag,
   Tooltip,
+  Button,
 } from "antd";
 import { useEffect, useState } from "react";
 import moment from "moment-timezone";
@@ -22,6 +23,7 @@ import {
   DollarOutlined,
   UndoOutlined,
 } from "@ant-design/icons";
+
 import { BsCameraVideoFill } from "react-icons/bs";
 import { IoChatbubbleEllipsesSharp } from "react-icons/io5";
 import { FaEye } from "react-icons/fa";
@@ -49,7 +51,8 @@ const STATUS_MAP = {
 };
 
 const PAYMENT_STATUS_MAP = {
-  unpaid: "Chưa thanh toán",
+  pending: "Chưa thanh toán",
+  partial: "Thanh toán cọc",
   paid: "Đã thanh toán",
   refunded: "Hoàn tiền",
 };
@@ -62,9 +65,11 @@ const STATUS_COLOR_MAP = {
 };
 
 const PAYMENT_COLOR_MAP = {
-  unpaid: "red",
+  pending: "red",
+  partial: "orange",
   paid: "green",
   refunded: "orange",
+
 };
 
 const STATUS_ICON_MAP = {
@@ -75,9 +80,10 @@ const STATUS_ICON_MAP = {
 };
 
 const PAYMENT_ICON_MAP = {
-  unpaid: <DollarOutlined />,
+  pending: <DollarOutlined />,
   paid: <CheckCircleOutlined />,
   refunded: <UndoOutlined />,
+  partial: <CheckCircleOutlined />,
 };
 
 const Appointment = () => {
@@ -342,83 +348,175 @@ const Appointment = () => {
     });
   };
 
-  const renderActions = (record) => {
-    const isDisabled = record.status === "cancelled";
-    const commonProps = (color) => ({
-      color,
-      cursor: isDisabled ? "not-allowed" : "pointer",
-      fontSize: 18,
-    });
+  const buttonStyle = {
+    height: 36,
+    fontWeight: 600,
+    borderRadius: 8,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    fontSize: 14,
+    cursor: "pointer",
+    transition: "background-color 0.3s ease, color 0.3s ease",
+    padding: "0 12px",
+    userSelect: "none",
+    border: "1.5px solid",
+    width: "100%",
+  };
+
+  const colors = {
+    view: {
+      bg: "#e6f7ff",
+      border: "#1890ff",
+      color: "#1890ff",
+      hoverBg: "#bae7ff",
+    },
+    edit: {
+      bg: "#fafafa",
+      border: "#d9d9d9",
+      color: "#595959",
+      hoverBg: "#f5f5f5",
+    },
+    call: {
+      bg: "#f0f5ff",
+      border: "#597ef7",
+      color: "#597ef7",
+      hoverBg: "#adc6ff",
+    },
+    chat: {
+      bg: "#f6ffed",
+      border: "#73d13d",
+      color: "#389e0d",
+      hoverBg: "#b7eb8f",
+    },
+    reschedule: {
+      bg: "#f9f0ff",
+      border: "#9254de",
+      color: "#722ed1",
+      hoverBg: "#d3adf7",
+    },
+  };
+
+  const ActionButton = ({ colorKey, icon, children, disabled, onClick }) => {
+    const color = colors[colorKey];
 
     return (
-      <div style={{ display: "flex", gap: 10 }}>
-        <Tooltip title="Xem chi tiết">
-          <FaEye
-            style={commonProps("green")}
-            onClick={() =>
-              !isDisabled && setViewModal({ open: true, data: record })
-            }
-          />
-        </Tooltip>
-        <Tooltip
-          title={isDisabled ? "Không chỉnh sửa" : "Chỉnh sửa phiếu khám"}
+      <button
+        style={{
+          ...buttonStyle,
+          backgroundColor: disabled ? "#f5f5f5" : color.bg,
+          borderColor: disabled ? "#d9d9d9" : color.border,
+          color: disabled ? "#bfbfbf" : color.color,
+          cursor: disabled ? "not-allowed" : "pointer",
+        }}
+        onClick={disabled ? undefined : onClick}
+        onMouseEnter={(e) => {
+          if (!disabled) e.currentTarget.style.backgroundColor = color.hoverBg;
+        }}
+        onMouseLeave={(e) => {
+          if (!disabled) e.currentTarget.style.backgroundColor = color.bg;
+        }}
+        disabled={disabled}
+        title={children}
+        type="button"
+      >
+        {icon}
+        {children}
+      </button>
+    );
+  };
+
+  const renderActions = (record) => {
+    const isDisabled = record.status === "cancelled";
+
+    return (
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2, 1fr)",
+          gap: 8,
+          width: 180,
+        }}
+      >
+        <ActionButton
+          colorKey="view"
+          icon={<FaEye />}
+          onClick={() => setViewModal({ open: true, data: record })}
         >
-          <RiEdit2Fill
-            style={commonProps("orange")}
-            onClick={() => !isDisabled && handleEditClick(record)}
-          />
-        </Tooltip>
-        <Tooltip title="Đặt lịch tái khám">
-          <RiCalendar2Fill
-            style={commonProps("#722ed1")}
-            onClick={() => {
-              if (!isDisabled) {
-                setRescheduleModal({ open: true, record });
-              }
-            }}
-          />
-        </Tooltip>
-        <Tooltip title={isDisabled ? "Không gọi" : "Gọi video"}>
-          <BsCameraVideoFill
-            style={commonProps("#1890ff")}
-            onClick={() => {
-              if (!isDisabled) {
-                window.open(
-                  `http://localhost:3001/doctor/video-call?appointmentId=${record._id}&patientId=${record.patientId}&doctorId=${record.doctorId._id}&currentUserID=${user?._id}&currentRole=${user?.role}`,
-                  "_blank"
-                );
-              }
-            }}
-          />
-        </Tooltip>
-        <Tooltip title={isDisabled ? "Không nhắn tin" : "Nhắn tin"}>
-          <IoChatbubbleEllipsesSharp
-            style={commonProps("#52c41a")}
-            onClick={() => {
-              if (!isDisabled) {
-                navigate(
-                  `/doctor/messages?appointmentId=${record._id}&patientId=${record.patientId}&doctorId=${record.doctorId._id}&currentUserID=${user?._id}&currentRole=${user?.role}`
-                );
-              }
-            }}
-          />
-        </Tooltip>
+          Xem
+        </ActionButton>
+
+        <ActionButton
+          colorKey="edit"
+          icon={<RiEdit2Fill />}
+          disabled={isDisabled}
+          onClick={() => handleEditClick(record)}
+        >
+          Sửa
+        </ActionButton>
+
+        <ActionButton
+          colorKey="call"
+          icon={<BsCameraVideoFill />}
+          disabled={isDisabled}
+          onClick={() => {
+            window.open(
+              `http://localhost:3001/doctor/video-call?appointmentId=${record._id}&patientId=${record.patientId}&doctorId=${record.doctorId._id}&currentUserID=${user?._id}&currentRole=${user?.role}`,
+              "_blank"
+            );
+          }}
+        >
+          Gọi
+        </ActionButton>
+
+        <ActionButton
+          colorKey="chat"
+          icon={<IoChatbubbleEllipsesSharp />}
+          disabled={isDisabled}
+          onClick={() =>
+            navigate(
+              `/doctor/messages?appointmentId=${record._id}&patientId=${record.patientId}&doctorId=${record.doctorId._id}&currentUserID=${user?._id}&currentRole=${user?.role}`
+            )
+          }
+        >
+          Nhắn
+        </ActionButton>
+
+        {/* Nút này chiếm cả hàng */}
+        <div style={{ gridColumn: "span 2" }}>
+          <ActionButton
+            colorKey="reschedule"
+            icon={<RiCalendar2Fill />}
+            disabled={isDisabled}
+            onClick={() => setRescheduleModal({ open: true, record })}
+          >
+            Tái khám
+          </ActionButton>
+        </div>
       </div>
     );
   };
 
   const columns = [
-    {
-      title: "STT",
-      render: (_, __, index) =>
-        (pagination.current - 1) * pagination.pageSize + index + 1,
-    },
+    // {
+    //   title: "STT",
+    //   render: (_, __, index) =>
+    //     (pagination.current - 1) * pagination.pageSize + index + 1,
+    // },
     {
       title: "STT khám",
+
       render: (_, r) => (
-        <>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
           <span>{r.queueNumber}</span>
-        </>
+        </div>
       ),
     },
     {
@@ -453,7 +551,6 @@ const Appointment = () => {
         <Select
           value={r.status}
           onChange={(v) => handleStatusChange(v, r)}
-          style={{ width: 180 }}
           options={Object.entries(STATUS_MAP).map(([value, label]) => ({
             value,
             label: (
@@ -469,18 +566,18 @@ const Appointment = () => {
         />
       ),
     },
-    // {
-    //   title: "Thanh toán",
-    //   render: (_, r) => (
-    //     <Tag
-    //       color={PAYMENT_COLOR_MAP[r.paymentStatus]}
-    //       icon={PAYMENT_ICON_MAP[r.paymentStatus]}
-    //       style={{ margin: 0 }}
-    //     >
-    //       {PAYMENT_STATUS_MAP[r.paymentStatus] || "Không rõ"}
-    //     </Tag>
-    //   ),
-    // },
+    {
+      title: "Thanh toán",
+      render: (_, r) => (
+        <Tag
+          color={PAYMENT_COLOR_MAP[r.paymentStatus]}
+          icon={PAYMENT_ICON_MAP[r.paymentStatus]}
+          style={{ margin: 0 }}
+        >
+          {PAYMENT_STATUS_MAP[r.paymentStatus] || "Không rõ"}
+        </Tag>
+      ),
+    },
     { title: "Chức năng", render: (_, r) => renderActions(r) },
   ];
 
@@ -488,20 +585,20 @@ const Appointment = () => {
     <>
       <Row>
         <Col
-          span={24}
+          span={12}
+          // 24
           style={{
             padding: "10px 0 30px",
             fontSize: "20px",
-            textAlign: "center",
+            textAlign: "left",
           }}
         >
           <span style={{ fontWeight: "550", color: "#2A95BF" }}>
-            LỊCH HẸN KHÁM BỆNH
+            DANH SÁCH LỊCH HẸN
           </span>
         </Col>
-      </Row>
-      <Row gutter={[20, 25]} justify={"center"} style={{ marginBottom: 20 }}>
-        <Col xs={14}>
+        <Col xs={12}> 
+        {/* 14 */}
           <SearchComponent
             onSearch={setSearchValue}
             placeholder="Tìm bệnh nhân theo tên, email hoặc số điện thoại"
@@ -509,6 +606,10 @@ const Appointment = () => {
           />
         </Col>
       </Row>
+      {/* <Row gutter={[20, 25]} justify={"center"} style={{ marginBottom: 20 }}>
+        
+      </Row> */}
+
       <Row gutter={[20, 25]} justify={"center"}>
         <Col xs={5}>
           <Select

@@ -1,0 +1,510 @@
+[{
+  "_id": {
+    "$oid": "68786ae72899c9eabcd3abf0"
+  },
+  "fullName": "Nguyễn Thị Chuyên Viên",
+  "gender": false,
+  "dateOfBirth": {
+    "$date": "1995-01-01T00:00:00.000Z"
+  },
+  "phone": "0901122331",
+  "email": "specialist@example.com",
+  "address": "TP.HCM",
+  "username": "specialist01",
+  "password": "$2b$10$NjNMR4D7zP4.rf2Rhc8KouUEFNoiEeNtVdCaXHpuzY18A9O2TWCRm",
+  "accountType": "SYSTEM",
+  "avatar": "default-avatar.png",
+  "price": 0,
+  "status": "active",
+  "positionId": [],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab9a"
+  },
+  "departmentId": [],
+  "createdAt": {
+    "$date": "2025-07-17T03:15:51.295Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-17T03:15:51.295Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68786ae72899c9eabcd3abef"
+  },
+  "fullName": "Admin Healio",
+  "gender": true,
+  "dateOfBirth": {
+    "$date": "1995-01-01T00:00:00.000Z"
+  },
+  "phone": "0901122330",
+  "email": "admin@example.com",
+  "address": "TP.HCM",
+  "username": "admin01",
+  "password": "$2b$10$AXGYHqX5UK7rR8Y6fY3Fj.mVqGZOqL3lMcZ1o.5k.FtRG6CoiONi2",
+  "accountType": "SYSTEM",
+  "avatar": "giai-phap-dat-lich-kham-truc-tuyen-va-gioi-thieu-phong-kham-den-benh-nhan-bang-cong-nghe-4-0-1754721550195.jpg",
+  "price": 0,
+  "status": "active",
+  "positionId": [],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab97"
+  },
+  "departmentId": [],
+  "createdAt": {
+    "$date": "2025-07-17T03:15:51.295Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T06:39:12.326Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68786ae72899c9eabcd3abf1"
+  },
+  "fullName": "Trần Văn Điều Phối",
+  "gender": true,
+  "dateOfBirth": {
+    "$date": "1995-01-01T00:00:00.000Z"
+  },
+  "phone": "0901122332",
+  "email": "coordinator@example.com",
+  "address": "TP.HCM",
+  "username": "coordinator01",
+  "password": "$2b$10$NjNMR4D7zP4.rf2Rhc8KouUEFNoiEeNtVdCaXHpuzY18A9O2TWCRm",
+  "accountType": "SYSTEM",
+  "avatar": "default-avatar.png",
+  "price": 0,
+  "status": "active",
+  "positionId": [],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab9b"
+  },
+  "departmentId": [],
+  "createdAt": {
+    "$date": "2025-07-17T03:15:51.295Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-17T03:15:51.295Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "fullName": "Nguyễn Văn Khoa",
+  "gender": true,
+  "dateOfBirth": {
+    "$date": "1980-01-01T00:00:00.000Z"
+  },
+  "phone": "0900000001",
+  "email": "doctor01@example.com",
+  "address": "HCM City",
+  "username": "doctor01",
+  "password": "$2b$10$AXGYHqX5UK7rR8Y6fY3Fj.mVqGZOqL3lMcZ1o.5k.FtRG6CoiONi2",
+  "accountType": "SYSTEM",
+  "avatar": "bs-le-minh-ky-1754748023467.png",
+  "price": 150000,
+  "status": "active",
+  "positionId": [
+    {
+      "$oid": "68786ae52899c9eabcd3aba8"
+    },
+    {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    }
+  ],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab98"
+  },
+  "departmentId": [
+    {
+      "$oid": "68786ae52899c9eabcd3abaf"
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-07-17T03:15:51.587Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T14:19:35.156Z"
+  },
+  "__v": 0,
+  "description": "<p><strong>ThS.BS Nguyễn Văn Khoa</strong></p><ul><li>Bác sĩ Ngoại Tổng Quát</li><li>Đơn vị công tác: Khoa Ngoại Tổng Quát, Bệnh viện Quốc tế City (CIH)</li><li>Chuyên khoa: Ngoại (phẫu thuật).</li><li>Chuyên khoa sâu: Phẫu thuật nội soi cơ bản.</li><li>Học vị:<strong>&nbsp;Thạc sĩ – Bác sĩ</strong></li><li>ThS.BS Nguyễn Văn Khoa là giảng viên lâm sàng chuyên bộ môn Ngoại tổng quát &nbsp;tại TP HCM Đại học Y khoa Phạm Ngọc Thạch TPHCM. Hiện nay, bác sĩ Khoa là bác sĩ hợp tác khoa Ngoại tổng quát Bệnh viện Quốc tế City.&nbsp;Bác sĩ tốt nghiệp Bác sĩ đa khoa và thạc sĩ y khoa tại Đại học Y Dược TPHCM. Bác sĩ Khoa đã có hơn 20 năm kinh nghiệm trong lĩnh vực phẫu thuật.</li></ul><p><strong>Thông tin chung về ThS.BS Nguyễn Văn Khoa</strong></p><p><strong>Lĩnh vực chuyên môn</strong></p><ul><li>Siêu âm chọc dò.</li><li>Phẫu thuật tổng quát.</li><li>Phẫu thuật tiêu hóa.</li><li>Phẫu thuật đường mật.</li><li>Phẫu thuật hậu môn trực tràng.</li></ul><p><strong>Kinh nghiệm&nbsp;</strong></p><ul><li>2004 – 2011:&nbsp; Bác sĩ phẫu thuật, Bệnh viện Nguyễn Đình Chiểu.</li><li>2012&nbsp;– Hiện tại:&nbsp;Giảng viên Bộ Môn Ngoại (phẫu thuât), Đại học Y khoa Phạm Ngọc Thạch.</li><li>2018 – Hiện tại: Bác sĩ Ngoại Tổng Quát (công tác bán thời gian), Bệnh viện Quốc tế City.</li></ul><p><strong>Đào tạo chuyên môn và nâng cao</strong></p><ul><li>Bằng y khoa (Đại học Y Dược TPHCM).</li><li>2007 Bằng Siêu âm tổng quát (Trung tâm đào tạo nhân viên y tế TP HCM).</li><li>2011 Bằng Thạc sĩ phẫu thuật tổng quát (Đại học Y Dược TP HCM).</li><li>2007 Chứng nhận Đào tạo y khoa sau đại học về Nội soi phẫu thuật cơ bản (Đại học Y dược TPHCM).</li></ul><p><strong>Thành viên hiệp hội</strong></p><ul><li>Hội Khoa Ngoại Việt Nam</li></ul>"
+},
+{
+  "_id": {
+    "$oid": "68786ae72899c9eabcd3abf9"
+  },
+  "fullName": "Trần Thị Khánh Linh",
+  "gender": true,
+  "dateOfBirth": {
+    "$date": "1980-01-01T00:00:00.000Z"
+  },
+  "phone": "0900000002",
+  "email": "khanhlinhdoc@example.com",
+  "address": "Hà Nội",
+  "username": "khanhlinh",
+  "password": "$2b$10$AXGYHqX5UK7rR8Y6fY3Fj.mVqGZOqL3lMcZ1o.5k.FtRG6CoiONi2",
+  "accountType": "SYSTEM",
+  "avatar": "bac-si-nguyen-thi-ngoc-lan-1754721996551.jpg",
+  "price": 200000,
+  "status": "active",
+  "positionId": [
+    {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    }
+  ],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab98"
+  },
+  "departmentId": [
+    {
+      "$oid": "68786ae52899c9eabcd3abb4"
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-07-17T03:15:51.587Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T06:46:44.678Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "fullName": "Trần Anh Minh",
+  "gender": true,
+  "dateOfBirth": {
+    "$date": "2000-01-01T00:00:00.000Z"
+  },
+  "phone": "0988888881",
+  "email": "nguyenthianh0514@gmail.com",
+  "address": "TP.HCM",
+  "username": "patient01",
+  "password": "$2b$10$wv2ieT6/tD5Zlk8q87KzxetHQHNu67njuwceRPcP1ABdakJevGQGe",
+  "accountType": "SYSTEM",
+  "avatar": "Phy2-1753276126915.jpg",
+  "price": 0,
+  "status": "active",
+  "positionId": [],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab99"
+  },
+  "departmentId": [],
+  "createdAt": {
+    "$date": "2025-07-17T03:15:51.638Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-01T07:39:28.189Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68786ae72899c9eabcd3abfd"
+  },
+  "fullName": "Lê Văn Hậu",
+  "gender": true,
+  "dateOfBirth": {
+    "$date": "2000-01-01T00:00:00.000Z"
+  },
+  "phone": "0988888882",
+  "email": "anhn56423@gmail.com",
+  "address": "TP.HCM",
+  "username": "patient02",
+  "password": "$2b$10$AXGYHqX5UK7rR8Y6fY3Fj.mVqGZOqL3lMcZ1o.5k.FtRG6CoiONi2",
+  "accountType": "SYSTEM",
+  "avatar": "default-avatar.png",
+  "price": 0,
+  "status": "active",
+  "positionId": [],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab99"
+  },
+  "departmentId": [],
+  "createdAt": {
+    "$date": "2025-07-17T03:15:51.638Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-17T03:15:51.638Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688ec30fbbe1c7295e4c0559"
+  },
+  "fullName": "Nguyễn Ngọc Minh Anh",
+  "gender": false,
+  "dateOfBirth": {
+    "$date": "1999-05-05T00:00:00.000Z"
+  },
+  "phone": "0356985712",
+  "email": "congnghestores.247@gmail.com",
+  "address": "Số 1 Nguyễn Huệ",
+  "username": "minhanh",
+  "password": "$2b$10$006jmtSuNL4broYc2CxRxOp5gTv35UhBm6s46CgIIfoqYC9ThLKEe",
+  "accountType": "SYSTEM",
+  "avatar": "dang-hong-hoa-avt-1754722178321.png",
+  "price": 100000,
+  "status": "active",
+  "positionId": [
+    {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    }
+  ],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab98"
+  },
+  "departmentId": [
+    {
+      "$oid": "68786ae52899c9eabcd3abb1"
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-08-03T02:01:51.298Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T06:49:40.027Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688ec458bbe1c7295e4c058d"
+  },
+  "fullName": "Phan Huy Hùng",
+  "gender": true,
+  "dateOfBirth": {
+    "$date": "1995-09-05T00:00:00.000Z"
+  },
+  "phone": "0512345689",
+  "email": "huyhung0308@gmail.com",
+  "address": "Hóc Môn",
+  "username": "huyhung",
+  "password": "$2b$10$a6fQX644zuBvFc6BCSbfr.Z3zJ/Kj2XRkOuLYCYn5l.St4KtCSEEi",
+  "accountType": "SYSTEM",
+  "avatar": "bac-si-truong-tan-phat-1754722302035.png",
+  "price": 100000,
+  "status": "active",
+  "positionId": [
+    {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    }
+  ],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab98"
+  },
+  "departmentId": [
+    {
+      "$oid": "688641feb504e5e17f124f14"
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-08-03T02:07:20.194Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T06:51:46.393Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688eca87bbe1c7295e4c0892"
+  },
+  "fullName": "Lê Minh Khôi",
+  "gender": true,
+  "dateOfBirth": {
+    "$date": "1999-01-01T00:00:00.000Z"
+  },
+  "phone": "0456785123",
+  "email": "minhkhoi0308@gmail.com",
+  "address": "Nhà Bè",
+  "username": "khoile",
+  "password": "$2b$10$Y38bZ/I7iVrpxI.yIE.YfOHZlnlLJlTZTchTsoej1KeX/tQOjBIUG",
+  "accountType": "SYSTEM",
+  "avatar": "nguyen-duc-anh-avt-1754722482809.png",
+  "price": 150000,
+  "status": "active",
+  "positionId": [
+    {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    }
+  ],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab98"
+  },
+  "departmentId": [
+    {
+      "$oid": "68786ae52899c9eabcd3abb2"
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-08-03T02:33:43.713Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T06:54:43.552Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688ecababbe1c7295e4c089b"
+  },
+  "fullName": "Hoàng Hoằng",
+  "gender": true,
+  "dateOfBirth": {
+    "$date": "1999-01-01T00:00:00.000Z"
+  },
+  "phone": "0456786547",
+  "email": "hoanghg0308@gmail.com",
+  "address": "Gò Vấp",
+  "username": "hoanghg",
+  "password": "$2b$10$bcphpojZ2uTb.T7pvNCVzO6u4/CNV4aiaixzL9.rzsqiuiafkNLTy",
+  "accountType": "SYSTEM",
+  "avatar": "bac-si-an-1754722674456.png",
+  "price": 150000,
+  "status": "active",
+  "positionId": [
+    {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    }
+  ],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab98"
+  },
+  "departmentId": [
+    {
+      "$oid": "68786ae52899c9eabcd3abb0"
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-08-03T02:34:34.442Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T06:57:55.804Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688ecaf3bbe1c7295e4c08a4"
+  },
+  "fullName": "Lý Ngọc Hà",
+  "gender": false,
+  "dateOfBirth": {
+    "$date": "1998-01-01T00:00:00.000Z"
+  },
+  "phone": "0363055511",
+  "email": "hangoc0308@gmail.com",
+  "address": "Gò Vấp",
+  "username": "hangoc",
+  "password": "$2b$10$NCU5FFvBLilhMoABIA5kieMnmoj.ceBfiwAvfnVReDDe10Py37nye",
+  "accountType": "SYSTEM",
+  "avatar": "bac-si-chu-thi-hanh-1754722718943.png",
+  "price": 150000,
+  "status": "active",
+  "positionId": [
+    {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    }
+  ],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab98"
+  },
+  "departmentId": [
+    {
+      "$oid": "68786ae52899c9eabcd3abb3"
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-08-03T02:35:31.276Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T06:58:40.358Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688f07e32448357f465327ef"
+  },
+  "fullName": "Lý Minh Ngọc",
+  "gender": false,
+  "dateOfBirth": {
+    "$date": "1995-03-16T00:00:00.000Z"
+  },
+  "phone": "0355466999",
+  "email": "lyngoc0308@gmail.com",
+  "address": "HCM",
+  "username": "lyngoc",
+  "password": "$2b$10$RSyxp/yWFmbFEIQObSXbs.EkmtY3wO0WIX4jNTzn04QHJB103qNxq",
+  "accountType": "SYSTEM",
+  "avatar": "bac-si-tran-vuong-thao-nghi-1754722830065.png",
+  "price": 150000,
+  "status": "active",
+  "positionId": [
+    {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    }
+  ],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab98"
+  },
+  "departmentId": [
+    {
+      "$oid": "68786ae52899c9eabcd3abad"
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-08-03T06:55:31.980Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T07:00:31.023Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6890c39448f9518f8511d8b6"
+  },
+  "fullName": "Lê Ngọc Ánh",
+  "gender": false,
+  "dateOfBirth": {
+    "$date": "1996-08-03T00:00:00.000Z"
+  },
+  "phone": "0123456789",
+  "email": "lengocanh@gmail.com",
+  "address": "Số 1 Nguyễn Huệ",
+  "username": "anhle",
+  "password": "$2b$10$yx6hwUOusgX9MLgN4QtOYuGe9arrQpta8aVVKIovOqG50vMaMIJ/6",
+  "accountType": "SYSTEM",
+  "avatar": "bs-tran-thi-thuy-hang-1754722908688.png",
+  "price": 150000,
+  "status": "active",
+  "positionId": [
+    {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    }
+  ],
+  "roleId": {
+    "$oid": "68786ae52899c9eabcd3ab98"
+  },
+  "departmentId": [
+    {
+      "$oid": "68786ae52899c9eabcd3abb3"
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-08-04T14:28:36.963Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T07:01:49.842Z"
+  },
+  "__v": 0
+}]

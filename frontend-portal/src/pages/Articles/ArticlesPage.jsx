@@ -164,7 +164,7 @@ const ArticlesPage = () => {
             <Col xs={24} sm={12} md={8} key={article._id}>
               <Card
                 hoverable
-                onClick={() => navigate(`/bai-viet/${article.slug}`)}
+                onClick={() => navigate(`/tin-tuc/${article.slug}`)}
                 style={{ borderRadius: 12, overflow: "hidden", padding: 10 }}
                 cover={
                   <img

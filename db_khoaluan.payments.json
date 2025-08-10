@@ -1,0 +1,1063 @@
+[{
+  "_id": {
+    "$oid": "6882fe1b7859f628450770a4"
+  },
+  "maLichKham": {
+    "$oid": "6882fe027859f6284507709a"
+  },
+  "method": "vnpay",
+  "amount": 78000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-07-25T03:47:30.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "7800000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15098492",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 6882fe027859f6284507709a của Nguyễn Tranh",
+    "vnp_PayDate": "20250725104730",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15098492",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "6882fe027859f6284507709a",
+    "vnp_SecureHash": "999ba36104ac75a7cdcf64c7cdc673f4fcdfe50a74b73a209b6aecfe71febf3e5ee991b2eb4b62b7d38680bd728948ac1b0d8e9575c845af59bf3e1a4ab87607"
+  },
+  "createdAt": {
+    "$date": "2025-07-25T03:46:35.272Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-25T03:46:35.272Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6882fe637859f628450770f0"
+  },
+  "maLichKham": {
+    "$oid": "6882fe477859f628450770e6"
+  },
+  "method": "vnpay",
+  "amount": 57000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-07-25T03:48:44.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5700000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15098499",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 6882fe477859f628450770e6 của Nguyễn Ngọc Minh",
+    "vnp_PayDate": "20250725104844",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15098499",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "6882fe477859f628450770e6",
+    "vnp_SecureHash": "2d179c35a97f8d044685792d5152d53cefde23a62da572ac2eacd6968e6ab8ae66744909fdea8de0690d0db42c6a541a724ec5e13211a693b49de2d573c7d073"
+  },
+  "createdAt": {
+    "$date": "2025-07-25T03:47:47.632Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-25T03:47:47.632Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6882fe9f7859f6284507712a"
+  },
+  "maLichKham": {
+    "$oid": "6882fe857859f62845077120"
+  },
+  "method": "vnpay",
+  "amount": 63000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-07-25T03:49:44.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "6300000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15098504",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 6882fe857859f62845077120 của Lê Văn Hậu",
+    "vnp_PayDate": "20250725104944",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15098504",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "6882fe857859f62845077120",
+    "vnp_SecureHash": "29db29f3b873da61eefa2a71c63a83442e38a1d6d82200f223f4f8ee36d56bf51e94ee074b84d4135dfcb523b79b6c3d8b5703fe06587b9fcc76ca3e405124a6"
+  },
+  "createdAt": {
+    "$date": "2025-07-25T03:48:47.757Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-25T03:48:47.757Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68831118725e3950897b9006"
+  },
+  "maLichKham": {
+    "$oid": "688310ef725e3950897b8ffc"
+  },
+  "method": "vnpay",
+  "amount": 57000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-07-25T05:08:33.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5700000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15098723",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 688310ef725e3950897b8ffc của Nguyễn Ngọc Minh",
+    "vnp_PayDate": "20250725120833",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15098723",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "688310ef725e3950897b8ffc",
+    "vnp_SecureHash": "0ce41d8c5ebb4319f0f50b13bed4f5ff64060f589ce8d777d221f778d76c3330c94061d72eba5d509364f62d027a590db65fe5b74efb8b02b96b90367ed602d1"
+  },
+  "createdAt": {
+    "$date": "2025-07-25T05:07:36.853Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-25T05:07:36.853Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6883153b725e3950897b919c"
+  },
+  "maLichKham": {
+    "$oid": "6883151f725e3950897b9192"
+  },
+  "method": "vnpay",
+  "amount": 51000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-07-25T05:26:08.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5100000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15098760",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 6883151f725e3950897b9192 của Nguyễn Tranh",
+    "vnp_PayDate": "20250725122608",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15098760",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "6883151f725e3950897b9192",
+    "vnp_SecureHash": "85cefe4a522e560cfa83193813757dd7c358db76e4eb89404ed9250f0d781ede24407ca6570e2739e62d905249b41d2c96d273416b47492d876632178cc303a5"
+  },
+  "createdAt": {
+    "$date": "2025-07-25T05:25:15.533Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-25T05:25:15.533Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68834696c5bfd166cdc070bd"
+  },
+  "maLichKham": {
+    "$oid": "68834652c5bfd166cdc070b3"
+  },
+  "method": "vnpay",
+  "amount": 57000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-07-25T08:56:44.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5700000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15099341",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68834652c5bfd166cdc070b3 của Nguyễn Ngọc Minh",
+    "vnp_PayDate": "20250725155644",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15099341",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68834652c5bfd166cdc070b3",
+    "vnp_SecureHash": "6861b086f8786448483c2052f1696bbf126323e879604547e70a3c7551d4710091f5ed15a03f654b20ed5b70a405cdc94311b680997fa26dce502a961d665495"
+  },
+  "createdAt": {
+    "$date": "2025-07-25T08:55:50.075Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-25T08:55:50.075Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68834981f19820ac4e706634"
+  },
+  "maLichKham": {
+    "$oid": "68834969f19820ac4e70662a"
+  },
+  "method": "vnpay",
+  "amount": 57000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-07-25T09:09:12.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5700000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15099362",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68834969f19820ac4e70662a của Nguyễn Ngọc Minh",
+    "vnp_PayDate": "20250725160912",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15099362",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68834969f19820ac4e70662a",
+    "vnp_SecureHash": "ca5f1fc0a1e1548943d1ea7932e174ad55bde357ee886571f66f791cc8ee84605666258824f8d17e0acd6ddc745dd03c7f16d519e4dde19b319ef0b46af17477"
+  },
+  "createdAt": {
+    "$date": "2025-07-25T09:08:17.044Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-25T09:08:17.044Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688482f9442309822261dce2"
+  },
+  "maLichKham": {
+    "$oid": "688482c0442309822261dcd8"
+  },
+  "method": "vnpay",
+  "amount": 78000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-07-26T07:26:41.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "7800000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15101002",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 688482c0442309822261dcd8 của Lê Văn Hậu",
+    "vnp_PayDate": "20250726142641",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15101002",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "688482c0442309822261dcd8",
+    "vnp_SecureHash": "5132467688e87843f4a862562c5f8b112a777a08184f061d99dd3fdea1c4bf44ba2d0855fc24c366869325f8b0a1c22e739c156738b279cabad690c4d7a282e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-26T07:25:45.669Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-26T07:25:45.669Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688c825e91e4f380edc1a8f5"
+  },
+  "maLichKham": {
+    "$oid": "688c824191e4f380edc1a8e6"
+  },
+  "method": "vnpay",
+  "amount": 54000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-01T09:02:16.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5400000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15111804",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 688c824191e4f380edc1a8e6 của Nguyễn Ngọc Minh",
+    "vnp_PayDate": "20250801160216",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15111804",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "688c824191e4f380edc1a8e6",
+    "vnp_SecureHash": "9b8532e1a6ec7719e74ce3cb287f52c01354511e005ada29e210bc48aedae205eae245d3b71c8ef33cf01891fd192609f71ae1970a0b81569904676c8ad098ce"
+  },
+  "createdAt": {
+    "$date": "2025-08-01T09:01:18.732Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-01T09:01:18.732Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688e23566e52c3e093023bbe"
+  },
+  "maLichKham": {
+    "$oid": "688e23336e52c3e093023bb0"
+  },
+  "method": "vnpay",
+  "amount": 54000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-02T14:41:21.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5400000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15113395",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 688e23336e52c3e093023bb0 của Nguyễn Ngọc Minh",
+    "vnp_PayDate": "20250802214121",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15113395",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "688e23336e52c3e093023bb0",
+    "vnp_SecureHash": "e887f4b80b8a5c7d239a75aef3088cc75505f5073e4048a53e584a65c535fdf5dec634ba5adf933ac907ca1c116b9d89c8ffc3ae9da25f18658bbc884a9e9bf1"
+  },
+  "createdAt": {
+    "$date": "2025-08-02T14:40:22.039Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-02T14:40:22.039Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688e280a4bfb85ee413c24ac"
+  },
+  "maLichKham": {
+    "$oid": "688e27f04bfb85ee413c249e"
+  },
+  "method": "vnpay",
+  "amount": 54000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-02T15:01:25.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5400000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15113413",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 688e27f04bfb85ee413c249e của Lê Văn Hậu",
+    "vnp_PayDate": "20250802220125",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15113413",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "688e27f04bfb85ee413c249e",
+    "vnp_SecureHash": "bdd33ace9c211f4c41d75d2c747f728b97f775f8ceb206d17f0109ddcb46f4be55527d068c5449bb202dce315c7dca312a5420730a2446e57667cafe8621731a"
+  },
+  "createdAt": {
+    "$date": "2025-08-02T15:00:26.866Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-02T15:00:26.866Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "688e38ef137b7297ee203d08"
+  },
+  "maLichKham": {
+    "$oid": "688e38cf137b7297ee203cf6"
+  },
+  "method": "vnpay",
+  "amount": 54000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-02T16:13:29.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5400000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15113487",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 688e38cf137b7297ee203cf6 của Nguyễn Minh Anh",
+    "vnp_PayDate": "20250802231329",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15113487",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "688e38cf137b7297ee203cf6",
+    "vnp_SecureHash": "6da51783107910f003f7d667c67d0a6497d551d496785a4759624ae88a22d59caf4d2577b9538c43b817a3a89f7607c948018b1d10a5bc82dc39425a1b88cc8b"
+  },
+  "createdAt": {
+    "$date": "2025-08-02T16:12:31.178Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-02T16:12:31.178Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6895c1fcea96d5cafb9b1009"
+  },
+  "maLichKham": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "method": "vnpay",
+  "amount": 250000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-08T09:24:10.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "25000000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15122926",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 6895c1dbea96d5cafb9b0fb7 của Trần Anh Minh",
+    "vnp_PayDate": "20250808162410",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15122926",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "6895c1dbea96d5cafb9b0fb7",
+    "vnp_SecureHash": "aa3eefc28805c89bcf5b2f8e6d0253e15e19e3bc8be308e9cbca857ddee44d9b2eeed3423faca231bf07879070d4f0261eda349e21f2f2e0d846ff4024ee8ece"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T09:23:08.836Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T09:23:08.836Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6896fabb56f9e4dbcce76138"
+  },
+  "maLichKham": {
+    "$oid": "6896faa356f9e4dbcce76129"
+  },
+  "method": "vnpay",
+  "amount": 190000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T07:38:33.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "19000000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123803",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 6896faa356f9e4dbcce76129 của Trần Anh Minh",
+    "vnp_PayDate": "20250809143833",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123803",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "6896faa356f9e4dbcce76129",
+    "vnp_SecureHash": "3377c2098b119b9764ccc6b3329f27fae2aacc8c8b5f6b36f26de15be0811c8570d127ad6c35bbdd3607d284e996a603e3fb0f6aad4b76f02563a9e182dbcb75"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T07:37:31.455Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T07:37:31.455Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6896fc6056f9e4dbcce772d0"
+  },
+  "maLichKham": {
+    "$oid": "6896fc4956f9e4dbcce772c1"
+  },
+  "method": "vnpay",
+  "amount": 95000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T07:45:34.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "9500000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123808",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 6896fc4956f9e4dbcce772c1 của Trần Anh Minh",
+    "vnp_PayDate": "20250809144534",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123808",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "6896fc4956f9e4dbcce772c1",
+    "vnp_SecureHash": "e994815dd9e720d3fe61b801f7d6b3b617e20351899eaf81376e4d3ea31e633e4cd5f583f586f78c9b554e77d70e737a6e28c8eaa0042cf04e03669d2f0b3a17"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T07:44:32.103Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T07:44:32.103Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6896feb86068f6d833883442"
+  },
+  "maLichKham": {
+    "$oid": "6896fea46068f6d833883433"
+  },
+  "method": "vnpay",
+  "amount": 27000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T07:55:34.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "2700000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123826",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 6896fea46068f6d833883433 của Trần Anh Minh",
+    "vnp_PayDate": "20250809145534",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123826",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "6896fea46068f6d833883433",
+    "vnp_SecureHash": "e881984a66b6fa5bce358c585eb74960cb409dd9f22dad0af74530207301224f4dd2040a9eae6b030d4dfed9e73f2019a1762679a1809c6521e8d5da1faed1b7"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T07:54:32.198Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T07:54:32.198Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6896ffe0b7589e9fa64706c6"
+  },
+  "maLichKham": {
+    "$oid": "6896ffccb7589e9fa64706b7"
+  },
+  "method": "vnpay",
+  "amount": 40500,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T08:00:31.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "4050000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123833",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 6896ffccb7589e9fa64706b7 của Trần Anh Minh",
+    "vnp_PayDate": "20250809150031",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123833",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "6896ffccb7589e9fa64706b7",
+    "vnp_SecureHash": "1ac5198249278d011c47dc750ac66fdf28358f6cc29f1c5d67efb44847280343a55d788424c1ce9e3b8fcbf26590677a83334a0e90b2f5d05ca13e852b3d60a8"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T07:59:28.779Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T07:59:28.779Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689717b69746bdedce97f57f"
+  },
+  "maLichKham": {
+    "$oid": "689717a29746bdedce97f303"
+  },
+  "txnRef": "689717a29746bdedce97f303-1754732450334",
+  "method": "vnpay",
+  "amount": 27000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T09:42:11.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "2700000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123920",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 689717a29746bdedce97f303 của Trần Anh Minh",
+    "vnp_PayDate": "20250809164211",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123920",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "689717a29746bdedce97f303-1754732450334",
+    "vnp_SecureHash": "23cbd0f3120cd81a08f2231703e73fa17e7371decd6801b63cf0159653dec61c6d45f66fb1db5b46cd1e846506026b62acd4cd55c35fc262da2448f3e1f91869"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T09:41:10.227Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T09:41:10.227Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689719cc6274ac68df874019"
+  },
+  "maLichKham": {
+    "$oid": "689719b36274ac68df873d9b"
+  },
+  "txnRef": "689719b36274ac68df873d9b-1754732980308",
+  "method": "vnpay",
+  "amount": 31500,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T09:51:06.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "3150000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123930",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 689719b36274ac68df873d9b của Trần Anh Minh",
+    "vnp_PayDate": "20250809165106",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123930",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "689719b36274ac68df873d9b-1754732980308",
+    "vnp_SecureHash": "3162e9e8d4d81b3cab24384ed4eba6190a42542b94362713b8950897dd51219eb71efcdeb58308974a9e24995dc783b7ab39febfaa50f749d1d6b3a2b4a6bddb"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T09:50:04.189Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T09:50:04.189Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68971a814740e1a43adb470e"
+  },
+  "maLichKham": {
+    "$oid": "68971a6f4740e1a43adb448f"
+  },
+  "txnRef": "68971a6f4740e1a43adb448f-1754733167376",
+  "method": "vnpay",
+  "amount": 30000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T09:54:08.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "3000000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123935",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68971a6f4740e1a43adb448f của Trần Anh Minh",
+    "vnp_PayDate": "20250809165408",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123935",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68971a6f4740e1a43adb448f-1754733167376",
+    "vnp_SecureHash": "28a7c26edd3e0332770cbdfa3e31a3aa7b8c98d03cc7cecf1d4b3b9c569915503976a1c6978a5648d13de41937cee6c803b177d67f091f5907ffe14d25b2744f"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T09:53:05.864Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T09:53:05.864Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68971b774740e1a43adb4ec1"
+  },
+  "maLichKham": {
+    "$oid": "68971b574740e1a43adb4eb6"
+  },
+  "txnRef": "68971b574740e1a43adb4eb6-1754733400133",
+  "method": "vnpay",
+  "amount": 22500,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T09:58:01.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "2250000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123943",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68971b574740e1a43adb4eb6 của Trần Anh Minh",
+    "vnp_PayDate": "20250809165801",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123943",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68971b574740e1a43adb4eb6-1754733400133",
+    "vnp_SecureHash": "ca445a1912a66f04cf2e73953acd9f8b4eb53ab00ca3711484191b623a4530bfb1184a8d8d939a26132383b4f4c2168d0b4cb65fc319f8fdd8d1e47767bfed79"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T09:57:11.350Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T09:57:11.350Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68971dc408712ab7ed3f824b"
+  },
+  "maLichKham": {
+    "$oid": "68971daf08712ab7ed3f7fcd"
+  },
+  "txnRef": "68971daf08712ab7ed3f7fcd-1754733999635",
+  "method": "vnpay",
+  "amount": 39000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T10:08:02.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "3900000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123952",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68971daf08712ab7ed3f7fcd của Trần Anh Minh",
+    "vnp_PayDate": "20250809170802",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123952",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68971daf08712ab7ed3f7fcd-1754733999635",
+    "vnp_SecureHash": "997bde233aa15427a135cd8979022de38b512de00a629c1de7134f18dd6eba263191e169b468e44a947c778ddd4ad034e93bf283566fefd1287ac0ac0a6ec023"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T10:07:00.863Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T10:07:00.863Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68971e0a08712ab7ed3f84e9"
+  },
+  "maLichKham": {
+    "$oid": "68971daf08712ab7ed3f7fcd"
+  },
+  "txnRef": "68971daf08712ab7ed3f7fcd-1754733999635",
+  "method": "vnpay",
+  "amount": 91000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T10:09:13.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "9100000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123953",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68971daf08712ab7ed3f7fcd của Trần Anh Minh",
+    "vnp_PayDate": "20250809170913",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123953",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68971daf08712ab7ed3f7fcd-1754734067096",
+    "vnp_SecureHash": "e8bb33a5f473774b04e1f60a586f1bad2f094929490d25a0dfca882aff82c3e8fa790bf1e033fae4836d47267407873414c728aee67c71fa7f765a2bf9049b1b"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T10:08:10.827Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T10:08:10.827Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689720a5d86abf7f37f888b9"
+  },
+  "maLichKham": {
+    "$oid": "68971daf08712ab7ed3f7fcd"
+  },
+  "txnRef": "68971daf08712ab7ed3f7fcd-1754733999635",
+  "method": "vnpay",
+  "amount": 63000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T10:20:20.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "6300000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123961",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 689717a29746bdedce97f303 của Trần Anh Minh",
+    "vnp_PayDate": "20250809172020",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123961",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "689717a29746bdedce97f303-1754734737451",
+    "vnp_SecureHash": "3ae1822991f070ab28f354af6471cf937cddb1bfa9eb380c17e3fdcba236b87f1e769cbaa7452167938b8e8d03a9cc5107240bbaabd923762b4aacf87c50c5e6"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T10:19:17.846Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T10:19:17.846Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68972101d86abf7f37f88b62"
+  },
+  "maLichKham": {
+    "$oid": "68971daf08712ab7ed3f7fcd"
+  },
+  "txnRef": "68971daf08712ab7ed3f7fcd-1754733999635",
+  "method": "vnpay",
+  "amount": 70000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T10:21:51.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "7000000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123963",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68971a6f4740e1a43adb448f của Trần Anh Minh",
+    "vnp_PayDate": "20250809172151",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123963",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68971a6f4740e1a43adb448f-1754734829768",
+    "vnp_SecureHash": "df8d46e159b2d4cd500ed289d3b01a8ca0cdcb49f7ad574b6fdd43edeebacca1147ef8ecf8971e5745b8fa73a62e9c100d976e4b48f898cf5f92e7d2d900a47d"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T10:20:49.141Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T10:20:49.141Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689721b4d86abf7f37f89308"
+  },
+  "maLichKham": {
+    "$oid": "68971daf08712ab7ed3f7fcd"
+  },
+  "txnRef": "68971daf08712ab7ed3f7fcd-1754733999635",
+  "method": "vnpay",
+  "amount": 94500,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T10:24:50.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "9450000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123965",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 6896ffccb7589e9fa64706b7 của Trần Anh Minh",
+    "vnp_PayDate": "20250809172450",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123965",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "6896ffccb7589e9fa64706b7-1754735007574",
+    "vnp_SecureHash": "fea4cf124fce06b927565d025ee3f4e6bd034f2f09a1fd4bfa2700ed3849df8120cf968423077ca79e6a9699886972dff49904ef08b84a5d236ccdafa3b192e9"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T10:23:48.211Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T10:23:48.211Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68972342d86abf7f37f8a483"
+  },
+  "maLichKham": {
+    "$oid": "68971a6f4740e1a43adb448f"
+  },
+  "txnRef": "68971a6f4740e1a43adb448f-1754735205268",
+  "method": "vnpay",
+  "amount": 70000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T10:28:16.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "7000000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123968",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68971a6f4740e1a43adb448f của Trần Anh Minh",
+    "vnp_PayDate": "20250809172816",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123968",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68971a6f4740e1a43adb448f-1754735205268",
+    "vnp_SecureHash": "37dfa95248ee5750bcfca709408b1c3f9c2ad95a1b2be4b8e0d3dbb1b6c5fc3a659de42caf2c30a0c7d16bb0dcb02831cf883d2e7081143dc2a2b8d448e5e5d2"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T10:30:26.490Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T10:30:26.490Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68972344d86abf7f37f8a498"
+  },
+  "maLichKham": {
+    "$oid": "68971a6f4740e1a43adb448f"
+  },
+  "txnRef": "68971a6f4740e1a43adb448f-1754735205268",
+  "method": "vnpay",
+  "amount": 70000,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T10:28:16.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "7000000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123968",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68971a6f4740e1a43adb448f của Trần Anh Minh",
+    "vnp_PayDate": "20250809172816",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123968",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68971a6f4740e1a43adb448f-1754735205268",
+    "vnp_SecureHash": "37dfa95248ee5750bcfca709408b1c3f9c2ad95a1b2be4b8e0d3dbb1b6c5fc3a659de42caf2c30a0c7d16bb0dcb02831cf883d2e7081143dc2a2b8d448e5e5d2"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T10:30:28.793Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T10:30:28.793Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68972374d86abf7f37f8a74d"
+  },
+  "maLichKham": {
+    "$oid": "68971b574740e1a43adb4eb6"
+  },
+  "txnRef": "68971b574740e1a43adb4eb6-1754735458151",
+  "method": "vnpay",
+  "amount": 52500,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T10:32:19.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5250000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123971",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68971b574740e1a43adb4eb6 của Trần Anh Minh",
+    "vnp_PayDate": "20250809173219",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123971",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68971b574740e1a43adb4eb6-1754735458151",
+    "vnp_SecureHash": "ee94c9c28a0b3038a5b87d5d3590134808d67e3cf885d9636b9efc6602624206ca041fb94edb13620f2cec11b83e94e5d621251aa8c70fd8c0b1cdeaef67d950"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T10:31:16.902Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T10:31:16.902Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68972394d86abf7f37f8a75f"
+  },
+  "maLichKham": {
+    "$oid": "68971b574740e1a43adb4eb6"
+  },
+  "txnRef": "68971b574740e1a43adb4eb6-1754735458151",
+  "method": "vnpay",
+  "amount": 52500,
+  "status": "SUCCESS",
+  "payDate": {
+    "$date": "2025-08-09T10:32:19.000Z"
+  },
+  "gatewayResponse": {
+    "vnp_Amount": "5250000",
+    "vnp_BankCode": "NCB",
+    "vnp_BankTranNo": "VNP15123971",
+    "vnp_CardType": "ATM",
+    "vnp_OrderInfo": "Thanh toán lịch khám 68971b574740e1a43adb4eb6 của Trần Anh Minh",
+    "vnp_PayDate": "20250809173219",
+    "vnp_ResponseCode": "00",
+    "vnp_TmnCode": "6DZXKDIM",
+    "vnp_TransactionNo": "15123971",
+    "vnp_TransactionStatus": "00",
+    "vnp_TxnRef": "68971b574740e1a43adb4eb6-1754735458151",
+    "vnp_SecureHash": "ee94c9c28a0b3038a5b87d5d3590134808d67e3cf885d9636b9efc6602624206ca041fb94edb13620f2cec11b83e94e5d621251aa8c70fd8c0b1cdeaef67d950"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T10:31:48.827Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T10:31:48.827Z"
+  },
+  "__v": 0
+}]

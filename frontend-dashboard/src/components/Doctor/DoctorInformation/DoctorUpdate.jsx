@@ -204,11 +204,12 @@ const DoctorUpdate = () => {
       return;
     }
 
-    const hinhAnh = imageUrl.split("/").pop();
-    console.log("Hình ảnh sau khi tách:", hinhAnh);
+    // const hinhAnh = imageUrl.split("/").pop();
+    // console.log("Hình ảnh sau khi tách:", hinhAnh);
     setIsSubmit(true);
 
     try {
+      const avatarToUpdate = fileName || dataUpdateDoctor.avatar || "";
       const res = await updateUserInfo({
         id: user._id,
         fullName: values.fullName,
@@ -221,7 +222,7 @@ const DoctorUpdate = () => {
         phone: values.phoneNumber,
         email: values.email,
         address: values.address,
-        avatar: fileName,
+        avatar: avatarToUpdate,
         // price: values.giaKham,
         positionId: values.positionId,
         departmentId: values.chuyenKhoaId,
@@ -233,7 +234,7 @@ const DoctorUpdate = () => {
         dispatch(
           doUpdateAccountAction({
             fullName: values.fullName,
-            avatar: fileName, // fileName được set từ kết quả upload
+            avatar: avatarToUpdate, // fileName được set từ kết quả upload
             gender:
               values.gender === "0"
                 ? true

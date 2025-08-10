@@ -206,7 +206,7 @@ const DashboardOverview = () => {
         // Chuyển thành array cho chart
         const chartData = Object.keys(groupedData).map((key) => ({
           date: key,
-          revenue: groupedData[key],
+          doanhthu: groupedData[key],
         }));
 
         // Sắp xếp theo thời gian
@@ -337,7 +337,7 @@ const DashboardOverview = () => {
                     <Legend />
                     <Line
                       type="monotone"
-                      dataKey="revenue"
+                      dataKey="doanhthu"
                       stroke="#1890ff"
                       strokeWidth={2}
                     />
@@ -711,7 +711,7 @@ const DashboardOverview = () => {
 
             {/* Calendar */}
             <Col xs={24} md={8}>
-              <Card title="Calendar" style={cardBaseStyle} hoverable>
+              <Card title="Lịch" style={cardBaseStyle} hoverable>
                 <Calendar fullscreen={false} />
               </Card>
             </Col>

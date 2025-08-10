@@ -73,7 +73,7 @@ const AppointmentDetails = ({
       label: "Hình ảnh",
       children: (
         <Avatar
-          src={`${import.meta.env.VITE_BACKEND_URL}/public/benhnhan/${
+          src={`${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${
             dataViewDH?.avatar || "default-avatar.png"
           }`}
           shape="square"
@@ -85,11 +85,7 @@ const AppointmentDetails = ({
     {
       key: "hoTen",
       label: "Họ và tên bệnh nhân",
-      children: (
-        <>
-          {dataViewDH?.patientProfileId?.fullName || "N/A"}
-        </>
-      ),
+      children: <>{dataViewDH?.patientProfileId?.fullName || "N/A"}</>,
       span: 3,
     },
     {
@@ -107,6 +103,36 @@ const AppointmentDetails = ({
       span: 2,
     },
     {
+      key: "soThuTuKham",
+      label: "Số thứ tự khám",
+      children: dataViewDH?.queueNumber || "N/A",
+      span: 1,
+    },
+    {
+      key: "hoTenBacSi",
+      label: "Bác sĩ khám",
+      children: user?.fullName || "Chưa xác định",
+      span: 2,
+    },
+
+    {
+      key: "hinhThucKham",
+      label: "Hình thức khám",
+      children:
+        CONSULTATION_TYPE_MAP[dataViewDH?.consultationType] || "Không rõ",
+      span: 3,
+    },
+    {
+      key: "giaKham",
+      label: "Chi phí khám bệnh",
+      children: (
+        <span style={{ color: "red" }}>
+          {formatCurrency(dataViewDH?.giaKhamSauGiamBHYT || dataViewDH?.price)}
+        </span>
+      ),
+      span: 4,
+    },
+    {
       key: "ngayKham",
       label: "Ngày khám",
       children: dataViewDH?.scheduledDate
@@ -115,15 +141,12 @@ const AppointmentDetails = ({
       span: 1,
     },
     {
-      key: "giaKham",
-      label: "Chi phí khám bệnh",
-      children: (
-        <span style={{ color: "red" }}>
-          {formatCurrency(dataViewDH?.price)}
-        </span>
-      ),
+      key: "khungGio",
+      label: "Khung giờ khám",
+      children: dataViewDH?.scheduledTimeSlot || "N/A",
       span: 2,
     },
+
     {
       key: "lyDoKham",
       label: "Lý do khám",
@@ -131,32 +154,6 @@ const AppointmentDetails = ({
         <Badge status="processing" text={dataViewDH?.reasonForVisit || "N/A"} />
       ),
       span: 3,
-    },
-    {
-      key: "hoTenBacSi",
-      label: "Bác sĩ khám",
-      children: user?.fullName || "Chưa xác định",
-      span: 1.5,
-    },
-    {
-      key: "khungGio",
-      label: "Thời gian khám",
-      children: dataViewDH?.scheduledTimeSlot || "N/A",
-      span: 1.5,
-    },
-    // ===== Thêm hình thức khám =====
-    {
-      key: "hinhThucKham",
-      label: "Hình thức khám",
-      children:
-        CONSULTATION_TYPE_MAP[dataViewDH?.consultationType] || "Không rõ",
-      span: 1.5,
-    },
-     {
-      key: "soThuTuKham",
-      label: "Số thứ tự khám",
-      children: dataViewDH?.queueNumber || "N/A",
-      span: 1.5,
     },
   ];
 

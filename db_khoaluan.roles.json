@@ -1,0 +1,45 @@
+[{
+  "_id": {
+    "$oid": "68786ae52899c9eabcd3ab97"
+  },
+  "roleName": "ADMIN",
+  "status": "active",
+  "description": "Quản trị viên hệ thống",
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68786ae52899c9eabcd3ab98"
+  },
+  "roleName": "DOCTOR",
+  "status": "active",
+  "description": "Bác sĩ điều trị",
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68786ae52899c9eabcd3ab99"
+  },
+  "roleName": "PATIENT",
+  "status": "active",
+  "description": "Người dùng là bệnh nhân",
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68786ae52899c9eabcd3ab9b"
+  },
+  "roleName": "COORDINATOR",
+  "status": "active",
+  "description": "Điều phối viên lịch khám",
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68786ae52899c9eabcd3ab9a"
+  },
+  "roleName": "SPECIALIST",
+  "status": "active",
+  "description": "Chuyên viên tư vấn / hỗ trợ",
+  "__v": 0
+}]

@@ -1,0 +1,32 @@
+[{
+  "_id": {
+    "$oid": "6895bcfaea96d5cafb9b0906"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "fullName": "Trần Anh Minh",
+  "dateOfBirth": {
+    "$date": "2000-03-16T00:00:00.000Z"
+  },
+  "phoneNumber": "0355615214",
+  "gender": true,
+  "occupation": "Nhân viên",
+  "identityNumber": "01234567891",
+  "email": "nguyenthianh0514@gmail.com",
+  "ethnicity": "Kinh",
+  "address": {
+    "province": "HCM",
+    "district": "Quận Gò Vấp",
+    "ward": "17",
+    "streetDetail": "24/24 LTH"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T09:01:46.422Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T05:56:35.483Z"
+  },
+  "__v": 0,
+  "insuranceNumber": "SV479622137460"
+}]

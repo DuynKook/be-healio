@@ -273,7 +273,7 @@ const Chat = () => {
               }}
             />
             <p style={{ fontSize: "16px", color: "#fffbfbff" }}>
-              Đang kết nối với người dùng...
+              Chào mừng bạn đến với phòng khám Healio
             </p>
           </motion.div>
         ) : (

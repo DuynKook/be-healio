@@ -16,7 +16,7 @@ import {
 } from "antd";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import "./DoctorWorkSchedule.scss";
 import {
   getUserById,
@@ -36,193 +36,138 @@ import utc from "dayjs/plugin/utc";
 dayjs.locale("vi");
 dayjs.extend(utc);
 
-const statusMap = {
+const STATUS_LABELS = {
   available: "Còn trống",
   booked: "Đã đặt",
   unavailable: "Không khả dụng",
 };
 
-const examStatusMap = {
+const EXAM_STATUS_LABELS = {
   pending: "Chờ khám",
   in_progress: "Đang khám",
   completed: "Đã khám",
   cancelled: "Đã hủy",
 };
 
+const TYPE_MAP = {
+  OFFLINE: { label: "Trực tiếp tại bệnh viện", color: "green" },
+  ONLINE: { label: "Trực tuyến", color: "blue" },
+};
+
+const EXAM_STATUS_COLOR = {
+  completed: "green",
+  cancelled: "red",
+  pending: "orange",
+  in_progress: "orange",
+};
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const DoctorWorkSchedule = () => {
   const [form] = Form.useForm();
-  const [dataDoctor, setDataDoctor] = useState({});
-  const [dataTime, setDataTime] = useState([]);
+  const user = useSelector((state) => state.account.user);
+
+  const [doctor, setDoctor] = useState({});
+  const [timeSlots, setTimeSlots] = useState([]);
   const [workSchedules, setWorkSchedules] = useState([]);
-  const [columns, setColumns] = useState([]);
-  const [data, setData] = useState([]);
+
   const [selectedWeek, setSelectedWeek] = useState(dayjs().startOf("week"));
   const [selectedDate, setSelectedDate] = useState(dayjs());
   const [selectedType, setSelectedType] = useState(null);
   const [selectedTimes, setSelectedTimes] = useState([]);
   const [disabledSlots, setDisabledSlots] = useState([]);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [mailContent, setMailContent] = useState("");
   const [mailSubject, setMailSubject] = useState("");
   const [receiverEmail, setReceiverEmail] = useState("");
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [userOptions, setUserOptions] = useState([]);
-  const [isloading, setIsLoading] = useState(false);
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [subjectTouched, setSubjectTouched] = useState(false);
-  const [contentTouched, setContentTouched] = useState(false);
-  const user = useSelector((state) => state.account.user);
+  const [isLoading, setIsLoading] = useState(false);
 
+  // Touched states for form validation feedback
+  const [touched, setTouched] = useState({
+    email: false,
+    subject: false,
+    content: false,
+  });
+
+  // Fetch doctor info & coordinators on mount
   useEffect(() => {
-    fetchDoctors();
-    fetchAllTimes();
-    fectchCoordinators();
-  }, []);
+    (async () => {
+      try {
+        const doctorRes = await getUserById(user._id);
+        if (doctorRes?.data) setDoctor(doctorRes.data);
 
+        const coordRes = await getAllCoordinators();
+        if (coordRes?.data) {
+          const opts = coordRes.data.map(({ fullName, email, _id }) => ({
+            label: `${fullName} (${email})`,
+            value: _id,
+            email,
+          }));
+          setUserOptions(opts);
+        }
+
+        const timeRes = await fetchAllTimeSlots();
+        if (timeRes?.data) {
+          const sorted = [...timeRes.data].sort((a, b) =>
+            dayjs(a.timeRange, "HH:mm").isBefore(dayjs(b.timeRange, "HH:mm"))
+              ? -1
+              : 1
+          );
+          setTimeSlots(sorted);
+        }
+      } catch (error) {
+        console.error("Init data fetch error:", error);
+      }
+    })();
+  }, [user._id]);
+
+  // Fetch work schedules when doctor or week changes
   useEffect(() => {
-    if (dataDoctor?._id) {
-      fetchDoctorSchedule(dataDoctor._id);
-    }
-  }, [dataDoctor, selectedWeek]);
+    if (!doctor._id) return;
+    (async () => {
+      try {
+        const res = await fetchWorkScheduleByDoctor(doctor._id);
+        setWorkSchedules(res?.data || []);
+      } catch (error) {
+        console.error("Error fetching work schedule:", error);
+      }
+    })();
+  }, [doctor._id, selectedWeek]);
 
+  // Update selectedTimes & disabledSlots based on selectedDate & selectedType & workSchedules
   useEffect(() => {
-    if (selectedDate && selectedType) {
-      const matched = workSchedules.find(
-        (s) =>
-          dayjs(s.date).local().format("YYYY-MM-DD") ===
-          selectedDate.format("YYYY-MM-DD")
-      );
-
-      const matchedSlots = matched?.slots || [];
-
-      const active = matchedSlots
-        .filter((slot) => slot.examinationType === selectedType)
-        .map((slot) => slot.timeSlotId?._id);
-
-      const disabled = matchedSlots
-        .filter((slot) => slot.examinationType !== selectedType)
-        .map((slot) => slot.timeSlotId?._id);
-
-      setSelectedTimes(active || []);
-      setDisabledSlots(disabled || []);
-    } else {
+    if (!selectedDate || !selectedType) {
       setSelectedTimes([]);
       setDisabledSlots([]);
+      return;
     }
+    const dateStr = selectedDate.format("YYYY-MM-DD");
+    const matchedSchedule = workSchedules.find(
+      (w) => dayjs(w.date).local().format("YYYY-MM-DD") === dateStr
+    );
+    const slots = matchedSchedule?.slots || [];
+
+    const active = slots
+      .filter((s) => s.examinationType === selectedType)
+      .map((s) => s.timeSlotId?._id);
+    const disabled = slots
+      .filter((s) => s.examinationType !== selectedType)
+      .map((s) => s.timeSlotId?._id);
+
+    setSelectedTimes(active || []);
+    setDisabledSlots(disabled || []);
   }, [selectedDate, selectedType, workSchedules]);
 
-  const fetchDoctors = async () => {
-    try {
-      const res = await getUserById(user._id);
-      if (res?.data) {
-        setDataDoctor(res.data);
-      }
-    } catch (error) {
-      console.error("Error fetching doctor data:", error);
-    }
-  };
-
-  const fectchCoordinators = async () => {
-    try {
-      const res = await getAllCoordinators();
-      console.log("Coordinators data:", res.data);
-      if (res?.data) {
-        const options = res.data.map((coordinator) => ({
-          label: `${coordinator.fullName} (${coordinator.email})`,
-          value: coordinator._id,
-          email: coordinator.email,
-        }));
-        setUserOptions(options);
-      }
-    } catch (error) {
-      console.error("Error fetching coordinators:", error);
-    }
-  };
-  const fetchAllTimes = async () => {
-    const res = await fetchAllTimeSlots();
-    if (res?.data) {
-      const sortedTime = [...res.data].sort((a, b) => {
-        const [aStart] = a.timeRange.split("-");
-        const [bStart] = b.timeRange.split("-");
-
-        return dayjs(aStart, "HH:mm").isBefore(dayjs(bStart, "HH:mm")) ? -1 : 1;
-      });
-
-      setDataTime(sortedTime);
-    }
-  };
-  const fetchDoctorSchedule = async (id) => {
-    try {
-      const res = await fetchWorkScheduleByDoctor(id);
-      console.log("Work schedule data:", res.data);
-      setWorkSchedules(res.data || []);
-    } catch (error) {
-      console.error("Error fetching work schedule:", error);
-    }
-  };
-
-  const changeWeek = (direction) => {
-    const newWeek =
-      direction === "prev"
-        ? selectedWeek.subtract(1, "week")
-        : selectedWeek.add(1, "week");
-    setSelectedWeek(newWeek.startOf("week"));
-  };
-
-  const typeMap = {
-    OFFLINE: { label: "Trực tiếp tại bệnh viện", color: "green" },
-    ONLINE: { label: "Trực tuyến", color: "blue" },
-  };
-
-  const examStatusColorMap = {
-    completed: "green",
-    cancelled: "red",
-    pending: "orange",
-    in_progress: "orange",
-  };
-
-  const SlotCell = ({ slot }) => {
-    const typeInfo = typeMap[slot.examinationType] || {};
-
-    return (
-      <div
-        style={{
-          background: "#f0f9ff",
-          border: "1px solid #91d5ff",
-          padding: 6,
-          borderRadius: 6,
-        }}
-      >
-        {/* Loại khám + trạng thái trống/đã đặt */}
-        <Tag color={typeInfo.color}>
-          {typeInfo.label} - {statusMap[slot.status] || slot.status}
-        </Tag>
-
-        {/* Gộp trạng thái + tên bệnh nhân */}
-        {Array.isArray(slot.examinationIds) &&
-        slot.examinationIds.length > 0 ? (
-          slot.examinationIds.map((exam, idx) => (
-            <div key={idx} style={{ marginTop: 4 }}>
-              <Tag color={examStatusColorMap[exam.status] || "orange"}>
-                {exam.patientProfileId?.fullName || "Chưa có bệnh nhân"} -{" "}
-                {examStatusMap[exam.status] || exam.status}
-              </Tag>
-            </div>
-          ))
-        ) : (
-          <Tag color="default">Chưa có bệnh nhân</Tag>
-        )}
-      </div>
-    );
-  };
-
-  useEffect(() => {
+  // Columns and data for schedule table memoized for performance
+  const { columns, data } = useMemo(() => {
     const startOfWeek = selectedWeek.startOf("week");
     const days = Array.from({ length: 7 }, (_, i) => startOfWeek.add(i, "day"));
-    const capitalizeFirstLetter = (str) =>
-      str.charAt(0).toUpperCase() + str.slice(1);
+    const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-    const columns = [
+    const cols = [
       {
         title: "Khung giờ",
         dataIndex: "timeRange",
@@ -230,9 +175,7 @@ const DoctorWorkSchedule = () => {
         fixed: "left",
       },
       ...days.map((day) => ({
-        title: `${capitalizeFirstLetter(day.format("dddd"))}, ${day.format(
-          "DD/MM"
-        )}`,
+        title: `${capitalize(day.format("dddd"))}, ${day.format("DD/MM")}`,
         dataIndex: day.format("YYYY-MM-DD"),
         key: day.format("YYYY-MM-DD"),
         render: (slots) => (
@@ -245,105 +188,103 @@ const DoctorWorkSchedule = () => {
       })),
     ];
 
-    const rows = Array.isArray(dataTime)
-      ? dataTime.map((timeSlot) => {
-          const row = { key: timeSlot._id, timeRange: timeSlot.timeRange };
+    const rows = timeSlots.map((slot) => {
+      const row = { key: slot._id, timeRange: slot.timeRange };
+      days.forEach((day) => {
+        const dateStr = day.format("YYYY-MM-DD");
+        const schedule = workSchedules.find(
+          (w) => dayjs(w.date).local().format("YYYY-MM-DD") === dateStr
+        );
+        row[dateStr] =
+          schedule?.slots?.filter(
+            (s) => s.timeSlotId?.timeRange === slot.timeRange
+          ) || [];
+      });
+      return row;
+    });
 
-          days.forEach((day) => {
-            const dateStr = day.format("YYYY-MM-DD");
+    return { columns: cols, data: rows };
+  }, [selectedWeek, timeSlots, workSchedules]);
 
-            const matchedSchedules = workSchedules.find(
-              (s) => dayjs(s.date).local().format("YYYY-MM-DD") === dateStr
-            );
-
-            const matchedSlots = matchedSchedules?.slots?.filter(
-              (slot) => slot.timeSlotId?.timeRange === timeSlot.timeRange
-            );
-
-            row[dateStr] = matchedSlots || [];
-          });
-
-          return row;
-        })
-      : [];
-
-    setColumns(columns);
-    setData(rows);
-  }, [workSchedules, selectedWeek, dataTime]);
-
-  const handleDateChange = (date) => {
-    setSelectedDate(date);
-    setSelectedTimes([]);
-  };
-
-  const handleTypeChange = (value) => {
-    setSelectedType(value);
-    setSelectedTimes([]);
-  };
+  // Handlers
+  const changeWeek = useCallback(
+    (direction) => {
+      setSelectedWeek((prev) =>
+        direction === "prev" ? prev.subtract(1, "week") : prev.add(1, "week")
+      );
+    },
+    [setSelectedWeek]
+  );
 
   const handleCreateSchedule = async () => {
     if (
-      !dataDoctor?._id ||
+      !doctor._id ||
       !selectedDate ||
       !selectedType ||
-      selectedTimes.length === 0
+      !selectedTimes.length
     ) {
-      message.error("Vui lòng chọn đầy đủ thông tin để tạo lịch làm việc.");
-      return;
+      return message.error(
+        "Vui lòng chọn đầy đủ thông tin để tạo lịch làm việc."
+      );
     }
-
     try {
       const scheduleData = {
-        doctorId: dataDoctor._id,
-        date: dayjs(selectedDate).startOf("day").add(7, "hour").toDate(),
+        doctorId: doctor._id,
+        date: selectedDate.startOf("day").add(7, "hour").toDate(),
         slots: selectedTimes.map((id) => ({
           timeSlotId: id,
           examinationType: selectedType,
           status: "available",
         })),
       };
-
-      console.log("Creating schedule with data:", scheduleData);
       await createWorkSchedule(scheduleData);
       message.success("Tạo lịch làm việc thành công");
-      fetchDoctorSchedule(dataDoctor._id);
-      handleTypeChange(selectedType);
+      const updatedSchedules = await fetchWorkScheduleByDoctor(doctor._id);
+      setWorkSchedules(updatedSchedules?.data || []);
     } catch (error) {
       console.error(error);
       message.error("Lỗi khi tạo lịch làm việc");
     }
   };
 
-  useEffect(() => {
-    console.log("Selected times updated:", selectedTimes);
-  }, [selectedTimes]);
+  const resetEmailForm = () => {
+    setReceiverEmail("");
+    setSelectedUserId(null);
+    setMailSubject("");
+    setMailContent("");
+    setTouched({ email: false, subject: false, content: false });
+  };
+
+  const stripHtml = (html) => {
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    return div.textContent || div.innerText || "";
+  };
 
   const handleSendEmail = async () => {
-    if (isloading) return;
-    setIsLoading(true);
+    if (isLoading) return;
 
-    if (!receiverEmail || !mailSubject || !mailContent) {
-      message.error("Vui lòng điền đầy đủ thông tin email.");
-      setIsLoading(false);
-      return;
+    setTouched({ email: true, subject: true, content: true });
+
+    if (
+      (!receiverEmail && !selectedUserId) ||
+      (receiverEmail && !emailRegex.test(receiverEmail)) ||
+      !mailSubject.trim() ||
+      !stripHtml(mailContent).trim()
+    ) {
+      return message.error("Vui lòng điền đầy đủ thông tin email hợp lệ.");
     }
 
-    const emailData = {
-      email: receiverEmail,
-      subject: mailSubject,
-      message: mailContent,
-    };
-
+    setIsLoading(true);
     try {
-      console.log("Sending email with data:", emailData);
-      await sendEmailSchedule(emailData);
+      await sendEmailSchedule({
+        email: receiverEmail,
+        subject: mailSubject,
+        message: mailContent,
+      });
       message.success("Email đã được gửi thành công!");
-
       setIsModalOpen(false);
-      setMailSubject("");
-      setMailContent("");
-      setReceiverEmail("");
-      setSelectedUserId(null);
+      resetEmailForm();
     } catch (error) {
       console.error("Error sending email:", error);
       message.error("Gửi email thất bại.");
@@ -352,20 +293,36 @@ const DoctorWorkSchedule = () => {
     }
   };
 
-  function stripHtml(html) {
-    const div = document.createElement("div");
-    div.innerHTML = html;
-    return div.textContent || div.innerText || "";
-  }
+  const SlotCell = ({ slot }) => {
+    const typeInfo = TYPE_MAP[slot.examinationType] || {};
+    const exams = slot.examinationIds || [];
 
-  const resetForm = () => {
-    setReceiverEmail("");
-    setSelectedUserId(null);
-    setMailSubject("");
-    setMailContent("");
-    setEmailTouched(false);
-    setSubjectTouched(false);
-    setContentTouched(false);
+    return (
+      <div
+        style={{
+          background: "#f0f9ff",
+          border: "1px solid #91d5ff",
+          padding: 6,
+          borderRadius: 6,
+        }}
+      >
+        <Tag color={typeInfo.color}>
+          {typeInfo.label} - {STATUS_LABELS[slot.status] || slot.status}
+        </Tag>
+        {exams.length ? (
+          exams.map((exam, idx) => (
+            <div key={idx} style={{ marginTop: 4 }}>
+              <Tag color={EXAM_STATUS_COLOR[exam.status] || "orange"}>
+                {exam.patientProfileId?.fullName || "Chưa có bệnh nhân"} -{" "}
+                {EXAM_STATUS_LABELS[exam.status] || exam.status}
+              </Tag>
+            </div>
+          ))
+        ) : (
+          <Tag color="default">Chưa có bệnh nhân</Tag>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -373,13 +330,9 @@ const DoctorWorkSchedule = () => {
       <Row>
         <Col
           span={24}
-          style={{
-            padding: "10px 0 30px",
-            fontSize: "20px",
-            textAlign: "center",
-          }}
+          style={{ padding: "10px 0 30px", fontSize: 20, textAlign: "center" }}
         >
-          <span style={{ fontWeight: "550", color: "#2A95BF" }}>
+          <span style={{ fontWeight: 550, color: "#2A95BF" }}>
             ĐĂNG KÝ LỊCH LÀM VIỆC
           </span>
         </Col>
@@ -395,7 +348,10 @@ const DoctorWorkSchedule = () => {
             >
               <DatePicker
                 value={selectedDate}
-                onChange={handleDateChange}
+                onChange={(date) => {
+                  setSelectedDate(date);
+                  setSelectedTimes([]);
+                }}
                 format="DD/MM/YYYY"
                 style={{ width: "100%" }}
               />
@@ -412,7 +368,10 @@ const DoctorWorkSchedule = () => {
             >
               <Select
                 value={selectedType}
-                onChange={handleTypeChange}
+                onChange={(value) => {
+                  setSelectedType(value);
+                  setSelectedTimes([]);
+                }}
                 placeholder="Chọn hình thức"
               >
                 <Select.Option value="OFFLINE">Chuyên khoa</Select.Option>
@@ -423,49 +382,46 @@ const DoctorWorkSchedule = () => {
         </Row>
 
         <Row gutter={[16, 16]} justify="center">
-          {Array.isArray(dataTime) &&
-            dataTime.map((time) => {
-              const isDisabled =
-                !selectedDate ||
-                !selectedType ||
-                disabledSlots.includes(time._id);
-              const isSelected = selectedTimes.includes(time._id);
+          {timeSlots.map(({ _id, timeRange }) => {
+            const disabled =
+              !selectedDate || !selectedType || disabledSlots.includes(_id);
+            const selected = selectedTimes.includes(_id);
 
-              return (
-                <Col key={time._id} span={3}>
-                  <Button
-                    type={isSelected ? "primary" : "default"}
-                    style={{
-                      backgroundColor: isSelected ? "#1890ff" : undefined,
-                      borderColor: isSelected ? "#1890ff" : undefined,
-                      color: isSelected ? "#fff" : undefined,
-                    }}
-                    disabled={isDisabled}
-                    block
-                    onClick={() => {
-                      setSelectedTimes((prev) =>
-                        prev.includes(time._id)
-                          ? prev.filter((id) => id !== time._id)
-                          : [...prev, time._id]
-                      );
-                    }}
-                  >
-                    {time.timeRange}
-                  </Button>
-                </Col>
-              );
-            })}
+            return (
+              <Col key={_id} span={3}>
+                <Button
+                  type={selected ? "primary" : "default"}
+                  style={
+                    selected
+                      ? {
+                          backgroundColor: "#1890ff",
+                          borderColor: "#1890ff",
+                          color: "#fff",
+                        }
+                      : undefined
+                  }
+                  disabled={disabled}
+                  block
+                  onClick={() =>
+                    setSelectedTimes((prev) =>
+                      prev.includes(_id)
+                        ? prev.filter((id) => id !== _id)
+                        : [...prev, _id]
+                    )
+                  }
+                >
+                  {timeRange}
+                </Button>
+              </Col>
+            );
+          })}
         </Row>
 
         <Row justify="center" style={{ marginTop: 20 }}>
           <Button
             type="primary"
             htmlType="submit"
-            style={{
-              width: "200px",
-              height: "40px",
-              backgroundColor: "#2A95BF",
-            }}
+            style={{ width: 200, height: 40, backgroundColor: "#2A95BF" }}
           >
             LƯU LỊCH
           </Button>
@@ -477,51 +433,51 @@ const DoctorWorkSchedule = () => {
       <Row>
         <Col
           span={24}
-          style={{
-            padding: "10px 0 20px",
-            fontSize: "20px",
-            textAlign: "center",
-          }}
+          style={{ padding: "10px 0 20px", fontSize: 20, textAlign: "center" }}
         >
-          <span style={{ fontWeight: "550", color: "#2A95BF" }}>
+          <span style={{ fontWeight: 550, color: "#2A95BF" }}>
             LỊCH LÀM VIỆC
           </span>
         </Col>
       </Row>
 
       <Row justify="center" gutter={[16, 16]} align="middle">
-        <Col>
-          <Button onClick={() => changeWeek("prev")}>Tuần trước</Button>
-        </Col>
-        <Col>
-          <DatePicker
-            value={selectedWeek}
-            onChange={(date) => setSelectedWeek(date.startOf("week"))}
-            format="DD/MM/YYYY"
-          />
-        </Col>
-        <Col>
-          <Button onClick={() => changeWeek("next")}>Tuần sau</Button>
+        <Col span={14}>
+          <Row justify="center" gutter={[16, 16]} align="middle">
+            <Col>
+              <Button onClick={() => changeWeek("prev")}>Tuần trước</Button>
+            </Col>
+            <Col>
+              <DatePicker
+                value={selectedDate}
+                onChange={(date) => setSelectedDate(date)}
+                format="DD/MM/YYYY"
+                style={{ width: "100%" }}
+                disabledDate={(current) =>
+                  current < selectedWeek || current > selectedWeek.endOf("week")
+                }
+              />
+            </Col>
+            <Col>
+              <Button onClick={() => setSelectedWeek(dayjs().startOf("week"))}>
+                Tuần này
+              </Button>
+            </Col>
+            <Col>
+              <Button onClick={() => changeWeek("next")}>Tuần sau</Button>
+            </Col>
+          </Row>
         </Col>
 
-        {/* <Col>
-          <Calendar
-            fullscreen={false}
-            value={selectedWeek}
-            onSelect={(date) => setSelectedWeek(date.startOf("week"))}
-            headerRender={() => null}
-            style={{ width: 300, marginTop: 20 }}
-          />  
-        </Col> */}
-      </Row>
-      <Row justify="center" style={{ marginTop: 40 }}>
-        <Button
-          type="primary"
-          onClick={() => setIsModalOpen(true)}
-          style={{ width: "auto", height: "40px", backgroundColor: "#2A95BF" }}
-        >
-          Gửi mail điều chỉnh lịch cho điều phối viên
-        </Button>
+        <Col span={10}>
+          <Button
+            type="primary"
+            onClick={() => setIsModalOpen(true)}
+            style={{ height: 40, width: "auto", backgroundColor: "#2A95BF" }}
+          >
+            Gửi mail điều chỉnh lịch làm việc
+          </Button>
+        </Col>
       </Row>
 
       <Table
@@ -533,7 +489,6 @@ const DoctorWorkSchedule = () => {
         style={{ marginTop: 20, marginBottom: 100 }}
       />
 
-      {/* Modal for sending email */}
       <Modal
         title={
           <div style={{ textAlign: "center", width: "100%" }}>
@@ -542,7 +497,7 @@ const DoctorWorkSchedule = () => {
         }
         open={isModalOpen}
         onCancel={() => {
-          resetForm();
+          resetEmailForm();
           setIsModalOpen(false);
         }}
         footer={null}
@@ -553,19 +508,17 @@ const DoctorWorkSchedule = () => {
             label="Email người nhận"
             required
             validateStatus={
-              emailTouched &&
+              touched.email &&
               ((!receiverEmail && !selectedUserId) ||
-                (receiverEmail &&
-                  !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(receiverEmail)))
+                (receiverEmail && !emailRegex.test(receiverEmail)))
                 ? "error"
                 : ""
             }
             help={
-              emailTouched &&
+              touched.email &&
               (!receiverEmail && !selectedUserId
                 ? "Vui lòng nhập email hoặc chọn từ danh sách"
-                : receiverEmail &&
-                  !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(receiverEmail)
+                : receiverEmail && !emailRegex.test(receiverEmail)
                 ? "Email không hợp lệ"
                 : "")
             }
@@ -574,10 +527,9 @@ const DoctorWorkSchedule = () => {
               value={receiverEmail}
               onChange={(e) => {
                 setReceiverEmail(e.target.value);
-                setSelectedUserId(null); // reset nếu nhập tay
+                setSelectedUserId(null);
               }}
-              onBlur={() => setEmailTouched(true)}
-              // disabled={!!selectedUserId}
+              onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
               placeholder="Nhập email người nhận"
             />
           </Form.Item>
@@ -589,25 +541,24 @@ const DoctorWorkSchedule = () => {
               value={selectedUserId}
               onChange={(value) => {
                 setSelectedUserId(value);
-                const selected = userOptions.find((u) => u.value === value);
-                setReceiverEmail(selected?.email || "");
+                const sel = userOptions.find((u) => u.value === value);
+                setReceiverEmail(sel?.email || "");
               }}
               options={userOptions}
               filterOption={(input, option) =>
-                (option?.label ?? "")
-                  .toLowerCase()
-                  .includes(input.toLowerCase())
+                option?.label.toLowerCase().includes(input.toLowerCase())
               }
             />
           </Form.Item>
+
           <Form.Item
             label="Tiêu đề email"
             required
             validateStatus={
-              subjectTouched && !mailSubject.trim() ? "error" : ""
+              touched.subject && !mailSubject.trim() ? "error" : ""
             }
             help={
-              subjectTouched && !mailSubject.trim()
+              touched.subject && !mailSubject.trim()
                 ? "Vui lòng nhập tiêu đề email"
                 : ""
             }
@@ -615,7 +566,7 @@ const DoctorWorkSchedule = () => {
             <Input
               value={mailSubject}
               onChange={(e) => setMailSubject(e.target.value)}
-              onBlur={() => setSubjectTouched(true)}
+              onBlur={() => setTouched((prev) => ({ ...prev, subject: true }))}
               placeholder="Ví dụ: Yêu cầu điều chỉnh lịch làm việc tuần sau"
               style={{ color: "#8e9091ff" }}
             />
@@ -625,10 +576,10 @@ const DoctorWorkSchedule = () => {
             label="Nội dung email"
             required
             validateStatus={
-              contentTouched && !stripHtml(mailContent).trim() ? "error" : ""
+              touched.content && !stripHtml(mailContent).trim() ? "error" : ""
             }
             help={
-              contentTouched && !stripHtml(mailContent).trim()
+              touched.content && !stripHtml(mailContent).trim()
                 ? "Vui lòng nhập nội dung email"
                 : ""
             }
@@ -637,18 +588,14 @@ const DoctorWorkSchedule = () => {
               editor={ClassicEditor}
               data={mailContent}
               onReady={(editor) => {
-                editor.editing.view.document.on("focus", () => {
-                  setContentTouched(true);
-                });
+                editor.editing.view.document.on("focus", () =>
+                  setTouched((prev) => ({ ...prev, content: true }))
+                );
               }}
-              onChange={(_, editor) => {
-                const data = editor.getData();
-                setMailContent(data);
-              }}
+              onChange={(_, editor) => setMailContent(editor.getData())}
             />
           </Form.Item>
 
-          {/*Custom Footer */}
           <Form.Item>
             <div
               style={{
@@ -661,20 +608,14 @@ const DoctorWorkSchedule = () => {
               <Button onClick={() => setIsModalOpen(false)}>Hủy</Button>
               <Button
                 type="primary"
-                loading={isloading}
+                loading={isLoading}
                 disabled={
-                  // Không có người nhận hợp lệ
                   (!receiverEmail && !selectedUserId) ||
-                  (receiverEmail &&
-                    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(receiverEmail)) ||
+                  (receiverEmail && !emailRegex.test(receiverEmail)) ||
                   !mailSubject.trim() ||
                   !stripHtml(mailContent).trim()
                 }
-                onClick={() => {
-                  console.log("Tiêu đề:", mailSubject);
-                  console.log("Nội dung:", mailContent);
-                  handleSendEmail();
-                }}
+                onClick={handleSendEmail}
               >
                 Gửi mail
               </Button>

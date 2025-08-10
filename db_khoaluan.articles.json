@@ -27,33 +27,6 @@
 },
 {
   "_id": {
-    "$oid": "687735ad6dac10862a439ede"
-  },
-  "title": "Khi nào trẻ cần khám bác sĩ ngay?",
-  "slug": "trieu-chung-nguy-hiem-tre-em",
-  "summary": "Cảnh báo các dấu hiệu ở trẻ em không nên chủ quan.",
-  "content": "<article>\n  <h1>Khi nào trẻ cần khám bác sĩ ngay?</h1>\n\n  <p>Việc nhận biết sớm các dấu hiệu nguy hiểm ở trẻ là điều quan trọng giúp ba mẹ có thể đưa trẻ đi khám hoặc cấp cứu kịp thời, tránh những biến chứng nghiêm trọng.</p>\n\n  <h2>1. Sốt cao và kéo dài không hạ</h2>\n  <p>Trẻ dưới 2 tháng tuổi có sốt ≥ 38 °C (100.4 °F) cần đi khám ngay. Với trẻ lớn hơn, nếu sốt cao (> 39 °C) kéo dài trên 3 ngày, không giảm dù đã dùng thuốc hạ sốt, hoặc kèm nôn, tiêu chảy, phát ban thì cần đến bác sĩ :contentReference[oaicite:1]{index=1}.</p>\n\n  <h2>2. Dấu hiệu mất nước hoặc kiệt sức</h2>\n  <ul>\n    <li>Ít đi tiểu (nhỏ hơn 3 lần trong 24 giờ) hoặc không đái trong > 8‑12 giờ, khô miệng, môi khô hoặc mắt trũng – báo hiệu mất nước nghiêm trọng :contentReference[oaicite:2]{index=2}.</li>\n    <li>Trẻ lừ đừ, khó tỉnh, không tương tác, ngủ nhiều – dấu hiệu cần khám gấp :contentReference[oaicite:3]{index=3}.</li>\n  </ul>\n\n  <h2>3. Khó thở hoặc tím tái</h2>\n  <p>Nếu trẻ thở nhanh, co lõm lồng ngực, rên rỉ, mũi phập phồng, tím môi hoặc có da xanh tái – cần đưa đến cấp cứu ngay :contentReference[oaicite:4]{index=4}.</p>\n\n  <h2>4. Co giật, mất ý thức hoặc bất thường thần kinh</h2>\n  <ul>\n    <li>Xuất hiện co giật, lơ mơ, li bì, gồng cứng cơ, mất phản xạ – dấu hiệu cấp cứu thần kinh :contentReference[oaicite:5]{index=5}.</li>\n    <li>Đau đầu dữ dội kèm nôn, cứng gáy hoặc phát ban – nghĩ đến viêm màng não cần đi viện ngay :contentReference[oaicite:6]{index=6}.</li>\n  </ul>\n\n  <h2>5. Chảy máu nhiều hoặc tổn thương nghiêm trọng</h2>\n  <ul>\n    <li>Chảy máu không ngừng dù đã sơ cứu ban đầu.</li>\n    <li>Bỏng sâu, rộng hoặc vùng sinh dục/ mặt – cần cấp cứu ngay :contentReference[oaicite:7]{index=7}.</li>\n    <li>Rách sâu, vết thương lớn.</li>\n  </ul>\n\n  <h2>6. Tiêu chảy, nôn liên tục hoặc đau bụng dữ dội</h2>\n  <p>Tiêu chảy nhiều, nôn liên tục, có máu trong phân hoặc nôn ra màu lạ, đau bụng dữ dội có thể là dấu hiệu viêm ruột thừa hoặc tắc ruột, cần đi khám sớm :contentReference[oaicite:8]{index=8}.</p>\n\n  <h2>7. Trẻ nhỏ (dưới 3 tháng) bị sốt, lạ miệng, bú kém</h2>\n  <p>Trẻ sơ sinh sốt kèm bú ít, lừ đừ hoặc có yếu tố nguy cơ như sinh non, vàng da – cần đưa tới cơ sở y tế ngay :contentReference[oaicite:9]{index=9}.</p>\n\n  <h2>8. Dấu hiệu dị ứng nặng hoặc ngộ độc</h2>\n  <ul>\n    <li>Sưng môi, mặt, lưỡi, khó thở, nổi mề đay – cần đi cấp cứu vì có thể bị sốc phản vệ.</li>\n    <li>Uống nhầm hóa chất hoặc thuốc quá liều – cần tới bệnh viện ngay :contentReference[oaicite:10]{index=10}.</li>\n  </ul>\n\n  <h2>9. Tai nạn đầu, ngã, hóc dị vật</h2>\n  <ul>\n    <li>Đánh đầu mất ý thức, nôn sau va chạm đầu.</li>\n    <li>Hóc đồng xu hoặc dị vật đường thở – nếu trẻ ho dữ dội, khó thở, cần đến cấp cứu ngay :contentReference[oaicite:11]{index=11}.</li>\n  </ul>\n\n  <h2>10. Mẹ có linh cảm không ổn</h2>\n  <p>Nghiên cứu cho thấy rằng sự lo lắng hoặc linh cảm của cha mẹ thường dự báo tình trạng xấu sắp xảy ra, nên nếu \"cảm thấy không bình thường\", hãy tin vào cảm giác đó và đưa trẻ đi khám :contentReference[oaicite:12]{index=12}.</p>\n\n  <h2>Lời khuyên chung</h2>\n  <ul>\n    <li>Luôn giữ số điện thoại bác sĩ nhi khoa hoặc đường dây nóng y tế.</li>\n    <li>Gọi cấp cứu (115) nếu tình trạng nguy cấp, không nên chần chừ.</li>\n    <li>Nếu không chắc mức độ nguy hiểm, liên hệ tổng đài y tế hoặc bác sĩ để được tư vấn.</li>\n  </ul>\n\n  <p><strong>Tóm lại:</strong> Sốt cao, mất nước, khó thở, co giật, da xanh hoặc tím, nôn ói nhiều, đau đầu dữ dội, chấn thương nghiêm trọng,… là những dấu hiệu mà trẻ cần khám hoặc cấp cứu <em>ngay lập tức</em>. Việc xử trí kịp thời có thể giúp tránh được các hậu quả nghiêm trọng và bảo vệ sức khỏe trẻ.</p>\n</article>\n",
-  "thumbnail": "dau-hieu-nguy-hiem-o-tre-em.jpg",
-  "tags": [
-    "nhi",
-    "khám bệnh"
-  ],
-  "category": "Tin tức",
-  "relatedDoctorIds": [],
-  "isPublished": true,
-  "publishedAt": {
-    "$date": "2025-07-16T05:16:29.181Z"
-  },
-  "__v": 0,
-  "createdAt": {
-    "$date": "2025-07-16T05:16:29.184Z"
-  },
-  "updatedAt": {
-    "$date": "2025-07-16T05:16:29.184Z"
-  }
-},
-{
-  "_id": {
     "$oid": "687735ad6dac10862a439edf"
   },
   "title": "Cập nhật vắc xin mới nhất từ Bộ Y tế",
@@ -87,6 +60,33 @@
   "thumbnail": "tang-huyet-ap.jpg",
   "tags": [],
   "category": "Tư vấn",
+  "relatedDoctorIds": [],
+  "isPublished": true,
+  "publishedAt": {
+    "$date": "2025-07-16T05:16:29.181Z"
+  },
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-07-16T05:16:29.184Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-16T05:16:29.184Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "687735ad6dac10862a439ede"
+  },
+  "title": "Khi nào trẻ cần khám bác sĩ ngay?",
+  "slug": "trieu-chung-nguy-hiem-tre-em",
+  "summary": "Cảnh báo các dấu hiệu ở trẻ em không nên chủ quan.",
+  "content": "<article>\n  <h1>Khi nào trẻ cần khám bác sĩ ngay?</h1>\n\n  <p>Việc nhận biết sớm các dấu hiệu nguy hiểm ở trẻ là điều quan trọng giúp ba mẹ có thể đưa trẻ đi khám hoặc cấp cứu kịp thời, tránh những biến chứng nghiêm trọng.</p>\n\n  <h2>1. Sốt cao và kéo dài không hạ</h2>\n  <p>Trẻ dưới 2 tháng tuổi có sốt ≥ 38 °C (100.4 °F) cần đi khám ngay. Với trẻ lớn hơn, nếu sốt cao (> 39 °C) kéo dài trên 3 ngày, không giảm dù đã dùng thuốc hạ sốt, hoặc kèm nôn, tiêu chảy, phát ban thì cần đến bác sĩ :contentReference[oaicite:1]{index=1}.</p>\n\n  <h2>2. Dấu hiệu mất nước hoặc kiệt sức</h2>\n  <ul>\n    <li>Ít đi tiểu (nhỏ hơn 3 lần trong 24 giờ) hoặc không đái trong > 8‑12 giờ, khô miệng, môi khô hoặc mắt trũng – báo hiệu mất nước nghiêm trọng :contentReference[oaicite:2]{index=2}.</li>\n    <li>Trẻ lừ đừ, khó tỉnh, không tương tác, ngủ nhiều – dấu hiệu cần khám gấp :contentReference[oaicite:3]{index=3}.</li>\n  </ul>\n\n  <h2>3. Khó thở hoặc tím tái</h2>\n  <p>Nếu trẻ thở nhanh, co lõm lồng ngực, rên rỉ, mũi phập phồng, tím môi hoặc có da xanh tái – cần đưa đến cấp cứu ngay :contentReference[oaicite:4]{index=4}.</p>\n\n  <h2>4. Co giật, mất ý thức hoặc bất thường thần kinh</h2>\n  <ul>\n    <li>Xuất hiện co giật, lơ mơ, li bì, gồng cứng cơ, mất phản xạ – dấu hiệu cấp cứu thần kinh :contentReference[oaicite:5]{index=5}.</li>\n    <li>Đau đầu dữ dội kèm nôn, cứng gáy hoặc phát ban – nghĩ đến viêm màng não cần đi viện ngay :contentReference[oaicite:6]{index=6}.</li>\n  </ul>\n\n  <h2>5. Chảy máu nhiều hoặc tổn thương nghiêm trọng</h2>\n  <ul>\n    <li>Chảy máu không ngừng dù đã sơ cứu ban đầu.</li>\n    <li>Bỏng sâu, rộng hoặc vùng sinh dục/ mặt – cần cấp cứu ngay :contentReference[oaicite:7]{index=7}.</li>\n    <li>Rách sâu, vết thương lớn.</li>\n  </ul>\n\n  <h2>6. Tiêu chảy, nôn liên tục hoặc đau bụng dữ dội</h2>\n  <p>Tiêu chảy nhiều, nôn liên tục, có máu trong phân hoặc nôn ra màu lạ, đau bụng dữ dội có thể là dấu hiệu viêm ruột thừa hoặc tắc ruột, cần đi khám sớm :contentReference[oaicite:8]{index=8}.</p>\n\n  <h2>7. Trẻ nhỏ (dưới 3 tháng) bị sốt, lạ miệng, bú kém</h2>\n  <p>Trẻ sơ sinh sốt kèm bú ít, lừ đừ hoặc có yếu tố nguy cơ như sinh non, vàng da – cần đưa tới cơ sở y tế ngay :contentReference[oaicite:9]{index=9}.</p>\n\n  <h2>8. Dấu hiệu dị ứng nặng hoặc ngộ độc</h2>\n  <ul>\n    <li>Sưng môi, mặt, lưỡi, khó thở, nổi mề đay – cần đi cấp cứu vì có thể bị sốc phản vệ.</li>\n    <li>Uống nhầm hóa chất hoặc thuốc quá liều – cần tới bệnh viện ngay :contentReference[oaicite:10]{index=10}.</li>\n  </ul>\n\n  <h2>9. Tai nạn đầu, ngã, hóc dị vật</h2>\n  <ul>\n    <li>Đánh đầu mất ý thức, nôn sau va chạm đầu.</li>\n    <li>Hóc đồng xu hoặc dị vật đường thở – nếu trẻ ho dữ dội, khó thở, cần đến cấp cứu ngay :contentReference[oaicite:11]{index=11}.</li>\n  </ul>\n\n  <h2>10. Mẹ có linh cảm không ổn</h2>\n  <p>Nghiên cứu cho thấy rằng sự lo lắng hoặc linh cảm của cha mẹ thường dự báo tình trạng xấu sắp xảy ra, nên nếu \"cảm thấy không bình thường\", hãy tin vào cảm giác đó và đưa trẻ đi khám :contentReference[oaicite:12]{index=12}.</p>\n\n  <h2>Lời khuyên chung</h2>\n  <ul>\n    <li>Luôn giữ số điện thoại bác sĩ nhi khoa hoặc đường dây nóng y tế.</li>\n    <li>Gọi cấp cứu (115) nếu tình trạng nguy cấp, không nên chần chừ.</li>\n    <li>Nếu không chắc mức độ nguy hiểm, liên hệ tổng đài y tế hoặc bác sĩ để được tư vấn.</li>\n  </ul>\n\n  <p><strong>Tóm lại:</strong> Sốt cao, mất nước, khó thở, co giật, da xanh hoặc tím, nôn ói nhiều, đau đầu dữ dội, chấn thương nghiêm trọng,… là những dấu hiệu mà trẻ cần khám hoặc cấp cứu <em>ngay lập tức</em>. Việc xử trí kịp thời có thể giúp tránh được các hậu quả nghiêm trọng và bảo vệ sức khỏe trẻ.</p>\n</article>\n",
+  "thumbnail": "dau-hieu-nguy-hiem-o-tre-em.jpg",
+  "tags": [
+    "nhi",
+    "khám bệnh"
+  ],
+  "category": "Tin tức",
   "relatedDoctorIds": [],
   "isPublished": true,
   "publishedAt": {

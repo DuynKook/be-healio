@@ -364,7 +364,7 @@ const BodyHomePage = () => {
         case "specialty":
           return navigate(`/chuyen-khoa/${item.id}`);
         case "article":
-          return navigate(`/bai-viet/${item.slug}`);
+          return navigate(`/tin-tuc/${item.slug}`);
         default:
           break;
       }
@@ -448,7 +448,7 @@ const BodyHomePage = () => {
                 {formatArticles(searchResults.articles).map((article) => (
                   <ArticleCard
                     article={article}
-                    onClick={() => navigate(`/bai-viet/${article.slug}`)}
+                    onClick={() => navigate(`/tin-tuc/${article.slug}`)}
                   />
                 ))}
               </Row>
@@ -748,7 +748,7 @@ const BodyHomePage = () => {
               <h2 className="section-title">Bài viết nổi bật</h2>
               <button
                 className="see-more-btn"
-                onClick={() => navigate("/bai-viet")}
+                onClick={() => navigate("/tin-tuc")}
               >
                 Xem thêm
               </button>
@@ -772,7 +772,7 @@ const BodyHomePage = () => {
                   <div key={article._id} className="slider-item">
                     <ArticleCard
                       article={article}
-                      onClick={() => navigate(`/bai-viet/${article.slug}`)}
+                      onClick={() => navigate(`/tin-tuc/${article.slug}`)}
                     />
                   </div>
                 ))

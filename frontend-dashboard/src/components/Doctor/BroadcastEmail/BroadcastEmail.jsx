@@ -89,9 +89,24 @@ const BroadcastEmail = () => {
 
   return (
     <div style={{ maxWidth: 1000, margin: "auto", padding: 24 }}>
-      <Title level={3} style={{ textAlign: "center" }}>
-        GỬI EMAIL
-      </Title>
+      <Row>
+        <Col
+          span={24}
+          style={{
+            padding: "10px 0 30px",
+            fontSize: 20,
+            textAlign: "center", 
+            display: "flex",
+            justifyContent: "center", 
+            alignItems: "center", 
+          }}
+        >
+          <span style={{ fontWeight: 600, color: "#2A95BF" }}>
+            GỬI EMAIL
+          </span>
+        </Col>
+      </Row>
+
       <Divider />
       <Form form={form} layout="vertical" onFinish={handleSubmit}>
         {/* Row TO */}
