@@ -2,21 +2,18 @@ import mongoose from "mongoose";
 
 const MedicalExaminationSchema = new mongoose.Schema(
   {
-    // Tham chiếu hồ sơ sức khỏe bệnh nhân
     patientProfileId: {
       type: mongoose.Types.ObjectId,
       ref: "PatientProfile",
       required: false,
     },
 
-    // Tham chiếu đến bệnh nhân (giúp truy nhanh, tránh phải populate 2 lớp)
     patientId: {
       type: mongoose.Types.ObjectId,
       ref: "User",
       required: true,
     },
 
-    // Bác sĩ khám
     doctorId: {
       type: mongoose.Types.ObjectId,
       ref: "User",
@@ -28,73 +25,70 @@ const MedicalExaminationSchema = new mongoose.Schema(
       required: true,
     },
 
-    // Triệu chứng, lý do đến khám
     reasonForVisit: {
       type: String,
       required: true,
     },
 
-    // Tiền sử bệnh (đợt khám này khai báo lại)
     passMedicalHistory: {
       type: String,
       required: false,
     },
 
-    // Chẩn đoán của bác sĩ
     diagnosis: {
       type: String,
     },
 
-    // Kết luận khám
     conclusion: {
       type: String,
     },
 
-    // Phiếu kê đơn thuốc
     prescriptionId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Prescription",
     },
 
-    // Trạng thái khám
     status: {
       type: String,
       enum: ["pending", "in_progress", "completed", "cancelled"],
       default: "pending",
     },
 
-    // Trạng thái thanh toán
     paymentStatus: {
       type: String,
-      enum: ["pending", "partial", "paid", "refunded", "failed", "cancelled", "unpaid"],
+      enum: [
+        "pending",
+        "partial",
+        "paid",
+        "refunded",
+        "failed",
+        "cancelled",
+        "unpaid",
+      ],
       default: "pending",
     },
-    // Phương thức thanh toán (nếu có)
     paymentMethod: {
       type: String,
       enum: ["cod", "momo", "banking", "vnpay", null],
       default: null,
     },
 
-    // Giá khám bệnh
     price: {
       type: Number,
       default: 0,
     },
 
-    //Giá khám sau giảm BHYT
     giaKhamSauGiamBHYT: {
       type: Number,
       default: 0,
     },
-    // Số tiền đã thanh toán (VNĐ)
     amountPaid: {
       type: Number,
       default: 0,
     },
     paymentDeadline: {
       type: Date,
-      default: null, // sẽ set khi tạo URL thanh toán
+      default: null,
     },
 
     depositType: {
@@ -116,6 +110,10 @@ const MedicalExaminationSchema = new mongoose.Schema(
     cancelReason: {
       type: String,
       default: "",
+    },
+    timeSlotId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "TimeSlot",
     },
     scheduledDate: {
       type: Date,
@@ -139,7 +137,6 @@ const MedicalExaminationSchema = new mongoose.Schema(
       default: null,
     },
 
-    // Liên kết phiếu xét nghiệm và chẩn đoán hình ảnh
     phieuXetNghiemIds: [
       { type: mongoose.Types.ObjectId, ref: "PhieuXetNghiem" },
     ],
@@ -147,7 +144,6 @@ const MedicalExaminationSchema = new mongoose.Schema(
       { type: mongoose.Types.ObjectId, ref: "PhieuChanDoanHinhAnh" },
     ],
 
-    // === Thêm các trường mới (Vital signs & dị ứng) ===
     vitalSigns: {
       heartRate: { type: Number, default: null }, // Nhịp tim
       bloodPressure: { type: String, default: "" }, // Huyết áp (vd: 120/80 mmHg)
@@ -158,7 +154,6 @@ const MedicalExaminationSchema = new mongoose.Schema(
       drugAllergy: { type: String, default: "" }, // Dị ứng thuốc
     },
 
-    // === Các trường phục vụ tái khám ===
     isFollowUp: {
       type: Boolean,
       default: false, // true = tái khám

@@ -49,7 +49,7 @@
   "status": "active",
   "positionId": [],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab97"
+    "$oid": "68a04c350bcd75e3c3b806a7"
   },
   "departmentId": [],
   "createdAt": {
@@ -64,32 +64,44 @@
   "_id": {
     "$oid": "68786ae72899c9eabcd3abf1"
   },
-  "fullName": "Trần Văn Điều Phối",
+  "fullName": "Trần Văn Phong",
   "gender": true,
   "dateOfBirth": {
     "$date": "1995-01-01T00:00:00.000Z"
   },
   "phone": "0901122332",
-  "email": "coordinator@example.com",
+  "email": "tranvankhoa.healio@gmail.com",
   "address": "TP.HCM",
-  "username": "coordinator01",
-  "password": "$2b$10$NjNMR4D7zP4.rf2Rhc8KouUEFNoiEeNtVdCaXHpuzY18A9O2TWCRm",
+  "username": "phongtk",
+  "password": "$2b$10$JwPTHzIYr5Zhaht3m0mhj.XPvudMgCyxVcJ5nN/WpB1GF9eLdKLJ.",
   "accountType": "SYSTEM",
-  "avatar": "default-avatar.png",
+  "avatar": "certified-1755507762526.png",
   "price": 0,
   "status": "active",
-  "positionId": [],
+  "positionId": [
+    {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    },
+    {
+      "$oid": "68786ae52899c9eabcd3aba8"
+    }
+  ],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab9b"
+    "$oid": "68a04c350bcd75e3c3b8069f"
   },
-  "departmentId": [],
+  "departmentId": [
+    {
+      "$oid": "68786ae52899c9eabcd3abaf"
+    }
+  ],
   "createdAt": {
     "$date": "2025-07-17T03:15:51.295Z"
   },
   "updatedAt": {
-    "$date": "2025-07-17T03:15:51.295Z"
+    "$date": "2025-08-18T13:40:53.430Z"
   },
-  "__v": 0
+  "__v": 0,
+  "description": "<p>Trưởng khoa, bác sĩ điều trị thuộc khoa Ngoại tổng quát</p>"
 },
 {
   "_id": {
@@ -111,14 +123,11 @@
   "status": "active",
   "positionId": [
     {
-      "$oid": "68786ae52899c9eabcd3aba8"
-    },
-    {
       "$oid": "68786ae52899c9eabcd3aba9"
     }
   ],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab98"
+    "$oid": "68a04c350bcd75e3c3b806a6"
   },
   "departmentId": [
     {
@@ -158,7 +167,7 @@
     }
   ],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab98"
+    "$oid": "68a04c350bcd75e3c3b806a6"
   },
   "departmentId": [
     {
@@ -193,7 +202,7 @@
   "status": "active",
   "positionId": [],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab99"
+    "$oid": "68a04c350bcd75e3c3b806a5"
   },
   "departmentId": [],
   "createdAt": {
@@ -224,7 +233,7 @@
   "status": "active",
   "positionId": [],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab99"
+    "$oid": "68a04c350bcd75e3c3b806a5"
   },
   "departmentId": [],
   "createdAt": {
@@ -259,7 +268,7 @@
     }
   ],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab98"
+    "$oid": "68a04c350bcd75e3c3b806a6"
   },
   "departmentId": [
     {
@@ -298,7 +307,7 @@
     }
   ],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab98"
+    "$oid": "68a04c350bcd75e3c3b806a6"
   },
   "departmentId": [
     {
@@ -337,7 +346,7 @@
     }
   ],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab98"
+    "$oid": "68a04c350bcd75e3c3b806a6"
   },
   "departmentId": [
     {
@@ -376,7 +385,7 @@
     }
   ],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab98"
+    "$oid": "68a04c350bcd75e3c3b806a6"
   },
   "departmentId": [
     {
@@ -415,7 +424,7 @@
     }
   ],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab98"
+    "$oid": "68a04c350bcd75e3c3b806a6"
   },
   "departmentId": [
     {
@@ -454,7 +463,7 @@
     }
   ],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab98"
+    "$oid": "68a04c350bcd75e3c3b806a6"
   },
   "departmentId": [
     {
@@ -493,7 +502,7 @@
     }
   ],
   "roleId": {
-    "$oid": "68786ae52899c9eabcd3ab98"
+    "$oid": "68a04c350bcd75e3c3b806a6"
   },
   "departmentId": [
     {

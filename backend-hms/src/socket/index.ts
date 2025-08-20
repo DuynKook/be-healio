@@ -69,7 +69,7 @@ export default function initSocket(io: Server) {
       }
     });
 
-    // 4. Người rời cuộc gọi
+    // 4. Rời cuộc gọi
     socket.on("call-ended", ({ to, from }) => {
       if (!to || !from) return;
       const receiverSocketId = onlineUsers.get(to);

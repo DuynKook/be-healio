@@ -157,10 +157,10 @@ const findMedicalExaminationById = async (id: string) => {
 
 //fetch doctor
 const getListDoctor = async () => {
-  const doctorRole = await Role.findOne({ roleName: "DOCTOR" });
+  const doctorRole = await Role.findOne({ roleName: "BacSi" });
 
   if (!doctorRole) {
-    throw new Error('Role "doctor" not found');
+    throw new Error('Role "BacSi" not found');
   }
 
   const doctors = await User.find({

@@ -13,8 +13,9 @@ const uploadRoutes = (app: Express) => {
   // Tạo middleware cho các role được phép
   const authorizeUpload = authjwt([
     ACCOUNT_ROLE.ADMIN,
-    ACCOUNT_ROLE.DOCTOR,
-    ACCOUNT_ROLE.PATIENT,
+    ACCOUNT_ROLE.BACSI,
+    ACCOUNT_ROLE.KHACHHANG,
+    ACCOUNT_ROLE.TRUONGKHOA,
   ]);
 
   // Gắn middleware vào router (KHÔNG gắn vào app)
@@ -25,7 +26,7 @@ const uploadRoutes = (app: Express) => {
   router.post("/multiple", postUploadMultipleFilesApi);
 
   // Gắn router vào app
-  app.use("/api/upload-file", router); // ✅ đúng
+  app.use("/api/upload-file", router);
 };
 
 export default uploadRoutes;

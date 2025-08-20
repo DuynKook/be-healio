@@ -1,20 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ProjectsViewInfo>
-	<DiagramOpenInfos activeDiagramId=".iYziRmGAqAECgo_">
-		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="Dy6Le2mGAqAEQg0T" maximized="true" offsetX="0" offsetY="0"/>
+	<DiagramOpenInfos activeDiagramId="Lyt2AxmGAqAEChFw">
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="lLNd6RmGAqAEChPe" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="3ueT6RmGAqAEChfB" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="AJzP6RmGAqAEChkl" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="WA.wGRmGAqAECh0w" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="L.r8GRmGAqAECiCx" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="P3EcOKmGAqAAbQWo" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="18KXvRmGAqAECg4." maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="ECGXvRmGAqAECg5U" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="fZDSAxmGAqAECgfy" maximized="true" offsetX="0" offsetY="0"/>
 		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="O9QpMRmGAqAECgjn" maximized="true" offsetX="0" offsetY="0"/>
-		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="KMsdjKmGAqAAbQ5r" maximized="true" offsetX="0" offsetY="0"/>
-		<Info bounds="Re:0.0,0.0,1510.0,664.0" diagramId=".iYziRmGAqAECgo_" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="uwLqAxmGAqAECgzZ" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="28v6AxmGAqAECg73" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="xUp2AxmGAqAEChFR" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId="Gf52AxmGAqAEChFi" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,1510.0,664.0" diagramId="Lyt2AxmGAqAEChFw" maximized="true" offsetX="0" offsetY="0"/>
 	</DiagramOpenInfos>
 	<DiagramLastActivated>
-		<Diagram id=".iYziRmGAqAECgo_" time="1754792992834"/>
-		<Diagram id="KMsdjKmGAqAAbQ5r" time="1754792992781"/>
-		<Diagram id="O9QpMRmGAqAECgjn" time="1754792987447"/>
-		<Diagram id="Dy6Le2mGAqAEQg0T" time="1754705178072"/>
-		<Diagram id="Use Case Statement" time="0"/>
-		<Diagram id="Use Case" time="0"/>
-		<Diagram id="User Story" time="0"/>
-		<Diagram id="Sprint" time="0"/>
-		<Diagram id="Agile" time="0"/>
+		<Diagram id="Lyt2AxmGAqAEChFw" time="1755576198640"/>
+		<Diagram id="Gf52AxmGAqAEChFi" time="1755576198590"/>
+		<Diagram id="xUp2AxmGAqAEChFR" time="1755575796942"/>
+		<Diagram id="O9QpMRmGAqAECgjn" time="1755575585278"/>
+		<Diagram id="28v6AxmGAqAECg73" time="1755575112439"/>
+		<Diagram id="uwLqAxmGAqAECgzZ" time="1755574162556"/>
+		<Diagram id="fZDSAxmGAqAECgfy" time="1755573654461"/>
+		<Diagram id="rHB1xqmGAqAEDgwO" time="1755573173255"/>
+		<Diagram id="18KXvRmGAqAECg4." time="1755572800263"/>
+		<Diagram id="ECGXvRmGAqAECg5U" time="1755533341952"/>
+		<Diagram id="P3EcOKmGAqAAbQWo" time="1755532838339"/>
+		<Diagram id="L.r8GRmGAqAECiCx" time="1754963380993"/>
+		<Diagram id="WA.wGRmGAqAECh0w" time="1754900945135"/>
+		<Diagram id="AJzP6RmGAqAEChkl" time="1754897707238"/>
+		<Diagram id="3ueT6RmGAqAEChfB" time="1754895956363"/>
+		<Diagram id="lLNd6RmGAqAEChPe" time="1754893248456"/>
+		<Diagram id="GVX.6RmGAqAECg4J" time="1754892258779"/>
+		<Diagram id="_9r1xqmGAqAEDgxw" time="1754887312902"/>
+		<Diagram id="q901xqmGAqAEDgow" time="1754887307641"/>
+		<Diagram id="KMsdjKmGAqAAbQ5r" time="1754887291758"/>
 	</DiagramLastActivated>
 </ProjectsViewInfo>

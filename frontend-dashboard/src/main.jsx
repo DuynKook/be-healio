@@ -17,6 +17,7 @@ import AdminDashboard from "./pages/Admin/AdminDashboard";
 import PrivateRoute from "pages/Private/PrivateRoutes";
 
 import "./index.css";
+import TruongKhoaDashboard from "./pages/TruongKhoa/TruongKhoaDashBoard";
 
 const router = createBrowserRouter([
   {
@@ -31,7 +32,7 @@ const router = createBrowserRouter([
       {
         path: "doctor/*",
         element: (
-          <PrivateRoute allowedRoles={["DOCTOR"]}>
+          <PrivateRoute allowedRoles={["BacSi"]}>
             <DoctorDashboard />
           </PrivateRoute>
         ),
@@ -39,8 +40,16 @@ const router = createBrowserRouter([
       {
         path: "admin/*",
         element: (
-          <PrivateRoute allowedRoles={["ADMIN"]}>
+          <PrivateRoute allowedRoles={["Admin"]}>
             <AdminDashboard />
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: "truongkhoa/*",
+        element: (
+          <PrivateRoute allowedRoles={["TruongKhoa"]}>
+            <TruongKhoaDashboard />
           </PrivateRoute>
         ),
       },

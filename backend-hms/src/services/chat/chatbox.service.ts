@@ -29,7 +29,7 @@ const getChatListService = async (currentUser) => {
 
   // Lấy tất cả appointment theo role
   const filter =
-    currentRole === "DOCTOR" ? { doctorId: userId } : { patientId: userId };
+    currentRole === "BacSi" ? { doctorId: userId } : { patientId: userId };
 
   const appointments = await MedicalExamination.find(filter)
     .select("_id doctorId patientId scheduledDate")
@@ -41,7 +41,7 @@ const getChatListService = async (currentUser) => {
   const grouped = {};
   for (const app of appointments) {
     const key =
-      currentRole === "DOCTOR"
+      currentRole === "BacSi"
         ? `${app.doctorId}-${app.patientId}`
         : `${app.patientId}-${app.doctorId}`;
     if (!grouped[key]) grouped[key] = [];
@@ -61,7 +61,7 @@ const getChatListService = async (currentUser) => {
     const firstApp = await MedicalExamination.findById(appIds[0]);
 
     const targetUserId =
-      currentRole === "DOCTOR" ? firstApp.patientId : firstApp.doctorId;
+      currentRole === "BacSi" ? firstApp.patientId : firstApp.doctorId;
 
     const targetUser = await User.findById(targetUserId)
       .populate("roleId", "roleName")

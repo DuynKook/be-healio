@@ -35,12 +35,12 @@ const changeUserPassword = (id, oldPassword, newPassword, newUsername) => {
     oldPassword,
     newPassword,
     newUsername,
-  });
+  }, getAuthHeader());
 };
 
 // Quên mật khẩu (nếu có)
 const forgotPassword = (email) => {
-  return axios.post("/api/user/auth/forgot-password", { email });
+  return axios.post("/api/user/auth/forgot-password", { email }, getAuthHeader());
 };
 
 // Lấy thông tin user theo ID
@@ -66,7 +66,7 @@ const updateUserInfo = ({
   return axios.put("/api/user/update-user", {
     id,
     fullName,
-    gender, // nên đảm bảo trước khi truyền là boolean thật
+    gender, 
     dateOfBirth,
     phone,
     email,
@@ -75,15 +75,15 @@ const updateUserInfo = ({
     price,
     positionId,
     departmentId,
-    description
-  });
+    description,
+  }, getAuthHeader());
+
 };
 
-const getAllCoordinators = () => {
-  return axios.get("/api/user/info-coordinators", getAuthHeader());
+const getAllTruongKhoa = () => {
+  return axios.get("/api/user/info-TruongKhoa", getAuthHeader());
 };
 
-// Upload ảnh bác sĩ
 const uploadFile = (file) => {
   const formData = new FormData();
   formData.append("image", file);
@@ -108,6 +108,6 @@ export {
   getUserById,
   updateUserInfo,
   uploadFile,
-  getAllCoordinators,
+  getAllTruongKhoa,
   fectchListUser,
 };

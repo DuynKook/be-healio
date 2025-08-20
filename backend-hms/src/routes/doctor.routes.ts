@@ -22,7 +22,7 @@ import { ACCOUNT_ROLE } from "config/constants"; // Import ACCOUNT_ROLE nếu c�
 const router = express.Router();
 
 const doctorRoutes = (app: Express) => {
-  router.use(authjwt([ACCOUNT_ROLE.DOCTOR])); // Gắn middleware yêu cầu phải là bác sĩ
+  router.use(authjwt([ACCOUNT_ROLE.BACSI])); // Gắn middleware yêu cầu phải là bác sĩ
 
   // Thêm route bác sĩ ở đây
   router.get(

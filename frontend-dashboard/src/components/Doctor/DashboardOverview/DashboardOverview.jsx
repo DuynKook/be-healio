@@ -158,6 +158,7 @@ const DashboardOverview = () => {
           .sort((a, b) => dayjs(a.scheduledDate) - dayjs(b.scheduledDate))[0];
 
         setNextPatient(upcoming || null);
+        console.log("Next patient:", upcoming);
 
         // Tính số lượng Online / Offline
         const onlineCount = data.filter(

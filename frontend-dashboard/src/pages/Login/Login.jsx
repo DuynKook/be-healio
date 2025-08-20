@@ -24,23 +24,23 @@ const Login = () => {
   const user = useSelector((state) => state.account?.user);
 
   useEffect(() => {
-    const roles = ["ADMIN", "DOCTOR"];
-    for (const role of roles) {
-      const token = localStorage.getItem(`access_token_${role}`);
-      const user = JSON.parse(localStorage.getItem(`user_${role}`) || "null");
-      if (token && user?.role === role) {
-        const redirectMap = {
-          DOCTOR: "/doctor/dashboard",
-          ADMIN: "/admin",
-        };
-        navigate(redirectMap[role], { replace: true });
-        break;
+    const token = localStorage.getItem("access_token");
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+
+    if (token && user) {
+      const redirectMap = {
+        BacSi: "/doctor",
+        Admin: "/admin",
+        TruongKhoa: "/truongkhoa",
+      };
+      if (redirectMap[user.role]) {
+        navigate(redirectMap[user.role], { replace: true });
       }
     }
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
-    const remembered = localStorage.getItem("rememberedDoctor");
+    const remembered = localStorage.getItem("rememberedAccount");
     if (remembered) {
       const { username, password } = JSON.parse(remembered);
       form.setFieldsValue({ username, password, remember: true });
@@ -68,16 +68,16 @@ const Login = () => {
 
       if (remember) {
         localStorage.setItem(
-          "rememberedDoctor",
+          "rememberedAccount",
           JSON.stringify({ username, password })
         );
       } else {
-        localStorage.removeItem("rememberedDoctor");
+        localStorage.removeItem("rememberedAccount");
       }
 
       dispatch(doLoginAction({ user, token }));
-      localStorage.setItem(`access_token_${user.role}`, token);
-      localStorage.setItem(`user_${user.role}`, JSON.stringify(user));
+      localStorage.setItem(`access_token`, token);
+      localStorage.setItem(`user`, JSON.stringify(user));
       form.resetFields();
 
       notification.success({
@@ -87,8 +87,9 @@ const Login = () => {
       });
 
       const redirectMap = {
-        DOCTOR: "/doctor",
-        ADMIN: "/admin",
+        BacSi: "/doctor",
+        Admin: "/admin",
+        TruongKhoa: "/truongkhoa",
       };
 
       if (redirectMap[user.role]) {
@@ -279,7 +280,7 @@ const Login = () => {
               >
                 <Input.Password
                   placeholder="Nhập mật khẩu"
-                  onKeyDown={(e) => e.key === "Enter" && formLogin.submit()}
+                  onKeyDown={(e) => e.key === "Enter" && form.submit()}
                   onChange={handleFormChange} // bắt nhập tay
                   onBlur={handleFormChange} // bắt khi chọn gợi ý xong
                   onInput={handleFormChange} // bắt autofill

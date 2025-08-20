@@ -61,7 +61,7 @@ const patientRegister = async (
 
   // Lấy role bệnh nhân
   const patientRole = await Role.findOne({
-    roleName: "PATIENT",
+    roleName: "KHACHHANG",
     status: "active",
   });
   if (!patientRole) {
@@ -199,7 +199,10 @@ const handleUserLogin = async (username: string, password: string) => {
     throw new Error(`User with username is ${username} not found.`);
   }
 
-  const user = await userRaw.populate("roleId", "roleName");
+  const user = await userRaw.populate([
+    { path: "roleId", select: "roleName" },
+    { path: "departmentId", select: "name image description status" }, // hoặc không select gì
+  ]);
 
   const isMatch = await comparePassword(password, user.password);
   if (!isMatch) {
@@ -207,6 +210,14 @@ const handleUserLogin = async (username: string, password: string) => {
   }
 
   const roleName = (user.roleId as any)?.roleName || "unknown";
+  const khoa =
+    (user.departmentId as any[])?.map((dep) => ({
+      _id: dep._id,
+      name: dep.name,
+      image: dep.image,
+      description: dep.description,
+      status: dep.status,
+    })) || [];
 
   const payload = {
     _id: user._id,
@@ -218,6 +229,7 @@ const handleUserLogin = async (username: string, password: string) => {
     phone: user.phone,
     avatar: user.avatar,
     role: roleName,
+    khoa: khoa,
   };
 
   const secret = process.env.JWT_SECRET;
@@ -238,15 +250,15 @@ const handleUserLogout = async (token: string) => {
   }
 };
 
-const getCoordinators = async () => {
-  const coordinatorRole = await Role.findOne({ roleName: "COORDINATOR" });
-  if (!coordinatorRole) throw new Error("Role COORDINATOR not found");
+const getTruongKhoa = async () => {
+  const TruongKhoaRole = await Role.findOne({ roleName: "TruongKhoa" });
+  if (!TruongKhoaRole) throw new Error("Role TruongKhoa not found");
 
-  const coordinators = await User.find({ roleId: coordinatorRole._id })
+  const TruongKhoa = await User.find({ roleId: TruongKhoaRole._id })
     .populate("roleId", "roleName")
     .lean();
 
-  return coordinators;
+  return TruongKhoa;
 };
 
 export {
@@ -261,5 +273,5 @@ export {
   isEmailExist,
   handleUserLogout,
   handleUpdatePassword,
-  getCoordinators,
+  getTruongKhoa,
 };

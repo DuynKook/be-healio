@@ -24,7 +24,6 @@ const userSchema = new mongoose.Schema(
     departmentId: [{ type: mongoose.Schema.Types.ObjectId, ref: "Department" }],
     // Thông tin bổ sung
     description: { type: String },
-    
   },
   {
     timestamps: true,

@@ -9,7 +9,7 @@ import {
 const router = express.Router();
 
 const patientRoutes = (app: Express) => {
-  router.use(authjwt([ACCOUNT_ROLE.PATIENT]));
+  router.use(authjwt([ACCOUNT_ROLE.KHACHHANG]));
 
   router.post("/create-payment", handleCreatePayment);
   router.post("/create-url", handleCreateVnPayUrl);

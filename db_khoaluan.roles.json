@@ -1,45 +1,72 @@
 [{
   "_id": {
-    "$oid": "68786ae52899c9eabcd3ab97"
+    "$oid": "68a04c350bcd75e3c3b8069f"
   },
-  "roleName": "ADMIN",
+  "roleName": "TruongKhoa",
   "status": "active",
-  "description": "Quản trị viên hệ thống",
-  "__v": 0
+  "description": "Quản lý chuyên môn, phân công lịch làm việc và giám sát các bác sĩ trong khoa."
 },
 {
   "_id": {
-    "$oid": "68786ae52899c9eabcd3ab98"
+    "$oid": "68a04c350bcd75e3c3b806a7"
   },
-  "roleName": "DOCTOR",
+  "roleName": "Admin",
   "status": "active",
-  "description": "Bác sĩ điều trị",
-  "__v": 0
+  "description": "Quản trị hệ thống, phân quyền người dùng và giám sát hoạt động chung."
 },
 {
   "_id": {
-    "$oid": "68786ae52899c9eabcd3ab99"
+    "$oid": "68a04c350bcd75e3c3b806a6"
   },
-  "roleName": "PATIENT",
+  "roleName": "BacSi",
   "status": "active",
-  "description": "Người dùng là bệnh nhân",
-  "__v": 0
+  "description": "Khám bệnh, kê đơn, tư vấn và điều trị cho bệnh nhân."
 },
 {
   "_id": {
-    "$oid": "68786ae52899c9eabcd3ab9b"
+    "$oid": "68a04c350bcd75e3c3b806a0"
   },
-  "roleName": "COORDINATOR",
+  "roleName": "KeToan",
   "status": "active",
-  "description": "Điều phối viên lịch khám",
-  "__v": 0
+  "description": "Theo dõi thu chi, quản lý hóa đơn và báo cáo tài chính của phòng khám."
 },
 {
   "_id": {
-    "$oid": "68786ae52899c9eabcd3ab9a"
+    "$oid": "68a04c350bcd75e3c3b806a2"
   },
-  "roleName": "SPECIALIST",
+  "roleName": "KyThuatVienChanDoanHinhAnh",
   "status": "active",
-  "description": "Chuyên viên tư vấn / hỗ trợ",
-  "__v": 0
+  "description": "Thực hiện siêu âm, X-quang, CT, MRI và hỗ trợ bác sĩ chẩn đoán."
+},
+{
+  "_id": {
+    "$oid": "68a04c350bcd75e3c3b806a3"
+  },
+  "roleName": "NhanVienNhaThuoc",
+  "status": "active",
+  "description": "Quản lý kho thuốc, bán thuốc theo đơn và tư vấn sử dụng thuốc cho bệnh nhân."
+},
+{
+  "_id": {
+    "$oid": "68a04c350bcd75e3c3b806a5"
+  },
+  "roleName": "KhachHang",
+  "status": "active",
+  "description": "Người sử dụng dịch vụ khám chữa bệnh tại phòng khám."
+},
+{
+  "_id": {
+    "$oid": "68a04c350bcd75e3c3b806a1"
+  },
+  "roleName": "KyThuatVienXetNghiem",
+  "status": "active",
+  "description": "Thực hiện các xét nghiệm cận lâm sàng, trả kết quả cho bác sĩ và bệnh nhân."
+},
+{
+  "_id": {
+    "$oid": "68a04c350bcd75e3c3b806a4"
+  },
+  "roleName": "DieuDuong",
+  "status": "active",
+  "description": "Chăm sóc bệnh nhân, hỗ trợ bác sĩ trong quá trình khám và điều trị."
 }]

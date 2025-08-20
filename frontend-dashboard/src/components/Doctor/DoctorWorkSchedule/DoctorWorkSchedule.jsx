@@ -20,7 +20,7 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import "./DoctorWorkSchedule.scss";
 import {
   getUserById,
-  getAllCoordinators,
+  getAllTruongKhoa,
 } from "services/user/user.auth.services";
 import {
   fetchAllTimeSlots,
@@ -92,14 +92,14 @@ const DoctorWorkSchedule = () => {
     content: false,
   });
 
-  // Fetch doctor info & coordinators on mount
+  // Fetch doctor info & TruongKhoa on mount
   useEffect(() => {
     (async () => {
       try {
         const doctorRes = await getUserById(user._id);
         if (doctorRes?.data) setDoctor(doctorRes.data);
 
-        const coordRes = await getAllCoordinators();
+        const coordRes = await getAllTruongKhoa();
         if (coordRes?.data) {
           const opts = coordRes.data.map(({ fullName, email, _id }) => ({
             label: `${fullName} (${email})`,
@@ -609,12 +609,12 @@ const DoctorWorkSchedule = () => {
               <Button
                 type="primary"
                 loading={isLoading}
-                disabled={
-                  (!receiverEmail && !selectedUserId) ||
-                  (receiverEmail && !emailRegex.test(receiverEmail)) ||
-                  !mailSubject.trim() ||
-                  !stripHtml(mailContent).trim()
-                }
+                // disabled={
+                //   (!receiverEmail && !selectedUserId) ||
+                //   (receiverEmail && !emailRegex.test(receiverEmail)) ||
+                //   !mailSubject.trim() ||
+                //   !stripHtml(mailContent).trim()
+                // }
                 onClick={handleSendEmail}
               >
                 Gửi mail

@@ -1,0 +1,87 @@
+[{
+  "_id": {
+    "$oid": "68a299d8bbd72adf65b6073b"
+  },
+  "ten": "Máy xét nghiệm máu tổng quát",
+  "maThietBi": "XNT01",
+  "loai": "Máy xét nghiệm",
+  "moTa": "Đang cập nhật",
+  "trangThai": "SAN_SANG",
+  "coSoVatChat": {
+    "$oid": "68a2b6cb0d20c90653a67046"
+  },
+  "ngayMua": {
+    "$date": "2025-08-14T00:00:00.000Z"
+  },
+  "hanBaoHanh": {
+    "$date": "2025-08-30T00:00:00.000Z"
+  },
+  "lanBaoTriGanNhat": {
+    "$date": "2025-08-15T00:00:00.000Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-18T03:11:20.463Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-18T14:56:16.881Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68a2aabfc0e6d8148a3b6447"
+  },
+  "ten": "Máy Siêu Âm ABC-123",
+  "maThietBi": "SA123",
+  "loai": "Máy siêu âm",
+  "moTa": "Bảo trì định kỳ 6 tháng",
+  "trangThai": "DANG_SU_DUNG",
+  "coSoVatChat": {
+    "$oid": "68a29770bbd72adf65b5ee34"
+  },
+  "ngayMua": {
+    "$date": "2025-08-06T00:00:00.000Z"
+  },
+  "hanBaoHanh": {
+    "$date": "2025-08-30T00:00:00.000Z"
+  },
+  "lanBaoTriGanNhat": {
+    "$date": "2025-08-06T00:00:00.000Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-18T04:23:27.402Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-18T07:38:57.863Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68a2ab6cc0e6d8148a3b6bdc"
+  },
+  "ten": "Máy Đo Huyết Áp Omron",
+  "maThietBi": "HAOM123",
+  "loai": "Thiết bị y tế",
+  "moTa": "5 chiếc",
+  "trangThai": "DANG_SU_DUNG",
+  "coSoVatChat": {
+    "$oid": "68a29770bbd72adf65b5ee34"
+  },
+  "ngayMua": {
+    "$date": "2025-08-01T00:00:00.000Z"
+  },
+  "hanBaoHanh": {
+    "$date": "2025-08-31T00:00:00.000Z"
+  },
+  "lanBaoTriGanNhat": {
+    "$date": "2025-08-05T00:00:00.000Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-18T04:26:20.331Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-18T07:39:50.899Z"
+  },
+  "__v": 0
+}]

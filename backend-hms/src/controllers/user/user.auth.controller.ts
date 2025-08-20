@@ -9,7 +9,7 @@ import {
   isEmailExist,
   handleUserLogout,
   handleUpdatePassword,
-  getCoordinators
+  getTruongKhoa,
 } from "services/user/user.services";
 
 import "dotenv/config";
@@ -62,8 +62,9 @@ const checkEmailExist = async (req: Request, res: Response) => {
 // Tạo user
 const postPatientRegister = async (req: Request, res: Response) => {
   try {
-    const { fullname, username, password, email, phone, address, dateOfBirth } = req.body;
-   
+    const { fullname, username, password, email, phone, address, dateOfBirth } =
+      req.body;
+
     await patientRegister(
       fullname,
       username,
@@ -77,11 +78,11 @@ const postPatientRegister = async (req: Request, res: Response) => {
   } catch (error: any) {
     console.error("Error creating user:", error);
 
-if (error.message === "Email đã được sử dụng.") {
-  res.status(400).json({ message: error.message });
-} else {
-  res.status(500).json({ message: "Internal Server Error" });
-}
+    if (error.message === "Email đã được sử dụng.") {
+      res.status(400).json({ message: error.message });
+    } else {
+      res.status(500).json({ message: "Internal Server Error" });
+    }
   }
 };
 
@@ -131,7 +132,7 @@ const putUpdateUser = async (req: Request, res: Response) => {
       price,
       positionId,
       departmentId,
-      description
+      description,
     } = req.body;
 
     await handleUpdateUser(
@@ -153,8 +154,8 @@ const putUpdateUser = async (req: Request, res: Response) => {
         ? departmentId
         : departmentId
         ? [departmentId]
-        : []
-      , description ? description : undefined
+        : [],
+      description ? description : undefined
     );
 
     res.status(200).json({ message: "Cập nhật thông tin thành công" });
@@ -209,7 +210,6 @@ const loginAPI = async (req: Request, res: Response) => {
   }
 };
 
-
 const getUserList = async (req: Request, res: Response) => {
   try {
     const users = await getAllUsers();
@@ -218,7 +218,7 @@ const getUserList = async (req: Request, res: Response) => {
     console.error("Error fetching user list:", error);
     res.status(500).json({ message: "Internal server error" });
   }
-}
+};
 
 const postLogout = async (req: Request, res: Response) => {
   const authHeader = req.headers["authorization"];
@@ -239,12 +239,12 @@ const postLogout = async (req: Request, res: Response) => {
   }
 };
 
-const getInfoCoordinators = async (req: Request, res: Response) => {
+const getInfoTruongKhoa = async (req: Request, res: Response) => {
   try {
-    const coordinators = await getCoordinators();
-    res.status(200).json({ data: coordinators });
+    const TruongKhoa = await getTruongKhoa();
+    res.status(200).json({ data: TruongKhoa });
   } catch (error) {
-    console.error("Error fetching coordinators:", error);
+    console.error("Error fetching TruongKhoa:", error);
     res.status(500).json({ message: "Internal server error" });
   }
 };
@@ -261,6 +261,6 @@ export {
   putUpdatePassword,
   loginAPI,
   postLogout,
-  getInfoCoordinators,
+  getInfoTruongKhoa,
   getUserList,
 };

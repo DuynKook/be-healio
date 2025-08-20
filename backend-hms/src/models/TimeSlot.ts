@@ -7,11 +7,11 @@ const timeSlotSchema = new mongoose.Schema({
     unique: true
   },
   start: {
-    type: String,
+    type: Date,
     required: true
   },
   end: {
-    type: String,
+    type: Date,
     required: true
   }
 }, {

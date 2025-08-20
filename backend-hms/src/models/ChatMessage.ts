@@ -14,7 +14,7 @@ const ChatMessageSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["DOCTOR", "PATIENT"],
+      enum: ["BacSi", "KhachHang"],
       required: true,
     },
     noidung: {

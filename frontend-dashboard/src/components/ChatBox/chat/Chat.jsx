@@ -41,7 +41,7 @@ const Chat = () => {
           const receiverUser = await getUserById(doctorId);
           setCurrentUserData(currentUser.data);
           setReceiverUserData(receiverUser.data);
-        } else if (currentUserRole === "DOCTOR") {
+        } else if (currentUserRole === "BacSi") {
           const currentUser = await getUserById(currentUserID);
           const receiverUser = await getUserById(patientId);
           setCurrentUserData(currentUser.data);
@@ -129,7 +129,7 @@ const Chat = () => {
    ========================== */
   const sendMessage = async (options = {}) => {
     const now = new Date().toISOString();
-    const receiverId = currentUserRole === "PATIENT" ? doctorId : patientId;
+    const receiverId = currentUserRole === "KHACHHANG" ? doctorId : patientId;
 
     // Dữ liệu mặc định
     let messageContent = {

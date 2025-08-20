@@ -28,6 +28,13 @@ const workScheduleSchema = new mongoose.Schema(
           enum: ["ONLINE", "OFFLINE"],
           required: true,
         },
+        roomId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "CoSoVatChat",
+          required: function () {
+            return this.examinationType === "OFFLINE";
+          },
+        },
         examinationIds: [
           {
             type: mongoose.Schema.Types.ObjectId,
@@ -41,6 +48,11 @@ const workScheduleSchema = new mongoose.Schema(
     timestamps: true,
     collection: "work_schedules",
   }
+);
+
+workScheduleSchema.index(
+  { doctorId: 1, date: 1, "slots.timeSlotId": 1 },
+  { unique: true, sparse: true }
 );
 
 const WorkSchedule = mongoose.model("WorkSchedule", workScheduleSchema);

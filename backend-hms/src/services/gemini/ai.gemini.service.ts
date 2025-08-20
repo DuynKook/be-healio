@@ -51,7 +51,7 @@ Dựa trên kết quả trên, hãy gợi ý tối đa 5 từ khóa tìm kiếm 
 
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   const suggestions = rawText
-    .split(/\n|,|-/) // tách dòng hoặc dấu phẩy hoặc gạch đầu dòng
+    .split(/\n|,|-/) 
     .map((s) => s.trim())
     .filter((s) => s.length > 0)
     .slice(0, 5);

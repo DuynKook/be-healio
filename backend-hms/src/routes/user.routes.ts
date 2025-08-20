@@ -9,7 +9,7 @@ import {
   putUpdateUser,
   putUpdatePassword,
   postPatientRegister,
-  getInfoCoordinators,
+  getInfoTruongKhoa,
   getUserList,
 } from "controllers/user/user.auth.controller";
 
@@ -24,12 +24,11 @@ const userRoutes = (app: Express) => {
   router.get("/user-list", getUserList);
   router.post("/patient-register", postPatientRegister);
 
-  //Gắn auth cho các route còn lại
-  // Tạo middleware cho các role được phép
   const authorizeUser = authjwt([
     ACCOUNT_ROLE.ADMIN,
-    ACCOUNT_ROLE.DOCTOR,
-    ACCOUNT_ROLE.PATIENT,
+    ACCOUNT_ROLE.BACSI,
+    ACCOUNT_ROLE.KHACHHANG,
+    ACCOUNT_ROLE.TRUONGKHOA,
   ]);
 
   // Gắn middleware vào router (KHÔNG gắn vào app)
@@ -38,13 +37,12 @@ const userRoutes = (app: Express) => {
   router.post("/auth/logout", postLogout);
   router.put("/update-user", putUpdateUser);
   router.put("/update-account", putUpdatePassword);
-  router.get("/info-coordinators", getInfoCoordinators);
+  router.get("/info-TruongKhoa", getInfoTruongKhoa);
   // router.post("/handle-create-user", fileUploadMiddleware("avatar"), postCreateUser);
   // router.post("/handle-delete-user/:id", postDeleteUser);
   // router.get("/handle-view-detail-user/:id", getViewUser);
   // router.post("/handle-update-user", postUpdateUser);
 
-  // Gắn vào app với prefix
   app.use("/api/user", router);
 };
 

@@ -1,0 +1,68 @@
+[{
+  "_id": {
+    "$oid": "68a29770bbd72adf65b5ee34"
+  },
+  "ten": "Phòng khám bệnh A01",
+  "loai": "PHONG_KHAM",
+  "viTri": "Lầu 2",
+  "moTa": "Phòng khám bệnh cho khoa Ngoại tổng quát",
+  "trangThai": "DANG_HOAT_DONG",
+  "createdAt": {
+    "$date": "2025-08-18T03:01:04.875Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-18T05:22:01.152Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68a2b6cb0d20c90653a67046"
+  },
+  "ten": "Phòng xét nghiệm",
+  "loai": "PHONG_XET_NGHIEM",
+  "viTri": "Lầu 2",
+  "moTa": "Phòng xét nghiệm ",
+  "trangThai": "DANG_HOAT_DONG",
+  "createdAt": {
+    "$date": "2025-08-18T05:14:51.646Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-18T13:50:10.751Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68a2d84c0b511758e73b9913"
+  },
+  "ten": "Phòng Chờ Bệnh Nhân",
+  "loai": "KHAC",
+  "viTri": "Tầng 1, Tòa nhà A",
+  "moTa": "Có 20 ghế",
+  "trangThai": "DANG_HOAT_DONG",
+  "createdAt": {
+    "$date": "2025-08-18T07:37:48.469Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-18T07:37:48.469Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68a32fcadcfac81409ff1157"
+  },
+  "ten": "Phòng chẩn đoán hình ảnh B01",
+  "loai": "PHONG_XET_NGHIEM",
+  "viTri": "Lau 3",
+  "moTa": "Phong chan doan hinh anh",
+  "trangThai": "DANG_HOAT_DONG",
+  "createdAt": {
+    "$date": "2025-08-18T13:51:06.737Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-18T13:51:06.737Z"
+  },
+  "__v": 0
+}]

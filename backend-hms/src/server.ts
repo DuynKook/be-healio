@@ -26,7 +26,7 @@ import initSocket from "./socket";
 //   seedArticles,
 // } from "./seed";
 
-import { seedData } from "./seed";
+import { seedShifts } from "./seed";
 
 // Models
 import "models/Users";
@@ -149,6 +149,7 @@ connection().then(async () => {
 
   // console.log("All data seeded!");
 
+  seedShifts();
   cancelUnpaidAppointments();
   console.log("cancelUnpaidAppointments initialized");
   updateWorkScheduleStatus();

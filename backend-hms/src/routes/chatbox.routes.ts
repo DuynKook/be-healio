@@ -10,7 +10,7 @@ import {
 const router = express.Router();
 const chatRoutes = (app: Express) => {
   // Gắn middleware yêu cầu phải là admin
-  router.use(authjwt([ACCOUNT_ROLE.DOCTOR, ACCOUNT_ROLE.PATIENT]));
+  router.use(authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.KHACHHANG]));
 
   // Các route dưới đây chỉ gọi được nếu token hợp lệ và role là ADMIN
   router.post("/save-message", saveMessageController);

@@ -84,7 +84,6 @@ const createUserByAdmin = async (userData) => {
     const response = await axios.post("/api/admin/create-user", userData, getAuthHeader());
     return response.data;
   } catch (error) {
-    // ✅ Ném lỗi ra để handleSubmit phía trên xử lý
     throw error;
   }
 };

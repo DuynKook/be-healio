@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import "./DoctorWorkSchedule.scss";
 import {
   getUserById,
-  getAllCoordinators,
+  getAllTruongKhoa,
 } from "services/user/user.auth.services";
 import {
   fetchAllTimeSlots,
@@ -76,7 +76,7 @@ const DoctorWorkSchedule = () => {
   useEffect(() => {
     fetchDoctors();
     fetchAllTimes();
-    fectchCoordinators();
+    fectchTruongKhoa();
   }, []);
 
   useEffect(() => {
@@ -122,20 +122,20 @@ const DoctorWorkSchedule = () => {
     }
   };
 
-  const fectchCoordinators = async () => {
+  const fectchTruongKhoa = async () => {
     try {
-      const res = await getAllCoordinators();
-      console.log("Coordinators data:", res.data);
+      const res = await getAllTruongKhoa();
+      console.log("TruongKhoa data:", res.data);
       if (res?.data) {
-        const options = res.data.map((coordinator) => ({
-          label: `${coordinator.fullName} (${coordinator.email})`,
-          value: coordinator._id,
-          email: coordinator.email,
+        const options = res.data.map((TruongKhoa) => ({
+          label: `${TruongKhoa.fullName} (${TruongKhoa.email})`,
+          value: TruongKhoa._id,
+          email: TruongKhoa.email,
         }));
         setUserOptions(options);
       }
     } catch (error) {
-      console.error("Error fetching coordinators:", error);
+      console.error("Error fetching TruongKhoa:", error);
     }
   };
   const fetchAllTimes = async () => {

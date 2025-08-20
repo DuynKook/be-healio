@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ProjectTreeState projectID="YyocOKmGAqAAbQBZ" projectPath="D:\INFORMATION_SYSTEM_IUH\KHOALUANTOTNGHIEP\HeThongChamSocSucKhoeBenhNhan.vpp">
 	<TreeState name="ModelRepository" viewX="0" viewY="0"/>
-	<TreeState name="DiagramNavigator" viewX="0" viewY="0">
+	<TreeState name="DiagramNavigator" viewX="0" viewY="108">
 		<ExpandedPath>DiagramNavigator</ExpandedPath>
 		<ExpandedPath>DiagramNavigator,UML Diagrams</ExpandedPath>
 		<ExpandedPath>ActivityDiagram</ExpandedPath>
@@ -22,7 +22,7 @@
 		<ExpandedPath>DiagramNavigator,Network Design</ExpandedPath>
 		<ExpandedPath>DiagramNavigator,General</ExpandedPath>
 		<ExpandedPath>DiagramNavigator,Others</ExpandedPath>
-		<SelectedPath>ActivityDiagram,.iYziRmGAqAECgo_</SelectedPath>
+		<SelectedPath>ActivityDiagram,Lyt2AxmGAqAEChFw</SelectedPath>
 	</TreeState>
 	<TreeState name="ClassBrowser" viewX="0" viewY="0"/>
 	<TreeState name="LogicalView" viewX="0" viewY="0"/>

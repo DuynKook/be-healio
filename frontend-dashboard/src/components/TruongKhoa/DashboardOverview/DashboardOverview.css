@@ -1,0 +1,30 @@
+/* Bo góc input và button */
+.custom-search .ant-input {
+  border-radius: 8px 0 0 8px !important;
+}
+
+.custom-search .ant-input-group-addon .ant-btn {
+  border-radius: 0 8px 8px 0 !important;
+}
+
+/* Tắt shadow xanh khi focus */
+.custom-search .ant-input:focus,
+.custom-search .ant-input-focused {
+  box-shadow: none !important;
+  outline: none !important;
+  border-color: #d9d9d9 !important; /* cho viền xám nhẹ */
+}
+
+/* Tăng padding đẹp hơn */
+.custom-search .ant-input-affix-wrapper {
+  padding: 6px 10px !important;
+}
+
+
+.ant-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ant-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}

@@ -127,7 +127,7 @@ const createUserByAdmin = async (
       throw new Error(`Không tìm thấy vai trò: ${roleId}`);
     }
 
-    if (role.roleName === "DOCTOR") {
+    if (role.roleName === "BacSi") {
       if (!departmentId || departmentId.length === 0) {
         throw new Error("Bác sĩ phải có phòng ban (departmentId).");
       }
@@ -213,7 +213,7 @@ const updateUserByAdmin = async (
 
   // Nếu là bác sĩ thì cần có phòng ban, chức vụ, và đơn giá
   const roleDoc = await Role.findById(updatedRoleId);
-  if (roleDoc?.roleName === "DOCTOR") {
+  if (roleDoc?.roleName === "BacSi") {
     if (!departmentId || departmentId.length === 0) {
       throw new Error("Bác sĩ phải có phòng ban.");
     }

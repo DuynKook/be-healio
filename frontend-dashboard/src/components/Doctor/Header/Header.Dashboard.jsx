@@ -48,10 +48,9 @@ const HeaderDashboard = ({ collapsed, setCollapsed }) => {
   if (!user._id) return <Navigate to="/login" replace />;
 
   const roleLabels = {
-    DOCTOR: "BÁC SĨ",
-    NURSE: "Y TÁ",
-    ADMIN: "QUẢN TRỊ VIÊN",
-    RECEPTIONIST: "LỄ TÂN",
+    BacSi: "BÁC SĨ",
+    Admin: "QUẢN TRỊ VIÊN",
+    LeTan: "LỄ TÂN",
   };
 
   const getRoleLabel = (role) => roleLabels[role] || role;

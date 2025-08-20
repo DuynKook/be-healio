@@ -24,7 +24,7 @@ const router = express.Router();
 const patientRoutes = (app: Express) => {
   router.get("/get-all-doctors", getAllDoctors);
   router.use(
-    authjwt([ACCOUNT_ROLE.PATIENT, ACCOUNT_ROLE.DOCTOR, ACCOUNT_ROLE.ADMIN])
+    authjwt([ACCOUNT_ROLE.KHACHHANG, ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.ADMIN])
   );
   router.post("/create-medical-examination", postCreateMedicalExamination);
   router.put("/update-medical-examination/:id", putUpdateExamination);

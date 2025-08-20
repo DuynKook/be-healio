@@ -114,9 +114,9 @@ const searchAllCollections = async (query: string) => {
   const keywordRegex = new RegExp(query, "i");
 
   const doctorRoleId =
-    process.env.DOCTOR_ROLE_ID ||
-    (await Role.findOne({ roleName: "DOCTOR" }))?._id;
-  if (!doctorRoleId) throw new Error("Doctor role not found");
+    process.env.BACSI ||
+    (await Role.findOne({ roleName: "BacSi" }))?._id;
+  if (!doctorRoleId) throw new Error("BacSi role not found");
 
   const [doctors, articles, departments, positions, topics] = await Promise.all([
     // 1. Tìm bác sĩ theo tên, email, địa chỉ, mô tả
