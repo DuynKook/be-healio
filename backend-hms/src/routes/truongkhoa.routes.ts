@@ -11,6 +11,7 @@ import {
   huyCoSoVatChat,
   huyThietBi,
   layDanhSachCoSoVatChat,
+  phanCongLichLamViecNhanVien,
   taoCoSoVatChat,
   themTrangThietBi,
 } from "controllers/truongkhoa/truongkhoa.controller";
@@ -37,6 +38,8 @@ const truongKhoaRoutes = (app: Express) => {
   router.get("/get-all-departments", getDepartment);
   router.get("/get-all-positions", getPosition);
   router.get("/get-ca-lam-viec", getDanhSachCaLamViec);
+  router.post("/phan-cong-lich-lam-viec", phanCongLichLamViecNhanVien);
+
   app.use("/api/truongkhoa", router);
 };
 

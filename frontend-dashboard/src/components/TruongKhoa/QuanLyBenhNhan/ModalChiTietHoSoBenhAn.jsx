@@ -134,7 +134,10 @@ const ModalChiTietHoSoBenhAn = ({
                 </Button>
               </div>
 
-              <div id={`printArea-${item._id}`}>
+              <div id={`printArea-${item._id}`} style={{ padding: "20px" }}>
+                <h4 style={{ textAlign: "center", marginBottom: "20px" }}>
+                  📝 HỒ SƠ BỆNH NHÂN
+                </h4>
                 {/* Thông tin cá nhân + khám */}
                 <Descriptions bordered column={2} size="small">
                   <Descriptions.Item label="Họ tên">

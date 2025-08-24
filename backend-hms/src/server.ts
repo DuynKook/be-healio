@@ -149,7 +149,7 @@ connection().then(async () => {
 
   // console.log("All data seeded!");
 
-  seedShifts();
+  // seedShifts();
   cancelUnpaidAppointments();
   console.log("cancelUnpaidAppointments initialized");
   updateWorkScheduleStatus();

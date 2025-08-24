@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import "dotenv/config"; 
+import "dotenv/config";
 import {
   cancelCoSoVatChat,
   createCoSoVatChat,
@@ -10,6 +10,7 @@ import {
   getDanhSachBenhNhanByChuyenKhoa,
   getTrangThietBi,
   huyTrangThietBi,
+  phanCongLichLamViec,
   updateCoSoVatChat,
   updateTrangThietBi,
 } from "services/truongkhoa/truongkhoa.services";
@@ -168,6 +169,22 @@ const getDanhSachCaLamViec = async (req: Request, res: Response) => {
   }
 };
 
+const phanCongLichLamViecNhanVien = async (req: Request, res: Response) => {
+  try {
+    const result = await phanCongLichLamViec(req.body);
+    res.status(200).json({
+      success: true,
+      message: "Phân công lịch làm việc thành công",
+      data: result,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message || "Phân công thất bại",
+    });
+  }
+};
+
 export {
   getListBacSiByKhoa,
   getBenhNhanByChuyenKhoa,
@@ -179,5 +196,6 @@ export {
   huyCoSoVatChat,
   capNhatTrangThietBi,
   huyThietBi,
-  getDanhSachCaLamViec
+  getDanhSachCaLamViec,
+  phanCongLichLamViecNhanVien,
 };

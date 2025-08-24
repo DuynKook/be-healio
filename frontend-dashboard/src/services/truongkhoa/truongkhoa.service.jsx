@@ -95,6 +95,10 @@ const getDanhSachCaLamViec = () => {
   return axios.get(`/api/truongkhoa/get-ca-lam-viec`, getAuthHeader());
 }
 
+const phanCongLichLamViec = (payload) => {
+  return axios.post(`/api/truongkhoa/phan-cong-lich-lam-viec`, payload, getAuthHeader());
+};
+
 export {
   getListBacSiByKhoa,
   getDanhSachBenhNhanByKhoa,
@@ -109,5 +113,6 @@ export {
   fetchAllDepartments,
   fetchAllPositons,
   uploadFile,
-  getDanhSachCaLamViec
+  getDanhSachCaLamViec,
+  phanCongLichLamViec
 };

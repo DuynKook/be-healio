@@ -5,6 +5,7 @@ import MedicalExamination from "models/MedicalExaminations";
 import Shift from "models/Shift";
 import TrangThietBi from "models/TrangthietBi";
 import User from "models/Users";
+import WorkSchedule from "models/WorkSchedules";
 
 const getDanhSachBacSiByKhoa = async (khoaId: String) => {
   return await User.find({ departmentId: khoaId })
@@ -112,7 +113,7 @@ const huyTrangThietBi = async (id) => {
   try {
     return await TrangThietBi.findByIdAndUpdate(
       id,
-      { trangThai: "HU_HONG" }, 
+      { trangThai: "HU_HONG" },
       { new: true }
     );
   } catch (error) {
@@ -142,8 +143,79 @@ const cancelCoSoVatChat = async (id) => {
 
 const getCaLamViec = async () => {
   return await Shift.find().populate("timeSlots");
-}
+};
 
+const phanCongLichLamViec = async (data) => {
+  try {
+    const { doctorId, date, shiftId, examinationType, roomId, timeRanges } =
+      data;
+
+    // Chuẩn hóa loại khám
+    const normalizedType =
+      typeof examinationType === "string"
+        ? examinationType.toUpperCase()
+        : examinationType;
+
+    if (!["ONLINE", "OFFLINE"].includes(normalizedType)) {
+      throw new Error("Loại khám không hợp lệ (ONLINE | OFFLINE)");
+    }
+
+    // Lấy ca làm việc
+    const shift = await Shift.findById(shiftId).populate("timeSlots").lean();
+    if (!shift) throw new Error("Ca làm việc không tồn tại");
+
+    const slotsToAssign = (
+      timeRanges?.length
+        ? shift.timeSlots.filter((ts: any) => timeRanges.includes(ts.timeRange))
+        : shift.timeSlots
+    ).map((ts: any) => ({
+      timeSlotId: ts._id,
+      status: "available" as const,
+      examinationType: normalizedType as "ONLINE" | "OFFLINE",
+      ...(normalizedType === "OFFLINE" ? { roomId } : {}),
+      examinationIds: [],
+    }));
+
+    // Tìm WorkSchedule theo bác sĩ + ngày
+    let workSchedule = await WorkSchedule.findOne({ doctorId, date });
+
+    if (!workSchedule) {
+      // Chưa có thì tạo mới
+      workSchedule = new WorkSchedule({
+        doctorId,
+        date,
+        slots: slotsToAssign,
+      });
+    } else {
+      // Nếu đã có thì merge slots mới vào, tránh duplicate
+      slotsToAssign.forEach((s) => {
+        const exists = workSchedule.slots.some(
+          (ws) =>
+            ws.timeSlotId.toString() === s.timeSlotId.toString() &&
+            ws.examinationType === s.examinationType &&
+            (ws.roomId ? ws.roomId.toString() : null) ===
+              (s.roomId ? s.roomId.toString() : null)
+        );
+        if (!exists) {
+          workSchedule.slots.push(s);
+        }
+      });
+    }
+
+    await workSchedule.save();
+    return workSchedule;
+  } catch (error) {
+    throw new Error(error instanceof Error ? error.message : String(error));
+  }
+};
+
+const getLichLamViecNhanVien = async () => {
+  try {
+    return await WorkSchedule.find();
+  } catch (error) {
+    throw error;
+  }
+};
 
 export {
   getDanhSachBacSiByKhoa,
@@ -156,5 +228,6 @@ export {
   cancelCoSoVatChat,
   updateTrangThietBi,
   huyTrangThietBi,
-  getCaLamViec
+  getCaLamViec,
+  phanCongLichLamViec,
 };

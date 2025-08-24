@@ -47,6 +47,8 @@ import TrangThietBiPage from "components/TruongKhoa/QuanLyTrangThietBi/QuanLyTra
 import CoSoVatChatPage from "components/TruongKhoa/QuanLyCoSoVatChat/QuanLyCoSoVatChat";
 import ThongTinCaNhan from "components/TruongKhoa/ThongTinCaNhan/ThongTinCaNhan";
 import PhanCongLichLamViec from "../../components/TruongKhoa/PhanCongLichLamViec/PhanCongLichLamViec";
+import BroadcastEmail from "../../components/TruongKhoa/BroadcastEmail/BroadcastEmail";
+import DoctorWorkSchedule from "../../components/TruongKhoa/DoctorWorkSchedule/DoctorWorkSchedule";
 const { Sider, Content } = Layout;
 
 const TruongKhoaDashboard = () => {
@@ -158,8 +160,8 @@ const TruongKhoaDashboard = () => {
           icon: <ProfileOutlined />,
         },
         {
-          label: "Quản lý lịch làm việc",
-          key: "quanlylichlamviec",
+          label: "Phân công lịch làm việc",
+          key: "phanconglichlamviec",
           icon: <ScheduleOutlined />,
         },
         {
@@ -262,13 +264,21 @@ const TruongKhoaDashboard = () => {
               <Route path="dashboard" element={<DashboardOverview />} />
               <Route path="medical-report" element={<MedicalReport />} />
               <Route path="appointment" element={<Appointment />} />
+              <Route
+                path="schedule"
+                element={<DoctorWorkSchedule />}
+              />
               <Route path="patient" element={<PatientProfile />} />
               <Route path="messages" element={<ChatPage />} />
+              <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="thong-tin-ca-nhan" element={<ThongTinCaNhan />} />
               <Route path="change-password" element={<ChangePasswordModal />} />
               <Route path="video-call" element={<VideoCallPage />} />
               <Route path="quanlynhansu" element={<QuanLyNhanSu />} />
-              <Route path="quanlylichlamviec" element={<PhanCongLichLamViec />} />
+              <Route
+                path="phanconglichlamviec"
+                element={<PhanCongLichLamViec />}
+              />
               <Route path="quanlybenhnhan" element={<HoSoBenhNhanByKhoa />} />
               <Route path="quanlythietbi" element={<TrangThietBiPage />} />
               <Route path="quanlycosovatchat" element={<CoSoVatChatPage />} />
