@@ -130,6 +130,10 @@ const uploadFile = (file) => {
 //     });
 // }
 
+const googleLogin = async (token) => {
+  return await axios.post("/api/user/google-login", {token});
+};
+
 export {
   loginUser,
   logoutUser,
@@ -138,6 +142,7 @@ export {
   getUserById,
   updateUserInfo,
   uploadFile,
-  createUser
+  createUser,
+  googleLogin,
 };
 

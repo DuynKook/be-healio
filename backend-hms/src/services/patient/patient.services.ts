@@ -7,6 +7,8 @@ import WorkSchedule from "models/WorkSchedules";
 import TimeSlot from "models/TimeSlot";
 import Role from "models/Roles";
 import User from "models/Users";
+import PhieuXetNghiem from "models/PhieuXetNghiem";
+import PhieuChanDoanHinhAnh from "models/PhieuChanDoanHinhAnh";
 
 // Patient Profiles
 
@@ -478,6 +480,16 @@ const cancelMedicalExamination = async (examId: string) => {
   return exam;
 };
 
+const fetchTestsByMedicalExamination = async (medicalExaminationId: string) => {
+  if (!medicalExaminationId) throw new Error("medicalExaminationId bắt buộc");
+
+  return PhieuXetNghiem.find({ medicalExaminationId })
+    .populate("benhNhanId", "fullName dateOfBirth address")
+    .populate("bacSiChiDinhId", "fullName")
+    .populate("danhSachXetNghiem.danhMucXetNghiemId", "tenXetNghiem")
+    .sort({ ngayChiDinh: -1 });
+};
+
 export {
   findMedicalExaminationByPatientID,
   findPatientProfilesByUserID,
@@ -492,4 +504,5 @@ export {
   findAvailableTimeSlots,
   updateMedicalExamination,
   cancelMedicalExamination,
+  fetchTestsByMedicalExamination,
 };

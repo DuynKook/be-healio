@@ -6,16 +6,22 @@ import {
   Input,
   Row,
   Col,
+  Modal,
+  Tooltip,
+  Tag,
   Select,
+  Space,
 } from "antd";
 import {
   PlusOutlined,
   EditOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
 import {
   fetchAllUser,
   fetchAllRole,
-  searchUserByName,
+  searchUser,
+  deleteUser,
 } from "../../../services/admin/admin.services";
 import ModalCreateUser from "./ModalCreateUser";
 
@@ -28,19 +34,34 @@ const UserManagement = () => {
   const [selectedRole, setSelectedRole] = useState("ALL");
   const [searchText, setSearchText] = useState("");
   const [roles, setRoles] = useState([]);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
 
   useEffect(() => {
     fetchUsers();
     fetchRoles();
   }, []);
 
+  const sortByStatus = (users) => {
+    return [...users].sort((a, b) => {
+      if (a.status === b.status) return 0;
+      if (a.status === "inactive") return 1; // inactive xuống cuối
+      if (b.status === "inactive") return -1;
+      return 0;
+    });
+  };
+
   const fetchUsers = async () => {
     setLoading(true);
     try {
       const res = await fetchAllUser();
       if (res?.data) {
-        setListUsers(res.data);
-        setFilteredUsers(res.data);
+        const sortedByCreatedAt = [...res.data].sort(
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+        );
+        const sorted = sortByStatus(sortedByCreatedAt);
+        setListUsers(sorted);
+        setFilteredUsers(sorted);
       }
     } catch (err) {
       message.error("Lỗi khi tải danh sách người dùng!");
@@ -61,26 +82,25 @@ const UserManagement = () => {
     }
   };
 
-  const handleRoleChange = (role) => {
-    setSelectedRole(role);
-    if (role === "ALL") {
-      setFilteredUsers(listUsers);
-    } else {
-      const filtered = listUsers.filter((user) => user?.roleId?.roleName === role);
-      setFilteredUsers(filtered);
-    }
-  };
+const handleRoleChange = (role) => {
+  setSelectedRole(role);
+  let filtered = listUsers;
+  if (role !== "ALL") {
+    filtered = listUsers.filter((user) => user?.roleId?.roleName === role);
+  }
+  setFilteredUsers(sortByStatus(filtered));
+};
 
 useEffect(() => {
   const delayDebounce = setTimeout(async () => {
     if (!searchText.trim()) {
-      setFilteredUsers(listUsers);
+      setFilteredUsers(sortByStatus(listUsers));
       return;
     }
     setLoading(true);
     try {
-      const res = await searchUserByName(searchText);
-      setFilteredUsers(res?.data || []);
+      const res = await searchUser(searchText);
+      setFilteredUsers(sortByStatus(res?.data || []));
     } catch (err) {
       message.error("Lỗi khi tìm kiếm người dùng!");
     } finally {
@@ -97,14 +117,36 @@ useEffect(() => {
     setModalVisible(true);
   };
 
+// Mở modal xác nhận xóa nhân sự
+const showDeleteUserModal = (id) => {
+  setDeleteId(id);
+  setDeleteModalVisible(true);
+};
+
+// Xác nhận xóa nhân sự
+const confirmDeleteUser = async () => {
+  try {
+    const res = await deleteUser(deleteId);
+    message.success(res.data.message || "Xóa nhân sự thành công");
+    setDeleteModalVisible(false);
+    setDeleteId(null);
+    fetchUsers();
+  } catch (err) {
+    console.error(err);
+    message.error(err.response?.data?.message || "Xóa nhân sự thất bại!");
+  }
+};
+
+
   const columns = [
     {
       title: "STT",
+      align: "center",
       render: (text, record, index) => index + 1,
       width: 60,
     },
     {
-      title: "Tên",
+      title: "Họ tên",
       dataIndex: "fullName",
     },
     {
@@ -117,6 +159,7 @@ useEffect(() => {
     },
     {
       title: "Ảnh đại diện",
+      align: "center",
       dataIndex: "avatar",
       render: (text) =>
         text ? (
@@ -130,30 +173,60 @@ useEffect(() => {
         ),
     },
     {
+      title: "Trạng thái",
+      dataIndex: "status",
+      align: "center",
+      render: (status) => {
+        const isActive = status === "active" || status === 1;
+        return (
+          <Tag color={isActive ? "green" : "red"}>
+            {isActive ? "Đang hoạt động" : "Ẩn"}
+          </Tag>
+        );
+      },
+    },
+    {
       title: "Hành động",
+      align: "center",
       render: (_, record) => (
-        <Button
-          type="link"
-          icon={<EditOutlined />}
-          onClick={() => handleEdit(record)}
-        />
+        <Space>
+          <Tooltip title="Chỉnh sửa nhân sự">
+            <Button
+              type="link"
+              icon={<EditOutlined />}
+              onClick={() => handleEdit(record)}
+            />
+          </Tooltip>
+          <Tooltip title="Xóa nhân sự">
+            <Button
+              type="link"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => showDeleteUserModal(record._id)}
+            />
+          </Tooltip>
+        </Space>
       ),
     },
   ];
 
   return (
     <div style={{ padding: 20 }}>
-      <h2 style={{ fontSize: 24, fontWeight: 600 }}>Quản lý người dùng</h2>
+      <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
+      <span style={{ fontWeight: "550", color: "#2A95BF" }}>
+          QUẢN LÝ NHÂN SỰ
+        </span>
+      </div>
 
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Col>
         <Input
-  placeholder="Tìm theo tên hoặc email"
-  value={searchText}
-  onChange={(e) => setSearchText(e.target.value)}
-  allowClear
-  style={{ width: 250, marginRight: 12 }}
-/>
+          placeholder="Tìm kiếm nhân sự ...."
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+          allowClear
+          style={{ width: 250, marginRight: 12, height: 40 }}
+        />
           <Select
             value={selectedRole}
             onChange={handleRoleChange}
@@ -164,7 +237,7 @@ useEffect(() => {
                 value: role,
               })),
             ]}
-            style={{ width: 200 }}
+            style={{ width: 200, height: 40 }}
           />
         </Col>
 
@@ -177,7 +250,7 @@ useEffect(() => {
               setModalVisible(true);
             }}
           >
-            Thêm người dùng
+            Thêm nhân sự
           </Button>
         </Col>
       </Row>
@@ -203,6 +276,19 @@ useEffect(() => {
         }}
         selectedUser={selectedUser}
       />
+      <Modal
+        title="Xác nhận xóa"
+        open={deleteModalVisible}
+        onCancel={() => setDeleteModalVisible(false)}
+        footer={
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+            <Button onClick={() => setDeleteModalVisible(false)}>Hủy</Button>
+            <Button danger type="primary" onClick={confirmDeleteUser}>Xóa</Button>
+          </div>
+        }
+      >
+        <p>Bạn có chắc muốn xóa nhân sự này?</p>
+      </Modal>
     </div>
   );
 };

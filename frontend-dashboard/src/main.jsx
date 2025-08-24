@@ -15,7 +15,7 @@ import ErrorPage from "pages/Error/ErrorPages";
 import DoctorDashboard from "pages/Doctor/DoctorDashboard";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
 import PrivateRoute from "pages/Private/PrivateRoutes";
-
+import KtvXetNghiemDashboard from "./pages/KyThuatVienXetNghiem/KtvXetNghiem";
 import "./index.css";
 import TruongKhoaDashboard from "./pages/TruongKhoa/TruongKhoaDashBoard";
 
@@ -50,6 +50,14 @@ const router = createBrowserRouter([
         element: (
           <PrivateRoute allowedRoles={["TruongKhoa"]}>
             <TruongKhoaDashboard />
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: "ktvxetnghiem/*",
+        element: (
+          <PrivateRoute allowedRoles={["KyThuatVienXetNghiem"]}>
+            <KtvXetNghiemDashboard />
           </PrivateRoute>
         ),
       },

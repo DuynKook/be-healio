@@ -14,6 +14,7 @@ import {
   findAvailableDates,
   findAvailableTimeSlots,
   updateMedicalExamination,
+  fetchTestsByMedicalExamination,
 } from "services/patient/patient.services";
 import { getListDoctor } from "services/admin/admin.services";
 import WorkSchedule from "models/WorkSchedules";
@@ -437,6 +438,16 @@ const putUpdateExamination = async (req: Request, res: Response) => {
   }
 };
 
+const getTestsByMedicalExaminationController = async (req: Request, res: Response) => {
+  try {
+    const { medicalExaminationId } = req.query;
+    const tests = await fetchTestsByMedicalExamination(medicalExaminationId as string);
+    res.json({ success: true, data: tests });
+  } catch (err: any) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 export {
   postCreateMedicalExamination,
   getMedicalExaminationsByPatient,
@@ -451,4 +462,5 @@ export {
   getAvailableDates,
   getAvailableTimeSlots,
   putUpdateExamination,
+  getTestsByMedicalExaminationController,
 };

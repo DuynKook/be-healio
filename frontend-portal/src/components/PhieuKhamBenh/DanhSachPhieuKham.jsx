@@ -19,6 +19,7 @@ import { EyeOutlined } from "@ant-design/icons";
 import { useSelector } from "react-redux";
 import {
   getMedicalExaminationsByPatientId,
+  fetchTestsByMedicalExamination,
 } from "../../services/patient/patient.services";
 
 const STATUS_MAP = {
@@ -33,6 +34,9 @@ const ListMedicalExamination = () => {
   const user = useSelector((state) => state.account.user);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [testList, setTestList] = useState([]);
+  const [loadingTests, setLoadingTests] = useState(false);
+
 
   const [selectedRecord, setSelectedRecord] = useState(null);
 
@@ -54,6 +58,18 @@ const ListMedicalExamination = () => {
   useEffect(() => {
     fetchData();
   }, [user]);
+
+  const loadTests = async (medicalExaminationId) => {
+  setLoadingTests(true);
+  try {
+    const res = await fetchTestsByMedicalExamination(medicalExaminationId);
+    setTestList(res.data || []);
+  } catch (err) {
+    message.error("Lấy phiếu xét nghiệm thất bại");
+  } finally {
+    setLoadingTests(false);
+  }
+};
 
   const columns = [
     { title: "STT", render: (_, __, index) => index + 1 },
@@ -84,21 +100,25 @@ const ListMedicalExamination = () => {
         <Tag color={STATUS_COLOR_MAP[status]}>{STATUS_MAP[status]}</Tag>
       ),
     },
-    {
-      title: "Chi tiết",
-      key: "action",
-      align: "center",
-      render: (_, record) => (
-        <Tooltip title="Xem chi tiết">
-          <Button
-            icon={<EyeOutlined />}
-            type="text"
-            style={{ fontSize: 18 }}
-            onClick={() => setSelectedRecord(record)}
-          />
-        </Tooltip>
-      ),
-    },
+{
+  title: "Chi tiết",
+  key: "action",
+  align: "center",
+  render: (_, record) => (
+    <Tooltip title="Xem chi tiết">
+      <Button
+        icon={<EyeOutlined />}
+        type="text"
+        style={{ fontSize: 18 }}
+        onClick={async () => {
+          setSelectedRecord(record);
+          await loadTests(record._id); // <-- lấy phiếu xét nghiệm theo medicalExaminationId
+        }}
+      />
+    </Tooltip>
+  ),
+},
+
   ];
 
   const columnsMedicine = [
@@ -119,6 +139,21 @@ const ListMedicalExamination = () => {
         rowKey="_id"
         pagination={{ pageSize: 5 }}
         bordered
+        locale={{
+          emptyText: (
+            <Typography.Text
+              strong
+              style={{
+                fontSize: 18,
+                display: "block",
+                textAlign: "center",
+                padding: "20px 0",
+              }}
+            >
+              Bạn chưa có phiếu khám nào
+            </Typography.Text>
+          ),
+        }}
       />
 
       {/* 🔽 Modal xem chi tiết */}
@@ -205,6 +240,33 @@ const ListMedicalExamination = () => {
   <p>Không có đơn thuốc</p>
 )}
 
+  <Typography.Title level={5} style={{ marginTop: 20 }}>
+        Phiếu xét nghiệm
+      </Typography.Title>
+      {testList.length > 0 ? (
+        testList.map((phieu, idx) => (
+          <div key={phieu._id} style={{ marginBottom: 20, padding: 10, border: "1px solid #eee", borderRadius: 5 }}>
+            <Typography.Text strong>STT: {idx + 1}</Typography.Text>
+            <Typography.Text style={{ marginLeft: 10 }}>Ngày chỉ định: {new Date(phieu.ngayChiDinh).toLocaleDateString("vi-VN")}</Typography.Text>
+            <Table
+              rowKey="_id"
+              columns={[
+                { title: "STT", render: (_, __, index) => index + 1 },
+                { title: "Tên xét nghiệm", dataIndex: "tenXetNghiem" },
+                { title: "Kết quả", dataIndex: "ketQua" },
+                { title: "Ghi chú", dataIndex: "ghiChu" },
+              ]}
+              dataSource={phieu.danhSachXetNghiem}
+              pagination={false}
+              size="small"
+              bordered
+              style={{ marginTop: 10 }}
+            />
+          </div>
+        ))
+      ) : (
+        <p>Chưa có phiếu xét nghiệm</p>
+      )}
           </Form>
         )}
       </Modal>

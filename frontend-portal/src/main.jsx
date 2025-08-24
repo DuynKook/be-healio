@@ -8,6 +8,7 @@ import {
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { store, persistor } from "@redux/store";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 
 // Layout & Pages
 import App from "./App";
@@ -53,7 +54,7 @@ const router = createBrowserRouter([
       {
         path: "user/dashboard",
         element: (
-          <PrivateRoute allowedRoles={["PATIENT"]}>
+          <PrivateRoute allowedRoles={["KhachHang"]}>
             <Navigate to="profile" replace />
           </PrivateRoute>
         ),
@@ -61,7 +62,7 @@ const router = createBrowserRouter([
       {
         path: "user/dashboard/*",
         element: (
-          <PrivateRoute allowedRoles={["PATIENT"]}>
+          <PrivateRoute allowedRoles={["KhachHang"]}>
             <Dashboard />
           </PrivateRoute>
         ),
@@ -101,7 +102,9 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")).render(
   <Provider store={store}>
     <PersistGate loading={null} persistor={persistor}>
-      <RouterProvider router={router} />
+      <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+        <RouterProvider router={router} />
+      </GoogleOAuthProvider>
     </PersistGate>
   </Provider>
 );

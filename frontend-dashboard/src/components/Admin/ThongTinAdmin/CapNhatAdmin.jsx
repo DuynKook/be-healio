@@ -22,15 +22,13 @@ import { fetchAllDepartments, fetchAllPositons } from "services/doctor/doctors.s
 import { FaSave } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { doUpdateAccountAction } from "@redux/account/accountSlice";
-import "./DoctorUpdate.scss";
+import "./CapNhatAdmin.scss";
 
-const DoctorUpdate = () => {
+const CapNhatAdmin = () => {
   const [form] = Form.useForm();
   const editorRef = useRef(null);
   const [isSubmit, setIsSubmit] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [dataChuyenKhoa, setDataChuyenKhoa] = useState([]);
-  const [dataPositions, setDataPositions] = useState([]);
   const [dataUpdateDoctor, setDataUpdateDoctor] = useState({});
   const [fileList, setFileList] = useState([]);
   const [imageUrl, setImageUrl] = useState("");
@@ -99,8 +97,6 @@ const DoctorUpdate = () => {
 
 useEffect(() => {
   if (dataUpdateDoctor._id) {
-    const chuyenKhoaId = dataUpdateDoctor.departmentId?.map(dep => dep._id) || [];
-    const positionId = dataUpdateDoctor.positionId?.map(pos => pos._id) || [];
     const gender = convertGender(dataUpdateDoctor.gender); 
     
     if (dataUpdateDoctor.avatar) {
@@ -122,11 +118,7 @@ useEffect(() => {
         phoneNumber: dataUpdateDoctor.phone,
         email: dataUpdateDoctor.email || "",
         address: dataUpdateDoctor.address || "",
-        giaKham: dataUpdateDoctor.price,
         image: dataUpdateDoctor.avatar || "",
-        mota: dataUpdateDoctor.moTa || "",
-        chuyenKhoaId,
-        positionId,
       });
       setGenderDoctor(gender);
       console.log("giá trị được set trong form", form.getFieldsValue())
@@ -206,9 +198,6 @@ useEffect(() => {
       email: values.email,
       address: values.address,
       avatar: fileName,
-      price: values.giaKham,
-      positionId: values.positionId,
-      departmentId: values.chuyenKhoaId,
     });
 
     
@@ -278,6 +267,15 @@ useEffect(() => {
           </Row>
 
           <Row gutter={[20, 5]}>
+              <Col span={8}>
+                <Form.Item label="Email" name="email" rules={[{ required: true, message: "Vui lòng nhập email!" }]}><Input /></Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item label="Địa chỉ liên hệ" name = "address" rules={[{ required: true, message: "Vui lòng nhập địa chỉ!" }]}><Input /></Form.Item>
+              </Col>
+          </Row>
+
+          <Row>
             <Col span={8}>
               <Form.Item label="Hình ảnh" name="image">
                 <Upload
@@ -292,71 +290,6 @@ useEffect(() => {
                     {loading ? <LoadingOutlined /> : <PlusOutlined />} Upload
                   </div>
                 </Upload>
-              </Form.Item>
-            </Col>
-              <Col span={8}>
-                <Form.Item label="Email" name="email" rules={[{ required: true, message: "Vui lòng nhập email!" }]}><Input /></Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item label="Địa chỉ liên hệ" name = "address" rules={[{ required: true, message: "Vui lòng nhập địa chỉ!" }]}><Input /></Form.Item>
-              </Col>
-          </Row>
-
-
-          <Row gutter={[20, 5]}>
-            <Col span={10}>
-              <Form.Item label="Giá khám" name="giaKham" rules={[{ required: true, message: "Vui lòng nhập Giá khám!" }]}> 
-                <InputNumber
-                  style={{ width: "80%" }}
-                  min={100000}
-                  formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
-                  addonAfter={"VNĐ"}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Row gutter={[20, 5]}>
-            <Col span={12}>
-              <Form.Item label="Chuyên khoa" name="chuyenKhoaId">
-                <Checkbox.Group>
-                  <Row>
-                    {dataChuyenKhoa.map((ck) => (
-                      <Col span={24} key={ck._id}>
-                        <Checkbox value={ck._id}>{ck.name}</Checkbox>
-                      </Col>
-                    ))}
-                  </Row>
-                </Checkbox.Group>
-              </Form.Item>
-            </Col>
-
-            <Col span={12}>
-              <Form.Item label="Chức vụ" name="positionId">
-                <Checkbox.Group>
-                  <Row>
-                    {dataPositions.map((pos) => (
-                      <Col span={24} key={pos._id}>
-                        <Checkbox value={pos._id}>{pos.name}</Checkbox>
-                      </Col>
-                    ))}
-                  </Row>
-                </Checkbox.Group>
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Row>
-            <Col span={24}>
-              <Form.Item label="Mô tả" name="mota">
-                <CKEditor
-                  editor={ClassicEditor}
-                  data={form.getFieldValue("mota") || ""}
-                  onChange={(event, editor) => {
-                    const data = editor.getData();
-                    form.setFieldsValue({ mota: data });
-                  }}
-                />
               </Form.Item>
             </Col>
           </Row>
@@ -380,4 +313,4 @@ useEffect(() => {
   );
 };
 
-export default DoctorUpdate;
+export default CapNhatAdmin;

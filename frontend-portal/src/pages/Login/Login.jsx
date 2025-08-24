@@ -11,8 +11,9 @@ import {
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { loginUser, createUser } from "services/auth.user/user.auth.services";
+import { loginUser, createUser, googleLogin } from "services/auth.user/user.auth.services";
 import { doLoginAction } from "@redux/account/accountSlice";
+import { GoogleLogin } from "@react-oauth/google";
 import dayjs from "dayjs";
 
 const AuthPage = () => {
@@ -115,6 +116,28 @@ const AuthPage = () => {
       });
     } finally {
       setIsLoadingRegister(false);
+    }
+  };
+
+  const handleGoogleLogin = async (credentialResponse) => {
+    console.log("Google credentialResponse:", credentialResponse);
+    try {
+      
+      const token = credentialResponse.credential;
+      // console.log(credential);
+      console.log(token);
+      if (!token) return;
+
+      const data = await googleLogin(token);
+
+      // Lưu token và user vào localStorage
+      dispatch(doLoginAction({ user: data.data.user, token: data.data.accessToken }));
+
+      message.success("Đăng nhập thành công!");
+      console.log("Login success:", data);
+      navigate("/");
+    } catch (err) {
+      console.error("Đăng nhập Google thất bại. Vui lòng thử lại!", err);
     }
   };
 
@@ -269,6 +292,24 @@ const AuthPage = () => {
                 </Button>
               </Form.Item>
             </Form>
+            {/* Hoặc đăng nhập với */}
+            <div style={{ textAlign: "center", margin: "16px 0" }}>
+                Hoặc đăng nhập với
+            </div>
+            {/* ---- Đăng nhập bằng Google ---- */}
+            <div style={{ textAlign: "center", marginTop: 16 }}>
+              <GoogleLogin
+                onSuccess={handleGoogleLogin}
+                onError={() => {
+                  console.log("Google login failed");
+                }}
+                theme="outline"       // giao diện: "outline" hoặc "filled_black"
+                size="large"          // kích thước: "small", "medium", "large"
+                shape="circle"        // hình dạng nút: "circle" hoặc "rectangular"
+                text="signin_with"    // text: "signin_with", "signup_with", "continue_with", "signin"
+                logo_alignment="left" // căn logo: "left" hoặc "center"
+              />
+            </div> 
           </Tabs.TabPane>
 
           <Tabs.TabPane tab="Đăng Ký" key="register">

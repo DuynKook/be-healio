@@ -1,19 +1,17 @@
 import { Layout, Menu, Switch } from "antd";
 import {
-  DashboardOutlined,
-  CalendarOutlined,
-  FileTextOutlined,
-  UserOutlined,
-  BarChartOutlined,
-  SettingOutlined,
+  HomeOutlined,
   LogoutOutlined,
-  MessageOutlined,
-  ScheduleOutlined,
-  SolutionOutlined,
   KeyOutlined,
-  ProfileOutlined,
-  IdcardOutlined,
-  MailOutlined,
+  UserOutlined,
+  TeamOutlined,
+  SolutionOutlined,
+  AppstoreOutlined,
+  PartitionOutlined,
+  CrownOutlined,
+  TagsOutlined,
+  ReadOutlined,
+  FileDoneOutlined,
 } from "@ant-design/icons";
 import { FaSun, FaMoon } from "react-icons/fa";
 
@@ -31,12 +29,15 @@ import { getUserById, logoutUser } from "services/user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/Admin/DashboardOverview/DashboardOverview";
-import DoctorUpdate from "components/Admin/DoctorInformation/DoctorUpdate";
-import DepartmentManagement from "../../components/Admin/Department/Department";
-import PositionManagement from "../../components/Admin/Position/Position";
-import DoctorWorkSchedule from "components/Doctor/DoctorWorkSchedule/DoctorWorkSchedule";
+import CapNhatAdmin from "../../components/Admin/ThongTinAdmin/CapNhatAdmin";
+import DepartmentManagement from "../../components/Admin/QuanLyChuyenKhoa/QuanLyChuyenKhoa";
+import PositionManagement from "../../components/Admin/QuanLyChucVu/QuanLyChucVu";
 import ChangePasswordModal from "components/Admin/ChangePasswordModal/ChangePasswordModal";
-import UserManagement from "../../components/Admin/User/UserManagement";
+import UserManagement from "../../components/Admin/QuanLyNhanSu/UserManagement";
+import PostManagement from "../../components/Admin/QuanLyBaiViet/QuanLyBaiViet";
+import RoleManagement from "../../components/Admin/QuanLyVaiTro/QuanLyVaiTro";
+import PatientManagement from "../../components/Admin/QuanLyBenhNhan/QuanLyBenhNhan";
+import ArticleTopicManagement from "../../components/Admin/QuanLyBaiViet/ChuDeBaiViet";
 import HeaderDashboard from "components/Admin/Header/Header.Dashboard";
 import "./AdminDashboard.css";
 const { Sider, Content } = Layout;
@@ -104,76 +105,72 @@ const AdminDashboard = () => {
   const menuItems = [
     {
       type: "group",
-      label: "Overview",
+      label: "QUẢN LÝ",
       children: [
-        { label: "Dashboard", key: "dashboard", icon: <DashboardOutlined /> },
-        {
-          label: "Lịch",
-          key: "calendar",
-          icon: <CalendarOutlined />,
-          children: [
-            {
-              label: "Lịch làm việc",
-              key: "schedule",
-              icon: <ScheduleOutlined />,
-            },
-            {
-              label: "Cuộc họp",
-              key: "appointment",
-              icon: <SolutionOutlined />,
-            },
-          ],
-        },
-        {
-          label: "Quản lý danh mục",
-          key: "category",
-          icon: <FileTextOutlined />,
-          children: [
-            {
-              label: "Chuyên khoa",
-              key: "department",
-              icon: <ScheduleOutlined />,
-            },
-            {
-              label: "Chức vụ",
-              key: "position",
-              icon: <MessageOutlined />,
-            },
-          ],
+        { label: "Trang chủ", key: "dashboard", icon: <HomeOutlined  /> },
+        { 
+          label: "Quản lý nhân sự", 
+          key: "nhan-su", 
+          icon: <TeamOutlined  /> 
         },
         { 
-          label: "Người dùng", 
-          key: "user", 
-          icon: <IdcardOutlined /> 
+          label: "Quản lý bệnh nhân", 
+          key: "benh-nhan", 
+          icon: <SolutionOutlined  /> 
+        },
+        {
+          label: "Quản lý chuyên khoa",
+          key: "chuyen-khoa",
+          icon: <AppstoreOutlined  />,
+        },
+        {
+          label: "Quản lý chức vụ",
+          key: "chuc-vu",
+          icon: <PartitionOutlined  />,
+        },
+        {
+          label: "Quản lý vai trò",
+          key: "vai-tro",
+          icon: <CrownOutlined  />,
+        },
+        {
+          label: "Quản lý bài viết",
+          key: "quan-ly-bai-viet",
+          icon: <ReadOutlined />,
+          children: [
+            {
+              label: "Bài viết",
+              key: "bai-viet",
+              icon: <FileDoneOutlined />, // icon mới cho bài viết
+            },
+            {
+              label: "Chủ đề bài viết",
+              key: "chu-de-bai-viet",
+              icon: <TagsOutlined />,
+            },
+          ],
         },
       ],
     },
     {
       type: "group",
-      label: "Preference",
+      label: "THÔNG TIN TÀI KHOẢN",
       children: [
         {
-          label: "Quản lý tài khoản",
-          key: "account",
-          icon: <UserOutlined />,
-          children: [
-            {
-              label: "Thông tin cá nhân",
-              key: "doctorinfo",
-              icon: <ProfileOutlined />,
-            },
-            {
-              label: "Đổi mật khẩu ",
-              key: "changepassword",
-              icon: <KeyOutlined />,
-            },
-          ],
+          label: "Thông tin cá nhân",
+          key: "thong-tin-ca-nhan",
+          icon: <UserOutlined  />,
         },
         {
-          label: "Cài đặt",
-          key: "settings",
-          icon: <SettingOutlined />,
+          label: "Đổi mật khẩu ",
+          key: "mat-khau",
+          icon: <KeyOutlined />,
         },
+        // {
+        //   label: "Cài đặt",
+        //   key: "settings",
+        //   icon: <SettingOutlined />,
+        // },
         {
           label: "Đăng xuất",
           key: "logout",
@@ -231,12 +228,15 @@ const AdminDashboard = () => {
           <div className="dashboard-content-wrapper">
             <Routes>
               <Route path="dashboard" element={<DashboardOverview />} />
-              <Route path="schedule" element={<DoctorWorkSchedule />} />
-              <Route path="department" element={<DepartmentManagement />} />
-              <Route path="position" element={<PositionManagement />} />
-              <Route path="user" element={<UserManagement />} />
-              <Route path="doctorinfo" element={<DoctorUpdate />} />
-              <Route path="changepassword" element={<ChangePasswordModal />} />
+              <Route path="chuyen-khoa" element={<DepartmentManagement />} />
+              <Route path="chuc-vu" element={<PositionManagement />} />
+              <Route path="vai-tro" element={<RoleManagement />} />
+              <Route path="nhan-su" element={<UserManagement />} />
+              <Route path="benh-nhan" element={<PatientManagement />} />
+              <Route path="bai-viet" element={<PostManagement />} />
+              <Route path="chu-de-bai-viet" element={<ArticleTopicManagement />} />
+              <Route path="thong-tin-ca-nhan" element={<CapNhatAdmin />} />
+              <Route path="mat-khau" element={<ChangePasswordModal />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />
             </Routes>
           </div>

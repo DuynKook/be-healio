@@ -16,6 +16,7 @@ import {
   getAvailableTimeSlots,
   putUpdateExamination,
   putCancelMedicalExamination,
+  getTestsByMedicalExaminationController,
 } from "controllers/patient/patient.controller";
 import { getWorkScheduleByDates } from "controllers/doctor/doctor.controller";
 
@@ -46,6 +47,7 @@ const patientRoutes = (app: Express) => {
   router.get("/view-work-schedule/:doctorId/:date", getWorkScheduleByDates);
   router.get("/available-dates", getAvailableDates);
   router.get("/available-slots", getAvailableTimeSlots);
+  router.get("/lay-phieu-xet-nghiem", getTestsByMedicalExaminationController);
 
   app.use("/api/patient", router);
 };

@@ -10,4 +10,6 @@ export const ACCOUNT_ROLE = {
   BACSI: "BacSi",
   KHACHHANG: "KhachHang",
   TRUONGKHOA: "TruongKhoa",
+  KYTHUATVIENXETNGHIEM: "KyThuatVienXetNghiem",
+  KYTHUATVIENCHANDOANHINHANH: "KyThuatVienChanDoanHinhAnh",
 };

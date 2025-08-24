@@ -38,7 +38,7 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
   const [positionOptions, setPositionOptions] = useState([]);
   const selectedRoleId = useWatch("roleId", form);
   const selectedRole = roles.find((role) => role._id === selectedRoleId);
-  const isDoctor = selectedRole?.roleName === "DOCTOR";
+  const isDoctor = selectedRole?.roleName === "BacSi";
 
   useEffect(() => {
     const fetchData = async () => {
@@ -101,8 +101,9 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
         roleId: selectedUser.roleId?._id || null,
         departmentId: selectedUser.departmentId?.map((dep) => dep._id),
         positionId: selectedUser.positionId?.map((pos) => pos._id),
-        price: selectedUser.price,
         avatar: selectedUser.avatar,
+        description: selectedUser.description || "",
+        status: selectedUser.status || "active",
       });
     }
   }, [selectedUser, roles, departmentOptions, positionOptions]);
@@ -110,6 +111,8 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
+      console.log("Values form:", values);
+
       const payload = {
         ...values,
         gender: values.gender === "true" || values.gender === true,
@@ -118,26 +121,15 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
           : null,
       };
 
-      if (selectedUser?._id) {
-        payload.id = selectedUser._id;
-      }
-
       console.log("Payload gửi lên:", payload);
 
-      let res;
-      if (selectedUser) {
-        res = await updateUserByAdmin(payload);
+      if (selectedUser?._id) {
+        await updateUserByAdmin(selectedUser._id, payload);
+        message.success("Cập nhật nhân sự thành công");
       } else {
-        res = await createUserByAdmin(payload);
+        await createUserByAdmin(payload);
+        message.success("Tạo nhân sự thành công");
       }
-
-      if (!res?.success) {
-        throw new Error(res?.message || "Xử lý thất bại");
-      }
-
-      message.success(
-        selectedUser ? "Cập nhật thành công" : "Tạo tài khoản thành công"
-      );
       form.resetFields();
       onSuccess?.();
       onCancel?.();
@@ -153,8 +145,8 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
     <Modal
       open={open}
       title={
-        <div style={{ textAlign: "center", fontSize: 24, marginBottom: 16 }}>
-          {selectedUser ? "Cập nhật người dùng" : "Tạo tài khoản người dùng"}
+        <div style={{ textAlign: "center", fontSize: 22, marginBottom: 16 }}>
+          {selectedUser ? "CẬP NHẬT THÔNG TIN NHÂN SỰ" : "TẠO TÀI KHOẢN NHÂN SỰ"}
         </div>
       }
       onCancel={() => {
@@ -215,56 +207,6 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
           )}
 
           <Form.Item
-            label="Email"
-            name="email"
-            rules={[
-              { required: true, message: "Vui lòng nhập email" },
-              {
-                type: "email",
-                message: "Email không hợp lệ",
-              },
-            ]}
-          >
-            <Input />
-          </Form.Item>
-
-          <Form.Item
-            label="Số điện thoại"
-            name="phone"
-            rules={[
-              { required: true, message: "Vui lòng nhập số điện thoại" },
-              {
-                pattern: /^0\d{9}$/,
-                message: "Số điện thoại phải có 10 chữ số và bắt đầu bằng số 0",
-              },
-            ]}
-          >
-            <Input />
-          </Form.Item>
-
-          <Form.Item label="Giới tính" name="gender">
-            <Select placeholder="Chọn giới tính">
-              <Option value="true">Nam</Option>
-              <Option value="false">Nữ</Option>
-            </Select>
-          </Form.Item>
-
-          <Form.Item label="Ngày sinh" name="dateOfBirth">
-            <DatePicker
-              style={{ width: "100%" }}
-              format="DD/MM/YYYY"
-              disabledDate={(current) =>
-                current && current > dayjs().endOf("day")
-              }
-              placeholder="Chọn ngày sinh"
-            />
-          </Form.Item>
-
-          <Form.Item label="Địa chỉ" name="address">
-            <Input />
-          </Form.Item>
-
-          <Form.Item
             label="Vai trò"
             name="roleId"
             rules={[{ required: true, message: "Chọn vai trò" }]}
@@ -316,32 +258,86 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
               </Form.Item>
             </>
           )}
-
+          
           <Form.Item
-            label="Đơn giá"
-            name="price"
+            label="Email"
+            name="email"
             rules={[
+              { required: true, message: "Vui lòng nhập email" },
               {
-                validator: (_, value) => {
-                  if (value === undefined || Number.isInteger(value)) {
-                    return Promise.resolve();
-                  }
-                  return Promise.reject(
-                    new Error(
-                      "Giá phải là số nguyên, không được là số thập phân"
-                    )
-                  );
-                },
+                type: "email",
+                message: "Email không hợp lệ",
               },
             ]}
           >
-            <InputNumber min={0} style={{ width: "100%" }} />
+            <Input />
           </Form.Item>
+
+          <Form.Item
+            label="Số điện thoại"
+            name="phone"
+            rules={[
+              { required: true, message: "Vui lòng nhập số điện thoại" },
+              {
+                pattern: /^0\d{9}$/,
+                message: "Số điện thoại phải có 10 chữ số và bắt đầu bằng số 0",
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+
+          <Form.Item label="Giới tính" name="gender">
+            <Select placeholder="Chọn giới tính">
+              <Option value="true">Nam</Option>
+              <Option value="false">Nữ</Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item label="Ngày sinh" name="dateOfBirth">
+            <DatePicker
+              style={{ width: "100%" }}
+              format="DD/MM/YYYY"
+              disabledDate={(current) =>
+                current && current > dayjs().endOf("day")
+              }
+              placeholder="Chọn ngày sinh"
+            />
+          </Form.Item>
+
+          <Form.Item label="Địa chỉ" name="address">
+            <Input />
+          </Form.Item>
+
+          <Form.Item
+            label="Mô tả"
+            name="description"
+            rules={[{ max: 500, message: "Mô tả tối đa 500 ký tự" }]}
+          >
+            <Input.TextArea
+              rows={4}
+              placeholder="Nhập mô tả thêm cho nhân sự (tối đa 500 ký tự)"
+            />
+          </Form.Item>
+
+          {selectedUser && (
+            <Form.Item
+              label="Trạng thái"
+              name="status"
+              rules={[{message: "Vui lòng chọn trạng thái!" }]}
+            >
+            <Select>
+                            <Option value="active">Đang hoạt động</Option>
+                            <Option value="inactive">Ẩn</Option>
+                          </Select>
+            </Form.Item>
+          )}
+
           <Form.Item
             wrapperCol={{ span: 24 }}
             style={{ textAlign: "center", marginTop: 24 }}
           >
-            <div style={{ display: "inline-flex", gap: "12px" }}>
+            <div style={{ display: "inline-flex", gap: "12px", minWidth: 400, }}>
               <Button
                 onClick={() => {
                   form.resetFields();
@@ -357,7 +353,7 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
                 onClick={handleSubmit}
                 style={{ padding: "0 30px", height: 40 }}
               >
-                {selectedUser ? "Cập nhật" : "Tạo"}
+                {selectedUser ? "Cập nhật" : "Tạo tài khoản"}
               </Button>
             </div>
           </Form.Item>
