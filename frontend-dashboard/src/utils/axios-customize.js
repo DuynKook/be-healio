@@ -18,6 +18,8 @@ const getRoleToken = () => {
       return localStorage.getItem("access_token_ADMIN");
     if (path.startsWith("/doctor"))
       return localStorage.getItem("access_token_DOCTOR");
+    if (path.startsWith("/ktvxetnghiem"))
+      return localStorage.getItem("access_token_KYTHUATVIENXETNGHIEM");
   }
   return null;
 };

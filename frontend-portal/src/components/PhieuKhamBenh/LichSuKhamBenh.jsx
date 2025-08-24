@@ -200,16 +200,14 @@ const MedicalHistory = () => {
     const total = record.giaKhamSauGiamBHYT || 0;
     const paid = record.amountPaid || 0;
 
-    if (filterType === "paid") return record.paymentStatus === "paid";
+    if (filterType === "paid") 
+      return record.paymentStatus === "paid" && record.status !== "cancelled";
     if (filterType === "partial")
-      return (
-        record.paymentStatus === "partial" && record.status !== "cancelled"
-      );
+      return record.paymentStatus === "paid" && record.status !== "cancelled";
     if (filterType === "pending")
-      return (
-        record.paymentStatus === "pending" && record.status !== "cancelled"
-      );
-    if (filterType === "completed") return record.status === "completed";
+      return record.paymentStatus === "pending" && record.status !== "cancelled";
+    if (filterType === "completed")
+      return record.status === "completed" && record.status !== "cancelled";
     if (filterType === "cancelled") return record.status === "cancelled";
     return true;
   });

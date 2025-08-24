@@ -155,6 +155,12 @@ const cancelMedicalExamination = async (id) => {
   }
 };
 
+const fetchTestsByMedicalExamination = async (medicalExaminationId) => {
+  return axios.get(
+    `/api/ktvxetnghiem/lay-phieu-xet-nghiem/${medicalExaminationId}`,
+    getAuthHeader()
+  );
+};
 
 export {
   fetchAllDoctor,
@@ -184,4 +190,5 @@ export {
   getAvailableTimeSlots,
   updateMedicalExamination,
   cancelMedicalExamination,
+  fetchTestsByMedicalExamination,
 };

@@ -33,7 +33,7 @@ const getDoctorsByDepartmentID = async (departmentId: string) => {
     throw new Error("Invalid department ID");
   }
 
-  const doctorRole = await Role.findOne({ roleName: "DOCTOR" });
+  const doctorRole = await Role.findOne({ roleName: "BacSi" });
   if (!doctorRole) throw new Error("Role 'doctor' not found");
 
   return await User.find({
@@ -46,7 +46,7 @@ const getDoctorsByDepartmentID = async (departmentId: string) => {
 };
 
 const getListDoctor = async () => {
-  const doctorRole = await Role.findOne({ roleName: "DOCTOR" });
+  const doctorRole = await Role.findOne({ roleName: "BacSi" });
 
   if (!doctorRole) {
     throw new Error('Role "doctor" not found');

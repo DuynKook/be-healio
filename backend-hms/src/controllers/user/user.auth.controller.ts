@@ -10,6 +10,7 @@ import {
   handleUserLogout,
   handleUpdatePassword,
   getTruongKhoa,
+  googleLogin,
 } from "services/user/user.services";
 
 import "dotenv/config";
@@ -248,6 +249,26 @@ const getInfoTruongKhoa = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
+const loginWithGoogle = async (req: Request, res: Response) => {
+  try {
+    const { token } = req.body;
+    if (!token) {
+      return res.status(400).json({ success: false, message: "Google token is required" });
+    }
+
+    const { user, accessToken } = await googleLogin(token);
+
+    return res.status(200).json({
+      success: true,
+      message: "Google login successful",
+      data: { user, accessToken },
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, message: error.message || "Server error" });
+  }
+};
+
 // ------------------------- Export -------------------------
 
 export {
@@ -263,4 +284,5 @@ export {
   postLogout,
   getInfoTruongKhoa,
   getUserList,
+  loginWithGoogle,
 };

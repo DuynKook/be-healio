@@ -16,6 +16,7 @@ const uploadRoutes = (app: Express) => {
     ACCOUNT_ROLE.BACSI,
     ACCOUNT_ROLE.KHACHHANG,
     ACCOUNT_ROLE.TRUONGKHOA,
+    ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM,
   ]);
 
   // Gắn middleware vào router (KHÔNG gắn vào app)

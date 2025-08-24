@@ -5,12 +5,12 @@ const userSchema = new mongoose.Schema(
   {
     fullName: { type: String, required: true },
     gender: { type: Boolean },
-    dateOfBirth: { type: Date, required: true },
-    phone: { type: String, required: true },
+    dateOfBirth: { type: Date },
+    phone: { type: String },
     email: { type: String, unique: true, required: true },
     address: { type: String },
-    username: { type: String, unique: true, required: true },
-    password: { type: String, required: true },
+    username: { type: String, unique: true },
+    password: { type: String },
     accountType: { type: String },
     avatar: { type: String, default: "default-avatar.png" }, // Đường dẫn đến ảnh đại diện
     price: { type: Number, default: 0 }, // Giá dịch vụ

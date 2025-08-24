@@ -10,6 +10,7 @@ import vnpayRoutes from "./payment.routes";
 import mailRoutes from "./email.routes";
 import chatRoutes from "./chatbox.routes";
 import truongKhoaRoutes from "./truongkhoa.routes";
+import ktvxetnghiemRoutes from "./ktvxetnghiem.routes";
 
 const webRoutes = (app: Express) => {
   userRoutes(app);
@@ -22,6 +23,7 @@ const webRoutes = (app: Express) => {
   mailRoutes(app);
   chatRoutes(app);
   truongKhoaRoutes(app);
+  ktvxetnghiemRoutes(app);
 };
 
 export default webRoutes;

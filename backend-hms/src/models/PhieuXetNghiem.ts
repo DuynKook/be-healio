@@ -47,6 +47,9 @@ const PhieuXetNghiemSchema = new mongoose.Schema(
     ngayLayMau: { type: Date },
     ngayTraKetQua: { type: Date },
 
+    // coSoVatChatId: { type: mongoose.Types.ObjectId, ref: "CoSoVatChat" },
+    // trangThietBiId: { type: mongoose.Types.ObjectId, ref: "TrangThietBi" },
+
     danhSachXetNghiem: [XetNghiemItemSchema],
 
     trangThai: {

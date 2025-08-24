@@ -2,7 +2,8 @@ import getConnection from "config/connect.mongo";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import "dotenv/config";
-import { ACCOUNT_TYPE } from "config/constants";
+import { ACCOUNT_TYPE, ACCOUNT_ROLE } from "config/constants";
+import { OAuth2Client } from "google-auth-library";
 import Role from "models/Roles";
 import User from "models/Users";
 
@@ -261,6 +262,60 @@ const getTruongKhoa = async () => {
   return TruongKhoa;
 };
 
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+// Verify Google token
+const verifyGoogleToken = async (token: string) => {
+  const ticket = await googleClient.verifyIdToken({
+    idToken: token,
+    audience: process.env.GOOGLE_CLIENT_ID,
+  });
+  return ticket.getPayload();
+};
+
+// Login với Google (dùng email duy nhất)
+const googleLogin = async (token: string) => {
+  const userData = await verifyGoogleToken(token);
+
+  let user = await User.findOne({ email: userData.email }).populate("roleId");
+
+  if (!user) {
+    const patientRole = await Role.findOne({ roleName: ACCOUNT_ROLE.KHACHHANG });
+    if (!patientRole) throw new Error("Không tìm thấy role KhachHang");
+
+    user = new User({
+      fullName: userData.name,
+      email: userData.email,
+      username: userData.email,
+      password: null,
+      accountType: ACCOUNT_TYPE.GOOGLE,
+      avatar: userData.picture,
+      roleId: patientRole._id, // ✅ sẽ đúng roleId KhachHang trong DB
+      status: "active",
+    });
+
+    await user.save();
+    // populate lại cho chắc
+    user = await user.populate("roleId");
+  }
+
+  const roleName = (user.roleId as any)?.roleName || "unknown";
+  // tạo payload cho JWT
+  const payload = {
+    _id: user._id,
+    fullName: user.fullName,
+    email: user.email,
+    role: roleName, // 
+    accountType: user.accountType,
+  };
+
+  const accessToken = jwt.sign(payload, process.env.JWT_SECRET as string, {
+    expiresIn: "1d",
+  });
+
+  return { user, accessToken };
+};
+
 export {
   patientRegister,
   getAllUsers,
@@ -274,4 +329,5 @@ export {
   handleUserLogout,
   handleUpdatePassword,
   getTruongKhoa,
+  googleLogin,
 };

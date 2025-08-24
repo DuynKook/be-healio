@@ -11,6 +11,7 @@ import {
   postPatientRegister,
   getInfoTruongKhoa,
   getUserList,
+  loginWithGoogle,
 } from "controllers/user/user.auth.controller";
 
 import { ACCOUNT_ROLE } from "config/constants"; // Import ACCOUNT_ROLE nếu cần
@@ -23,6 +24,7 @@ const userRoutes = (app: Express) => {
   router.get("/view-user/:id", getViewUserByID);
   router.get("/user-list", getUserList);
   router.post("/patient-register", postPatientRegister);
+  router.post("/google-login", loginWithGoogle);
 
   const authorizeUser = authjwt([
     ACCOUNT_ROLE.ADMIN,

@@ -1,16 +1,21 @@
 import { useEffect, useState } from "react";
-import { Table, Button, Modal, Form, Input, Upload, message, Row, Col } from "antd";
+import { Table, Button, Modal, Form, Input, Select, Upload, message, Row, Col, Tooltip, Tag } from "antd";
 import {
   PlusOutlined,
   UploadOutlined,
   EditOutlined,
+  DeleteOutlined ,
+  ExclamationCircleOutlined 
 } from "@ant-design/icons";
 import {
   fetchAllDepartment,
   createDepartment,
   updateDepartment,
+  deleteDepartment,
   callUploadImg,
 } from "../../../services/admin/admin.services";
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 
 const DepartmentManagement = () => {
   const [listChuyenKhoa, setListChuyenKhoa] = useState([]);
@@ -18,6 +23,8 @@ const DepartmentManagement = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [form] = Form.useForm();
   const [selectedChuyenKhoa, setSelectedChuyenKhoa] = useState(null);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
   const [fileList, setFileList] = useState([]);
   const [imageUrl, setImageUrl] = useState("");
   const [fileName, setFileName] = useState(""); // ✅ Bổ sung
@@ -26,11 +33,26 @@ const DepartmentManagement = () => {
     fetchChuyenKhoa();
   }, []);
 
+  const sortByStatus = (users) => {
+    return [...users].sort((a, b) => {
+      if (a.status === b.status) return 0;
+      if (a.status === "inactive") return 1; // inactive xuống cuối
+      if (b.status === "inactive") return -1;
+      return 0;
+    });
+  };
+
   const fetchChuyenKhoa = async () => {
     setLoading(true);
     try {
       const res = await fetchAllDepartment();
-      if (res?.data) setListChuyenKhoa(res.data);
+      if (res?.data) {
+        const sortedByCreatedAt = [...res.data].sort(
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+        );
+        const sorted = sortByStatus(sortedByCreatedAt);
+        setListChuyenKhoa(sorted);
+      } 
     } catch (err) {
       message.error("Lỗi khi tải danh sách chuyên khoa!");
     } finally {
@@ -89,6 +111,7 @@ const handleFinish = async (values) => {
       name: values.name,
       image: fileName || selectedChuyenKhoa?.image || "",
       description: values.description,
+      status: values.status || selectedChuyenKhoa?.status || "active",
     };
 
     if (selectedChuyenKhoa) {
@@ -107,6 +130,7 @@ const handleFinish = async (values) => {
     message.error("Có lỗi xảy ra!");
   }
 };
+
 
 
   const handleEdit = (record) => {
@@ -130,6 +154,30 @@ const handleFinish = async (values) => {
     setModalVisible(true);
   };
 
+const handleDelete = (id) => {
+  setDeleteId(id);
+  setDeleteModalVisible(true);
+};
+
+const confirmDelete = async () => {
+  try {
+    const res = await deleteDepartment(deleteId);
+    console.log(res);
+    if (res?.message) {
+      message.success(res.message);
+      fetchChuyenKhoa();
+    } else {
+      message.error("Xóa thất bại!");
+    }
+  } catch (err) {
+    console.error(err);
+    message.error(err.response?.data?.message || "Xóa thất bại!");
+  } finally {
+    setDeleteModalVisible(false);
+    setDeleteId(null);
+  }
+};
+
   const resetForm = () => {
     form.resetFields();
     setSelectedChuyenKhoa(null);
@@ -143,6 +191,7 @@ const handleFinish = async (values) => {
       title: "STT",
       render: (_, __, index) => index + 1,
       width: 60,
+      align: "center", 
     },
     {
       title: "Tên chuyên khoa",
@@ -162,22 +211,67 @@ const handleFinish = async (values) => {
     {
       title: "Mô tả",
       dataIndex: "description",
+      width: 350,
+      render: (text) => (
+        <div
+          style={{
+            maxWidth: 350,
+            display: "-webkit-box",
+            WebkitLineClamp: 5,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "normal",
+          }}
+          dangerouslySetInnerHTML={{ __html: text }}
+        />
+      ),
     },
     {
       title: "Trạng thái",
       dataIndex: "status",
+      align: "center", 
+      render: (status) => {
+        const isActive = status === "active" || status === 1;
+        return (
+          <Tag color={isActive ? "green" : "red"}>
+            {isActive ? "Đang hoạt động" : "Ẩn"}
+          </Tag>
+        );
+      },
     },
     {
       title: "Hành động",
+      align: "center",
       render: (_, record) => (
-        <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
+        <>
+          <Tooltip title="Chỉnh sửa chuyên khoa">
+            <Button
+              type="link"
+              icon={<EditOutlined />}
+              onClick={() => handleEdit(record)}
+            />
+          </Tooltip>
+          <Tooltip title="Xóa chuyên khoa">
+            <Button
+              type="link"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => handleDelete(record._id)}
+            />
+          </Tooltip>
+        </>
       ),
     },
   ];
 
   return (
     <div style={{ padding: 20 }}>
-      <h2 style={{ fontSize: 24, fontWeight: 600 }}>Quản lý chuyên khoa</h2>
+      <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
+        <span style={{ fontWeight: "550", color: "#2A95BF" }}>
+          QUẢN LÝ CHUYÊN KHOA
+        </span>
+      </div>
 
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Col></Col>
@@ -200,18 +294,29 @@ const handleFinish = async (values) => {
         dataSource={listChuyenKhoa}
         columns={columns}
         loading={loading}
-        pagination={false}
+        pagination={{
+          pageSize: 5, // số dòng mỗi trang
+          showSizeChanger: true, // cho phép đổi số dòng/trang
+          pageSizeOptions: ["5", "10", "20", "50"], // các lựa chọn
+          showTotal: (total, range) =>
+            `${range[0]} - ${range[1]} trong ${total} chuyên khoa`,
+        }}
+        style={{ tableLayout: "auto" }}
       />
 
       <Modal
-        title={selectedChuyenKhoa ? "Cập nhật chuyên khoa" : "Thêm chuyên khoa"}
+        title={
+          <div style={{ textAlign: "center", fontSize: 20, fontWeight: 600 }}>
+            {selectedChuyenKhoa ? "CẬP NHẬT CHUYÊN KHOA" : "THÊM CHUYÊN KHOA"}
+          </div>
+        }
         open={modalVisible}
         onCancel={() => {
           setModalVisible(false);
           resetForm();
         }}
         footer={null}
-        width={600}
+        width={700}
       >
         <Form form={form} layout="vertical" onFinish={handleFinish}>
           <Form.Item
@@ -222,10 +327,24 @@ const handleFinish = async (values) => {
             <Input />
           </Form.Item>
 
-          <Form.Item label="Mô tả" name="description">
-            <Input.TextArea rows={3} />
+          <Form.Item
+            label="Mô tả"
+            name="description"
+            rules={[{ required: true, message: "Vui lòng nhập mô tả!" }]}
+          >
+            <CKEditor
+              editor={ClassicEditor}
+              data={form.getFieldValue("description") || ""}
+              onChange={(event, editor) => {
+                const data = editor.getData();
+                form.setFieldsValue({ description: data });
+              }}
+              config={{
+                placeholder: "Nhập mô tả chuyên khoa...",
+              }}
+            />
           </Form.Item>
-
+          
           <Form.Item label="Hình ảnh">
             <Upload
               name="logo"
@@ -246,6 +365,18 @@ const handleFinish = async (values) => {
             </Upload>
           </Form.Item>
 
+          {selectedChuyenKhoa && (
+              <Form.Item
+                label="Trạng thái"
+                name="status"
+                rules={[{ required: true, message: "Vui lòng chọn trạng thái!" }]}
+              >
+              <Select>
+                <Option value="active">Đang hoạt động</Option>
+                <Option value="inactive">Ẩn</Option>
+              </Select>
+              </Form.Item>
+            )}
           <Form.Item>
             <div style={{ display: "flex", justifyContent: "center" }}>
               <div
@@ -257,7 +388,7 @@ const handleFinish = async (values) => {
                 }}
               >
                 <Button type="primary" htmlType="submit">
-                  Lưu
+                  {selectedChuyenKhoa ? "Cập nhật" : "Thêm chuyên khoa"}
                 </Button>
                 <Button
                   onClick={() => {
@@ -274,6 +405,23 @@ const handleFinish = async (values) => {
 
           </Form.Item>
         </Form>
+      </Modal>
+      <Modal
+        title="Xác nhận xóa"
+        open={deleteModalVisible}
+        onCancel={() => setDeleteModalVisible(false)}
+        footer={
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+            <Button key="cancel" onClick={() => setDeleteModalVisible(false)}>
+              Hủy
+            </Button>
+            <Button key="ok" danger type="primary" onClick={confirmDelete}>
+              Xóa
+            </Button>
+          </div>
+        }
+      >
+        <p>Bạn có chắc muốn xóa chuyên khoa này?</p>
       </Modal>
     </div>
   );

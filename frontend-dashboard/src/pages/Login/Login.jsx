@@ -32,6 +32,7 @@ const Login = () => {
         BacSi: "/doctor",
         Admin: "/admin",
         TruongKhoa: "/truongkhoa",
+        KyThuatVienXetNghiem: "/ktvxetnghiem",
       };
       if (redirectMap[user.role]) {
         navigate(redirectMap[user.role], { replace: true });
@@ -90,6 +91,7 @@ const Login = () => {
         BacSi: "/doctor",
         Admin: "/admin",
         TruongKhoa: "/truongkhoa",
+        KyThuatVienXetNghiem: "/ktvxetnghiem",
       };
 
       if (redirectMap[user.role]) {
