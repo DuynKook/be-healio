@@ -9,8 +9,8 @@ import TimeSlot from "models/TimeSlot";
 import Prescription from "models/Prescription";
 import PrescriptionItem from "models/PrescriptionItem";
 import Medication from "models/Medication";
-import PhieuXetNghiem from "models/PhieuXetNghiem";
-import PhieuChanDoanHinhAnh from "models/PhieuChanDoanHinhAnh";
+import LaboratoryTestRecord from "models/LaboratoryTestRecord";
+import ImagingDiagnosisForm from "models/ImagingDiagnosisForm";
 
 const findMedicalExaminationByPatientID = async (patientId: string) => {
   return await MedicalExamination.find({ patientId })
@@ -29,14 +29,21 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
         },
       },
     })
-
     .populate({
       path: "phieuXetNghiemIds",
-      populate: { path: "danhSachXetNghiem.danhMucXetNghiemId" },
+      populate: {
+        path: "testItems.laboratoryTestCategoryId",
+        model: "LabTestCategory", // quan trọng để mongoose biết model
+        select: "name group unit referenceRange price", // chọn field cần thiết
+      },
     })
     .populate({
       path: "phieuChanDoanHinhAnhIds",
-      populate: { path: "danhSachChiDinh.danhMucChanDoanHinhAnhId" },
+      populate: {
+        path: "imagingOrderList.imagingCategoryId",
+        model: "ImagingDiagnosisCategory",
+        select: "name modality bodyPart price",
+      },
     })
     .lean();
 };
@@ -58,11 +65,19 @@ const findMedicalExaminationByDoctorID = async (doctorId: string) => {
     })
     .populate({
       path: "phieuXetNghiemIds",
-      populate: { path: "danhSachXetNghiem.danhMucXetNghiemId" },
+      populate: {
+        path: "testItems.laboratoryTestCategoryId",
+        model: "LabTestCategory", // quan trọng để mongoose biết model
+        select: "name group unit referenceRange price", // chọn field cần thiết
+      },
     })
     .populate({
       path: "phieuChanDoanHinhAnhIds",
-      populate: { path: "danhSachChiDinh.danhMucChanDoanHinhAnhId" },
+      populate: {
+        path: "imagingOrderList.imagingCategoryId",
+        model: "ImagingDiagnosisCategory",
+        select: "name modality bodyPart price",
+      },
     })
     .lean();
 };
@@ -87,11 +102,19 @@ const findMedicalExaminationByID = async (id: string) => {
 
     .populate({
       path: "phieuXetNghiemIds",
-      populate: { path: "danhSachXetNghiem.danhMucXetNghiemId" },
+      populate: {
+        path: "testItems.laboratoryTestCategoryId",
+        model: "LabTestCategory", // quan trọng để mongoose biết model
+        select: "name group unit referenceRange price", // chọn field cần thiết
+      },
     })
     .populate({
       path: "phieuChanDoanHinhAnhIds",
-      populate: { path: "danhSachChiDinh.danhMucChanDoanHinhAnhId" },
+      populate: {
+        path: "imagingOrderList.imagingCategoryId",
+        model: "ImagingDiagnosisCategory",
+        select: "name modality bodyPart price",
+      },
     })
     .lean();
 };
@@ -134,11 +157,11 @@ const updateResultMedicalExamination = async (
       drugAllergy?: string;
     };
     prescriptionItems: {
-      medicationId: string; // đổi từ tenThuoc -> medicationId
-      lieuLuong: string;
-      soLanDungTrongNgay: number;
-      soNgayDung: number;
-      ghiChu?: string;
+      medicationId: string;
+      dosage: string;
+      frequency: number;
+      duration: number;
+      notes?: string;
     }[];
   }
 ) => {
@@ -185,14 +208,14 @@ const updateResultMedicalExamination = async (
       if (!med)
         throw new Error(`Không tìm thấy thuốc ID: ${item.medicationId}`);
 
-      const quantity = item.soLanDungTrongNgay * item.soNgayDung;
+      const quantity = item.frequency * item.duration;
       const newItem = await PrescriptionItem.create({
         medication: med._id,
-        dosage: item.lieuLuong,
-        frequency: item.soLanDungTrongNgay,
-        duration: item.soNgayDung,
+        dosage: item.dosage,
+        frequency: item.frequency,
+        duration: item.duration,
         quantity,
-        instructions: item.ghiChu || "",
+        instructions: item.notes || "",
       });
 
       // cộng tiền
@@ -413,7 +436,7 @@ const createWorkSchedule = async (workScheduleData: any) => {
 };
 
 const getPhieuXetNghiemByMedicalId = async (medicalId: string) => {
-  return await PhieuXetNghiem.find({ medicalId });
+  return await LaboratoryTestRecord.find({ medicalId });
 };
 
 const taoChiDinhCanLamSang = async ({
@@ -427,20 +450,20 @@ const taoChiDinhCanLamSang = async ({
   // --- Tạo phiếu xét nghiệm ---
   let phieuXetNghiemDoc = null;
   if (xetNghiem?.length) {
-    const count = await PhieuXetNghiem.countDocuments();
+    const count = await LaboratoryTestRecord.countDocuments();
     const nextSTT = count + 1;
 
-    phieuXetNghiemDoc = await PhieuXetNghiem.create({
+    phieuXetNghiemDoc = await LaboratoryTestRecord.create({
       medicalExaminationId: appointmentId,
-      benhNhanId: medicalExam.patientId,
-      bacSiChiDinhId: medicalExam.doctorId,
-      soThuTu: nextSTT,
-      danhSachXetNghiem: xetNghiem.map((x) => ({
-        danhMucXetNghiemId: x.id,
-        tenXetNghiem: x.ten,
-        nhom: x.nhom,
-        donVi: x.donVi,
-        giaTriThamChieu: x.giaTriThamChieu,
+      patientId: medicalExam.patientId,
+      orderingDoctorId: medicalExam.doctorId,
+      sequenceNumber: nextSTT,
+      testItems: xetNghiem.map((x) => ({
+        laboratoryTestCategoryId: x.id,
+        name: x.name,
+        group: x.group,
+        unit: x.unit,
+        referenceValue: x.referenceValue,
       })),
     });
 
@@ -450,12 +473,12 @@ const taoChiDinhCanLamSang = async ({
   // --- Tạo phiếu chẩn đoán hình ảnh ---
   let phieuChanDoanDoc = null;
   if (chanDoanHinhAnh?.length) {
-    phieuChanDoanDoc = await PhieuChanDoanHinhAnh.create({
+    phieuChanDoanDoc = await ImagingDiagnosisForm.create({
       medicalExaminationId: appointmentId,
-      benhNhanId: medicalExam.patientId,
-      bacSiChiDinhId: medicalExam.doctorId,
-      danhSachChiDinh: chanDoanHinhAnh.map((c) => ({
-        danhMucChanDoanHinhAnhId: c.id,
+      patientId: medicalExam.patientId,
+      orderingDoctorId: medicalExam.doctorId,
+      imagingOrderList: chanDoanHinhAnh.map((c) => ({
+        imagingCategoryId: c.id,
       })),
     });
 

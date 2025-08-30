@@ -280,7 +280,9 @@ const googleLogin = async (token: string) => {
   let user = await User.findOne({ email: userData.email }).populate("roleId");
 
   if (!user) {
-    const patientRole = await Role.findOne({ roleName: ACCOUNT_ROLE.KHACHHANG });
+    const patientRole = await Role.findOne({
+      roleName: ACCOUNT_ROLE.KHACHHANG,
+    });
     if (!patientRole) throw new Error("Không tìm thấy role KhachHang");
 
     user = new User({
@@ -305,7 +307,7 @@ const googleLogin = async (token: string) => {
     _id: user._id,
     fullName: user.fullName,
     email: user.email,
-    role: roleName, // 
+    role: roleName, //
     accountType: user.accountType,
   };
 

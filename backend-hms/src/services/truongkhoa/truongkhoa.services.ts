@@ -1,11 +1,12 @@
 import getConnection from "config/connect.mongo";
+import dayjs from "dayjs";
 import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
-import CoSoVatChat from "models/CoSoVatChat";
 import MedicalExamination from "models/MedicalExaminations";
 import Shift from "models/Shift";
-import TrangThietBi from "models/TrangthietBi";
 import User from "models/Users";
 import WorkSchedule from "models/WorkSchedules";
+import Facility from "models/Facility";
+import MedicalEquipment from "models/MedicalEquipment";
 
 const getDanhSachBacSiByKhoa = async (khoaId: String) => {
   return await User.find({ departmentId: khoaId })
@@ -33,8 +34,14 @@ const getDanhSachBenhNhanByChuyenKhoa = async (departmentId: String) => {
           },
         },
       })
-      .populate("phieuXetNghiemIds")
-      .populate("phieuChanDoanHinhAnhIds")
+      .populate({
+        path: "phieuXetNghiemIds",
+        populate: { path: "testItems.laboratoryTestCategoryId" },
+      })
+      .populate({
+        path: "phieuChanDoanHinhAnhIds",
+        populate: { path: "imagingOrderList.imagingCategoryId" },
+      })
       .sort({ scheduledDate: -1 })
       .lean();
 
@@ -69,7 +76,7 @@ const getDanhSachBenhNhanByChuyenKhoa = async (departmentId: String) => {
 
 const createTrangThietBi = async (data) => {
   try {
-    const newDevice = new TrangThietBi(data);
+    const newDevice = new MedicalEquipment(data);
     return await newDevice.save();
   } catch (error) {
     throw error;
@@ -78,7 +85,7 @@ const createTrangThietBi = async (data) => {
 
 const getTrangThietBi = async () => {
   try {
-    return await TrangThietBi.find().lean();
+    return await MedicalEquipment.find().lean();
   } catch (error) {
     throw error;
   }
@@ -86,7 +93,7 @@ const getTrangThietBi = async () => {
 
 const createCoSoVatChat = async (data) => {
   try {
-    const newCSVC = new CoSoVatChat(data);
+    const newCSVC = new Facility(data);
     return await newCSVC.save();
   } catch (error) {
     throw error;
@@ -95,7 +102,7 @@ const createCoSoVatChat = async (data) => {
 
 const getCoSoVatChat = async () => {
   try {
-    return await CoSoVatChat.find().lean();
+    return await Facility.find().lean();
   } catch (error) {
     throw error;
   }
@@ -103,7 +110,7 @@ const getCoSoVatChat = async () => {
 
 const updateTrangThietBi = async (id, data) => {
   try {
-    return await TrangThietBi.findByIdAndUpdate(id, data, { new: true });
+    return await MedicalEquipment.findByIdAndUpdate(id, data, { new: true });
   } catch (error) {
     throw error;
   }
@@ -111,7 +118,7 @@ const updateTrangThietBi = async (id, data) => {
 
 const huyTrangThietBi = async (id) => {
   try {
-    return await TrangThietBi.findByIdAndUpdate(
+    return await MedicalEquipment.findByIdAndUpdate(
       id,
       { trangThai: "HU_HONG" },
       { new: true }
@@ -123,7 +130,7 @@ const huyTrangThietBi = async (id) => {
 
 const updateCoSoVatChat = async (id, data) => {
   try {
-    return await CoSoVatChat.findByIdAndUpdate(id, data, { new: true });
+    return await Facility.findByIdAndUpdate(id, data, { new: true });
   } catch (error) {
     throw error;
   }
@@ -131,7 +138,7 @@ const updateCoSoVatChat = async (id, data) => {
 
 const cancelCoSoVatChat = async (id) => {
   try {
-    return await CoSoVatChat.findByIdAndUpdate(
+    return await Facility.findByIdAndUpdate(
       id,
       { trangThai: "NGUNG_HOAT_DONG" },
       { new: true }
@@ -145,76 +152,139 @@ const getCaLamViec = async () => {
   return await Shift.find().populate("timeSlots");
 };
 
-const phanCongLichLamViec = async (data) => {
-  try {
-    const { doctorId, date, shiftId, examinationType, roomId, timeRanges } =
-      data;
+const phanCongMotNgay = async (data: any) => {
+  const { doctorId, date, shiftId, examinationType, roomId, timeRanges } = data;
 
-    // Chuẩn hóa loại khám
-    const normalizedType =
-      typeof examinationType === "string"
-        ? examinationType.toUpperCase()
-        : examinationType;
+  const normalizedType =
+    typeof examinationType === "string"
+      ? examinationType.toUpperCase()
+      : examinationType;
 
-    if (!["ONLINE", "OFFLINE"].includes(normalizedType)) {
-      throw new Error("Loại khám không hợp lệ (ONLINE | OFFLINE)");
-    }
-
-    // Lấy ca làm việc
-    const shift = await Shift.findById(shiftId).populate("timeSlots").lean();
-    if (!shift) throw new Error("Ca làm việc không tồn tại");
-
-    const slotsToAssign = (
-      timeRanges?.length
-        ? shift.timeSlots.filter((ts: any) => timeRanges.includes(ts.timeRange))
-        : shift.timeSlots
-    ).map((ts: any) => ({
-      timeSlotId: ts._id,
-      status: "available" as const,
-      examinationType: normalizedType as "ONLINE" | "OFFLINE",
-      ...(normalizedType === "OFFLINE" ? { roomId } : {}),
-      examinationIds: [],
-    }));
-
-    // Tìm WorkSchedule theo bác sĩ + ngày
-    let workSchedule = await WorkSchedule.findOne({ doctorId, date });
-
-    if (!workSchedule) {
-      // Chưa có thì tạo mới
-      workSchedule = new WorkSchedule({
-        doctorId,
-        date,
-        slots: slotsToAssign,
-      });
-    } else {
-      // Nếu đã có thì merge slots mới vào, tránh duplicate
-      slotsToAssign.forEach((s) => {
-        const exists = workSchedule.slots.some(
-          (ws) =>
-            ws.timeSlotId.toString() === s.timeSlotId.toString() &&
-            ws.examinationType === s.examinationType &&
-            (ws.roomId ? ws.roomId.toString() : null) ===
-              (s.roomId ? s.roomId.toString() : null)
-        );
-        if (!exists) {
-          workSchedule.slots.push(s);
-        }
-      });
-    }
-
-    await workSchedule.save();
-    return workSchedule;
-  } catch (error) {
-    throw new Error(error instanceof Error ? error.message : String(error));
+  if (!["ONLINE", "OFFLINE"].includes(normalizedType)) {
+    throw new Error("Loại khám không hợp lệ (ONLINE | OFFLINE)");
   }
+
+  const shift = await Shift.findById(shiftId).populate("timeSlots").lean();
+  if (!shift) throw new Error("Ca làm việc không tồn tại");
+
+  const slotsToAssign = (
+    timeRanges?.length
+      ? shift.timeSlots.filter((ts: any) => timeRanges.includes(ts.timeRange))
+      : shift.timeSlots
+  ).map((ts: any) => ({
+    timeSlotId: ts._id,
+    status: "available" as const,
+    examinationType: normalizedType,
+    ...(normalizedType === "OFFLINE" ? { roomId } : {}),
+    examinationIds: [],
+  }));
+
+  let workSchedule = await WorkSchedule.findOne({ doctorId, date });
+  if (!workSchedule) {
+    workSchedule = new WorkSchedule({ doctorId, date, slots: slotsToAssign });
+  } else {
+    slotsToAssign.forEach((s) => {
+      const exists = workSchedule.slots.some(
+        (ws) =>
+          ws.timeSlotId.toString() === s.timeSlotId.toString() &&
+          ws.examinationType === s.examinationType &&
+          (ws.roomId ? ws.roomId.toString() : null) ===
+            (s.roomId ? s.roomId.toString() : null)
+      );
+      if (!exists) {
+        workSchedule.slots.push(s);
+      }
+    });
+  }
+
+  await workSchedule.save();
+  return workSchedule;
 };
 
-const getLichLamViecNhanVien = async () => {
+// Service xử lý cả tháng
+const phanCongLichLamViecTheoThang = async (assignments: any[]) => {
+  if (!assignments || !Array.isArray(assignments)) {
+    throw new Error("Payload phải có dạng { assignments: [] }");
+  }
+  const results = await Promise.all(assignments.map((a) => phanCongMotNgay(a)));
+  return results;
+};
+
+const getLichLamViecNhanVienTheoTuan = async (weekOffset: number) => {
   try {
-    return await WorkSchedule.find();
+    const startOfWeek = dayjs()
+      .add(weekOffset, "week")
+      .startOf("week")
+      .toDate();
+    const endOfWeek = dayjs().add(weekOffset, "week").endOf("week").toDate();
+
+    const data = await WorkSchedule.find({
+      date: { $gte: startOfWeek, $lte: endOfWeek },
+    })
+      .populate("doctorId", "fullName specialty")
+      .populate("slots.timeSlotId")
+      .populate("slots.roomId");
+
+    return { startOfWeek, endOfWeek, data };
   } catch (error) {
     throw error;
   }
+};
+
+const copyWorkSchedule = async (
+  sourceYear: number,
+  sourceMonth: number,
+  targetYear: number,
+  targetMonth: number
+) => {
+  const startOfSource = dayjs(`${sourceYear}-${sourceMonth}-01`)
+    .startOf("month")
+    .toDate();
+  const endOfSource = dayjs(`${sourceYear}-${sourceMonth}-01`)
+    .endOf("month")
+    .toDate();
+
+  const schedules = await WorkSchedule.find({
+    date: { $gte: startOfSource, $lte: endOfSource },
+  });
+
+  const newSchedules = [];
+
+  for (const schedule of schedules) {
+    const dayOfMonth = dayjs(schedule.date).date();
+
+    // Tạo ngày tương ứng ở tháng đích
+    const targetDate = dayjs(`${targetYear}-${targetMonth}-${dayOfMonth}`);
+
+    // Check nếu đã tồn tại
+    const exists = await WorkSchedule.findOne({
+      doctorId: schedule.doctorId,
+      date: {
+        $gte: targetDate.startOf("day").toDate(),
+        $lte: targetDate.endOf("day").toDate(),
+      },
+    });
+
+    if (exists) continue;
+
+    newSchedules.push({
+      doctorId: schedule.doctorId,
+      date: targetDate.toDate(),
+      slots: schedule.slots.map((s: any) => ({
+        timeSlotId: s.timeSlotId,
+        status: "available",
+        examinationType: s.examinationType,
+        roomId: s.roomId,
+        examinationIds: [],
+      })),
+    });
+  }
+
+  if (newSchedules.length > 0) {
+    await WorkSchedule.insertMany(newSchedules);
+  }
+
+  return newSchedules.length;
 };
 
 export {
@@ -229,5 +299,7 @@ export {
   updateTrangThietBi,
   huyTrangThietBi,
   getCaLamViec,
-  phanCongLichLamViec,
+  phanCongLichLamViecTheoThang,
+  getLichLamViecNhanVienTheoTuan,
+  copyWorkSchedule,
 };

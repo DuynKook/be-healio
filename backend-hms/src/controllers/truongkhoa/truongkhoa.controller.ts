@@ -1,16 +1,20 @@
 import { NextFunction, Request, Response } from "express";
+import dayjs from "dayjs";
+
 import "dotenv/config";
 import {
   cancelCoSoVatChat,
+  copyWorkSchedule,
   createCoSoVatChat,
   createTrangThietBi,
   getCaLamViec,
   getCoSoVatChat,
   getDanhSachBacSiByKhoa,
   getDanhSachBenhNhanByChuyenKhoa,
+  getLichLamViecNhanVienTheoTuan,
   getTrangThietBi,
   huyTrangThietBi,
-  phanCongLichLamViec,
+  phanCongLichLamViecTheoThang,
   updateCoSoVatChat,
   updateTrangThietBi,
 } from "services/truongkhoa/truongkhoa.services";
@@ -169,19 +173,55 @@ const getDanhSachCaLamViec = async (req: Request, res: Response) => {
   }
 };
 
-const phanCongLichLamViecNhanVien = async (req: Request, res: Response) => {
+const phanCongLichLamViecNhanVienTheoThang = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const result = await phanCongLichLamViec(req.body);
-    res.status(200).json({
+    const { assignments } = req.body;
+    const results = await phanCongLichLamViecTheoThang(assignments);
+
+    return res.status(200).json({
       success: true,
       message: "Phân công lịch làm việc thành công",
-      data: result,
+      data: results,
     });
-  } catch (error) {
-    res.status(400).json({
+  } catch (error: any) {
+    return res.status(400).json({
       success: false,
       message: error.message || "Phân công thất bại",
     });
+  }
+};
+
+const getLichLamViecTheoTuan = async (req: Request, res: Response) => {
+  try {
+    const weekOffset = Number(req.query.weekOffset || 0); // mặc định = tuần này
+    const result = await getLichLamViecNhanVienTheoTuan(weekOffset);
+
+    return res.status(200).json({ success: true, ...result });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const copyLichThangSau = async (req: Request, res: Response) => {
+  try {
+    const { sourceYear, sourceMonth, targetYear, targetMonth } = req.body;
+
+    const count = await copyWorkSchedule(
+      sourceYear,
+      sourceMonth,
+      targetYear,
+      targetMonth
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: `Đã sao chép ${count} lịch từ ${sourceMonth}/${sourceYear} sang ${targetMonth}/${targetYear}`,
+    });
+  } catch (error: any) {
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -197,5 +237,7 @@ export {
   capNhatTrangThietBi,
   huyThietBi,
   getDanhSachCaLamViec,
-  phanCongLichLamViecNhanVien,
+  phanCongLichLamViecNhanVienTheoThang,
+  getLichLamViecTheoTuan,
+  copyLichThangSau,
 };

@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from "react";
 import {
   Table,
-  Tag,
   Button,
   DatePicker,
   Space,
   Modal,
   Form,
   Select,
-  Radio,
   message,
   Tabs,
   Calendar,
+  Row,
+  Col,
 } from "antd";
 import dayjs from "dayjs";
 import {
@@ -19,25 +19,47 @@ import {
   getDanhSachCaLamViec,
   phanCongLichLamViec,
   fetchDanhSachCoSoVatChat,
+  fetchLichLamViecTuan,
+  copyLichThangSau,
 } from "services/truongkhoa/truongkhoa.service";
 import { useSelector } from "react-redux";
-import { CalendarOutlined } from "@ant-design/icons";
-
-const { MonthPicker } = DatePicker;
+import { CalendarOutlined, CopyOutlined } from "@ant-design/icons";
 
 const PhanCongLichLamViec = () => {
   const [danhSachCaLamViec, setDanhSachCaLamViec] = useState([]);
   const [danhSachNhanVien, setDanhSachNhanVien] = useState([]);
-  const [dataTable, setDataTable] = useState([]);
-  const [week, setWeek] = useState(generateWeek(dayjs()));
-
+  const [weeks, setWeek] = useState(generateWeek(dayjs()));
   const [modalVisible, setModalVisible] = useState(false);
-  const [registerType, setRegisterType] = useState("day");
   const [assignedDoctors, setAssignedDoctors] = useState({});
   const [danhSachCoSoVatChat, setDanhSachCoSoVatChat] = useState([]);
   const [form] = Form.useForm();
 
   const user = useSelector((state) => state.account.user);
+
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [copyModalVisible, setCopyModalVisible] = useState(false);
+  const [selectedMonth, setSelectedMonth] = useState(dayjs().add(1, "month"));
+  const [sourceMonth, setSourceMonth] = useState(null);
+  const [targetMonth, setTargetMonth] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const res = await fetchLichLamViecTuan(weekOffset);
+
+        setData(res || []);
+        console.log(res);
+        setWeek(generateWeek(dayjs().add(weekOffset, "week")));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [weekOffset]);
 
   function generateWeek(baseDay) {
     const d = baseDay.startOf("day");
@@ -54,10 +76,6 @@ const PhanCongLichLamViec = () => {
       console.error("Lỗi lấy danh sách cơ sở vật chất:", error);
     }
   };
-
-  useEffect(() => {
-    fetchCoSoVatChat();
-  }, []);
 
   const fetchDanhSachNhanVien = async () => {
     try {
@@ -78,33 +96,13 @@ const PhanCongLichLamViec = () => {
   };
 
   useEffect(() => {
+    fetchCoSoVatChat();
     fetchDanhSachNhanVien();
     fetchDanhSachCaLamViec();
   }, []);
 
-  useEffect(() => {
-    if (danhSachNhanVien.length > 0) {
-      const mappedData = danhSachNhanVien.map((nv) => ({
-        id: nv._id,
-        name: nv.fullName,
-        shifts: week.reduce((acc, day) => {
-          acc[day.format("YYYY-MM-DD")] = [];
-          return acc;
-        }, {}),
-      }));
-      setDataTable(mappedData);
-    }
-  }, [danhSachNhanVien, week]);
-
-  const disablePastDate = (current) =>
-    current && current < dayjs().startOf("day");
-
   const renderDoctorTypeAndClinic = (key, shift) => {
     const obj = assignedDoctors[key] || {};
-    const selectedDoctorIds = Object.values(assignedDoctors)
-      .filter((o) => o?.doctorId && o !== obj) // exclude current row
-      .map((o) => o.doctorId);
-
     return (
       <Space direction="vertical" style={{ width: "100%" }}>
         <Select
@@ -119,11 +117,7 @@ const PhanCongLichLamViec = () => {
           }
         >
           {danhSachNhanVien.map((nv) => (
-            <Select.Option
-              key={nv._id}
-              value={nv._id}
-              disabled={selectedDoctorIds.includes(nv._id)} // chặn trùng ca
-            >
+            <Select.Option key={nv._id} value={nv._id}>
               {nv.fullName}
             </Select.Option>
           ))}
@@ -149,7 +143,6 @@ const PhanCongLichLamViec = () => {
           <Select.Option value="OFFLINE">Offline</Select.Option>
         </Select>
 
-        {/* Chọn phòng khám nếu OFFLINE */}
         {obj.type === "ONLINE" ? (
           <span style={{ color: "#888" }}>Phòng trực tuyến</span>
         ) : (
@@ -173,29 +166,6 @@ const PhanCongLichLamViec = () => {
               ))}
           </Select>
         )}
-
-        {/* Chọn khung giờ */}
-        {shift?.timeRanges?.length > 0 && (
-          <Select
-            mode="multiple"
-            allowClear
-            placeholder="Chọn khung giờ (bỏ trống = tất cả)"
-            style={{ width: "100%" }}
-            value={obj.timeRanges}
-            onChange={(val) =>
-              setAssignedDoctors((prev) => ({
-                ...prev,
-                [key]: { ...(prev[key] || {}), timeRanges: val },
-              }))
-            }
-          >
-            {shift.timeRanges.map((range, idx) => (
-              <Select.Option key={idx} value={range}>
-                {range}
-              </Select.Option>
-            ))}
-          </Select>
-        )}
       </Space>
     );
   };
@@ -203,101 +173,33 @@ const PhanCongLichLamViec = () => {
   const handleSaveShift = async () => {
     try {
       const values = await form.validateFields();
-      let payloads = [];
+      const monthStart = values.month.startOf("month");
+      const monthEnd = values.month.endOf("month");
+      const payloads = [];
 
-      if (registerType === "day") {
-        const date = values.date.format("YYYY-MM-DD");
-        Object.entries(assignedDoctors).forEach(([shiftId, obj]) => {
+      for (
+        let d = monthStart.clone();
+        d.isBefore(monthEnd) || d.isSame(monthEnd);
+        d = d.add(1, "day")
+      ) {
+        const weekday = d.day(); // 0 = Chủ nhật, 1 = Thứ 2...
+        danhSachCaLamViec.forEach((ca) => {
+          const obj = assignedDoctors[`pattern_${ca._id}_${weekday}`];
           if (obj?.doctorId) {
-            const caLamViec = danhSachCaLamViec.find((c) => c._id === shiftId);
-
             payloads.push({
               doctorId: obj.doctorId,
-              date,
-              shiftId,
+              date: d.format("YYYY-MM-DD"),
+              shiftId: ca._id,
               examinationType: obj.type || "OFFLINE",
               roomId: obj.roomId,
-              timeRanges: obj.timeRanges?.length
-                ? obj.timeRanges
-                : caLamViec?.timeRanges || [],
+              timeRange: obj.timeRange || ca.timeRange,
             });
           }
         });
       }
 
-      if (registerType === "week") {
-        Object.entries(assignedDoctors).forEach(([key, obj]) => {
-          if (obj?.doctorId) {
-            const [shiftId, date] = key.split("_");
-            const caLamViec = danhSachCaLamViec.find((c) => c._id === shiftId);
-
-            payloads.push({
-              doctorId: obj.doctorId,
-              date,
-              shiftId,
-              examinationType: obj.type || "OFFLINE",
-              roomId: obj.roomId,
-              timeRanges: obj.timeRanges?.length
-                ? obj.timeRanges
-                : caLamViec?.timeRanges || [],
-            });
-          }
-        });
-      }
-
-      if (registerType === "month") {
-        const monthStart = values.month.startOf("month");
-        const monthEnd = values.month.endOf("month");
-
-        for (
-          let d = monthStart;
-          d.isBefore(monthEnd) || d.isSame(monthEnd);
-          d = d.add(1, "day")
-        ) {
-          const weekdayKey = d.format("YYYY-MM-DD");
-          danhSachCaLamViec.forEach((ca) => {
-            const obj = assignedDoctors[`pattern_${ca._id}_${weekdayKey}`];
-            if (obj?.doctorId) {
-              const caLamViec = danhSachCaLamViec.find(
-                (c) => c._id === shiftId
-              );
-
-              payloads.push({
-                doctorId: obj.doctorId,
-                date: weekdayKey,
-                shiftId: ca._id,
-                examinationType: obj.type || "OFFLINE",
-                roomId: obj.roomId,
-                timeRanges: obj.timeRanges?.length
-                  ? obj.timeRanges
-                  : caLamViec?.timeRanges || [],
-              });
-            }
-          });
-        }
-
-        Object.entries(assignedDoctors).forEach(([key, obj]) => {
-          if (key.startsWith("exception_") && obj?.doctorId) {
-            const [, shiftId, date] = key.split("_");
-            const caLamViec = danhSachCaLamViec.find((c) => c._id === shiftId);
-
-            payloads.push({
-              doctorId: obj.doctorId,
-              date,
-              shiftId,
-              examinationType: obj.type || "OFFLINE",
-              roomId: obj.roomId,
-              timeRanges: obj.timeRanges?.length
-                ? obj.timeRanges
-                : caLamViec?.timeRanges || [],
-            });
-          }
-        });
-      }
-
-      await Promise.all(payloads.map((p) => phanCongLichLamViec(p)));
-
-      message.success("Đã phân công lịch làm việc!");
+      await phanCongLichLamViec({ assignments: payloads });
+      message.success("Đã phân công lịch tháng!");
       setModalVisible(false);
       setAssignedDoctors({});
       form.resetFields();
@@ -307,89 +209,171 @@ const PhanCongLichLamViec = () => {
     }
   };
 
+  const columns = [
+    {
+      title: "Nhân viên",
+      dataIndex: "name",
+      key: "name",
+      fixed: "left",
+      width: 150,
+    },
+    ...weeks.map((day) => ({
+      title: day.format("DD/MM"),
+      dataIndex: day.format("YYYY-MM-DD"),
+      key: day.format("YYYY-MM-DD"),
+      render: (slots) => {
+        if (!slots || slots.length === 0) {
+          return <span style={{ color: "#bbb" }}>-</span>;
+        }
+        return (
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            {slots.map((s, idx) => (
+              <div
+                key={idx}
+                style={{
+                  padding: "4px 6px",
+                  borderRadius: 6,
+                  background:
+                    s.examinationType === "ONLINE" ? "#e6f7ff" : "#f6ffed",
+                  border: "1px solid #d9d9d9",
+                  fontSize: 12,
+                  lineHeight: 1.4,
+                }}
+              >
+                <div>
+                  <strong>{s.timeSlotId?.timeRange}</strong>
+                </div>
+                <div>
+                  <span
+                    style={{
+                      display: "inline-block",
+                      padding: "1px 6px",
+                      borderRadius: 4,
+                      background:
+                        s.examinationType === "ONLINE" ? "#1890ff" : "#52c41a",
+                      color: "#fff",
+                      fontSize: 11,
+                      marginRight: 6,
+                    }}
+                  >
+                    {s.examinationType}
+                  </span>
+                  {s.examinationType === "ONLINE" ? (
+                    <span style={{ color: "#555" }}>Phòng trực tuyến</span>
+                  ) : (
+                    <span style={{ color: "#555" }}>
+                      {s.roomId?.ten || "Chưa phân phòng"}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      },
+    })),
+  ];
+
+  const dataSource = danhSachNhanVien.map((nv) => {
+    const row = { key: nv._id, name: nv.fullName };
+
+    weeks.forEach((day) => {
+      const dateKey = day.format("YYYY-MM-DD");
+
+      // lọc từ data BE trả về
+      const schedules = data.filter(
+        (sch) =>
+          sch.doctorId?._id === nv._id &&
+          dayjs(sch.date).format("YYYY-MM-DD") === dateKey
+      );
+
+      // gán slot cho ô tương ứng
+      row[dateKey] = schedules.flatMap((sch) => sch.slots || []);
+    });
+
+    return row;
+  });
+
+  const handleCopyMonth = async () => {
+    try {
+      if (!sourceMonth || !targetMonth) {
+        return message.warning("Vui lòng chọn tháng nguồn và tháng đích");
+      }
+
+      const payload = {
+        sourceYear: sourceMonth.year(),
+        sourceMonth: sourceMonth.month() + 1,
+        targetYear: targetMonth.year(),
+        targetMonth: targetMonth.month() + 1,
+      };
+
+      const res = await copyLichThangSau(payload);
+
+      message.success(res.message || "Đã sao chép lịch!");
+      setCopyModalVisible(false);
+    } catch (error) {
+      console.error(error);
+      message.error("Sao chép thất bại!");
+    }
+  };
+
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "16px",
-        }}
-      >
-        <h3 style={{ margin: 0 }}>
-          QUẢN LÝ LỊCH LÀM VIỆC ({week[0].format("DD/MM")} -{" "}
-          {week[6].format("DD/MM")})
-        </h3>
-        <Button
-          type="primary"
-          onClick={() => setModalVisible(true)}
-          style={{ float: "right", width: "auto" }}
-          icon={<CalendarOutlined />}
-        >
-          PHÂN CÔNG LỊCH LÀM VIỆC
-        </Button>
-      </div>
+      <Row align="middle" justify="space-between" style={{ marginBottom: 16 }}>
+        {/* Bên trái: tiêu đề */}
+        <Col flex="none">
+          <span
+            style={{
+              fontWeight: 550,
+              color: "#2A95BF",
+              fontSize: 20,
+            }}
+          >
+            PHÂN CÔNG LỊCH LÀM VIỆC
+          </span>
+        </Col>
 
-      <Space style={{ marginBottom: "16px" }}>
-        <Button
-          onClick={() => setWeek(generateWeek(week[0].subtract(7, "day")))}
-        >
+        {/* Bên phải: các nút */}
+        <Col flex="none">
+          <Space>
+            <Button
+              icon={<CopyOutlined />}
+              onClick={() => setCopyModalVisible(true)}
+            >
+              Sao chép lịch sang tháng khác
+            </Button>
+            <Button
+              type="primary"
+              onClick={() => setModalVisible(true)}
+              icon={<CalendarOutlined />}
+            >
+              PHÂN CÔNG LỊCH THÁNG
+            </Button>
+          </Space>
+        </Col>
+      </Row>
+
+      <Space style={{ marginBottom: 16 }}>
+        <Button onClick={() => setWeekOffset(0)}>Tuần này</Button>
+        <Button onClick={() => setWeekOffset((prev) => prev - 1)}>
           Tuần trước
         </Button>
-        <Button onClick={() => setWeek(generateWeek(dayjs()))}>Tuần này</Button>
-        <Button onClick={() => setWeek(generateWeek(week[0].add(7, "day")))}>
+        <Button onClick={() => setWeekOffset((prev) => prev + 1)}>
           Tuần sau
         </Button>
       </Space>
-
+      {/* Bảng lịch làm việc hiển thị cho tất cả nhân viên */}
       <Table
-        columns={[
-          {
-            title: "Nhân viên",
-            dataIndex: "name",
-            key: "name",
-            fixed: "left",
-            width: 200,
-          },
-          ...week.map((day) => ({
-            title: `${day.format("ddd")} ${day.format("DD/MM")}`,
-            dataIndex: "shifts",
-            key: day.format("YYYY-MM-DD"),
-            render: (shifts, record) => {
-              const caTrongNgay =
-                record.shifts?.[day.format("YYYY-MM-DD")] || [];
-              if (!caTrongNgay.length)
-                return <span style={{ color: "#bbb" }}>—</span>;
-              return (
-                <div>
-                  {caTrongNgay.map((ca, idx) => (
-                    <Tag
-                      key={idx}
-                      color={idx % 2 === 0 ? "green" : "blue"}
-                      style={{ marginBottom: 4, display: "block" }}
-                    >
-                      {ca.ca}: {ca.timeRanges.join(", ")}
-                    </Tag>
-                  ))}
-                </div>
-              );
-            },
-          })),
-        ]}
-        dataSource={dataTable}
-        rowKey="id"
         bordered
-        scroll={{ x: true }}
         pagination={false}
+        loading={loading}
+        scroll={{ x: true }}
+        columns={columns}
+        dataSource={dataSource}
       />
 
       <Modal
-        title={
-          <div style={{ textAlign: "center", width: "100%" }}>
-            PHÂN CÔNG LỊCH LÀM VIỆC
-          </div>
-        }
+        title="PHÂN CÔNG LỊCH LÀM VIỆC THEO THÁNG"
         open={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={null}
@@ -397,61 +381,28 @@ const PhanCongLichLamViec = () => {
         bodyStyle={{ maxHeight: "80vh", overflowY: "auto" }}
         centered
       >
-        <Form form={form} layout="vertical">
-          <Form.Item label="Hình thức đăng ký" name="type" initialValue="day">
-            <Radio.Group
-              value={registerType}
-              onChange={(e) => setRegisterType(e.target.value)}
-            >
-              <Radio value="day">Ngày</Radio>
-              <Radio value="week">Tuần</Radio>
-              <Radio value="month">Tháng</Radio>
-            </Radio.Group>
+        <Form form={form} layout="vertical" initialValues={{ month: dayjs() }}>
+          <Form.Item
+            name="month"
+            label="Tháng"
+            rules={[{ required: true, message: "Vui lòng chọn tháng" }]}
+          >
+            <DatePicker picker="month" style={{ width: "100%" }} />
           </Form.Item>
 
-          {/* DAY */}
-          {registerType === "day" && (
-            <>
-              <Form.Item name="date" label="Ngày" rules={[{ required: true }]}>
-                <DatePicker disabledDate={disablePastDate} />
-              </Form.Item>
-              {danhSachCaLamViec.map((ca) => (
-                <Form.Item key={ca._id} label={ca.name}>
-                  {renderDoctorTypeAndClinic(ca._id, ca)}
-                </Form.Item>
-              ))}
-            </>
-          )}
-
-          {/* WEEK */}
-          {registerType === "week" && (
-            <>
-              <Form.Item name="week" label="Tuần" rules={[{ required: true }]}>
-                <DatePicker
-                  picker="week"
-                  disabledDate={disablePastDate}
-                  onChange={(date) => {
-                    if (date) {
-                      const startOfWeek = date.clone().startOf("week");
-                      const newWeek = Array.from({ length: 7 }, (_, i) =>
-                        startOfWeek.clone().add(i, "day")
-                      );
-                      setWeek(newWeek);
-                    } else setWeek([]);
-                  }}
-                />
-              </Form.Item>
-
+          <Tabs defaultActiveKey="pattern">
+            <Tabs.TabPane tab="Mẫu tuần" key="pattern">
               <Table
                 bordered
                 pagination={false}
                 scroll={{ x: true }}
                 dataSource={danhSachCaLamViec.map((ca) => {
                   const row = { key: ca._id, shift: ca.name };
-                  week.forEach((day) => {
-                    const dateKey = day.format("YYYY-MM-DD");
-                    row[dateKey] = renderDoctorTypeAndClinic(
-                      `${ca._id}_${dateKey}`
+                  weeks.forEach((day) => {
+                    const weekday = day.day(); // 0-6
+                    row[weekday] = renderDoctorTypeAndClinic(
+                      `pattern_${ca._id}_${weekday}`,
+                      ca
                     );
                   });
                   return row;
@@ -464,85 +415,67 @@ const PhanCongLichLamViec = () => {
                     fixed: "left",
                     width: 120,
                   },
-                  ...week.map((day) => ({
-                    title: `${day.format("ddd")} ${day.format("DD/MM")}`,
-                    dataIndex: day.format("YYYY-MM-DD"),
-                    key: day.format("YYYY-MM-DD"),
+                  ...weeks.map((day) => ({
+                    title: day.format("ddd"),
+                    dataIndex: day.day(),
+                    key: day.day(),
                   })),
                 ]}
               />
-            </>
-          )}
+            </Tabs.TabPane>
 
-          {/* MONTH */}
-          {registerType === "month" && (
-            <>
-              <Form.Item
-                name="month"
-                label="Tháng"
-                rules={[{ required: true }]}
-              >
-                <MonthPicker disabledDate={disablePastDate} />
-              </Form.Item>
-
-              <Tabs defaultActiveKey="pattern">
-                <Tabs.TabPane tab="Mẫu tuần" key="pattern">
-                  <Table
-                    bordered
-                    pagination={false}
-                    scroll={{ x: true }}
-                    dataSource={danhSachCaLamViec.map((ca) => {
-                      const row = { key: ca._id, shift: ca.name };
-                      week.forEach((day) => {
-                        const dateKey = day.format("YYYY-MM-DD");
-                        row[dateKey] = renderDoctorTypeAndClinic(
-                          `pattern_${ca._id}_${dateKey}`,
-                          ca
-                        );
-                      });
-                      return row;
-                    })}
-                    columns={[
-                      {
-                        title: "Ca",
-                        dataIndex: "shift",
-                        key: "shift",
-                        fixed: "left",
-                        width: 120,
-                      },
-                      ...week.map((day) => ({
-                        title: day.format("ddd"),
-                        dataIndex: day.format("YYYY-MM-DD"),
-                        key: day.format("YYYY-MM-DD"),
-                      })),
-                    ]}
-                  />
-                </Tabs.TabPane>
-
-                <Tabs.TabPane tab="Điều chỉnh ngoại lệ" key="exceptions">
-                  <Calendar
-                    dateCellRender={(date) => {
-                      const dateKey = date.format("YYYY-MM-DD");
-                      return (
-                        <div style={{ padding: 2 }}>
-                          {danhSachCaLamViec.map((ca) => (
-                            <div key={ca._id} style={{ marginBottom: 4 }}>
-                              {renderDoctorTypeAndClinic(
-                                `exception_${ca._id}_${dateKey}`,
-                                ca
-                              )}
-                            </div>
-                          ))}
+            <Tabs.TabPane tab="Điều chỉnh ngoại lệ" key="exceptions">
+              <Calendar
+                dateCellRender={(date) => {
+                  const dateKey = date.format("YYYY-MM-DD");
+                  return (
+                    <div style={{ padding: 2 }}>
+                      {danhSachCaLamViec.map((ca) => (
+                        <div key={ca._id} style={{ marginBottom: 4 }}>
+                          {renderDoctorTypeAndClinic(
+                            `exception_${ca._id}_${dateKey}`,
+                            ca
+                          )}
                         </div>
-                      );
-                    }}
-                  />
-                </Tabs.TabPane>
-              </Tabs>
-            </>
-          )}
+                      ))}
+                    </div>
+                  );
+                }}
+              />
+            </Tabs.TabPane>
+          </Tabs>
         </Form>
 
+        <div style={{ textAlign: "right", marginTop: 16 }}>
+          <Button onClick={() => setModalVisible(false)}>Cancel</Button>
+          <Button type="primary" onClick={handleSaveShift}>
+            Lưu lịch tháng
+          </Button>
+        </div>
+      </Modal>
+      <Modal
+        title="Sao chép lịch sang tháng khác"
+        open={copyModalVisible}
+        onCancel={() => setCopyModalVisible(false)}
+        footer={null} // tắt footer mặc định
+      >
+        <p>Chọn tháng nguồn:</p>
+        <DatePicker
+          picker="month"
+          style={{ width: "100%", marginBottom: 12 }}
+          value={sourceMonth}
+          onChange={(val) => setSourceMonth(val)}
+        />
+
+        <p>Chọn tháng đích:</p>
+        <DatePicker
+          picker="month"
+          style={{ width: "100%", marginBottom: 24 }}
+          value={targetMonth}
+          onChange={(val) => setTargetMonth(val)}
+        />
+
+        {/* custom footer */}
         <div
           style={{
             display: "flex",
@@ -551,9 +484,9 @@ const PhanCongLichLamViec = () => {
             marginTop: 16,
           }}
         >
-          <Button onClick={() => setModalVisible(false)}>Cancel</Button>
-          <Button type="primary" onClick={handleSaveShift}>
-            OK
+          <Button onClick={() => setCopyModalVisible(false)}>Hủy</Button>
+          <Button type="primary" onClick={handleCopyMonth}>
+            Đồng ý
           </Button>
         </div>
       </Modal>

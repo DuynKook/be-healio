@@ -55,8 +55,12 @@ const ModalChiTietHoSoBenhAn = ({
   ];
 
   // Columns cho phiếu xét nghiệm
+  // Columns cho phiếu xét nghiệm
   const columnsXetNghiem = [
-    { title: "Tên xét nghiệm", dataIndex: "testName", key: "testName" },
+    {
+      title: "Tên xét nghiệm",
+      render: (_, r) => r.laboratoryTestCategoryId?.name || "Không xác định",
+    },
     { title: "Kết quả", dataIndex: "result", key: "result" },
     {
       title: "Chỉ số tham chiếu",
@@ -64,12 +68,16 @@ const ModalChiTietHoSoBenhAn = ({
       key: "referenceRange",
     },
     { title: "Đơn vị", dataIndex: "unit", key: "unit" },
+  ];
+
+  // Columns cho chẩn đoán hình ảnh
+  const columnsChanDoanHinhAnh = [
     {
-      title: "Ngày thực hiện",
-      dataIndex: "date",
-      key: "date",
-      render: (d) => (d ? moment(d).format("DD/MM/YYYY") : "-"),
+      title: "Loại chẩn đoán",
+      render: (_, r) => r.imagingCategoryId?.name || "Không xác định",
     },
+    { title: "Mô tả", dataIndex: "description", key: "description" },
+    { title: "Kết quả", dataIndex: "result", key: "result" },
   ];
 
   // Tải PDF
@@ -111,7 +119,7 @@ const ModalChiTietHoSoBenhAn = ({
       open={openView}
       onCancel={onClose}
       footer={null}
-      width={900}
+      width={1100}
       centered
       bodyStyle={{ maxHeight: "80vh", overflowY: "auto", padding: "10px" }}
     >
@@ -181,21 +189,39 @@ const ModalChiTietHoSoBenhAn = ({
 
                 {/* Phiếu xét nghiệm */}
                 <h4 style={{ marginTop: 20 }}>🧪 Phiếu xét nghiệm</h4>
-                <Table
-                  columns={columnsXetNghiem}
-                  dataSource={item.testResults || []}
-                  pagination={false}
-                  rowKey={(_, i) => `${item._id}_xetnghiem_${i}`}
-                  locale={{ emptyText: "Không có phiếu xét nghiệm" }}
-                />
+                {item.phieuXetNghiemIds?.map((pxn, i) => (
+                  <div
+                    key={`${item._id}_xetnghiem_${i}`}
+                    style={{ marginBottom: 20 }}
+                  >
+                    <h5>Phiếu #{i + 1}</h5>
+                    <Table
+                      columns={columnsXetNghiem}
+                      dataSource={pxn.testItems || []}
+                      pagination={false}
+                      rowKey={(_, j) => `${item._id}_xetnghiem_${i}_${j}`}
+                      locale={{ emptyText: "Không có dữ liệu xét nghiệm" }}
+                    />
+                  </div>
+                ))}
 
-                {/* Chẩn đoán chi tiết */}
-                {item.diagnosisDetail && (
-                  <>
-                    <h4 style={{ marginTop: 20 }}>🔍 Chẩn đoán chi tiết</h4>
-                    <p>{item.diagnosisDetail}</p>
-                  </>
-                )}
+                {/* Phiếu chẩn đoán hình ảnh */}
+                <h4 style={{ marginTop: 20 }}>🖼️ Phiếu chẩn đoán hình ảnh</h4>
+                {item.phieuChanDoanHinhAnhIds?.map((pcdha, i) => (
+                  <div
+                    key={`${item._id}_cdha_${i}`}
+                    style={{ marginBottom: 20 }}
+                  >
+                    <h5>Phiếu #{i + 1}</h5>
+                    <Table
+                      columns={columnsChanDoanHinhAnh}
+                      dataSource={pcdha.imagingOrderList || []}
+                      pagination={false}
+                      rowKey={(_, j) => `${item._id}_cdha_${i}_${j}`}
+                      locale={{ emptyText: "Không có dữ liệu hình ảnh" }}
+                    />
+                  </div>
+                ))}
               </div>
             </Tabs.TabPane>
           ))}

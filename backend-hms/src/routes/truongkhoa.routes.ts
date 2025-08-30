@@ -4,14 +4,16 @@ import { ACCOUNT_ROLE } from "config/constants";
 import {
   capNhatCoSoVatChat,
   capNhatTrangThietBi,
+  copyLichThangSau,
   getBenhNhanByChuyenKhoa,
   getDanhSachCaLamViec,
   getDanhSachThietBi,
+  getLichLamViecTheoTuan,
   getListBacSiByKhoa,
   huyCoSoVatChat,
   huyThietBi,
   layDanhSachCoSoVatChat,
-  phanCongLichLamViecNhanVien,
+  phanCongLichLamViecNhanVienTheoThang,
   taoCoSoVatChat,
   themTrangThietBi,
 } from "controllers/truongkhoa/truongkhoa.controller";
@@ -38,7 +40,9 @@ const truongKhoaRoutes = (app: Express) => {
   router.get("/get-all-departments", getDepartment);
   router.get("/get-all-positions", getPosition);
   router.get("/get-ca-lam-viec", getDanhSachCaLamViec);
-  router.post("/phan-cong-lich-lam-viec", phanCongLichLamViecNhanVien);
+  router.post("/phan-cong-lich-lam-viec", phanCongLichLamViecNhanVienTheoThang);
+  router.get("/lichlamviec-tuan", getLichLamViecTheoTuan);
+  router.post("/copy-lich-thang", copyLichThangSau);
 
   app.use("/api/truongkhoa", router);
 };

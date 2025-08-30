@@ -97,39 +97,39 @@ const CoSoVatChatPage = () => {
     }
   };
 
-  const loaiMap = {
-    PHONG_KHAM: "Phòng khám",
-    PHONG_XET_NGHIEM: "Phòng xét nghiệm",
-    PHONG_MO: "Phòng mổ",
-    GIUONG_BENH: "Giường bệnh",
-    KHAC: "Khác",
+  const typeMap = {
+    CLINIC_ROOM: "Phòng khám",
+    LABORATORY: "Phòng xét nghiệm",
+    OPERATING_ROOM: "Phòng mổ",
+    HOSPITAL_BED: "Giường bệnh",
+    OTHER: "Khác",
   };
 
-  const trangThaiMap = {
-    DANG_HOAT_DONG: "Đang hoạt động",
-    BAO_TRI: "Bảo trì",
-    NGUNG_HOAT_DONG: "Ngừng hoạt động",
+  const statusMap = {
+    IN_USE: "Đang hoạt động",
+    MAINTENANCE: "Bảo trì",
+    OUT_OF_SERVICE: "Ngừng hoạt động",
+    DAMAGED: "Hư hỏng",
   };
+
   const columns = [
     {
       title: "STT",
       render: (_, __, index) => index + 1,
       width: 80,
     },
-    { title: "Tên cơ sở", dataIndex: "ten" },
-    // { title: "Loại", dataIndex: "loai" },
+    { title: "Tên cơ sở", dataIndex: "name" },
     {
       title: "Loại",
-      dataIndex: "loai",
-      render: (value) => loaiMap[value] || value,
+      dataIndex: "type",
+      render: (value) => typeMap[value] || value,
     },
-    { title: "Vị trí", dataIndex: "viTri" },
-    { title: "Mô tả", dataIndex: "moTa" },
-    // { title: "Trạng thái", dataIndex: "trangThai" },
+    { title: "Vị trí", dataIndex: "location" },
+    { title: "Mô tả", dataIndex: "description" },
     {
       title: "Trạng thái",
-      dataIndex: "trangThai",
-      render: (value) => trangThaiMap[value] || value,
+      dataIndex: "status",
+      render: (value) => statusMap[value] || value,
     },
     {
       title: "Thao tác",
@@ -158,18 +158,12 @@ const CoSoVatChatPage = () => {
           </span>
         </Col>
 
-        <Col xs={12} style={{ display: "flex", justifyContent: "center" }}>
+        <Col span={12} style={{ display: "flex", justifyContent: "flex-end" }}>
           <Button
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => openModal()}
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              margin: "0 auto",
-              width: "auto",
-            }}
+            style={{ width: "auto" }}
           >
             Thêm cơ sở
           </Button>
@@ -187,33 +181,34 @@ const CoSoVatChatPage = () => {
         footer={null}
       >
         <Form form={form} layout="vertical">
-          <Form.Item name="ten" label="Tên cơ sở" rules={[{ required: true }]}>
+          <Form.Item name="name" label="Tên cơ sở" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
           <Form.Item
-            name="loai"
+            name="type"
             label="Loại cơ sở"
             rules={[{ required: true }]}
           >
             <Select>
-              <Option value="PHONG_KHAM">Phòng khám</Option>
-              <Option value="PHONG_XET_NGHIEM">Phòng xét nghiệm</Option>
-              <Option value="PHONG_MO">Phòng mổ</Option>
-              <Option value="GIUONG_BENH">Giường bệnh</Option>
-              <Option value="KHAC">Khác</Option>
+              <Option value="CLINIC_ROOM">Phòng khám</Option>
+              <Option value="LABORATORY">Phòng xét nghiệm</Option>
+              <Option value="OPERATING_ROOM">Phòng mổ</Option>
+              <Option value="HOSPITAL_BED">Giường bệnh</Option>
+              <Option value="OTHER">Khác</Option>
             </Select>
           </Form.Item>
-          <Form.Item name="viTri" label="Vị trí">
+          <Form.Item name="location" label="Vị trí">
             <Input />
           </Form.Item>
-          <Form.Item name="moTa" label="Mô tả">
+          <Form.Item name="description" label="Mô tả">
             <Input.TextArea rows={3} />
           </Form.Item>
-          <Form.Item name="trangThai" label="Trạng thái">
+          <Form.Item name="status" label="Trạng thái">
             <Select>
-              <Option value="DANG_HOAT_DONG">Đang hoạt động</Option>
-              <Option value="BAO_TRI">Bảo trì</Option>
-              <Option value="NGUNG_HOAT_DONG">Ngừng hoạt động</Option>
+              <Option value="IN_USE">Đang hoạt động</Option>
+              <Option value="MAINTENANCE">Bảo trì</Option>
+              <Option value="OUT_OF_SERVICE">Ngừng hoạt động</Option>
+              <Option value="DAMAGED">Hư hỏng</Option>
             </Select>
           </Form.Item>
         </Form>

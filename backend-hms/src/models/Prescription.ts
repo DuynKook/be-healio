@@ -8,7 +8,7 @@ const PrescriptionSchema = new mongoose.Schema(
       required: true,
     },
     items: [{ type: mongoose.Schema.Types.ObjectId, ref: "PrescriptionItem" }],
-    note: String,
+    notes: String,
     totalPrice: { type: Number, default: 0 },
   },
   { timestamps: true }

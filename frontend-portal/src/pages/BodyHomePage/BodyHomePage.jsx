@@ -16,6 +16,7 @@ import {
   FaLaptopMedical,
   FaWallet,
 } from "react-icons/fa";
+
 import { FaSearch, FaCalendarAlt, FaRegComments } from "react-icons/fa";
 import { GiFruitBowl } from "react-icons/gi";
 import { MdEventAvailable } from "react-icons/md";
@@ -26,6 +27,7 @@ import {
   fetchAllArticles,
   handleSearchOption,
 } from "services/patient/patient.services";
+
 import { useNavigate } from "react-router-dom";
 import SpecialtyCard from "components/Shapes/SpecialtyCard";
 import ServiceCard from "components/Shapes/ServiceCard";

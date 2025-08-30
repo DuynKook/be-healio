@@ -33,6 +33,16 @@ const QuanLyNhanSu = () => {
     setSelectedDoctor(null);
   };
 
+  const danhSachBacSiFiltered = danhSachBacSi.filter((doctor) => {
+    if (!searchValue) return true;
+    const keyword = searchValue.toLowerCase();
+    return (
+      doctor.name.toLowerCase().includes(keyword) ||
+      doctor.email.toLowerCase().includes(keyword) ||
+      doctor.phone.toLowerCase().includes(keyword)
+    );
+  });
+
   useEffect(() => {
     const fetchDanhSachBacSi = async (khoaId) => {
       setLoading(true);
@@ -143,26 +153,27 @@ const QuanLyNhanSu = () => {
       <Col xs={24} style={{ marginTop: 20, textAlign: "center" }}>
         <Table
           columns={columns}
-          dataSource={danhSachBacSi}
+          dataSource={danhSachBacSiFiltered}
           rowKey="_id"
           pagination={{
             ...pagination,
+            total: danhSachBacSiFiltered.length, // cập nhật total theo dữ liệu đã lọc
             showSizeChanger: true,
             pageSizeOptions: ["3", "5", "10"],
             onChange: (page, size) =>
               setPagination({
                 current: page,
                 pageSize: size,
-                total: pagination.total,
+                total: danhSachBacSiFiltered.length,
               }),
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} trong ${total} lịch khám`,
+              `${range[0]}-${range[1]} trong ${total} bác sĩ`,
           }}
           loading={loading}
           locale={{
             emptyText:
-              danhSachBacSi.length === 0
-                ? "Không có lịch khám"
+              danhSachBacSiFiltered.length === 0
+                ? "Không tìm thấy bác sĩ phù hợp"
                 : "Không có dữ liệu",
           }}
         />
@@ -193,7 +204,8 @@ const QuanLyNhanSu = () => {
               {selectedDoctor.email}
             </Descriptions.Item>
             <Descriptions.Item label="Chức vụ" span={2}>
-              {selectedDoctor.positionId?.map((pos) => pos.name).join(", ") || "N/A"}
+              {selectedDoctor.positionId?.map((pos) => pos.name).join(", ") ||
+                "N/A"}
             </Descriptions.Item>
             <Descriptions.Item label="Khoa" span={2}>
               {selectedDoctor.departmentId?.map((dep) => dep.name).join(", ") ||

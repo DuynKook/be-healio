@@ -27,7 +27,7 @@ const getAllPhieuXetNghiem = async (req: Request, res: Response) => {
 
 const capNhatTrangThai = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params; // id phiếu
+    const { id } = req.params; 
     const { trangThai } = req.body;
 
     const phieu = await updateTestStatus(id, trangThai);
@@ -44,7 +44,7 @@ const capNhatTrangThai = async (req: Request, res: Response) => {
 
 const capNhatKetQuaXetNghiem = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params; // id phiếu
+    const { id } = req.params; 
     const { danhSachXetNghiem } = req.body;
     const userId = (req as any).user?._id; // nếu middleware auth có set user
 

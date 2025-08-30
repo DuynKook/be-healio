@@ -18,6 +18,8 @@ import PrivateRoute from "pages/Private/PrivateRoutes";
 import KtvXetNghiemDashboard from "./pages/KyThuatVienXetNghiem/KtvXetNghiem";
 import "./index.css";
 import TruongKhoaDashboard from "./pages/TruongKhoa/TruongKhoaDashBoard";
+import KeToanDashboard from "./pages/KeToan/KeToanDashBoard";
+import NhanVienNhaThuocDashboard from "./pages/NhanVienNhaThuoc/NVNhaThuocDashBoard";
 
 const router = createBrowserRouter([
   {
@@ -58,6 +60,22 @@ const router = createBrowserRouter([
         element: (
           <PrivateRoute allowedRoles={["KyThuatVienXetNghiem"]}>
             <KtvXetNghiemDashboard />
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: "ketoan/*",
+        element: (
+          <PrivateRoute allowedRoles={["KeToan"]}>
+            <KeToanDashboard />
+          </PrivateRoute>
+        ),
+      },
+            {
+        path: "nvnhathuoc/*",
+        element: (
+          <PrivateRoute allowedRoles={["NhanVienNhaThuoc"]}>
+            <NhanVienNhaThuocDashboard />
           </PrivateRoute>
         ),
       },

@@ -17,12 +17,12 @@ import {
 } from "controllers/doctor/doctor.controller";
 import express, { Express } from "express";
 import authjwt from "middleware/auth.jwt";
-import { ACCOUNT_ROLE } from "config/constants"; // Import ACCOUNT_ROLE nếu cần
+import { ACCOUNT_ROLE } from "config/constants";
 
 const router = express.Router();
 
 const doctorRoutes = (app: Express) => {
-  router.use(authjwt([ACCOUNT_ROLE.BACSI])); // Gắn middleware yêu cầu phải là bác sĩ
+  router.use(authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]));
 
   // Thêm route bác sĩ ở đây
   router.get(

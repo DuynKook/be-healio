@@ -330,7 +330,9 @@ const postCreatePatientProfile = async (req: Request, res: Response) => {
     }
 
     if (insuranceNumber) {
-      const existingInsurance = await PatientProfile.findOne({ insuranceNumber });
+      const existingInsurance = await PatientProfile.findOne({
+        insuranceNumber,
+      });
       if (existingInsurance) {
         return res.status(400).json({
           success: false,
@@ -367,7 +369,6 @@ const postCreatePatientProfile = async (req: Request, res: Response) => {
     });
   }
 };
-
 
 const getAvailableDates = async (req: Request, res: Response) => {
   try {
@@ -438,10 +439,15 @@ const putUpdateExamination = async (req: Request, res: Response) => {
   }
 };
 
-const getTestsByMedicalExaminationController = async (req: Request, res: Response) => {
+const getTestsByMedicalExaminationController = async (
+  req: Request,
+  res: Response
+) => {
   try {
     const { medicalExaminationId } = req.query;
-    const tests = await fetchTestsByMedicalExamination(medicalExaminationId as string);
+    const tests = await fetchTestsByMedicalExamination(
+      medicalExaminationId as string
+    );
     res.json({ success: true, data: tests });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });

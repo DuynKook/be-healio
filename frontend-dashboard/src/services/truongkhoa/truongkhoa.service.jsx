@@ -93,11 +93,34 @@ const uploadFile = (file) => {
 
 const getDanhSachCaLamViec = () => {
   return axios.get(`/api/truongkhoa/get-ca-lam-viec`, getAuthHeader());
-}
+};
 
 const phanCongLichLamViec = (payload) => {
-  return axios.post(`/api/truongkhoa/phan-cong-lich-lam-viec`, payload, getAuthHeader());
+  return axios.post(
+    `/api/truongkhoa/phan-cong-lich-lam-viec`,
+    payload,
+    getAuthHeader()
+  );
 };
+
+const fetchLichLamViecTuan = async (weekOffset) => {
+  const res = await axios.get("/api/truongkhoa/lichlamviec-tuan", {
+    params: { weekOffset },
+    ...getAuthHeader(),
+  });
+
+  return res.data;
+};
+
+// api/truongkhoa.ts
+const copyLichThangSau = async ({ sourceYear, sourceMonth, targetYear, targetMonth }) => {
+  return axios.post(
+    `/api/truongkhoa/copy-lich-thang`,
+    { sourceYear, sourceMonth, targetYear, targetMonth },
+    getAuthHeader()
+  );
+};
+
 
 export {
   getListBacSiByKhoa,
@@ -114,5 +137,7 @@ export {
   fetchAllPositons,
   uploadFile,
   getDanhSachCaLamViec,
-  phanCongLichLamViec
+  phanCongLichLamViec,
+  fetchLichLamViecTuan,
+  copyLichThangSau,
 };

@@ -30,7 +30,7 @@ const workScheduleSchema = new mongoose.Schema(
         },
         roomId: {
           type: mongoose.Schema.Types.ObjectId,
-          ref: "CoSoVatChat",
+          ref: "Facility",
           required: function () {
             return this.examinationType === "OFFLINE";
           },

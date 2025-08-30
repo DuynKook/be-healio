@@ -155,17 +155,18 @@ const TruongKhoaDashboard = () => {
       label: "Quản lý",
       children: [
         {
-          label: "Quản lý nhân sự",
-          key: "quanlynhansu",
-          icon: <ProfileOutlined />,
-        },
-        {
           label: "Phân công lịch làm việc",
           key: "phanconglichlamviec",
           icon: <ScheduleOutlined />,
         },
         {
-          label: "Quản lý bệnh nhân",
+          label: "Danh sách nhân sự",
+          key: "quanlynhansu",
+          icon: <ProfileOutlined />,
+        },
+
+        {
+          label: "Danh sách bệnh nhân",
           key: "quanlybenhnhan",
           icon: <IdcardOutlined />,
         },
@@ -264,10 +265,7 @@ const TruongKhoaDashboard = () => {
               <Route path="dashboard" element={<DashboardOverview />} />
               <Route path="medical-report" element={<MedicalReport />} />
               <Route path="appointment" element={<Appointment />} />
-              <Route
-                path="schedule"
-                element={<DoctorWorkSchedule />}
-              />
+              <Route path="schedule" element={<DoctorWorkSchedule />} />
               <Route path="patient" element={<PatientProfile />} />
               <Route path="messages" element={<ChatPage />} />
               <Route path="send-email" element={<BroadcastEmail />} />

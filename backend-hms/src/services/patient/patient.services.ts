@@ -7,8 +7,8 @@ import WorkSchedule from "models/WorkSchedules";
 import TimeSlot from "models/TimeSlot";
 import Role from "models/Roles";
 import User from "models/Users";
-import PhieuXetNghiem from "models/PhieuXetNghiem";
-import PhieuChanDoanHinhAnh from "models/PhieuChanDoanHinhAnh";
+import LaboratoryTestRecord from "models/LaboratoryTestRecord";
+import ImagingDiagnosisForm from "models/ImagingDiagnosisForm";
 
 // Patient Profiles
 
@@ -134,15 +134,15 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
     })
     .populate({
       path: "phieuXetNghiemIds",
-      populate: { path: "danhSachXetNghiem.danhMucXetNghiemId" },
+      populate: { path: "testItems.laboratoryTestCategoryId" },
     })
     .populate({
       path: "phieuChanDoanHinhAnhIds",
-      populate: { path: "danhSachChiDinh.danhMucChanDoanHinhAnhId" },
+      populate: { path: "imagingOrderList.imagingCategoryId" },
     })
     .populate({
       path: "scheduledTimeSlot",
-      select: "timeRange start end", // lấy chuỗi giờ (timeRange) và thời gian bắt đầu, kết thúc
+      select: "timeRange start end", 
     })
     .sort({ scheduledDate: -1 })
     .lean();
@@ -234,7 +234,14 @@ const createMedicalExamination = async (data: any) => {
 };
 
 const updatePaymentStatus = async (id: string, status: string) => {
-  const validStatuses = ["pending", "partial", "paid", "refunded", "failed", "cancelled"];
+  const validStatuses = [
+    "pending",
+    "partial",
+    "paid",
+    "refunded",
+    "failed",
+    "cancelled",
+  ];
   if (!validStatuses.includes(status)) {
     throw new Error("Trạng thái thanh toán không hợp lệ");
   }
@@ -293,7 +300,7 @@ const findAvailableTimeSlots = async (
     s.slots
       .filter(
         (slot) =>
-          slot.examinationType === consultationType && 
+          slot.examinationType === consultationType &&
           !((slot.examinationIds as any) || []).some(
             (e: any) =>
               e.status === "confirmed" &&
@@ -483,11 +490,11 @@ const cancelMedicalExamination = async (examId: string) => {
 const fetchTestsByMedicalExamination = async (medicalExaminationId: string) => {
   if (!medicalExaminationId) throw new Error("medicalExaminationId bắt buộc");
 
-  return PhieuXetNghiem.find({ medicalExaminationId })
-    .populate("benhNhanId", "fullName dateOfBirth address")
-    .populate("bacSiChiDinhId", "fullName")
-    .populate("danhSachXetNghiem.danhMucXetNghiemId", "tenXetNghiem")
-    .sort({ ngayChiDinh: -1 });
+  return LaboratoryTestRecord.find({ medicalExaminationId })
+    .populate("patientId", "fullName dateOfBirth address")
+    .populate("orderingDoctorId", "fullName")
+    .populate("testItems.laboratoryTestCategoryId", "name")
+    .sort({ orderDate: -1 });
 };
 
 export {

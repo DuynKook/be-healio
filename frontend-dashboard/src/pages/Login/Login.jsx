@@ -33,6 +33,8 @@ const Login = () => {
         Admin: "/admin",
         TruongKhoa: "/truongkhoa",
         KyThuatVienXetNghiem: "/ktvxetnghiem",
+        KeToan: "/ketoan",
+        NhanVienNhaThuoc: "/nvnhathuoc",
       };
       if (redirectMap[user.role]) {
         navigate(redirectMap[user.role], { replace: true });
@@ -92,6 +94,8 @@ const Login = () => {
         Admin: "/admin",
         TruongKhoa: "/truongkhoa",
         KyThuatVienXetNghiem: "/ktvxetnghiem",
+        KeToan: "/ketoan",
+        NhanVienNhaThuoc: "/nvnhathuoc",
       };
 
       if (redirectMap[user.role]) {

@@ -11,10 +11,9 @@ import PatientProfile from "models/PatientProfile";
 import MedicalExamination from "models/MedicalExaminations";
 import { sendWelcomeEmail } from "services/email/email.services";
 
-
 // Mã hóa mật khẩu
 const getListDepartment = async () => {
-    return await Department.find().lean();
+  return await Department.find().lean();
 };
 
 // Thêm chuyên khoa
@@ -28,12 +27,15 @@ const createDepartment = async (data: {
 };
 
 // Sửa chuyên khoa
-const updateDepartment = async (id: string, data: {
-  name?: string;
-  image?: string;
-  description?: string;
-  status?: "active" | "inactive";
-}) => {
+const updateDepartment = async (
+  id: string,
+  data: {
+    name?: string;
+    image?: string;
+    description?: string;
+    status?: "active" | "inactive";
+  }
+) => {
   return await Department.findByIdAndUpdate(id, data, { new: true });
 };
 
@@ -46,7 +48,9 @@ const capNhatTrangThaiChuyenKhoa = async (id: string) => {
   });
 
   if (doctorCount > 0) {
-    throw new Error("Không thể xóa! Trong chuyên khoa này vẫn còn bác sĩ hoạt động.");
+    throw new Error(
+      "Không thể xóa! Trong chuyên khoa này vẫn còn bác sĩ hoạt động."
+    );
   }
 
   return await Department.findByIdAndUpdate(
@@ -57,22 +61,22 @@ const capNhatTrangThaiChuyenKhoa = async (id: string) => {
 };
 
 const getListPosition = async () => {
-    return await Position.find().lean();
-}
+  return await Position.find().lean();
+};
 
-const createPosition = async (data: {
-  name: string;
-  description?: string;
-}) => {
+const createPosition = async (data: { name: string; description?: string }) => {
   const position = new Position(data);
   return await position.save();
 };
 
-const updatePosition = async (id: string, data: {
-  name?: string;
-  description?: string;
-  status?: "active" | "inactive";
-}) => {
+const updatePosition = async (
+  id: string,
+  data: {
+    name?: string;
+    description?: string;
+    status?: "active" | "inactive";
+  }
+) => {
   return await Position.findByIdAndUpdate(id, data, { new: true });
 };
 
@@ -85,7 +89,9 @@ const capNhatTrangThaiChucVu = async (id: string) => {
   });
 
   if (doctorCount > 0) {
-    throw new Error("Không thể xóa! Trong chức vụ này vẫn còn bác sĩ hoạt động.");
+    throw new Error(
+      "Không thể xóa! Trong chức vụ này vẫn còn bác sĩ hoạt động."
+    );
   }
 
   return await Position.findByIdAndUpdate(
@@ -101,20 +107,20 @@ const layVaiTro = async () => {
 };
 
 // Thêm vai trò
-const themVaiTro= async (data: {
-  roleName: string;
-  description?: string;
-}) => {
+const themVaiTro = async (data: { roleName: string; description?: string }) => {
   const role = new Role(data);
   return await role.save();
 };
 
 // Sửa vai trò
-const capNhatVaiTro = async (id: string, data: {
-  roleName?: string;
-  description?: string;
-  status?: "active" | "inactive";
-}) => {
+const capNhatVaiTro = async (
+  id: string,
+  data: {
+    roleName?: string;
+    description?: string;
+    status?: "active" | "inactive";
+  }
+) => {
   return await Role.findByIdAndUpdate(id, data, { new: true });
 };
 
@@ -127,7 +133,9 @@ const capNhatTrangThaiVaiTro = async (id: string) => {
   });
 
   if (doctorCount > 0) {
-    throw new Error("Không thể xóa! Trong vai trò này vẫn còn bác sĩ hoạt động.");
+    throw new Error(
+      "Không thể xóa! Trong vai trò này vẫn còn bác sĩ hoạt động."
+    );
   }
 
   return await Role.findByIdAndUpdate(
@@ -189,9 +197,14 @@ const createUserByAdmin = async (
   const existingUser = await User.findOne({ username });
   if (existingUser) {
     // So sánh mật khẩu nếu username đã tồn tại
-    const isSamePassword = await bcrypt.compare(password, existingUser.password);
+    const isSamePassword = await bcrypt.compare(
+      password,
+      existingUser.password
+    );
     if (isSamePassword) {
-      throw new Error("Tài khoản với username và mật khẩu giống nhau đã tồn tại.");
+      throw new Error(
+        "Tài khoản với username và mật khẩu giống nhau đã tồn tại."
+      );
     } else {
       throw new Error("Username đã được sử dụng.");
     }
@@ -207,19 +220,19 @@ const createUserByAdmin = async (
 
   // Tìm vai trò
   const role = await Role.findById(roleId);
-    if (!role || role.status !== "active") {
-      throw new Error(`Không tìm thấy vai trò: ${roleId}`);
-    }
+  if (!role || role.status !== "active") {
+    throw new Error(`Không tìm thấy vai trò: ${roleId}`);
+  }
 
-    if (role.roleName === "BacSi") {
-      if (!departmentId || departmentId.length === 0) {
-        throw new Error("Bác sĩ phải có phòng ban (departmentId).");
-      }
-      if (!positionId || positionId.length === 0) {
-        throw new Error("Bác sĩ phải có chức vụ (positionId).");
-      }
+  if (role.roleName === "BacSi") {
+    if (!departmentId || departmentId.length === 0) {
+      throw new Error("Bác sĩ phải có phòng ban (departmentId).");
     }
-    
+    if (!positionId || positionId.length === 0) {
+      throw new Error("Bác sĩ phải có chức vụ (positionId).");
+    }
+  }
+
   // Hash mật khẩu
   const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -241,30 +254,33 @@ const createUserByAdmin = async (
     description,
     status: "active",
   });
-   await sendWelcomeEmail({
+  await sendWelcomeEmail({
     fullName,
     username,
     email,
     password,
     roleName: role.roleName,
-    });
+  });
 };
 
 // Admin cập nhật User
-const updateUserByAdmin = async (id: string, data: {
-  fullName?: string;
-  gender?: boolean;
-  dateOfBirth?: Date;
-  phone?: string;
-  email?: string;
-  address?: string;
-  avatar?: string | null;
-  positionId?: string[];
-  departmentId?: string[];
-  roleId?: string;
-  description?: string;
-  status?: "active" | "inactive";
-}) => {
+const updateUserByAdmin = async (
+  id: string,
+  data: {
+    fullName?: string;
+    gender?: boolean;
+    dateOfBirth?: Date;
+    phone?: string;
+    email?: string;
+    address?: string;
+    avatar?: string | null;
+    positionId?: string[];
+    departmentId?: string[];
+    roleId?: string;
+    description?: string;
+    status?: "active" | "inactive";
+  }
+) => {
   const user = await User.findById(id);
   if (!user) throw new Error("Không tìm thấy người dùng");
 
@@ -309,12 +325,13 @@ const updateUserByAdmin = async (id: string, data: {
     ...(data.roleId && { roleId: updatedRoleId }),
   };
 
-  const updatedUser = await User.findByIdAndUpdate(id, updateData, { new: true });
+  const updatedUser = await User.findByIdAndUpdate(id, updateData, {
+    new: true,
+  });
   if (!updatedUser) throw new Error("Cập nhật không thành công");
 
   return updatedUser;
 };
-
 
 const capNhatTrangThaiNhanSu = async (id: string) => {
   // tìm user theo id
@@ -335,7 +352,7 @@ const capNhatTrangThaiNhanSu = async (id: string) => {
 
 const getListRole = async () => {
   return await Role.find().lean();
-}
+};
 
 const searchUser = async (keyword: string) => {
   return await User.find({
@@ -352,7 +369,7 @@ const searchUser = async (keyword: string) => {
 };
 
 const layBaiViet = async () => {
-    return await Article.find()
+  return await Article.find()
     .populate("author", "name email")
     .populate("relatedDoctorIds", "name")
     .populate("relatedDepartmentId", "name")
@@ -399,7 +416,7 @@ const capNhatBaiViet = async (
   }
 ) => {
   return await Article.findByIdAndUpdate(id, data, { new: true });
-}
+};
 
 const capNhatTrangThaiXuatBan = async (id: string) => {
   const article = await Article.findById(id);
@@ -441,7 +458,7 @@ const capNhatChuDeBaiViet = async (
 };
 
 // Bật/Tắt chủ đề
-const capNhatTrangThaiChuDe= async (id: string) => {
+const capNhatTrangThaiChuDe = async (id: string) => {
   const topic = await ArticleTopic.findById(id);
   if (!topic) throw new Error("Không tìm thấy chủ đề");
   topic.isActive = !topic.isActive;
@@ -463,33 +480,33 @@ const layTatCaLichHen = async () => {
     .lean();
 };
 export {
-    getListDepartment,
-    getListPosition,
-    getListDoctor,
-    createDepartment,
-    updateDepartment,
-    capNhatTrangThaiChuyenKhoa,
-    createPosition,
-    updatePosition,
-    capNhatTrangThaiChucVu,
-    getListUser,
-    createUserByAdmin,
-    updateUserByAdmin,
-    getListRole,
-    searchUser,
-    layVaiTro,
-    themVaiTro,
-    capNhatVaiTro,
-    capNhatTrangThaiVaiTro,
-    layBaiViet,
-    themBaiViet,
-    capNhatBaiViet,
-    capNhatTrangThaiNhanSu,
-    capNhatTrangThaiXuatBan,
-    layChuDeBaiViet,
-    themChuDeBaiViet,
-    capNhatChuDeBaiViet,
-    capNhatTrangThaiChuDe,
-    layTatCaBenhNhan,
-    layTatCaLichHen,
+  getListDepartment,
+  getListPosition,
+  getListDoctor,
+  createDepartment,
+  updateDepartment,
+  capNhatTrangThaiChuyenKhoa,
+  createPosition,
+  updatePosition,
+  capNhatTrangThaiChucVu,
+  getListUser,
+  createUserByAdmin,
+  updateUserByAdmin,
+  getListRole,
+  searchUser,
+  layVaiTro,
+  themVaiTro,
+  capNhatVaiTro,
+  capNhatTrangThaiVaiTro,
+  layBaiViet,
+  themBaiViet,
+  capNhatBaiViet,
+  capNhatTrangThaiNhanSu,
+  capNhatTrangThaiXuatBan,
+  layChuDeBaiViet,
+  themChuDeBaiViet,
+  capNhatChuDeBaiViet,
+  capNhatTrangThaiChuDe,
+  layTatCaBenhNhan,
+  layTatCaLichHen,
 };

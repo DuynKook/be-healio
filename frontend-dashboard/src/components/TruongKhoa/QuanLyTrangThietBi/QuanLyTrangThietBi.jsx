@@ -1,3 +1,4 @@
+// TrangThietBiPage.js
 import { useEffect, useState } from "react";
 import {
   Table,
@@ -13,7 +14,6 @@ import {
   Col,
 } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
-
 import {
   fetchDanhSachThietBi,
   themTrangThietBi,
@@ -22,11 +22,12 @@ import {
   cancelTrangThietBi,
 } from "services/truongkhoa/truongkhoa.service";
 import dayjs from "dayjs";
+
 const { Option } = Select;
 
 const TrangThietBiPage = () => {
   const [data, setData] = useState([]);
-  const [coSoVatChatList, setCoSoVatChatList] = useState([]); // danh sách cơ sở vật chất
+  const [coSoVatChatList, setCoSoVatChatList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -52,7 +53,6 @@ const TrangThietBiPage = () => {
     const fetchCoSo = async () => {
       try {
         const res = await fetchDanhSachCoSoVatChat();
-        console.log("Cơ sở vật chất:", res.data);
         setCoSoVatChatList(res.data || []);
       } catch (error) {
         console.error("Error fetching cơ sở vật chất:", error);
@@ -68,11 +68,10 @@ const TrangThietBiPage = () => {
     if (record) {
       form.setFieldsValue({
         ...record,
-        ngayMua: record.ngayMua ? dayjs(record.ngayMua) : null,
-        hanBaoHanh: record.hanBaoHanh ? dayjs(record.hanBaoHanh) : null,
-        lanBaoTriGanNhat: record.lanBaoTriGanNhat
-          ? dayjs(record.lanBaoTriGanNhat)
-          : null,
+        purchaseDate: record.purchaseDate ? dayjs(record.purchaseDate) : null,
+        warrantyExpiry: record.warrantyExpiry ? dayjs(record.warrantyExpiry) : null,
+        lastMaintenance: record.lastMaintenance ? dayjs(record.lastMaintenance) : null,
+        facility: record.facility?._id || record.facility,
       });
     } else {
       form.resetFields();
@@ -96,13 +95,9 @@ const TrangThietBiPage = () => {
 
       const payload = {
         ...values,
-        ngayMua: values.ngayMua ? values.ngayMua.format("YYYY-MM-DD") : null,
-        hanBaoHanh: values.hanBaoHanh
-          ? values.hanBaoHanh.format("YYYY-MM-DD")
-          : null,
-        lanBaoTriGanNhat: values.lanBaoTriGanNhat
-          ? values.lanBaoTriGanNhat.format("YYYY-MM-DD")
-          : null,
+        purchaseDate: values.purchaseDate ? values.purchaseDate.format("YYYY-MM-DD") : null,
+        warrantyExpiry: values.warrantyExpiry ? values.warrantyExpiry.format("YYYY-MM-DD") : null,
+        lastMaintenance: values.lastMaintenance ? values.lastMaintenance.format("YYYY-MM-DD") : null,
       };
 
       let res;
@@ -126,32 +121,29 @@ const TrangThietBiPage = () => {
       form.resetFields();
     } catch (error) {
       console.error("Lỗi khi lưu:", error);
-      message.error(error.message || "Thêm thiết bị thất bại, vui lòng kiểm tra lại thông tin nhập vào");
+      message.error(error.message || "Thao tác thất bại, vui lòng kiểm tra lại");
     }
   };
 
-  const trangThaiMap = {
-    SAN_SANG: "Sẵn sàng",
-    DANG_SU_DUNG: "Đang sử dụng",
-    BAO_TRI: "Bảo trì",
-    HU_HONG: "Hư hỏng",
+  const statusMap = {
+    AVAILABLE: "Sẵn sàng",
+    IN_USE: "Đang sử dụng",
+    MAINTENANCE: "Bảo trì",
+    BROKEN: "Hư hỏng",
   };
 
   const columns = [
     {
       title: "STT",
-      dataIndex: "stt",
-      key: "stt",
-      render: (_, __, index) => index + 1, // lấy số thứ tự
+      render: (_, __, index) => index + 1,
     },
-    { title: "Mã thiết bị", dataIndex: "maThietBi" },
-    { title: "Tên thiết bị", dataIndex: "ten" },
-    { title: "Loại", dataIndex: "loai" },
-    // { title: "Trạng thái", dataIndex: "trangThai" },
+    { title: "Mã thiết bị", dataIndex: "equipmentCode" },
+    { title: "Tên thiết bị", dataIndex: "name" },
+    { title: "Loại", dataIndex: "type" },
     {
       title: "Trạng thái",
-      dataIndex: "trangThai",
-      render: (value) => trangThaiMap[value] || value,
+      dataIndex: "status",
+      render: (value) => statusMap[value] || value,
     },
     {
       title: "Thao tác",
@@ -171,38 +163,24 @@ const TrangThietBiPage = () => {
   return (
     <div>
       <Row>
-        <Col
-          span={12}
-          style={{ padding: "10px 0 30px", fontSize: 20, textAlign: "left" }}
-        >
+        <Col span={12} style={{ padding: "10px 0 30px", fontSize: 20 }}>
           <span style={{ fontWeight: 550, color: "#2A95BF" }}>
             DANH SÁCH THIẾT BỊ
           </span>
         </Col>
-        <Col xs={12} style={{ display: "flex", justifyContent: "center" }}>
+        <Col span={12} style={{ display: "flex", justifyContent: "flex-end" }}>
           <Button
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => openModal()}
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              margin: "0 auto",
-              width: "auto",
-            }}
+            style={{ width: "auto" }}
           >
             Thêm thiết bị
           </Button>
         </Col>
       </Row>
 
-      <Table
-        rowKey="id"
-        dataSource={data}
-        columns={columns}
-        loading={loading}
-      />
+      <Table rowKey="_id" dataSource={data} columns={columns} loading={loading} />
 
       <Modal
         open={modalVisible}
@@ -213,79 +191,58 @@ const TrangThietBiPage = () => {
       >
         <Form form={form} layout="vertical">
           <Row gutter={16}>
-            {/* Cột trái - Thông tin cơ bản */}
             <Col span={12}>
               <Form.Item
-                name="maThietBi"
+                name="equipmentCode"
                 label="Mã thiết bị"
-                rules={[
-                  { required: true, message: "Vui lòng nhập mã thiết bị" },
-                ]}
+                rules={[{ required: true, message: "Vui lòng nhập mã thiết bị" }]}
               >
                 <Input />
               </Form.Item>
               <Form.Item
-                name="ten"
+                name="name"
                 label="Tên thiết bị"
-                rules={[
-                  { required: true, message: "Vui lòng nhập tên thiết bị" },
-                ]}
+                rules={[{ required: true, message: "Vui lòng nhập tên thiết bị" }]}
               >
                 <Input />
               </Form.Item>
-              <Form.Item name="loai" label="Loại thiết bị">
+              <Form.Item name="type" label="Loại thiết bị">
                 <Input />
               </Form.Item>
-              <Form.Item name="trangThai" label="Trạng thái">
+              <Form.Item name="status" label="Trạng thái">
                 <Select>
-                  <Option value="SAN_SANG">Sẵn sàng</Option>
-                  <Option value="DANG_SU_DUNG">Đang sử dụng</Option>
-                  <Option value="BAO_TRI">Bảo trì</Option>
-                  <Option value="HU_HONG">Hư hỏng</Option>
+                  <Option value="AVAILABLE">Sẵn sàng</Option>
+                  <Option value="IN_USE">Đang sử dụng</Option>
+                  <Option value="MAINTENANCE">Bảo trì</Option>
+                  <Option value="BROKEN">Hư hỏng</Option>
                 </Select>
               </Form.Item>
               <Form.Item
-                name="coSoVatChat"
+                name="facility"
                 label="Cơ sở vật chất"
                 rules={[{ required: true, message: "Vui lòng chọn cơ sở" }]}
               >
                 <Select placeholder="Chọn cơ sở">
                   {coSoVatChatList.map((cs) => (
                     <Option key={cs._id} value={cs._id}>
-                      {cs.ten} - {cs.viTri}
+                      {cs.name} - {cs.location}
                     </Option>
                   ))}
                 </Select>
               </Form.Item>
             </Col>
 
-            {/* Cột phải - Thông tin bảo trì */}
             <Col span={12}>
-              <Form.Item name="ngayMua" label="Ngày mua">
-                <DatePicker
-                  format="YYYY-MM-DD"
-                  style={{ width: "100%" }}
-                  placeholder="Chọn ngày mua"
-                />
+              <Form.Item name="purchaseDate" label="Ngày mua">
+                <DatePicker format="YYYY-MM-DD" style={{ width: "100%" }} />
               </Form.Item>
-
-              <Form.Item name="hanBaoHanh" label="Hạn bảo hành">
-                <DatePicker
-                  format="YYYY-MM-DD"
-                  style={{ width: "100%" }}
-                  placeholder="Chọn hạn bảo hành"
-                />
+              <Form.Item name="warrantyExpiry" label="Hạn bảo hành">
+                <DatePicker format="YYYY-MM-DD" style={{ width: "100%" }} />
               </Form.Item>
-
-              <Form.Item name="lanBaoTriGanNhat" label="Lần bảo trì gần nhất">
-                <DatePicker
-                  format="YYYY-MM-DD"
-                  style={{ width: "100%" }}
-                  placeholder="Chọn lần bảo trì gần nhất"
-                />
+              <Form.Item name="lastMaintenance" label="Lần bảo trì gần nhất">
+                <DatePicker format="YYYY-MM-DD" style={{ width: "100%" }} />
               </Form.Item>
-
-              <Form.Item name="moTa" label="Mô tả">
+              <Form.Item name="description" label="Mô tả">
                 <Input.TextArea
                   rows={4}
                   placeholder="Nhập mô tả chi tiết"
@@ -298,7 +255,6 @@ const TrangThietBiPage = () => {
           </Row>
         </Form>
 
-        {/* Custom Footer */}
         <Row justify="end" gutter={10}>
           <Col>
             <Button onClick={() => setModalVisible(false)}>Hủy</Button>

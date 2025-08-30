@@ -138,10 +138,10 @@ const MedicalExaminationSchema = new mongoose.Schema(
     },
 
     phieuXetNghiemIds: [
-      { type: mongoose.Types.ObjectId, ref: "PhieuXetNghiem" },
+      { type: mongoose.Types.ObjectId, ref: "LaboratoryTestRecord" },
     ],
     phieuChanDoanHinhAnhIds: [
-      { type: mongoose.Types.ObjectId, ref: "PhieuChanDoanHinhAnh" },
+      { type: mongoose.Types.ObjectId, ref: "ImagingDiagnosisForm" },
     ],
 
     vitalSigns: {
