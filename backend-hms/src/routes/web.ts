@@ -13,6 +13,9 @@ import truongKhoaRoutes from "./truongkhoa.routes";
 import ktvxetnghiemRoutes from "./ktvxetnghiem.routes";
 import keToanRoutes from "./ketoan.routes";
 import nhanVienNhaThuocRoutes from "./nhanviennhathuoc.routes";
+import ktvchandoanhinhanhRoutes from "./ktvchandoanhinhanh.routes";
+import quanLyNhanSuRoutes from "./quanlynhansu.routes";
+import ChatbotRoutes from "./ai.gemini.routes";
 
 const webRoutes = (app: Express) => {
   userRoutes(app);
@@ -28,7 +31,10 @@ const webRoutes = (app: Express) => {
   ktvxetnghiemRoutes(app);
   keToanRoutes(app);
   nhanVienNhaThuocRoutes(app);
-
+  ktvchandoanhinhanhRoutes(app);
+  quanLyNhanSuRoutes(app);
+  ChatbotRoutes(app);
+  
 };
 
 export default webRoutes;

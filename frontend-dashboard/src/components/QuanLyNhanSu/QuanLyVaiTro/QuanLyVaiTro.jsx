@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import {
   Table,
@@ -6,7 +5,6 @@ import {
   Modal,
   Form,
   Input,
-  Popconfirm,
   message,
   Space,
   Row,
@@ -18,17 +16,12 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-import {
-  fetchAllPosition,
-  createPosition,
-  updatePosition,
-  deletePosition,
-} from "../../../services/admin/admin.services";
+import { fetchAllRole, createRoles, updateRoles, deleteRoles } from "../../../services/quanlynhansu/quanlynhansu.services";
 
 const { Option } = Select;
 
-const PositionManagement = () => {
-  const [position, setPosition] = useState([]);
+const RoleManagement = () => {
+  const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [selected, setSelected] = useState(null);
@@ -36,42 +29,32 @@ const PositionManagement = () => {
   const [deleteId, setDeleteId] = useState(null);
   const [form] = Form.useForm();
 
-  const sortByStatus = (users) => {
-    return [...users].sort((a, b) => {
-      if (a.status === b.status) return 0;
-      if (a.status === "inactive") return 1; // inactive xuống cuối
-      if (b.status === "inactive") return -1;
-      return 0;
-    });
-  };
-  
-  const loadPosition = async () => {
+  const loadRoles = async () => {
     setLoading(true);
     try {
-      const res = await fetchAllPosition();
+      const res = await fetchAllRole();
       if (res?.data) {
-        const sortedByCreatedAt = [...res.data].sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-        );
-        const sorted = sortByStatus(sortedByCreatedAt);
-        setPosition(sorted);
+        const sorted = [...res.data].sort((a, b) => {
+          if (a.status !== b.status) return a.status === "active" ? -1 : 1;
+          return a.roleName.localeCompare(b.roleName);
+        });
+        setRoles(sorted);
       }
     } catch {
-      message.error("Lỗi tải danh sách chức vụ");
+      message.error("Lỗi tải danh sách vai trò");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadPosition();
+    loadRoles();
   }, []);
 
-  // Khi mở modal để sửa, set giá trị form
   useEffect(() => {
     if (selected) {
       form.setFieldsValue({
-        name: selected.name,
+        roleName: selected.roleName,
         description: selected.description,
         status: selected.status,
       });
@@ -81,23 +64,23 @@ const PositionManagement = () => {
   const handleFinish = async (values) => {
     try {
       const payload = {
-        name: values.name,
+        roleName: values.roleName,
         description: values.description,
         status: values.status || selected?.status || "active",
       };
 
       if (selected) {
-        await updatePosition(selected._id, payload);
-        message.success("Cập nhật chức vụ thành công");
+        await updateRoles(selected._id, payload);
+        message.success("Cập nhật vai trò thành công");
       } else {
-        await createPosition(payload);
-        message.success("Thêm chức vụ thành công");
+        await createRoles(payload);
+        message.success("Thêm vai trò thành công");
       }
 
       setModalVisible(false);
       form.resetFields();
       setSelected(null);
-      loadPosition();
+      loadRoles();
     } catch (err) {
       console.error(err);
       message.error("Có lỗi xảy ra!");
@@ -108,38 +91,37 @@ const PositionManagement = () => {
     setSelected(record);
     setModalVisible(true);
     form.setFieldsValue({
-      name: record.name,
+      roleName: record.roleName,
       description: record.description,
       status: record.status,
     });
   };
 
-const showDeleteModal = (id) => {
-  setDeleteId(id);
-  setDeleteModalVisible(true);
-};
+  const showDeleteModal = (id) => {
+    setDeleteId(id);
+    setDeleteModalVisible(true);
+  };
 
-// Xác nhận xóa
-const confirmDelete = async () => {
-  try {
-    // Gọi API xóa
-    const res = await deletePosition(deleteId);
-    if (res?.message) {
-      message.success("Xóa chức vụ thành công");
-      setDeleteModalVisible(false);
-      setDeleteId(null);
-      loadPosition();
-    } else {
-      message.error("Xóa thất bại!");
+  const confirmDelete = async () => {
+    try {
+      const res = await deleteRoles(deleteId);
+      if (res?.message) {
+        message.success("Xóa vai trò thành công");
+        setDeleteModalVisible(false);
+        setDeleteId(null);
+        loadRoles();
+      } else {
+        message.error("Xóa thất bại!");
+      }
+    } catch (err) {
+      console.error(err);
+      message.error(err.response?.data?.message || "Xóa thất bại!");
     }
-  } catch (err) {
-    console.error(err);
-    message.error(err.response?.data?.message || "Xóa thất bại!");
-  }
-};
+  };
+
   const columns = [
     { title: "STT", render: (_, __, index) => index + 1, width: 60 },
-    { title: "Tên chức vụ", dataIndex: "name" },
+    { title: "Tên vai trò", dataIndex: "roleName" },
     {
       title: "Mô tả",
       dataIndex: "description",
@@ -171,32 +153,32 @@ const confirmDelete = async () => {
         );
       },
     },
-{
-  title: "Hành động",
-  align: "center",
-  render: (_, record) => (
-    <Space>
-      <Tooltip title="Chỉnh sửa chức vụ">
-        <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
-      </Tooltip>
-      <Tooltip title="Xóa chức vụ">
-        <Button
-          type="link"
-          danger
-          icon={<DeleteOutlined />}
-          onClick={() => showDeleteModal(record._id)}
-        />
-      </Tooltip>
-    </Space>
-  ),
-},
+    {
+      title: "Hành động",
+      align: "center",
+      render: (_, record) => (
+        <Space>
+          <Tooltip title="Chỉnh sửa vai trò">
+            <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
+          </Tooltip>
+          <Tooltip title="Xóa vai trò">
+            <Button
+              type="link"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => showDeleteModal(record._id)}
+            />
+          </Tooltip>
+        </Space>
+      ),
+    },
   ];
 
   return (
     <div style={{ padding: 20 }}>
       <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
         <span style={{ fontWeight: "550", color: "#2A95BF" }}>
-          QUẢN LÝ CHỨC VỤ
+          QUẢN LÝ VAI TRÒ
         </span>
       </div>
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
@@ -211,17 +193,17 @@ const confirmDelete = async () => {
               setSelected(null);
             }}
           >
-            Thêm chức vụ
+            Thêm vai trò
           </Button>
         </Col>
       </Row>
 
-      <Table dataSource={position} columns={columns} loading={loading} rowKey="_id" />
+      <Table dataSource={roles} columns={columns} loading={loading} rowKey="_id" pagination={{ pageSize: 5 }} />
 
       <Modal
         title={
           <div style={{ textAlign: "center", fontSize: 20, fontWeight: 600 }}>
-            {selected? "CẬP NHẬT CHỨC VỤ" : "THÊM CHỨC VỤ"}
+            {selected? "CẬP NHẬT VAI TRÒ" : "THÊM VAI TRÒ"}
           </div>
         }
         open={modalVisible}
@@ -234,11 +216,11 @@ const confirmDelete = async () => {
       >
         <Form form={form} layout="vertical" onFinish={handleFinish}>
           <Form.Item
-            name="name"
-            label="Tên chức vụ"
-            rules={[{ required: true, message: "Nhập tên chức vụ" }]}
+            name="roleName"
+            label="Tên vai trò"
+            rules={[{ required: true, message: "Nhập tên vai trò" }]}
           >
-             <Input placeholder="Nhập tên chức vụ..." />
+            <Input placeholder="Nhập tên vai trò..."/>
           </Form.Item>
 
           <Form.Item
@@ -254,7 +236,7 @@ const confirmDelete = async () => {
                 form.setFieldsValue({ description: data });
               }}
               config={{
-                placeholder: "Nhập mô tả chức vụ...",
+                placeholder: "Nhập mô tả vai trò...",
               }}
             />
           </Form.Item>
@@ -276,7 +258,7 @@ const confirmDelete = async () => {
             <div style={{ display: "flex", justifyContent: "center" }}>
               <div style={{ display: "flex", gap: 20, minWidth: 400, justifyContent: "space-between" }}>
                 <Button type="primary" htmlType="submit">
-                   {selected? "Cập nhật" : "Thêm chức vụ"}
+                  {selected? "Cập nhật" : "Thêm vai trò"}
                 </Button>
                 <Button onClick={() => setModalVisible(false)}>Hủy</Button>
               </div>
@@ -284,6 +266,7 @@ const confirmDelete = async () => {
           </Form.Item>
         </Form>
       </Modal>
+
       <Modal
         title="Xác nhận xóa"
         open={deleteModalVisible}
@@ -295,11 +278,10 @@ const confirmDelete = async () => {
           </div>
         }
       >
-        <p>Bạn có chắc muốn xóa chức vụ này?</p>
+        <p>Bạn có chắc muốn xóa vai trò này?</p>
       </Modal>
-
     </div>
   );
 };
 
-export default PositionManagement;
+export default RoleManagement;

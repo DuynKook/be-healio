@@ -50,8 +50,15 @@ const HeaderDashboard = ({ collapsed, setCollapsed }) => {
   };
 
   if (!isUserAuthenticated) return <Navigate to="/login" replace />;
-
-
+  const roleLabels = {
+    BacSi: "BÁC SĨ",
+    Admin: "QUẢN TRỊ VIÊN",
+    LeTan: "LỄ TÂN",
+    TruongKhoa: "TRƯỞNG KHOA",
+    KyThuatVienXetNghiem: "KỸ THUẬT VIÊN XÉT NGHIỆM",
+    QuanLyNhanSu: "QUẢN LÝ NHÂN SỰ",
+  };
+  const getRoleLabel = (role) => roleLabels[role] || role;
   return (
       <Header className="dashboard-header">
         <div className="header-left">
@@ -103,7 +110,7 @@ const HeaderDashboard = ({ collapsed, setCollapsed }) => {
             >
               <div className="user-info" style={{ textAlign: "right" }}>
                 <div className="doctor-name">{user?.fullName}</div>
-                <div className="doctor-role">{user?.role}</div>
+                <div className="doctor-role">{getRoleLabel(user?.role)}</div>
               </div>
               <Avatar
                 src={

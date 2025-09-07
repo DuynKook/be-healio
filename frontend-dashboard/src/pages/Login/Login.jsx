@@ -35,6 +35,8 @@ const Login = () => {
         KyThuatVienXetNghiem: "/ktvxetnghiem",
         KeToan: "/ketoan",
         NhanVienNhaThuoc: "/nvnhathuoc",
+        KyThuatVienChanDoanHinhAnh: "/ktvchandoanhinhanh",
+        QuanLyNhanSu: "/quanlynhansu",
       };
       if (redirectMap[user.role]) {
         navigate(redirectMap[user.role], { replace: true });
@@ -96,6 +98,8 @@ const Login = () => {
         KyThuatVienXetNghiem: "/ktvxetnghiem",
         KeToan: "/ketoan",
         NhanVienNhaThuoc: "/nvnhathuoc",
+        KyThuatVienChanDoanHinhAnh: "/ktvchandoanhinhanh",
+        QuanLyNhanSu: "/quanlynhansu",
       };
 
       if (redirectMap[user.role]) {

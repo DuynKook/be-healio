@@ -14,7 +14,7 @@ const userSchema = new mongoose.Schema(
     accountType: { type: String },
     avatar: { type: String, default: "default-avatar.png" }, // Đường dẫn đến ảnh đại diện
     price: { type: Number, default: 0 }, // Giá dịch vụ
-    status: { type: String, enum: ["active", "inactive"], default: "active" },
+    status: { type: String, enum: ["not_created", "active", "inactive"], default: "not_created" },
     positionId: [{ type: mongoose.Schema.Types.ObjectId, ref: "Position" }],
     roleId: {
       type: mongoose.Schema.Types.ObjectId,

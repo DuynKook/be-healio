@@ -90,13 +90,11 @@ const sendWelcomeEmail = async ({
   username,
   email,
   password,
-  roleName,  // thêm roleName
 }: {
   fullName: string;
   username: string;
   email: string;
   password: string;
-  roleName: string;
 }) => {
   try {
     const templatePath = path.join(__dirname, "../../templates/create-user-notification.html");
@@ -107,7 +105,6 @@ const sendWelcomeEmail = async ({
       .replace(/{{username}}/g, username)
       .replace(/{{password}}/g, password)
       .replace(/{{email}}/g, email)
-      .replace(/{{roleName}}/g, roleName);
 
     await mailer.sendMail(email, "Tài khoản của bạn đã được tạo", html);
     console.log(`Đã gửi email chào mừng đến ${email}`);

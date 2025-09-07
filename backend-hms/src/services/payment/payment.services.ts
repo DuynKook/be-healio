@@ -1,10 +1,11 @@
 import Payment from "models/Payments";
-import { vnpayConfig } from "config/payment.config";
+import { vnpayConfig, momoConfig } from "config/payment.config";
 import crypto from "crypto";
 import qs from "qs";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";
 import timezone from "dayjs/plugin/timezone.js";
+import axios from "axios";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -183,4 +184,69 @@ const checkPaymentExist = async (txnRef: string) => {
   };
 };
 
-export { createPayment, createVnPayUrl, checkPaymentExist };
+const createMomoPaymentUrl = async ({
+  maLichKham,
+  amount,
+  tenNguoiDung,
+}: {
+  maLichKham: string;
+  amount: number;
+  tenNguoiDung: string;
+}) => {
+  // 1. Kiểm tra lịch khám
+  const appointment = await MedicalExamination.findById(maLichKham);
+  if (!appointment) throw new Error("Không tìm thấy lịch khám");
+
+  // 2. Tạo orderId và requestId unique
+  const timestamp = Date.now();
+  const orderId = `${maLichKham}-${timestamp}`;
+  const requestId = `${maLichKham}-${timestamp}`;
+
+  const orderInfo = `Thanh toán phiếu khám ${maLichKham} của ${tenNguoiDung}`;
+  const extraData = "";
+
+  // 3. Tạo raw signature
+  const rawSignature = `accessKey=${momoConfig.accessKey}&amount=${amount}&extraData=${extraData}&ipnUrl=${momoConfig.ipnUrl}&orderId=${orderId}&orderInfo=${orderInfo}&partnerCode=${momoConfig.partnerCode}&redirectUrl=${momoConfig.redirectUrl}&requestId=${requestId}&requestType=${momoConfig.requestType}`;
+
+  const signature = crypto
+    .createHmac("sha256", momoConfig.secretKey)
+    .update(rawSignature)
+    .digest("hex");
+
+  // 4. Request body gửi MoMo
+  const requestBody = {
+    partnerCode: momoConfig.partnerCode,
+    accessKey: momoConfig.accessKey,
+    requestId,
+    amount: amount.toString(),
+    orderId,
+    orderInfo,
+    redirectUrl: momoConfig.redirectUrl,
+    ipnUrl: momoConfig.ipnUrl,
+    extraData,
+    requestType: momoConfig.requestType,
+    signature,
+    lang: "vi",
+  };
+
+  // 5. Gửi request
+  try {
+    const response = await axios.post(momoConfig.endpoint, requestBody, {
+      headers: { "Content-Type": "application/json" },
+    });
+
+    if (response.data?.payUrl) {
+      return { status: true, paymentUrl: response.data.payUrl, orderId };
+    } else {
+      return {
+        status: false,
+        message: response.data?.message || "Không lấy được link thanh toán MoMo",
+      };
+    }
+  } catch (err) {
+    console.error("Lỗi tạo payment MoMo:", err.response?.data || err.message);
+    throw err;
+  }
+};
+
+export { createPayment, createVnPayUrl, checkPaymentExist, createMomoPaymentUrl };

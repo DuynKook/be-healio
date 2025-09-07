@@ -45,6 +45,12 @@ const ImagingDiagnosisFormSchema = new mongoose.Schema(
 
     orderDate: { type: Date, default: Date.now },
 
+    status: {
+      type: String,
+      enum: ["pending_result", "in_progress", "completed", "cancelled"],
+      default: "pending_result",
+    },
+
     paymentStatus: {
       type: String,
       enum: ["unpaid", "deposit", "paid", "free"],

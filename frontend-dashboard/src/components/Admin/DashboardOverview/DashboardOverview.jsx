@@ -26,9 +26,8 @@ import {
 import { useEffect, useState } from "react";
 import dayjs from "dayjs";
 import {
-  fetchAllPatientProfiles,
-  fetchAllUser,
-  fetchAllLichHen,
+  // fetchAllPatientProfiles,
+  // fetchAllUser,
 } from "../../../services/admin/admin.services";
 
 const { Content } = Layout;
@@ -49,9 +48,9 @@ const DashboardAdmin = () => {
     setLoading(true);
     try {
       const [resPatients, resUsers, resAppointments] = await Promise.all([
-        fetchAllPatientProfiles(),
-        fetchAllUser(), // user cần populate roleId
-        fetchAllLichHen(),
+        // fetchAllPatientProfiles(),
+        // fetchAllUser(), // user cần populate roleId
+        // fetchAllLichHen(),
       ]);
 
       if (resPatients?.data) setPatients(resPatients.data);
