@@ -14,9 +14,11 @@ const uploadRoutes = (app: Express) => {
   const authorizeUpload = authjwt([
     ACCOUNT_ROLE.ADMIN,
     ACCOUNT_ROLE.BACSI,
+    ACCOUNT_ROLE.QUANLYNHANSU,
     ACCOUNT_ROLE.KHACHHANG,
     ACCOUNT_ROLE.TRUONGKHOA,
     ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM,
+    ACCOUNT_ROLE.KYTHUATVIENCHANDOANHINHANH,
   ]);
 
   // Gắn middleware vào router (KHÔNG gắn vào app)

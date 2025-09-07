@@ -13,7 +13,7 @@ import {
   updateDepartment,
   deleteDepartment,
   callUploadImg,
-} from "../../../services/admin/admin.services";
+} from "../../../services/quanlynhansu/quanlynhansu.services";
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 

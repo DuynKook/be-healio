@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Table, Modal, Button, message, Space, Tag, Tooltip } from "antd";
 import { EyeOutlined } from "@ant-design/icons";
-import { fetchAllPatientProfiles } from "../../../services/admin/admin.services";
+import { fetchAllPatientProfiles } from "../../../services/quanlynhansu/quanlynhansu.services";
 
 const PatientManagement = () => {
   const [patients, setPatients] = useState([]);

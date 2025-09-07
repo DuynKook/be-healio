@@ -21,10 +21,10 @@ import {
 const { Option } = Select;
 
 const statusLabels = {
-  pending_result: "Pending Result",
-  in_progress: "In Progress",
-  completed: "Completed",
-  cancelled: "Cancelled",
+  pending_result: "Chờ kết quả", 
+  in_progress: "Đang xử lý",
+  completed: "Hoàn thành",
+  cancelled: "Hủy"
 };
 
 const TestList = () => {
@@ -157,7 +157,7 @@ const TestList = () => {
     { title: "STT", dataIndex: "soThuTu", key: "soThuTu" },
     { title: "Bệnh nhân", dataIndex: "patientName", key: "patientName" },
     { title: "Bác sĩ chỉ định", dataIndex: "doctorName", key: "doctorName" },
-    { title: "Ngày chỉ định", dataIndex: "orderDate", key: "orderDate" },
+    { title: "Ngày chỉ định", dataIndex: "testDate", key: "testDate" },
     {
       title: "Trạng thái",
       dataIndex: "status",

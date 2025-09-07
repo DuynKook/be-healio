@@ -17,7 +17,7 @@ import {
   taoCoSoVatChat,
   themTrangThietBi,
 } from "controllers/truongkhoa/truongkhoa.controller";
-import { getDepartment, getPosition } from "controllers/admin/admin.controller";
+import { getDepartment, getPosition } from "controllers/quanlynhansu/quanlynhansu.controller";
 
 const router = express.Router();
 

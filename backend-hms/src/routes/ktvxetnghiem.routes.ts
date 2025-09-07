@@ -6,7 +6,8 @@ import {
   fetchCoSoVatChat,
   fetchTrangThietBi,
 } from 'controllers/ktvxetnghiem/ktvxetnghiem.controller';
-import { getAllLichHen, getAllUser } from 'controllers/admin/admin.controller';
+import { getAllLichHen} from 'controllers/quanlynhansu/quanlynhansu.controller';
+import { getAllUser } from 'controllers/admin/admin.controller';
 import express, { Express } from 'express';
 import authjwt from 'middleware/auth.jwt';
 import { ACCOUNT_ROLE } from 'config/constants'; 

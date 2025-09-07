@@ -162,6 +162,20 @@ const fetchTestsByMedicalExamination = async (medicalExaminationId) => {
   );
 };
 
+const fetchChat = async() => {
+  return axios.get(
+    `/api/chatbot/chat`
+  );
+};
+
+const createMomoPaymentUrl = async (maLichKham, amount, tenNguoiDung) => {
+  return axios.post("/api/payment/create-url-momo", {
+    maLichKham,
+    amount,
+    tenNguoiDung
+  });
+};
+
 export {
   fetchAllDoctor,
   fetchDoctorByDepartment,
@@ -191,4 +205,6 @@ export {
   updateMedicalExamination,
   cancelMedicalExamination,
   fetchTestsByMedicalExamination,
+  fetchChat,
+  createMomoPaymentUrl,
 };

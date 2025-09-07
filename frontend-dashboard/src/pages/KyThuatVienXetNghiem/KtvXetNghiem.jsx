@@ -35,6 +35,7 @@ import CapNhatAdmin from "../../components/KyThuatVienXetNghiem/ThongTinCaNhan/C
 import ChangePasswordModal from "components/KyThuatVienXetNghiem/ChangePasswordModal/ChangePasswordModal";
 import HeaderDashboard from "components/KyThuatVienXetNghiem/Header/Header.Dashboard";
 import TestList from "../../components/KyThuatVienXetNghiem/YeuCauXetNghiem/YeuCauXetNghiem";
+import BroadcastEmail from "../../components/KyThuatVienXetNghiem/BroadcastEmail/BroadcastEmail";
 import "./KtvXetNghiem.css";
 const { Sider, Content } = Layout;
 
@@ -109,6 +110,12 @@ const KtvXetNghiemDashboard = () => {
           key: "xet-nghiem",
           icon: <FileTextOutlined />,
         },
+        {
+          label: "Lịch làm việc",
+          key: "schedule",
+          icon: <ScheduleOutlined />,
+        },
+        { label: "Gửi Email", key: "send-email", icon: <MailOutlined /> },
       ],
     },
     {
@@ -190,6 +197,7 @@ const KtvXetNghiemDashboard = () => {
               <Route path="thong-tin-ca-nhan" element={<CapNhatAdmin />} />
               <Route path="mat-khau" element={<ChangePasswordModal />} />
               <Route path="xet-nghiem" element={<TestList />} />
+              <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />
             </Routes>
           </div>

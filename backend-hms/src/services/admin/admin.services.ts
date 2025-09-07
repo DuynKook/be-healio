@@ -1,16 +1,18 @@
 import getConnection from "config/connect.mongo";
 import "dotenv/config";
 import bcrypt from "bcrypt";
+<<<<<<< HEAD
 import MedicalSpecialty from "models/MedicalSpecialty";
 import Position from "models/Position";
+=======
+>>>>>>> 9f773c179d62ff4754fd9b84180c933e505073b1
 import Role from "models/Roles";
 import User from "models/Users";
 import Article from "models/Article";
 import ArticleTopic from "models/ArticleTopic";
-import PatientProfile from "models/PatientProfile";
-import MedicalExamination from "models/MedicalExaminations";
 import { sendWelcomeEmail } from "services/email/email.services";
 
+<<<<<<< HEAD
 // Mã hóa mật khẩu
 const getListDepartment = async () => {
   return await MedicalSpecialty.find().lean();
@@ -144,6 +146,9 @@ const capNhatTrangThaiVaiTro = async (id: string) => {
     { new: true }
   );
 };
+=======
+
+>>>>>>> 9f773c179d62ff4754fd9b84180c933e505073b1
 
 //fetch doctor
 const getListDoctor = async () => {
@@ -176,164 +181,99 @@ const getListUser = async () => {
   return users;
 };
 
-// Admin tạo User
-const createUserByAdmin = async (
-  fullName: string,
+// Admin tạo tài khoản
+const taoTaiKhoanChoNhanSu = async (
+  userId: string,
   username: string,
-  password: string,
-  email: string,
-  phone: string,
-  accountType: string = "SYSTEM",
-  roleId: string,
-  address?: string,
-  dateOfBirth?: Date,
-  gender?: boolean,
-  departmentId?: string[],
-  positionId?: string[],
-  avatar?: string,
-  description?: string
+  password: string
 ) => {
-  // Kiểm tra username đã tồn tại
-  const existingUser = await User.findOne({ username });
+  // Kiểm tra tham số
+  if (!userId || !username || !password) {
+    throw new Error("Thiếu thông tin bắt buộc để tạo tài khoản.");
+  }
+
+  // Kiểm tra username đã tồn tại (ngoại trừ user hiện tại)
+  const existingUser = await User.findOne({ username, _id: { $ne: userId } });
   if (existingUser) {
-    // So sánh mật khẩu nếu username đã tồn tại
-    const isSamePassword = await bcrypt.compare(
-      password,
-      existingUser.password
-    );
-    if (isSamePassword) {
-      throw new Error(
-        "Tài khoản với username và mật khẩu giống nhau đã tồn tại."
-      );
-    } else {
-      throw new Error("Username đã được sử dụng.");
-    }
-  }
-
-  // Kiểm tra email
-  const existingEmail = await User.findOne({ email });
-  if (existingEmail) throw new Error("Email đã được sử dụng.");
-
-  // Kiểm tra số điện thoại
-  const existingPhone = await User.findOne({ phone });
-  if (existingPhone) throw new Error("Số điện thoại đã được sử dụng.");
-
-  // Tìm vai trò
-  const role = await Role.findById(roleId);
-  if (!role || role.status !== "active") {
-    throw new Error(`Không tìm thấy vai trò: ${roleId}`);
-  }
-
-  if (role.roleName === "BacSi") {
-    if (!departmentId || departmentId.length === 0) {
-      throw new Error("Bác sĩ phải có phòng ban (departmentId).");
-    }
-    if (!positionId || positionId.length === 0) {
-      throw new Error("Bác sĩ phải có chức vụ (positionId).");
-    }
+    throw new Error("Username đã được sử dụng.");
   }
 
   // Hash mật khẩu
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  // Tạo tài khoản mới
-  await User.create({
-    fullName,
-    username,
-    password: hashedPassword,
-    email,
-    phone,
-    accountType: accountType?.toUpperCase() || "SYSTEM",
-    roleId: role._id,
-    address: address || "",
-    dateOfBirth: dateOfBirth || null,
-    gender,
-    avatar: avatar || null,
-    departmentId,
-    positionId,
-    description,
-    status: "active",
-  });
-  await sendWelcomeEmail({
-    fullName,
-    username,
-    email,
-    password,
-    roleName: role.roleName,
-  });
-};
+  // Cập nhật nhân sự với username, password, status = active
+  const updatedUser = await User.findByIdAndUpdate(
+    userId,
+    {
+      $set: {
+        username,
+        password: hashedPassword,
+        status: "active",
+      },
+    },
+    { new: true } // Trả về document sau khi update
+  );
 
-// Admin cập nhật User
-const updateUserByAdmin = async (
-  id: string,
-  data: {
-    fullName?: string;
-    gender?: boolean;
-    dateOfBirth?: Date;
-    phone?: string;
-    email?: string;
-    address?: string;
-    avatar?: string | null;
-    positionId?: string[];
-    departmentId?: string[];
-    roleId?: string;
-    description?: string;
-    status?: "active" | "inactive";
-  }
-) => {
-  const user = await User.findById(id);
-  if (!user) throw new Error("Không tìm thấy người dùng");
-
-  // Kiểm tra email trùng
-  if (data.email && data.email !== user.email) {
-    const existingEmail = await User.findOne({ email: data.email });
-    if (existingEmail && existingEmail._id.toString() !== id)
-      throw new Error("Email đã được sử dụng.");
+  if (!updatedUser) {
+    throw new Error("Không tìm thấy nhân sự để tạo tài khoản.");
   }
 
-  // Kiểm tra sđt trùng
-  if (data.phone && data.phone !== user.phone) {
-    const existingPhone = await User.findOne({ phone: data.phone });
-    if (existingPhone && existingPhone._id.toString() !== id)
-      throw new Error("Số điện thoại đã được sử dụng.");
+  // Gửi email chào mừng
+  try {
+    await sendWelcomeEmail({
+      fullName: updatedUser.fullName,
+      username,
+      email: updatedUser.email,
+      password,   
+    });
+  } catch (err) {
+    console.error("Gửi email thất bại:", err);
+    // tuỳ trường hợp: có thể throw hoặc chỉ log
   }
-
-  // Nếu cập nhật role
-  let updatedRoleId = user.roleId;
-  if (data.roleId && data.roleId !== user.roleId.toString()) {
-    const role = await Role.findById(data.roleId);
-    if (!role || role.status !== "active") {
-      throw new Error("Vai trò không hợp lệ hoặc đã bị vô hiệu hóa.");
-    }
-    updatedRoleId = role._id;
-  }
-
-  // Nếu là bác sĩ thì cần có phòng ban, chức vụ
-  const roleDoc = await Role.findById(updatedRoleId);
-  if (roleDoc?.roleName === "BacSi") {
-    if (!data.departmentId || data.departmentId.length === 0) {
-      throw new Error("Bác sĩ phải có phòng ban.");
-    }
-    if (!data.positionId || data.positionId.length === 0) {
-      throw new Error("Bác sĩ phải có chức vụ.");
-    }
-  }
-
-  // Gộp dữ liệu để update
-  const updateData = {
-    ...data,
-    ...(data.roleId && { roleId: updatedRoleId }),
-  };
-
-  const updatedUser = await User.findByIdAndUpdate(id, updateData, {
-    new: true,
-  });
-  if (!updatedUser) throw new Error("Cập nhật không thành công");
 
   return updatedUser;
 };
 
-const capNhatTrangThaiNhanSu = async (id: string) => {
+// Admin cập nhật User
+const capNhatTaiKhoan = async (
+  id: string,
+  data: {
+    username?: string;
+    status?: "active" | "inactive";
+  }
+) => {
+  // Kiểm tra user tồn tại
+  const user = await User.findById(id);
+  if (!user) {
+    throw new Error("Không tìm thấy người dùng");
+  }
+
+  // Nếu có truyền username mới thì kiểm tra trùng lặp
+  if (data.username && data.username !== user.username) {
+    const existingUser = await User.findOne({ username: data.username });
+    if (existingUser) {
+      throw new Error("Tên đăng nhập đã được sử dụng");
+    }
+  }
+
+  // Chỉ lấy các field hợp lệ để update
+  const updateData: Partial<typeof data> = {};
+  if (data.username) updateData.username = data.username;
+  if (data.status) updateData.status = data.status;
+
+  // Update và trả về bản ghi mới
+  const updatedUser = await User.findByIdAndUpdate(id, updateData, {
+    new: true,
+  });
+  if (!updatedUser) {
+    throw new Error("Cập nhật không thành công");
+  }
+
+  return updatedUser;
+};
+
+
+const capNhatTrangThaiTaiKhoan = async (id: string) => {
   // tìm user theo id
   const user = await User.findById(id);
   if (!user) {
@@ -352,7 +292,7 @@ const capNhatTrangThaiNhanSu = async (id: string) => {
 
 const getListRole = async () => {
   return await Role.find().lean();
-};
+}
 
 const searchUser = async (keyword: string) => {
   return await User.find({
@@ -369,7 +309,7 @@ const searchUser = async (keyword: string) => {
 };
 
 const layBaiViet = async () => {
-  return await Article.find()
+    return await Article.find()
     .populate("author", "name email")
     .populate("relatedDoctorIds", "name")
     .populate("relatedDepartmentId", "name")
@@ -416,7 +356,7 @@ const capNhatBaiViet = async (
   }
 ) => {
   return await Article.findByIdAndUpdate(id, data, { new: true });
-};
+}
 
 const capNhatTrangThaiXuatBan = async (id: string) => {
   const article = await Article.findById(id);
@@ -458,55 +398,73 @@ const capNhatChuDeBaiViet = async (
 };
 
 // Bật/Tắt chủ đề
-const capNhatTrangThaiChuDe = async (id: string) => {
+const capNhatTrangThaiChuDe= async (id: string) => {
   const topic = await ArticleTopic.findById(id);
   if (!topic) throw new Error("Không tìm thấy chủ đề");
   topic.isActive = !topic.isActive;
   return await topic.save();
 };
 
-// lấy bệnh nhân
-const layTatCaBenhNhan = async () => {
-  return await PatientProfile.find()
-    .populate("patientId", "name email") // lấy thông tin cơ bản của user
-    .lean();
+// Lấy vai trò
+const layVaiTro = async () => {
+  return await Role.find().lean();
 };
 
-// lấy tất cả lịch hẹn
-const layTatCaLichHen = async () => {
-  return await MedicalExamination.find()
-    .populate("patientProfileId")
-    .populate("doctorId")
-    .lean();
+// Thêm vai trò
+const themVaiTro= async (data: {
+  roleName: string;
+  description?: string;
+}) => {
+  const role = new Role(data);
+  return await role.save();
 };
+
+// Sửa vai trò
+const capNhatVaiTro = async (id: string, data: {
+  roleName?: string;
+  description?: string;
+  status?: "active" | "inactive";
+}) => {
+  return await Role.findByIdAndUpdate(id, data, { new: true });
+};
+
+//cập nhật trạng thái  vai trò
+const capNhatTrangThaiVaiTro = async (id: string) => {
+  // Kiểm tra bác sĩ
+  const doctorCount = await User.countDocuments({
+    roleId: id,
+    status: "active",
+  });
+
+  if (doctorCount > 0) {
+    throw new Error("Không thể xóa! Trong vai trò này vẫn còn bác sĩ hoạt động.");
+  }
+
+  return await Role.findByIdAndUpdate(
+    id,
+    { status: "inactive" },
+    { new: true }
+  );
+};
+
 export {
-  getListDepartment,
-  getListPosition,
-  getListDoctor,
-  createDepartment,
-  updateDepartment,
-  capNhatTrangThaiChuyenKhoa,
-  createPosition,
-  updatePosition,
-  capNhatTrangThaiChucVu,
-  getListUser,
-  createUserByAdmin,
-  updateUserByAdmin,
-  getListRole,
-  searchUser,
-  layVaiTro,
-  themVaiTro,
-  capNhatVaiTro,
-  capNhatTrangThaiVaiTro,
-  layBaiViet,
-  themBaiViet,
-  capNhatBaiViet,
-  capNhatTrangThaiNhanSu,
-  capNhatTrangThaiXuatBan,
-  layChuDeBaiViet,
-  themChuDeBaiViet,
-  capNhatChuDeBaiViet,
-  capNhatTrangThaiChuDe,
-  layTatCaBenhNhan,
-  layTatCaLichHen,
+    getListDoctor,
+    getListUser,
+    taoTaiKhoanChoNhanSu,
+    capNhatTaiKhoan,
+    getListRole,
+    searchUser,
+    layBaiViet,
+    themBaiViet,
+    capNhatBaiViet,
+    capNhatTrangThaiTaiKhoan,
+    capNhatTrangThaiXuatBan,
+    layChuDeBaiViet,
+    themChuDeBaiViet,
+    capNhatChuDeBaiViet,
+    capNhatTrangThaiChuDe,
+    layVaiTro,
+    themVaiTro,
+    capNhatVaiTro,
+    capNhatTrangThaiVaiTro,
 };

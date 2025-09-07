@@ -5,6 +5,7 @@ import {
   checkPaymentExists,
   handleCreatePayment,
   handleCreateVnPayUrl,
+  handleCreateMomoUrl,
 } from "controllers/payment/payment.controller";
 const router = express.Router();
 
@@ -14,6 +15,7 @@ const patientRoutes = (app: Express) => {
   router.post("/create-payment", handleCreatePayment);
   router.post("/create-url", handleCreateVnPayUrl);
   router.get("/check-payment-exist/:maLichKham", checkPaymentExists);
+  router.post("/create-url-momo", handleCreateMomoUrl);
   app.use("/api/payment", router);
 };
 

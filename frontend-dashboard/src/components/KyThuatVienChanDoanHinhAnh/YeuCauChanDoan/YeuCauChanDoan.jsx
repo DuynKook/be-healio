@@ -1,0 +1,311 @@
+import React, { useEffect, useState } from "react";
+import { Table, Select, message, Tooltip, Button, Modal, Input, Descriptions, Upload } from "antd";
+import { EditOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  fetchAllPhieuChanDoan,
+  updatePhieuChanDoanStatus,
+  capNhatKetQuaChanDoan,
+  uploadFile,
+} from "../../../services/ktvchandoanhinhanh/ktvchandoanhinhanh.services";
+
+const { Option } = Select;
+
+const statusLabels = {
+  pending_result: "Chờ kết quả",
+  in_progress: "Đang xử lý",
+  completed: "Hoàn thành",
+  cancelled: "Hủy",
+};
+
+const DanhSachChanDoan = () => {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedPhieu, setSelectedPhieu] = useState(null);
+  const [danhSachChiDinh, setDanhSachChiDinh] = useState([]);
+
+  // Load tất cả phiếu chẩn đoán
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const res = await fetchAllPhieuChanDoan();
+      if (res.data) {
+        const formatted = res.data.map((item, index) => ({
+          ...item,
+          soThuTu: index + 1,
+          patientName: item.patientId?.fullName,
+          yearOfBirth: item.patientId?.dateOfBirth
+            ? new Date(item.patientId.dateOfBirth).getFullYear()
+            : "",
+          address: item.patientId?.address,
+          doctorName: item.orderingDoctorId?.fullName,
+          testDate: new Date(item.orderDate).toLocaleDateString("vi-VN"),
+          status: item.status,
+          danhSachChiDinh: item.imagingOrderList,
+        }));
+        setData(formatted);
+      }
+    } catch (err) {
+      message.error("Lấy dữ liệu thất bại");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  // Khi nhấn nút chỉnh sửa
+  const handleEdit = (record) => {
+    setSelectedPhieu(record);
+    const mappedList = record.danhSachChiDinh.map((item, index) => ({
+      _id: item._id,
+      key: index,
+      stt: index + 1,
+      name: item.imagingCategoryId?.name || "Không xác định",
+      ketQua: item.result || "",
+      ketLuan: item.conclusion || "",
+      hinhAnh: (item.images || []).map((fileName, idx) => ({
+        uid: `${item._id}-${idx}`,
+        name: fileName, // DB chỉ lưu tên
+        status: "done",
+        url: `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${fileName}`, // ghép url để hiển thị
+      })),
+    }));
+    setDanhSachChiDinh(mappedList);
+    setModalVisible(true);
+  };
+
+  // Khi nhập kết quả hoặc kết luận
+  const handleInputChange = (key, field, value) => {
+    const newData = danhSachChiDinh.map((item) =>
+      item.key === key ? { ...item, [field]: value } : item
+    );
+    setDanhSachChiDinh(newData);
+  };
+
+  // Khi thay đổi file upload
+  const handleUploadChange = (key, fileList) => {
+    const newData = danhSachChiDinh.map((item) =>
+      item.key === key ? { ...item, hinhAnh: fileList } : item
+    );
+    setDanhSachChiDinh(newData);
+  };
+
+  // Lưu kết quả chẩn đoán
+const handleSaveResults = async () => {
+  try {
+    if (!selectedPhieu) return;
+
+    const uploadedResults = danhSachChiDinh.map((item) => ({
+      _id: item._id,
+      result: item.ketQua,
+      conclusion: item.ketLuan,
+      images: (item.hinhAnh || []).map((f) => f.name), // chỉ lưu tên file
+    }));
+
+    console.log("Payload gửi đi:", uploadedResults);
+
+    await capNhatKetQuaChanDoan(selectedPhieu._id, uploadedResults);
+
+    message.success("Lưu kết quả thành công");
+    setModalVisible(false);
+    setSelectedPhieu(null);
+    setDanhSachChiDinh([]);
+    loadData();
+  } catch (err) {
+    message.error(err.response?.data?.message || "Lưu kết quả thất bại");
+  }
+};
+
+  // Cập nhật trạng thái phiếu
+  const handleStatusChange = async (id, newStatus) => {
+    try {
+      await updatePhieuChanDoanStatus(id, newStatus);
+      message.success("Cập nhật trạng thái thành công");
+      loadData();
+    } catch (err) {
+      message.error(err.response?.data?.message || "Cập nhật trạng thái thất bại");
+    }
+  };
+
+  const columnsMain = [
+    { title: "STT", dataIndex: "soThuTu", key: "soThuTu" },
+    { title: "Bệnh nhân", dataIndex: "patientName", key: "patientName" },
+    { title: "Bác sĩ chỉ định", dataIndex: "doctorName", key: "doctorName" },
+    { title: "Ngày chỉ định", dataIndex: "testDate", key: "testDate" },
+    {
+      title: "Trạng thái",
+      dataIndex: "status",
+      key: "status",
+      render: (status, record) => (
+        <Select
+          value={status}
+          onChange={(value) => handleStatusChange(record._id, value)}
+          style={{ width: 150 }}
+        >
+          {Object.keys(statusLabels).map((key) => (
+            <Option key={key} value={key}>
+              {statusLabels[key]}
+            </Option>
+          ))}
+        </Select>
+      ),
+    },
+    {
+      title: "Hành động",
+      align: "center",
+      render: (_, record) => (
+        <Tooltip title="Nhập kết quả">
+          <Button
+            type="link"
+            icon={<EditOutlined />}
+            onClick={() => handleEdit(record)}
+          />
+        </Tooltip>
+      ),
+    },
+  ];
+
+  const columnsDetail = [
+  { title: "STT", dataIndex: "stt", key: "stt", width: 60, align: "center" },
+  { title: "Tên chẩn đoán", dataIndex: "name", key: "name", align: "center" },
+  {
+    title: "Hình ảnh",
+    dataIndex: "hinhAnh",
+    key: "hinhAnh",
+    align: "center",
+    render: (_, record) => (
+      <Upload
+        multiple
+        listType="picture-card"
+        fileList={record.hinhAnh || []}
+        customRequest={async ({ file, onSuccess, onError }) => {
+          try {
+            const res = await uploadFile(file); // API upload
+            const result = res.data;
+
+            if (result?.status === "success") {
+              const fileName = result.path; // backend trả về "abc.jpg"
+              const imageUrl = `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${fileName}`;
+
+              handleUploadChange(record.key, [
+                ...(record.hinhAnh || []),
+                {
+                  uid: file.uid,
+                  name: fileName,  // chỉ tên file để lưu DB
+                  status: "done",
+                  url: imageUrl,   // url đầy đủ cho Upload hiển thị
+                },
+              ]);
+
+              onSuccess(result, file);
+            } else {
+              throw new Error(result?.error || "Tải ảnh thất bại!");
+            }
+          } catch (err) {
+            console.error("Upload error:", err);
+            onError(err);
+          }
+        }}
+        onRemove={(file) => {
+          handleUploadChange(
+            record.key,
+            (record.hinhAnh || []).filter((f) => f.uid !== file.uid)
+          );
+        }}
+      >
+        {(!record.hinhAnh || record.hinhAnh.length < 5) && (
+          <div>
+            <PlusOutlined />
+            <div style={{ marginTop: 8 }}>Thêm ảnh</div>
+          </div>
+        )}
+      </Upload>
+    ),
+  },
+  {
+    title: "Kết quả",
+    dataIndex: "ketQua",
+    align: "center",
+    key: "ketQua",
+    render: (text, record) => (
+      <Input.TextArea
+        value={text}
+        autoSize={{ minRows: 2, maxRows: 6 }}
+        onChange={(e) => handleInputChange(record.key, "ketQua", e.target.value)}
+      />
+    ),
+  },
+  {
+    title: "Kết luận",
+    dataIndex: "ketLuan",
+    align: "center",
+    key: "ketLuan",
+    render: (text, record) => (
+      <Input.TextArea
+        value={text}
+        autoSize={{ minRows: 2, maxRows: 6 }}
+        onChange={(e) => handleInputChange(record.key, "ketLuan", e.target.value)}
+      />
+    ),
+  },
+];
+
+
+  return (
+    <div style={{ padding: 20 }}>
+      <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
+        <span style={{ fontWeight: "550", color: "#2A95BF" }}>
+          DANH SÁCH YÊU CẦU CHẨN ĐOÁN
+        </span>
+      </div>
+
+      <Table rowKey="_id" columns={columnsMain} dataSource={data} loading={loading} pagination={{ pageSize: 5 }}/>
+
+      <Modal
+        open={modalVisible}
+        title={
+          <div style={{ textAlign: "center", fontSize: 20, fontWeight: 600 }}>
+            KẾT QUẢ CHẨN ĐOÁN
+          </div>
+        }
+        onCancel={() => setModalVisible(false)}
+        footer={null}
+        width={900}
+      >
+        {selectedPhieu && (
+          <>
+            <Descriptions bordered size="small" column={2} style={{ marginBottom: 20 }}>
+              <Descriptions.Item label="Họ tên">{selectedPhieu.patientName}</Descriptions.Item>
+              <Descriptions.Item label="Năm sinh">{selectedPhieu.yearOfBirth || "N/A"}</Descriptions.Item>
+              <Descriptions.Item label="Địa chỉ">{selectedPhieu.address || "N/A"}</Descriptions.Item>
+              <Descriptions.Item label="Bác sĩ chỉ định">{selectedPhieu.doctorName}</Descriptions.Item>
+              <Descriptions.Item label="Ngày chỉ định">{selectedPhieu.testDate}</Descriptions.Item>
+            </Descriptions>
+
+            <Table
+              rowKey="key"
+              columns={columnsDetail}
+              dataSource={danhSachChiDinh}
+              pagination={false}
+              bordered
+              size="small"
+            />
+          </>
+        )}
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 20 }}>
+          <div style={{ display: "flex", gap: 20, minWidth: 400, justifyContent: "space-between" }}>
+            <Button type="primary" onClick={handleSaveResults}>
+              Lưu kết quả
+            </Button>
+            <Button onClick={() => setModalVisible(false)}>Hủy</Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+};
+
+export default DanhSachChanDoan;

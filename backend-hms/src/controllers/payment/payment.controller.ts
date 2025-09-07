@@ -6,6 +6,7 @@ import {
   checkPaymentExist,
   createPayment,
   createVnPayUrl,
+  createMomoPaymentUrl,
 } from "services/payment/payment.services";
 
 const handleCreatePayment = async (req: Request, res: Response) => {
@@ -230,9 +231,33 @@ const checkPaymentExists = async (req: Request, res: Response) => {
   }
 };
 
+const handleCreateMomoUrl = async (req: Request, res: Response) => {
+try {
+    const { maLichKham, amount, tenNguoiDung } = req.body;
+
+    if (!maLichKham || !amount || !tenNguoiDung) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing required fields: maLichKham, amount, or tenNguoiDung.",
+      });
+    }
+
+    const result = await createMomoPaymentUrl({ maLichKham, amount, tenNguoiDung });
+
+    return res.json({ success: true, ...result });
+  } catch (err: any) {
+    console.error("handleCreateMomoUrl error:", err);
+    return res.status(500).json({
+      success: false,
+      message: err.message || "Internal server error",
+    });
+  }
+};
+
 export {
   handleCreatePayment,
   handleCreateVnPayUrl,
   getExaminationType,
   checkPaymentExists,
+  handleCreateMomoUrl,
 };

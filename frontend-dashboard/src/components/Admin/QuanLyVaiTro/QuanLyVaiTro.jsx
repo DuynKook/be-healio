@@ -198,7 +198,7 @@ const RoleManagement = () => {
         </Col>
       </Row>
 
-      <Table dataSource={roles} columns={columns} loading={loading} rowKey="_id" />
+      <Table dataSource={roles} columns={columns} loading={loading} rowKey="_id" pagination={{ pageSize: 5 }}/>
 
       <Modal
         title={

@@ -33,6 +33,7 @@ import {
   createVnpayPaymentUrl,
   handleCreateAppointment,
   fetchPatientProfiles,
+  createMomoPaymentUrl,
 } from "services/patient/patient.services";
 import { getUserById } from "services/auth.user/user.auth.services";
 
@@ -297,8 +298,23 @@ const BookingAppointment = () => {
       }
 
       if (actualPaymentMethod === "MOMO") {
-        message.warning("Hiện chưa hỗ trợ MoMo");
-        return;
+        try {
+          const res = await createMomoPaymentUrl(
+            maPhieuKham,
+            tongThanhToan,
+            values.patientName
+          );
+
+          if (res.data?.success && res.data.paymentUrl) {
+            window.location.href = res.data.paymentUrl; // redirect sang MoMo
+          } else {
+            message.error(res.data?.message || "Không lấy được link thanh toán MoMo");
+          }
+        } catch (err) {
+          message.error("Lỗi khi tạo thanh toán MoMo");
+          console.error(err);
+          return;
+        }
       }
 
       // Nếu không phải VNPAY/MOMO

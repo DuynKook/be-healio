@@ -39,7 +39,7 @@ const UserManagement = () => {
 
   useEffect(() => {
     fetchUsers();
-    fetchRoles();
+    // fetchRoles();
   }, []);
 
   const sortByStatus = (users) => {
@@ -50,6 +50,24 @@ const UserManagement = () => {
       return 0;
     });
   };
+
+    const statusMap = {
+      active: { color: "green", text: "Đang hoạt động" },
+      not_created: { color: "blue", text: "Chưa tạo tài khoản" },
+      inactive: { color: "red", text: "Ngưng hoạt động" },
+    };
+  // const roleNameMap = {
+  //   Admin: "Quản trị viên",
+  //   KhachHang: "Khách hàng",
+  //   BacSi: "Bác sĩ",
+  //   TruongKhoa: "Trưởng khoa",
+  //   QuanLyNhanSu: "Quản lý nhân sự",
+  //   KeToan: "Kế toán",
+  //   NhanVienNhaThuoc: "Nhân viên nhà thuốc",
+  //   DieuDuong: "Điều dưỡng",
+  //   KyThuatVienXetNghiem: "Kỹ thuật viên xét nghiệm",
+  //   KyThuatVienChanDoanHinhAnh: "Kỹ thuật viên chẩn đoán hình ảnh",
+  // };
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -70,26 +88,19 @@ const UserManagement = () => {
     }
   };
 
-  const fetchRoles = async () => {
-    try {
-      const res = await fetchAllRole();
-      if (res?.data) {
-        const roleNames = res.data.map((r) => r.roleName);
-        setRoles(roleNames);
-      }
-    } catch (err) {
-      message.error("Lỗi khi tải vai trò!");
-    }
-  };
+useEffect(() => {
+  let data = [...listUsers];
 
-const handleRoleChange = (role) => {
-  setSelectedRole(role);
-  let filtered = listUsers;
-  if (role !== "ALL") {
-    filtered = listUsers.filter((user) => user?.roleId?.roleName === role);
+  // lọc theo trạng thái
+  if (selectedRole !== "ALL") {
+    data = data.filter((user) => user.status === selectedRole);
   }
-  setFilteredUsers(sortByStatus(filtered));
-};
+
+  // nếu có searchText thì ưu tiên debounce search (đoạn bạn đã có ở trên)
+  if (!searchText.trim()) {
+    setFilteredUsers(sortByStatus(data));
+  }
+}, [selectedRole, listUsers]);
 
 useEffect(() => {
   const delayDebounce = setTimeout(async () => {
@@ -111,32 +122,35 @@ useEffect(() => {
   return () => clearTimeout(delayDebounce);
 }, [searchText, listUsers]);
 
+const handleCreateAccount = (record) => {
+  setSelectedUser(record);
+  setModalVisible(true);
+};
 
   const handleEdit = (record) => {
     setSelectedUser(record);
     setModalVisible(true);
   };
 
-// Mở modal xác nhận xóa nhân sự
+// Mở modal xác nhận xóa tài khoản
 const showDeleteUserModal = (id) => {
   setDeleteId(id);
   setDeleteModalVisible(true);
 };
 
-// Xác nhận xóa nhân sự
+// Xác nhận xóa tài khoản
 const confirmDeleteUser = async () => {
   try {
     const res = await deleteUser(deleteId);
-    message.success(res.data.message || "Xóa nhân sự thành công");
+    message.success(res.data.message || "Xóa tài khoản thành công");
     setDeleteModalVisible(false);
     setDeleteId(null);
     fetchUsers();
   } catch (err) {
     console.error(err);
-    message.error(err.response?.data?.message || "Xóa nhân sự thất bại!");
+    message.error(err.response?.data?.message || "Xóa tài khoản thất bại!");
   }
 };
-
 
   const columns = [
     {
@@ -158,100 +172,83 @@ const confirmDeleteUser = async () => {
       dataIndex: "phone",
     },
     {
-      title: "Ảnh đại diện",
-      align: "center",
-      dataIndex: "avatar",
-      render: (text) =>
-        text ? (
-          <img
-            src={`${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${text}`}
-            alt="avatar"
-            style={{ width: 60, height: 60, objectFit: "cover" }}
-          />
-        ) : (
-          "Không có"
-        ),
-    },
-    {
       title: "Trạng thái",
       dataIndex: "status",
       align: "center",
       render: (status) => {
-        const isActive = status === "active" || status === 1;
-        return (
-          <Tag color={isActive ? "green" : "red"}>
-            {isActive ? "Đang hoạt động" : "Ẩn"}
-          </Tag>
-        );
+        const { color, text } = statusMap[status] || {
+          color: "gray",
+          text: "Không xác định",
+        };
+        return <Tag color={color}>{text}</Tag>;
       },
     },
     {
-      title: "Hành động",
-      align: "center",
-      render: (_, record) => (
-        <Space>
-          <Tooltip title="Chỉnh sửa nhân sự">
-            <Button
-              type="link"
-              icon={<EditOutlined />}
-              onClick={() => handleEdit(record)}
-            />
-          </Tooltip>
-          <Tooltip title="Xóa nhân sự">
-            <Button
-              type="link"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={() => showDeleteUserModal(record._id)}
-            />
-          </Tooltip>
-        </Space>
-      ),
-    },
+  title: "Hành động",
+  align: "center",
+  render: (_, record) => (
+    <Space>
+      {record.status === "not_created" ? (
+        <Tooltip title="Tạo tài khoản cho nhân sự">
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => handleCreateAccount(record)}
+          >
+            Tạo tài khoản
+          </Button>
+        </Tooltip>
+        ) : (
+          <>
+            <Tooltip title="Chỉnh sửa tài khoản">
+              <Button
+                type="link"
+                icon={<EditOutlined />}
+                onClick={() => handleEdit(record)}
+              />
+            </Tooltip>
+            <Tooltip title="Xóa tài khoản">
+              <Button
+                type="link"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={() => showDeleteUserModal(record._id)}
+              />
+            </Tooltip>
+          </>
+        )}
+      </Space>
+    ),
+  },
   ];
 
   return (
     <div style={{ padding: 20 }}>
       <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
       <span style={{ fontWeight: "550", color: "#2A95BF" }}>
-          QUẢN LÝ NHÂN SỰ
+          QUẢN LÝ TÀI KHOẢN NGƯỜI DÙNG
         </span>
       </div>
 
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Col>
         <Input
-          placeholder="Tìm kiếm nhân sự ...."
+          placeholder="Tìm kiếm tài khoản người dùng ...."
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           allowClear
           style={{ width: 250, marginRight: 12, height: 40 }}
         />
-          <Select
-            value={selectedRole}
-            onChange={handleRoleChange}
-            options={[
-              { label: "Tất cả", value: "ALL" },
-              ...roles.map((role) => ({
-                label: role,
-                value: role,
-              })),
-            ]}
-            style={{ width: 200, height: 40 }}
-          />
-        </Col>
-
-        <Col>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setSelectedUser(null);
-              setModalVisible(true);
-            }}
-          >
-            Thêm nhân sự
-          </Button>
+        <Select
+          value={selectedRole}
+          onChange={(value) => setSelectedRole(value)}
+          style={{ width: 200, height: 40 }}
+        >
+          <Select.Option value="ALL">Tất cả trạng thái</Select.Option>
+          <Select.Option value="active">Đang hoạt động</Select.Option>
+          <Select.Option value="not_created">Chưa tạo tài khoản</Select.Option>
+          <Select.Option value="inactive">Ngưng hoạt động</Select.Option>
+        </Select>
         </Col>
       </Row>
 
@@ -287,7 +284,7 @@ const confirmDeleteUser = async () => {
           </div>
         }
       >
-        <p>Bạn có chắc muốn xóa nhân sự này?</p>
+        <p>Bạn có chắc muốn xóa tài khoản này?</p>
       </Modal>
     </div>
   );
