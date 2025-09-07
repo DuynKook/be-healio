@@ -269,7 +269,9 @@ const DashboardOverview = () => {
             {[
               {
                 title: "Tổng số bệnh nhân",
-                value: appointments.length,
+                value:
+                  summaryData.find((s) => s.name === "Tổng số bệnh nhân")
+                    ?.value || 0,
                 color: "#1890ff",
               },
               {

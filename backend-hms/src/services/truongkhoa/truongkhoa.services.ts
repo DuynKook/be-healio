@@ -1,5 +1,7 @@
 import getConnection from "config/connect.mongo";
 import dayjs from "dayjs";
+import isoWeek from "dayjs/plugin/isoWeek";
+dayjs.extend(isoWeek);
 import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
 import MedicalExamination from "models/MedicalExaminations";
 import Shift from "models/Shift";
@@ -214,18 +216,40 @@ const getLichLamViecNhanVienTheoTuan = async (weekOffset: number) => {
   try {
     const startOfWeek = dayjs()
       .add(weekOffset, "week")
-      .startOf("week")
+      .startOf("isoWeek")
       .toDate();
-    const endOfWeek = dayjs().add(weekOffset, "week").endOf("week").toDate();
+    const endOfWeek = dayjs().add(weekOffset, "week").endOf("isoWeek").toDate();
 
     const data = await WorkSchedule.find({
       date: { $gte: startOfWeek, $lte: endOfWeek },
     })
       .populate("doctorId", "fullName specialty")
-      .populate("slots.timeSlotId")
-      .populate("slots.roomId");
+      .populate({
+        path: "slots.timeSlotId",
+        model: "TimeSlot",
+      })
+      .populate("slots.roomId")
+      .lean();
 
-    return { startOfWeek, endOfWeek, data };
+    // Thêm shift vào mỗi slot
+    const allShifts = await Shift.find().populate("timeSlots").lean();
+
+    const dataWithShifts = data.map((ws) => {
+      const newSlots = ws.slots.map((slot) => {
+        const shift = allShifts.find((s) =>
+          s.timeSlots.some(
+            (ts) => ts._id.toString() === slot.timeSlotId._id.toString()
+          )
+        );
+        return {
+          ...slot,
+          shift: shift ? { _id: shift._id, name: shift.name } : null,
+        };
+      });
+      return { ...ws, slots: newSlots };
+    });
+
+    return { startOfWeek, endOfWeek, data: dataWithShifts };
   } catch (error) {
     throw error;
   }

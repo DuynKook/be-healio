@@ -1,7 +1,7 @@
 import getConnection from "config/connect.mongo";
 import "dotenv/config";
 import bcrypt from "bcrypt";
-import Department from "models/Departments";
+import MedicalSpecialty from "models/MedicalSpecialty";
 import Position from "models/Position";
 import Role from "models/Roles";
 import User from "models/Users";
@@ -13,7 +13,7 @@ import { sendWelcomeEmail } from "services/email/email.services";
 
 // Mã hóa mật khẩu
 const getListDepartment = async () => {
-  return await Department.find().lean();
+  return await MedicalSpecialty.find().lean();
 };
 
 // Thêm chuyên khoa
@@ -22,7 +22,7 @@ const createDepartment = async (data: {
   image?: string;
   description?: string;
 }) => {
-  const department = new Department(data);
+  const department = new MedicalSpecialty(data);
   return await department.save();
 };
 
@@ -36,7 +36,7 @@ const updateDepartment = async (
     status?: "active" | "inactive";
   }
 ) => {
-  return await Department.findByIdAndUpdate(id, data, { new: true });
+  return await MedicalSpecialty.findByIdAndUpdate(id, data, { new: true });
 };
 
 //cập nhật trạng thái chuyên khoa
@@ -53,7 +53,7 @@ const capNhatTrangThaiChuyenKhoa = async (id: string) => {
     );
   }
 
-  return await Department.findByIdAndUpdate(
+  return await MedicalSpecialty.findByIdAndUpdate(
     id,
     { status: "inactive" },
     { new: true }

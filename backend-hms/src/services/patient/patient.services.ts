@@ -8,7 +8,7 @@ import TimeSlot from "models/TimeSlot";
 import Role from "models/Roles";
 import User from "models/Users";
 import LaboratoryTestRecord from "models/LaboratoryTestRecord";
-import ImagingDiagnosisForm from "models/ImagingDiagnosisForm";
+import ImagingDiagnosticForm from "models/ImagingDiagnosticForm";
 
 // Patient Profiles
 
@@ -142,7 +142,7 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
     })
     .populate({
       path: "scheduledTimeSlot",
-      select: "timeRange start end", 
+      select: "timeRange start end",
     })
     .sort({ scheduledDate: -1 })
     .lean();

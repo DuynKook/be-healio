@@ -3,14 +3,14 @@ import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trư�
 import PatientProfile from "models/PatientProfile";
 import MedicalExamination from "models/MedicalExaminations";
 import WorkSchedule from "models/WorkSchedules";
-import Department from "models/Departments";
+import MedicalSpecialty from "models/MedicalSpecialty";
 import Position from "models/Position";
 import TimeSlot from "models/TimeSlot";
 import Prescription from "models/Prescription";
 import PrescriptionItem from "models/PrescriptionItem";
 import Medication from "models/Medication";
 import LaboratoryTestRecord from "models/LaboratoryTestRecord";
-import ImagingDiagnosisForm from "models/ImagingDiagnosisForm";
+import ImagingDiagnosticForm from "models/ImagingDiagnosticForm";
 
 const findMedicalExaminationByPatientID = async (patientId: string) => {
   return await MedicalExamination.find({ patientId })
@@ -41,7 +41,7 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
       path: "phieuChanDoanHinhAnhIds",
       populate: {
         path: "imagingOrderList.imagingCategoryId",
-        model: "ImagingDiagnosisCategory",
+        model: "ImagingDiagnosticCategory",
         select: "name modality bodyPart price",
       },
     })
@@ -75,7 +75,7 @@ const findMedicalExaminationByDoctorID = async (doctorId: string) => {
       path: "phieuChanDoanHinhAnhIds",
       populate: {
         path: "imagingOrderList.imagingCategoryId",
-        model: "ImagingDiagnosisCategory",
+        model: "ImagingDiagnosticCategory",
         select: "name modality bodyPart price",
       },
     })
@@ -112,7 +112,7 @@ const findMedicalExaminationByID = async (id: string) => {
       path: "phieuChanDoanHinhAnhIds",
       populate: {
         path: "imagingOrderList.imagingCategoryId",
-        model: "ImagingDiagnosisCategory",
+        model: "ImagingDiagnosticCategory",
         select: "name modality bodyPart price",
       },
     })
@@ -161,7 +161,7 @@ const updateResultMedicalExamination = async (
       dosage: string;
       frequency: number;
       duration: number;
-      notes?: string;
+      instructions?: string;
     }[];
   }
 ) => {
@@ -183,24 +183,37 @@ const updateResultMedicalExamination = async (
   };
   medicalExam.status = "completed";
 
-  // Xoá Prescription cũ nếu có
+  // Kiểm tra và xử lý đơn thuốc cũ
   if (medicalExam.prescriptionId) {
     const oldPrescription = await Prescription.findById(
       medicalExam.prescriptionId
     );
+
     if (oldPrescription) {
+      // Nếu đơn đã phát thì không cho cập nhật nữa
+      if (
+        ["DISPENSED", "OUT_OF_STOCK", "REPLACED"].includes(
+          oldPrescription.status
+        )
+      ) {
+        throw new Error(
+          "Đơn thuốc đã được phát/đang xử lý, không thể cập nhật"
+        );
+      }
+
+      // Nếu còn ở trạng thái chờ thì xoá đi và tạo lại
       await PrescriptionItem.deleteMany({
         _id: { $in: oldPrescription.items },
       });
       await Prescription.findByIdAndDelete(oldPrescription._id);
     }
+
     medicalExam.prescriptionId = undefined;
   }
 
   // Tạo Prescription mới nếu có item
   if (result.prescriptionItems && result.prescriptionItems.length > 0) {
     const prescriptionItemIds = [];
-
     let totalPrice = 0;
 
     for (const item of result.prescriptionItems) {
@@ -215,25 +228,41 @@ const updateResultMedicalExamination = async (
         frequency: item.frequency,
         duration: item.duration,
         quantity,
-        instructions: item.notes || "",
+        instructions: item.instructions || "",
+        price: med.salePrice,
+        subTotal: med.salePrice * quantity,
       });
 
-      // cộng tiền
-      totalPrice += med.price * quantity;
-
+      totalPrice += newItem.subTotal;
       prescriptionItemIds.push(newItem._id);
     }
 
     const newPrescription = await Prescription.create({
       medicalExaminationId: medicalExam._id,
+      doctorId: medicalExam.doctorId, // Lấy từ phiếu khám
+      patientId: medicalExam.patientId, // Lấy từ phiếu khám
       items: prescriptionItemIds,
-      totalPrice, // lưu tổng tiền
+      totalPrice,
+      status: "WAITING_FOR_DISPENSE",
     });
 
     medicalExam.prescriptionId = newPrescription._id;
   }
 
-  return await medicalExam.save();
+  await medicalExam.save();
+
+  return await MedicalExamination.findById(medicalExam._id)
+    .populate({
+      path: "prescriptionId",
+      populate: {
+        path: "items",
+        populate: {
+          path: "medication",
+          select: "name unit usage ingredient price",
+        },
+      },
+    })
+    .lean();
 };
 
 // const updateResultMedicalExamination = async (
@@ -369,7 +398,7 @@ const findWordScheduleByDoctorIDAndType = async (
 };
 
 const getListDepartment = async () => {
-  return await Department.find().lean();
+  return await MedicalSpecialty.find().lean();
 };
 
 const getListPosition = async () => {
@@ -473,7 +502,7 @@ const taoChiDinhCanLamSang = async ({
   // --- Tạo phiếu chẩn đoán hình ảnh ---
   let phieuChanDoanDoc = null;
   if (chanDoanHinhAnh?.length) {
-    phieuChanDoanDoc = await ImagingDiagnosisForm.create({
+    phieuChanDoanDoc = await ImagingDiagnosticForm.create({
       medicalExaminationId: appointmentId,
       patientId: medicalExam.patientId,
       orderingDoctorId: medicalExam.doctorId,

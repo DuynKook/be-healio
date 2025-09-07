@@ -1,7 +1,7 @@
 import getConnection from "config/connect.mongo";
 import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trườn
 import mongoose from "mongoose";
-import Department from "models/Departments";
+import MedicalSpecialty from "models/MedicalSpecialty";
 import Role from "models/Roles";
 import TimeSlot from "models/TimeSlot";
 import User from "models/Users";
@@ -10,14 +10,14 @@ import ArticleTopic from "models/ArticleTopic";
 import Article from "models/Article";
 import Position from "models/Position";
 import LabTestCategory from "models/LabTestCategory";
-import ImagingDiagnosisCategory from "models/ImagingDiagnosisCategory";
+import ImagingDiagnosticCategory from "models/ImagingDiagnosticCategory";
 
 const getListDepartment = async () => {
-  return await Department.find().lean();
+  return await MedicalSpecialty.find().lean();
 };
 
 const getDepartmentById = async (id: string) => {
-  const department = await Department.findById(id).lean();
+  const department = await MedicalSpecialty.findById(id).lean();
   if (!department) {
     throw new Error(`Department with id ${id} not found`);
   }
@@ -143,7 +143,7 @@ const searchAllCollections = async (query: string) => {
         .lean(),
 
       // 3. Tìm chuyên khoa (theo tên & mô tả)
-      Department.find({
+      MedicalSpecialty.find({
         $or: [{ name: keywordRegex }, { description: keywordRegex }],
       })
         .limit(5)
@@ -177,7 +177,7 @@ const getDanhMucXetNghiem = async () => {
 };
 
 const getDanhMucChanDoanHinhAnh = async () => {
-  return await ImagingDiagnosisCategory.find().lean();
+  return await ImagingDiagnosticCategory.find().lean();
 };
 
 export {

@@ -196,7 +196,7 @@ const phanCongLichLamViecNhanVienTheoThang = async (
 
 const getLichLamViecTheoTuan = async (req: Request, res: Response) => {
   try {
-    const weekOffset = Number(req.query.weekOffset || 0); // mặc định = tuần này
+    const weekOffset = Number(req.query.weekOffset || 0);
     const result = await getLichLamViecNhanVienTheoTuan(weekOffset);
 
     return res.status(200).json({ success: true, ...result });

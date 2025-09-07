@@ -18,8 +18,8 @@ const getMessagesByDoctorPatientService = async (doctorId, patientId) => {
 
   const appointmentIds = appointments.map((a) => a._id);
 
-  return await ChatMessage.find({ lichhen_id: { $in: appointmentIds } }).sort({
-    thoigian: 1,
+  return await ChatMessage.find({ appointment_id: { $in: appointmentIds } }).sort({
+    timestamp: 1,
   });
 };
 
@@ -29,7 +29,7 @@ const getChatListService = async (currentUser) => {
 
   // Lấy tất cả appointment theo role
   const filter =
-    currentRole === "BacSi" ? { doctorId: userId } : { patientId: userId };
+    currentRole === "Doctor" ? { doctorId: userId } : { patientId: userId };
 
   const appointments = await MedicalExamination.find(filter)
     .select("_id doctorId patientId scheduledDate")
@@ -41,7 +41,7 @@ const getChatListService = async (currentUser) => {
   const grouped = {};
   for (const app of appointments) {
     const key =
-      currentRole === "BacSi"
+      currentRole === "Doctor"
         ? `${app.doctorId}-${app.patientId}`
         : `${app.patientId}-${app.doctorId}`;
     if (!grouped[key]) grouped[key] = [];
@@ -52,8 +52,8 @@ const getChatListService = async (currentUser) => {
 
   // Với mỗi cặp doctor–patient, lấy tin nhắn cuối cùng
   for (const [key, appIds] of Object.entries(grouped)) {
-    const lastMessage = await ChatMessage.find({ lichhen_id: { $in: appIds } })
-      .sort({ thoigian: -1 })
+    const lastMessage = await ChatMessage.find({ appointment_id: { $in: appIds } })
+      .sort({ timestamp: -1 })
       .limit(1);
 
     if (!lastMessage.length) continue;
@@ -61,7 +61,7 @@ const getChatListService = async (currentUser) => {
     const firstApp = await MedicalExamination.findById(appIds[0]);
 
     const targetUserId =
-      currentRole === "BacSi" ? firstApp.patientId : firstApp.doctorId;
+      currentRole === "Doctor" ? firstApp.patientId : firstApp.doctorId;
 
     const targetUser = await User.findById(targetUserId)
       .populate("roleId", "roleName")
@@ -69,7 +69,6 @@ const getChatListService = async (currentUser) => {
       .lean();
 
     chatList.push({
-      // đại diện 1 appointmentId (dùng để mở chat)
       appointmentId: firstApp._id,
       doctorId: firstApp.doctorId,
       patientId: firstApp.patientId,
@@ -79,10 +78,10 @@ const getChatListService = async (currentUser) => {
         avatar: targetUser.avatar,
       },
       lastMessage: {
-        text: lastMessage[0].noidung,
+        text: lastMessage[0].content,
         fileUrl: lastMessage[0].file_url,
-        type: lastMessage[0].loaitinnhan,
-        time: lastMessage[0].thoigian,
+        type: lastMessage[0].message_type,
+        time: lastMessage[0].timestamp,
       },
     });
   }

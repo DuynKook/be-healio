@@ -430,7 +430,7 @@ const ModalMedicalExamination = ({
         return {
           medication: {
             name: med.name || "Không xác định",
-            price: med.price || 0,
+            price: med.salePrice || 0,
             unit: med.unit || "",
           },
           dosage: item.lieuLuong,

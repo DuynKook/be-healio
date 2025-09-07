@@ -5,7 +5,7 @@ const priceListSchema = new mongoose.Schema(
   {
     departmentId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Department",
+      ref: "MedicalSpecialty",
       required: true,
     },
     examinationType: {
@@ -13,11 +13,11 @@ const priceListSchema = new mongoose.Schema(
       enum: ["ONLINE", "OFFLINE"],
       required: true,
     },
-    doctorId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: false, // If not specified, price applies to department
-    },
+    // doctorId: {
+    //   type: mongoose.Schema.Types.ObjectId,
+    //   ref: "User",
+    //   required: false, 
+    // },
     price: {
       type: Number,
       required: true,
@@ -37,7 +37,7 @@ const priceListSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    collection: "priceLists",
+    collection: "price_lists",
   }
 );
 

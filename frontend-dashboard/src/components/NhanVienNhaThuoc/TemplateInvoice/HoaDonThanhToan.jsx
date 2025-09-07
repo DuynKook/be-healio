@@ -84,7 +84,7 @@ const InvoiceTemplate = React.forwardRef(({ record, user }, ref) => {
       </p>
       <p style={pStyle}>
         <strong>Nội dung:</strong>{" "}
-        {record.noiDung || "Thanh toán chi phí khám, chữa bệnh, thuốc"}
+        {record.content || "Thanh toán chi phí khám, chữa bệnh, thuốc"}
       </p>
       <p style={pStyle}>
         <strong>Số tiền:</strong> {amount.toLocaleString("vi-VN")} đồng

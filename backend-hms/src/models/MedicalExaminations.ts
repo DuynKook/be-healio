@@ -2,58 +2,87 @@ import mongoose from "mongoose";
 
 const MedicalExaminationSchema = new mongoose.Schema(
   {
-    patientProfileId: {
-      type: mongoose.Types.ObjectId,
-      ref: "PatientProfile",
-      required: false,
-    },
-
+    /** ================== THÔNG TIN LIÊN KẾT ================== */
     patientId: {
       type: mongoose.Types.ObjectId,
       ref: "User",
       required: true,
     },
-
+    patientProfileId: {
+      type: mongoose.Types.ObjectId,
+      ref: "PatientProfile",
+      required: false,
+    },
     doctorId: {
       type: mongoose.Types.ObjectId,
       ref: "User",
     },
-
     departmentId: {
       type: mongoose.Types.ObjectId,
-      ref: "Department",
+      ref: "MedicalSpecialty",
       required: true,
     },
 
+    /** ================== LỊCH KHÁM ================== */
+    timeSlotId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "TimeSlot",
+    },
+    scheduledDate: {
+      type: Date,
+      required: true,
+    },
+    scheduledTimeSlot: {
+      type: String,
+      required: true,
+    },
+    consultationType: {
+      type: String,
+      enum: ["ONLINE", "OFFLINE"],
+      required: false,
+    },
+    queueNumber: {
+      type: Number,
+      default: null,
+    },
+
+    /** ================== THÔNG TIN KHÁM ================== */
     reasonForVisit: {
       type: String,
       required: true,
     },
-
     passMedicalHistory: {
       type: String,
       required: false,
     },
-
-    diagnosis: {
-      type: String,
+    vitalSigns: {
+      heartRate: { type: Number, default: null },
+      bloodPressure: { type: String, default: "" },
+      temperature: { type: Number, default: null },
+      respiratoryRate: { type: Number, default: null },
+      weight: { type: Number, default: null },
+      height: { type: Number, default: null },
+      drugAllergy: { type: String, default: "" },
     },
 
-    conclusion: {
-      type: String,
-    },
-
+    /** ================== KẾT QUẢ - HỒ SƠ ================== */
+    diagnosis: { type: String }, // chẩn đoán
+    conclusion: { type: String }, // kết luận
     prescriptionId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Prescription",
     },
+    phieuXetNghiemIds: [
+      { type: mongoose.Types.ObjectId, ref: "LaboratoryTestRecord" },
+    ],
+    phieuChanDoanHinhAnhIds: [
+      { type: mongoose.Types.ObjectId, ref: "ImagingDiagnosticForm" },
+    ],
 
-    status: {
-      type: String,
-      enum: ["pending", "in_progress", "completed", "cancelled"],
-      default: "pending",
-    },
-
+    /** ================== THANH TOÁN ================== */
+    price: { type: Number, default: 0 },
+    giaKhamSauGiamBHYT: { type: Number, default: 0 },
+    amountPaid: { type: Number, default: 0 },
     paymentStatus: {
       type: String,
       enum: [
@@ -72,107 +101,37 @@ const MedicalExaminationSchema = new mongoose.Schema(
       enum: ["cod", "momo", "banking", "vnpay", null],
       default: null,
     },
-
-    price: {
-      type: Number,
-      default: 0,
-    },
-
-    giaKhamSauGiamBHYT: {
-      type: Number,
-      default: 0,
-    },
-    amountPaid: {
-      type: Number,
-      default: 0,
-    },
-    paymentDeadline: {
-      type: Date,
-      default: null,
-    },
-
     depositType: {
       type: String,
       enum: ["FULL", "PARTIAL"],
       default: "PARTIAL",
     },
-    remainingPaymentDeadline: {
-      type: Date,
-      default: null,
-    },
+    paymentDeadline: { type: Date, default: null },
+    remainingPaymentDeadline: { type: Date, default: null },
 
+    /** ================== TRẠNG THÁI KHÁM ================== */
+    status: {
+      type: String,
+      enum: ["pending", "in_progress", "completed", "cancelled"],
+      default: "pending",
+    },
     cancelledBy: {
       type: String,
       enum: ["system", "user", null],
       default: null,
     },
+    cancelReason: { type: String, default: "" },
 
-    cancelReason: {
-      type: String,
-      default: "",
-    },
-    timeSlotId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "TimeSlot",
-    },
-    scheduledDate: {
-      type: Date,
-      required: true,
-    },
-
-    scheduledTimeSlot: {
-      type: String,
-      required: true,
-    },
-
-    consultationType: {
-      type: String,
-      enum: ["ONLINE", "OFFLINE"],
-      required: false,
-    },
-
-    queueNumber: {
-      type: Number,
-      required: false,
-      default: null,
-    },
-
-    phieuXetNghiemIds: [
-      { type: mongoose.Types.ObjectId, ref: "LaboratoryTestRecord" },
-    ],
-    phieuChanDoanHinhAnhIds: [
-      { type: mongoose.Types.ObjectId, ref: "ImagingDiagnosisForm" },
-    ],
-
-    vitalSigns: {
-      heartRate: { type: Number, default: null }, // Nhịp tim
-      bloodPressure: { type: String, default: "" }, // Huyết áp (vd: 120/80 mmHg)
-      temperature: { type: Number, default: null }, // Nhiệt độ (°C)
-      respiratoryRate: { type: Number, default: null }, // Nhịp thở
-      weight: { type: Number, default: null }, // Cân nặng (kg)
-      height: { type: Number, default: null }, // Chiều cao (cm)
-      drugAllergy: { type: String, default: "" }, // Dị ứng thuốc
-    },
-
-    isFollowUp: {
-      type: Boolean,
-      default: false, // true = tái khám
-    },
+    /** ================== TÁI KHÁM ================== */
+    isFollowUp: { type: Boolean, default: false },
     followUpFor: {
       type: mongoose.Types.ObjectId,
-      ref: "MedicalExamination", // tham chiếu đến lần khám gốc
+      ref: "MedicalExamination",
       default: null,
     },
-    followUpNote: {
-      type: String,
-      default: "", // Ghi chú lý do hẹn tái khám
-    },
-    nextFollowUpDate: {
-      type: Date,
-      default: null, // Ngày gợi ý tái khám tiếp theo (nếu có)
-    },
+    followUpNote: { type: String, default: "" },
+    nextFollowUpDate: { type: Date, default: null },
   },
-
   {
     timestamps: true,
     collection: "medical_examinations",

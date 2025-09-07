@@ -14,6 +14,8 @@ import {
   Col,
 } from "antd";
 import dayjs from "dayjs";
+import isoWeek from "dayjs/plugin/isoWeek";
+dayjs.extend(isoWeek);
 import {
   getListBacSiByKhoa,
   getDanhSachCaLamViec,
@@ -62,9 +64,7 @@ const PhanCongLichLamViec = () => {
   }, [weekOffset]);
 
   function generateWeek(baseDay) {
-    const d = baseDay.startOf("day");
-    const diffToMonday = (d.day() + 6) % 7;
-    const start = d.subtract(diffToMonday, "day");
+    const start = baseDay.startOf("isoWeek"); // Monday
     return Array.from({ length: 7 }, (_, i) => start.add(i, "day"));
   }
 
@@ -158,10 +158,10 @@ const PhanCongLichLamViec = () => {
             }
           >
             {danhSachCoSoVatChat
-              .filter((cs) => cs.loai === "PHONG_KHAM")
+              .filter((cs) => cs.type === "CLINIC_ROOM")
               .map((cs) => (
                 <Select.Option key={cs._id} value={cs._id}>
-                  {cs.ten} - {cs.viTri}
+                  {cs.name} - {cs.location}
                 </Select.Option>
               ))}
           </Select>
@@ -221,51 +221,61 @@ const PhanCongLichLamViec = () => {
       title: day.format("DD/MM"),
       dataIndex: day.format("YYYY-MM-DD"),
       key: day.format("YYYY-MM-DD"),
-      render: (slots) => {
-        if (!slots || slots.length === 0) {
+      render: (slotsByShift) => {
+        if (!slotsByShift || Object.keys(slotsByShift).length === 0) {
           return <span style={{ color: "#bbb" }}>-</span>;
         }
+
         return (
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            {slots.map((s, idx) => (
-              <div
-                key={idx}
-                style={{
-                  padding: "4px 6px",
-                  borderRadius: 6,
-                  background:
-                    s.examinationType === "ONLINE" ? "#e6f7ff" : "#f6ffed",
-                  border: "1px solid #d9d9d9",
-                  fontSize: 12,
-                  lineHeight: 1.4,
-                }}
-              >
-                <div>
-                  <strong>{s.timeSlotId?.timeRange}</strong>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            {Object.entries(slotsByShift).map(([shiftName, slots]) => (
+              <div key={shiftName} style={{ marginBottom: 4 }}>
+                <div style={{ fontWeight: 600, color: "#000" }}>
+                  {shiftName}
                 </div>
-                <div>
-                  <span
+                {slots.map((s, idx) => (
+                  <div
+                    key={idx}
                     style={{
-                      display: "inline-block",
-                      padding: "1px 6px",
-                      borderRadius: 4,
+                      padding: "4px 6px",
+                      borderRadius: 6,
                       background:
-                        s.examinationType === "ONLINE" ? "#1890ff" : "#52c41a",
-                      color: "#fff",
-                      fontSize: 11,
-                      marginRight: 6,
+                        s.examinationType === "ONLINE" ? "#e6f7ff" : "#f6ffed",
+                      border: "1px solid #d9d9d9",
+                      fontSize: 12,
+                      lineHeight: 1.5,
+                      marginTop: 2,
                     }}
                   >
-                    {s.examinationType}
-                  </span>
-                  {s.examinationType === "ONLINE" ? (
-                    <span style={{ color: "#555" }}>Phòng trực tuyến</span>
-                  ) : (
-                    <span style={{ color: "#555" }}>
-                      {s.roomId?.ten || "Chưa phân phòng"}
-                    </span>
-                  )}
-                </div>
+                    <div>
+                      <b>{s.timeSlotId?.timeRange || s.timeRange}</b>
+                    </div>
+                    <div style={{ color: "#2A95BF", fontWeight: 500 }}>
+                      {s.doctorId?.fullName || "Chưa phân công"}
+                    </div>
+                    <div>
+                      <span
+                        style={{
+                          display: "inline-block",
+                          padding: "2px 6px",
+                          borderRadius: 4,
+                          background:
+                            s.examinationType === "ONLINE"
+                              ? "#1890ff"
+                              : "#52c41a",
+                          color: "#fff",
+                          fontSize: 11,
+                          marginRight: 6,
+                        }}
+                      >
+                        {s.examinationType}
+                      </span>
+                      {s.examinationType === "ONLINE"
+                        ? "Phòng trực tuyến"
+                        : s.roomId?.name || "Chưa phân phòng"}
+                    </div>
+                  </div>
+                ))}
               </div>
             ))}
           </div>
@@ -280,15 +290,27 @@ const PhanCongLichLamViec = () => {
     weeks.forEach((day) => {
       const dateKey = day.format("YYYY-MM-DD");
 
-      // lọc từ data BE trả về
-      const schedules = data.filter(
+      const workSchedules = data.filter(
         (sch) =>
           sch.doctorId?._id === nv._id &&
           dayjs(sch.date).format("YYYY-MM-DD") === dateKey
       );
 
-      // gán slot cho ô tương ứng
-      row[dateKey] = schedules.flatMap((sch) => sch.slots || []);
+      // gom slot theo ca
+      const slotsByShift = {};
+      workSchedules.forEach((sch) => {
+        (sch.slots || []).forEach((slot) => {
+          const shiftName = slot.shift?.name || "Ca khác";
+          if (!slotsByShift[shiftName]) slotsByShift[shiftName] = [];
+          slotsByShift[shiftName].push({
+            ...slot,
+            doctorId: sch.doctorId,
+            date: sch.date,
+          });
+        });
+      });
+
+      row[dateKey] = slotsByShift; // lưu theo ca
     });
 
     return row;
@@ -320,7 +342,6 @@ const PhanCongLichLamViec = () => {
   return (
     <div>
       <Row align="middle" justify="space-between" style={{ marginBottom: 16 }}>
-        {/* Bên trái: tiêu đề */}
         <Col flex="none">
           <span
             style={{
@@ -333,7 +354,6 @@ const PhanCongLichLamViec = () => {
           </span>
         </Col>
 
-        {/* Bên phải: các nút */}
         <Col flex="none">
           <Space>
             <Button
@@ -362,7 +382,6 @@ const PhanCongLichLamViec = () => {
           Tuần sau
         </Button>
       </Space>
-      {/* Bảng lịch làm việc hiển thị cho tất cả nhân viên */}
       <Table
         bordered
         pagination={false}

@@ -13,7 +13,7 @@ const PatientProfileSchema = new Schema(
     dateOfBirth: { type: Date, required: true }, // Ngày sinh
     phoneNumber: { type: String, required: true },
     gender: { type: Boolean },
-    occupation: { type: String, required: true },
+    occupation: { type: String, required: true }, //nghề nghiệp
     identityNumber: { type: String, required: true }, // CCCD/Passport
     email: { type: String, required: false },
     ethnicity: { type: String, required: false },
@@ -21,14 +21,11 @@ const PatientProfileSchema = new Schema(
 
     // Địa chỉ theo CCCD
     address: {
-      province: { type: String, required: true },
-      district: { type: String, required: true },
-      ward: { type: String, required: true },
+      province: { type: String, required: true }, //tỉnh
+      district: { type: String, required: true }, //huyện
+      ward: { type: String, required: true }, //phường
       streetDetail: { type: String, required: true }, // Số nhà, thôn xóm, tên đường
     },
-
-    createdAt: { type: Date, default: Date.now },
-    updatedAt: { type: Date, default: Date.now },
   },
   {
     collection: "patient_profiles",

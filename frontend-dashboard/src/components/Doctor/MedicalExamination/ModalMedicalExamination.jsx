@@ -223,10 +223,10 @@ const ModalMedicalExamination = ({
         donThuoc:
           editingRecord?.prescriptionId?.items?.map((item) => ({
             medicationId: item.medication?._id || "",
-            lieuLuong: item.dosage,
-            soLanDungTrongNgay: item.frequency, // nếu đổi sang number
-            soNgayDung: item.duration, // nếu đổi sang number
-            ghiChu: item.instructions,
+            dosage: item.dosage,
+            frequency: item.frequency,
+            duration: item.duration,
+            instructions: item.instructions,
           })) || [],
       };
       form.setFieldsValue(initValues);
@@ -430,7 +430,7 @@ const ModalMedicalExamination = ({
         return {
           medication: {
             name: med.name || "Không xác định",
-            price: med.price || 0,
+            price: med.salePrice || 0,
             unit: med.unit || "",
           },
           dosage: item.dosage,
@@ -1186,7 +1186,7 @@ const ModalMedicalExamination = ({
                             <Col span={5}>
                               <Form.Item
                                 {...restField}
-                                name={[name, "note"]}
+                                name={[name, "instructions"]}
                                 label="Ghi chú"
                               >
                                 <Input />

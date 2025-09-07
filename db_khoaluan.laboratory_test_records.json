@@ -1,0 +1,282 @@
+[{
+  "_id": {
+    "$oid": "68b2a0e9b49928e6963e092a"
+  },
+  "medicalExaminationId": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "orderingDoctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "sequenceNumber": 1,
+  "testItems": [
+    {
+      "laboratoryTestCategoryId": {
+        "$oid": "68b29c856da76aea0ed44ff3"
+      },
+      "name": "Hồng cầu (RBC)",
+      "group": "Huyết học",
+      "unit": "T/L",
+      "_id": {
+        "$oid": "68b2a0e9b49928e6963e092b"
+      }
+    },
+    {
+      "laboratoryTestCategoryId": {
+        "$oid": "68b29c856da76aea0ed44ff5"
+      },
+      "name": "Tiểu cầu (PLT)",
+      "group": "Huyết học",
+      "unit": "G/L",
+      "_id": {
+        "$oid": "68b2a0e9b49928e6963e092c"
+      }
+    },
+    {
+      "laboratoryTestCategoryId": {
+        "$oid": "68b29c856da76aea0ed44ff4"
+      },
+      "name": "Bạch cầu (WBC)",
+      "group": "Huyết học",
+      "unit": "G/L",
+      "_id": {
+        "$oid": "68b2a0e9b49928e6963e092d"
+      }
+    }
+  ],
+  "status": "pending_result",
+  "paymentStatus": "unpaid",
+  "orderDate": {
+    "$date": "2025-08-30T06:57:45.686Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T06:57:45.693Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T06:57:45.693Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b2a0feb49928e6963e10c7"
+  },
+  "medicalExaminationId": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "orderingDoctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "sequenceNumber": 2,
+  "testItems": [
+    {
+      "laboratoryTestCategoryId": {
+        "$oid": "68b29c856da76aea0ed44ff3"
+      },
+      "name": "Hồng cầu (RBC)",
+      "group": "Huyết học",
+      "unit": "T/L",
+      "_id": {
+        "$oid": "68b2a0feb49928e6963e10c8"
+      }
+    }
+  ],
+  "status": "pending_result",
+  "paymentStatus": "unpaid",
+  "orderDate": {
+    "$date": "2025-08-30T06:58:06.810Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T06:58:06.810Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T06:58:06.810Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b2a176751b4a5d9d853f2b"
+  },
+  "medicalExaminationId": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "orderingDoctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "sequenceNumber": 3,
+  "testItems": [
+    {
+      "laboratoryTestCategoryId": {
+        "$oid": "68b29c856da76aea0ed44ffb"
+      },
+      "name": "AST (GOT)",
+      "group": "Sinh hóa",
+      "unit": "U/L",
+      "_id": {
+        "$oid": "68b2a176751b4a5d9d853f2c"
+      }
+    }
+  ],
+  "status": "pending_result",
+  "paymentStatus": "unpaid",
+  "orderDate": {
+    "$date": "2025-08-30T07:00:06.426Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T07:00:06.436Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T07:00:06.436Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b2a1d2f5ca05007769a799"
+  },
+  "medicalExaminationId": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "orderingDoctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "sequenceNumber": 4,
+  "testItems": [
+    {
+      "laboratoryTestCategoryId": {
+        "$oid": "68b29c856da76aea0ed44ff3"
+      },
+      "name": "Hồng cầu (RBC)",
+      "group": "Huyết học",
+      "unit": "T/L",
+      "_id": {
+        "$oid": "68b2a1d2f5ca05007769a79a"
+      },
+      "note": "a",
+      "result": "a",
+      "resultEnteredBy": {
+        "$oid": "68abd6c6c0b12d936f1cfdad"
+      },
+      "resultEntryDate": {
+        "$date": "2025-08-30T07:37:19.729Z"
+      }
+    },
+    {
+      "laboratoryTestCategoryId": {
+        "$oid": "68b29c856da76aea0ed44ff4"
+      },
+      "name": "Bạch cầu (WBC)",
+      "group": "Huyết học",
+      "unit": "G/L",
+      "_id": {
+        "$oid": "68b2a1d2f5ca05007769a79b"
+      },
+      "note": "a",
+      "result": "a",
+      "resultEnteredBy": {
+        "$oid": "68abd6c6c0b12d936f1cfdad"
+      },
+      "resultEntryDate": {
+        "$date": "2025-08-30T07:37:19.729Z"
+      }
+    }
+  ],
+  "status": "completed",
+  "paymentStatus": "unpaid",
+  "orderDate": {
+    "$date": "2025-08-30T07:01:38.588Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T07:01:38.591Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T07:37:19.731Z"
+  },
+  "__v": 0,
+  "resultDate": {
+    "$date": "2025-08-30T07:37:19.729Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68b2a2773dc343bae00be854"
+  },
+  "medicalExaminationId": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "orderingDoctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "sequenceNumber": 5,
+  "testItems": [
+    {
+      "laboratoryTestCategoryId": {
+        "$oid": "68b29c856da76aea0ed45004"
+      },
+      "name": "HIV Test",
+      "group": "Miễn dịch",
+      "unit": "",
+      "_id": {
+        "$oid": "68b2a2773dc343bae00be855"
+      },
+      "note": "a",
+      "result": "a",
+      "resultEnteredBy": {
+        "$oid": "68abd6c6c0b12d936f1cfdad"
+      },
+      "resultEntryDate": {
+        "$date": "2025-08-30T07:37:02.686Z"
+      }
+    },
+    {
+      "laboratoryTestCategoryId": {
+        "$oid": "68b29c856da76aea0ed45003"
+      },
+      "name": "Anti-HBs",
+      "group": "Miễn dịch",
+      "unit": "IU/L",
+      "_id": {
+        "$oid": "68b2a2773dc343bae00be856"
+      },
+      "note": "a",
+      "result": "a",
+      "resultEnteredBy": {
+        "$oid": "68abd6c6c0b12d936f1cfdad"
+      },
+      "resultEntryDate": {
+        "$date": "2025-08-30T07:37:02.687Z"
+      }
+    }
+  ],
+  "status": "completed",
+  "paymentStatus": "unpaid",
+  "orderDate": {
+    "$date": "2025-08-30T07:04:23.994Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T07:04:24.004Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T07:37:02.695Z"
+  },
+  "__v": 0,
+  "resultDate": {
+    "$date": "2025-08-30T07:37:02.687Z"
+  }
+}]

@@ -83,15 +83,15 @@ const Chat = () => {
 
         if (res?.success && Array.isArray(res.data)) {
           const formattedMessages = res.data.map((msg) => {
-            const isImage = msg.loaitinnhan === "image";
-            const isFile = msg.loaitinnhan === "file";
+            const isImage = msg.message_type === "image";
+            const isFile = msg.message_type === "file";
 
             return {
-              senderId: msg.nguoigui_id,
-              text: msg.noidung,
+              senderId: msg.sender_id,
+              text: msg.content,
               img: isImage ? msg.file_url : null,
               file_url: isFile ? msg.file_url : null,
-              createdAt: msg.thoigian,
+              createdAt: msg.timestamp,
               role: msg.role,
             };
           });
@@ -119,13 +119,13 @@ const Chat = () => {
     const receiverId = currentUserRole === "PATIENT" ? doctorId : patientId;
 
     let messageContent = {
-      lichhen_id: appointmentId,
-      nguoigui_id: currentUserID,
+      appointment_id: appointmentId,
+      sender_id: currentUserID,
       role: currentUserRole,
-      noidung: text || "",
+      content: text || "",
       file_url: null,
-      loaitinnhan: "text",
-      thoigian: now,
+      message_type: "text",
+      timestamp: now,
     };
 
     let socketPayload = {
@@ -148,8 +148,8 @@ const Chat = () => {
         const fileUrl = `/public/images/upload/${uploadedPath}`;
 
         messageContent.file_url = fileUrl;
-        messageContent.loaitinnhan = isImage ? "image" : "file";
-        if (!text) messageContent.noidung = options.file.name;
+        messageContent.message_type = isImage ? "image" : "file";
+        if (!text) messageContent.content = options.file.name;
 
         socketPayload.img = isImage ? fileUrl : null;
         socketPayload.file_url = fileUrl;

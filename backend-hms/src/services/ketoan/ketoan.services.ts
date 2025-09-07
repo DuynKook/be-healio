@@ -2,7 +2,7 @@ import getConnection from "config/connect.mongo";
 import "dotenv/config";
 import MedicalExamination from "models/MedicalExaminations";
 import LaboratoryTestRecord from "models/LaboratoryTestRecord";
-import ImagingDiagnosisForm from "models/ImagingDiagnosisForm";
+import ImagingDiagnosticForm from "models/ImagingDiagnosticForm";
 
 const getPhieuKhamBenh = async () => {
   return await MedicalExamination.find()
@@ -16,14 +16,10 @@ const getPhieuXetNgiem = async () => {
 };
 
 const getPhieuChanDoan = async () => {
-  return await ImagingDiagnosisForm.find();
+  return await ImagingDiagnosticForm.find();
 };
 
-type PaymentStatus =
-  | "unpaid"
-  | "partial"
-  | "paid"
-  | "free";
+type PaymentStatus = "unpaid" | "partial" | "paid" | "free";
 
 const updatePaymentStatus = async (
   type: "kham_benh" | "xet_nghiem" | "chan_doan_hinh_anh",
@@ -40,7 +36,7 @@ const updatePaymentStatus = async (
     Model = LaboratoryTestRecord;
     updateField = { trangThaiThanhToan: status };
   } else if (type === "chan_doan_hinh_anh") {
-    Model = ImagingDiagnosisForm;
+    Model = ImagingDiagnosticForm;
     updateField = { trangThaiThanhToan: status };
   } else {
     throw new Error("Loại phiếu không hợp lệ");

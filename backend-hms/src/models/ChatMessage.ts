@@ -2,40 +2,40 @@ import mongoose from "mongoose";
 
 const ChatMessageSchema = new mongoose.Schema(
   {
-    lichhen_id: {
+    appointment_id: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "MedicalExamination", // hoặc Appointment
+      ref: "MedicalExamination", // or Appointment
       required: true,
     },
-    nguoigui_id: {
+    sender_id: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Users", // có thể là bác sĩ hoặc bệnh nhân
+      ref: "Users", // can be doctor or patient
       required: true,
     },
     role: {
       type: String,
-      enum: ["BacSi", "KhachHang"],
+      enum: ["Doctor", "Patient"],
       required: true,
     },
-    noidung: {
+    content: {
       type: String,
-      required: false, // nếu là text hoặc tên file
+      required: false, // if text or file name
     },
     file_url: {
       type: String,
-      required: false, // link file/ảnh nếu có
+      required: false, // file/image link if any
     },
-    loaitinnhan: {
+    message_type: {
       type: String,
       enum: ["text", "image", "file"],
       default: "text",
     },
-    thoigian: {
+    timestamp: {
       type: Date,
       default: Date.now,
     },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "chat_messages" }
 );
 
 export default mongoose.model("ChatMessage", ChatMessageSchema);

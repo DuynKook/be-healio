@@ -1,7 +1,7 @@
 // seedData.ts
 import mongoose from "mongoose";
 import LabTestCategory from "./models/LabTestCategory";
-import ImagingDiagnosisCategory from "./models/ImagingDiagnosisCategory";
+import ImagingDiagnosticCategory from "./models/ImagingDiagnosticCategory";
 
 // ====== 1. DATA DANH MỤC XÉT NGHIỆM ======
 const danhMucXetNghiemData = [
@@ -199,40 +199,105 @@ const danhMucXetNghiemData = [
 // ====== 2. DATA DANH MỤC CHẨN ĐOÁN HÌNH ẢNH ======
 const danhMucChanDoanHinhAnhData = [
   // X-QUANG
-  { name: "X-quang ngực thẳng", modality: "X-quang", bodyPart: "Ngực", price: 150000 },
-  { name: "X-quang cột sống thắt lưng", modality: "X-quang", bodyPart: "Cột sống", price: 180000 },
-  { name: "X-quang khớp gối", modality: "X-quang", bodyPart: "Khớp gối", price: 160000 },
+  {
+    name: "X-quang ngực thẳng",
+    modality: "X-quang",
+    bodyPart: "Ngực",
+    price: 150000,
+  },
+  {
+    name: "X-quang cột sống thắt lưng",
+    modality: "X-quang",
+    bodyPart: "Cột sống",
+    price: 180000,
+  },
+  {
+    name: "X-quang khớp gối",
+    modality: "X-quang",
+    bodyPart: "Khớp gối",
+    price: 160000,
+  },
 
   // SIÊU ÂM
-  { name: "Siêu âm ổ bụng tổng quát", modality: "Siêu âm", bodyPart: "Bụng", price: 200000 },
-  { name: "Siêu âm tim Doppler", modality: "Siêu âm", bodyPart: "Tim", price: 250000 },
-  { name: "Siêu âm tuyến giáp", modality: "Siêu âm", bodyPart: "Cổ", price: 220000 },
+  {
+    name: "Siêu âm ổ bụng tổng quát",
+    modality: "Siêu âm",
+    bodyPart: "Bụng",
+    price: 200000,
+  },
+  {
+    name: "Siêu âm tim Doppler",
+    modality: "Siêu âm",
+    bodyPart: "Tim",
+    price: 250000,
+  },
+  {
+    name: "Siêu âm tuyến giáp",
+    modality: "Siêu âm",
+    bodyPart: "Cổ",
+    price: 220000,
+  },
 
   // CT SCAN
-  { name: "CT sọ não không cản quang", modality: "CT", bodyPart: "Não", price: 900000 },
-  { name: "CT ngực có cản quang", modality: "CT", bodyPart: "Ngực", price: 1100000 },
+  {
+    name: "CT sọ não không cản quang",
+    modality: "CT",
+    bodyPart: "Não",
+    price: 900000,
+  },
+  {
+    name: "CT ngực có cản quang",
+    modality: "CT",
+    bodyPart: "Ngực",
+    price: 1100000,
+  },
 
   // MRI
   { name: "MRI não", modality: "MRI", bodyPart: "Não", price: 1500000 },
-  { name: "MRI cột sống cổ", modality: "MRI", bodyPart: "Cột sống cổ", price: 1600000 },
+  {
+    name: "MRI cột sống cổ",
+    modality: "MRI",
+    bodyPart: "Cột sống cổ",
+    price: 1600000,
+  },
 
   // ECG & EEG
-  { name: "Điện tim (ECG)", modality: "Điện tim", bodyPart: "Tim", price: 100000 },
-  { name: "Điện não đồ (EEG)", modality: "Điện não", bodyPart: "Não", price: 300000 },
+  {
+    name: "Điện tim (ECG)",
+    modality: "Điện tim",
+    bodyPart: "Tim",
+    price: 100000,
+  },
+  {
+    name: "Điện não đồ (EEG)",
+    modality: "Điện não",
+    bodyPart: "Não",
+    price: 300000,
+  },
 
   // Nội soi
-  { name: "Nội soi dạ dày", modality: "Nội soi", bodyPart: "Dạ dày", price: 500000 },
-  { name: "Nội soi đại tràng", modality: "Nội soi", bodyPart: "Đại tràng", price: 600000 },
+  {
+    name: "Nội soi dạ dày",
+    modality: "Nội soi",
+    bodyPart: "Dạ dày",
+    price: 500000,
+  },
+  {
+    name: "Nội soi đại tràng",
+    modality: "Nội soi",
+    bodyPart: "Đại tràng",
+    price: 600000,
+  },
 ];
 
 // ====== INSERT DATA ======
 export const seedData = async () => {
   try {
     await LabTestCategory.deleteMany({});
-    await ImagingDiagnosisCategory.deleteMany({});
+    await ImagingDiagnosticCategory.deleteMany({});
 
     await LabTestCategory.insertMany(danhMucXetNghiemData);
-    await ImagingDiagnosisCategory.insertMany(danhMucChanDoanHinhAnhData);
+    await ImagingDiagnosticCategory.insertMany(danhMucChanDoanHinhAnhData);
 
     console.log("✅ Seed dữ liệu thành công!");
     process.exit();

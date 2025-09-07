@@ -17,7 +17,7 @@ const MedicalEquipmentSchema = new mongoose.Schema(
     warrantyExpiry: { type: Date },
     lastMaintenance: { type: Date },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "medical_equipments" }
 );
 
 const MedicalEquipment = mongoose.model("MedicalEquipment", MedicalEquipmentSchema);

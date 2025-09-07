@@ -18,6 +18,7 @@ const workScheduleSchema = new mongoose.Schema(
           ref: "TimeSlot",
           required: true,
         },
+        shiftId: { type: mongoose.Schema.Types.ObjectId, ref: "Shift" },
         status: {
           type: String,
           enum: ["available", "booked", "unavailable"],

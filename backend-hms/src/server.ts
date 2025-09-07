@@ -32,7 +32,7 @@ import { seedShifts } from "./seed";
 import "models/Users";
 import "models/Roles";
 import "models/Position";
-import "models/Departments";
+import "models/MedicalSpecialty";
 import "models/ArticleTopic";
 import "models/PatientProfile";
 import "models/MedicalExaminations";
@@ -43,7 +43,7 @@ import "models/WorkSchedules";
 import "models/Payments";
 import "models/Article";
 import "models/LabTestCategory";
-import "models/ImagingDiagnosisCategory";
+import "models/ImagingDiagnosticCategory";
 
 import TimeSlot from "./models/TimeSlot";
 import MedicalExamination from "./models/MedicalExaminations";

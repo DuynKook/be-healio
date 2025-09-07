@@ -40,7 +40,7 @@ const XacNhanThanhToan = () => {
         .filter((i) => i.paymentStatus !== "paid" && i.paymentStatus !== "free")
         .map((i) => ({ ...i, type: "xet_nghiem" }));
 
-      // Chẩn đoán hình ảnh (ImagingDiagnosisForm)
+      // Chẩn đoán hình ảnh (ImagingDiagnosticForm)
       const filteredChanDoan = chanDoanRes.data
         .filter((i) => i.paymentStatus !== "paid" && i.paymentStatus !== "free")
         .map((i) => ({ ...i, type: "chan_doan_hinh_anh" }));

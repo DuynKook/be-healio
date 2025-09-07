@@ -1,0 +1,32 @@
+[{
+  "_id": {
+    "$oid": "68af415dc6f808483a120b70"
+  },
+  "name": "Ca sáng",
+  "timeSlots": [
+    "68af3cb5c6f808483a120b52",
+    "68af3cb5c6f808483a120b53",
+    "68af3cb5c6f808483a120b54",
+    "68af3cb5c6f808483a120b55",
+    "68af3cb5c6f808483a120b56",
+    "68af3cb5c6f808483a120b57",
+    "68af3cb5c6f808483a120b58",
+    "68af3cb5c6f808483a120b59",
+    "68af3cb5c6f808483a120b5a"
+  ]
+},
+{
+  "_id": {
+    "$oid": "68af415dc6f808483a120b71"
+  },
+  "name": "Ca chiều",
+  "timeSlots": [
+    "68af3cb5c6f808483a120b5b",
+    "68af3cb5c6f808483a120b5c",
+    "68af3cb5c6f808483a120b5d",
+    "68af3cb5c6f808483a120b5e",
+    "68af3cb5c6f808483a120b5f",
+    "68af3cb5c6f808483a120b60",
+    "68af3cb5c6f808483a120b61"
+  ]
+}]

@@ -21,7 +21,7 @@ const LaboratoryTestItemSchema = new mongoose.Schema(
     resultEnteredBy: { type: mongoose.Types.ObjectId, ref: "User" },
     resultEntryDate: { type: Date },
   },
-  { _id: true }
+  { _id: true, timestamps: true, collection: "laboratory_test_records" }
 );
 
 const LaboratoryTestRecordSchema = new mongoose.Schema(
@@ -29,12 +29,6 @@ const LaboratoryTestRecordSchema = new mongoose.Schema(
     medicalExaminationId: {
       type: mongoose.Types.ObjectId,
       ref: "MedicalExamination",
-      required: true,
-    },
-    patientId: { type: mongoose.Types.ObjectId, ref: "User", required: true },
-    orderingDoctorId: {
-      type: mongoose.Types.ObjectId,
-      ref: "User",
       required: true,
     },
 

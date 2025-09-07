@@ -1,0 +1,29 @@
+[{
+  "_id": {
+    "$oid": "68b1c06fbb75f39a2e0f042a"
+  },
+  "name": "Máy xét nghiệm",
+  "equipmentCode": "XNA01",
+  "type": "Xét nghiệm",
+  "description": "Xét nghiệm",
+  "status": "IN_USE",
+  "facility": {
+    "$oid": "68b1bfb8bb75f39a2e0eed91"
+  },
+  "purchaseDate": {
+    "$date": "2025-08-21T00:00:00.000Z"
+  },
+  "warrantyExpiry": {
+    "$date": "2025-08-30T00:00:00.000Z"
+  },
+  "lastMaintenance": {
+    "$date": "2025-08-27T00:00:00.000Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-29T14:59:59.439Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-29T14:59:59.439Z"
+  },
+  "__v": 0
+}]

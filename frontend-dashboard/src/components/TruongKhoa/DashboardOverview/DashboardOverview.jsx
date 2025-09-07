@@ -173,17 +173,14 @@ const DashboardOverview = () => {
           offline: offlineCount,
         });
         // Revenue
-        // 1. Tính tổng revenue theo filter
         const total = calculateRevenue(data, revenueFilter);
         setTotalRevenue(total);
 
-        // 2. Tạo dữ liệu cho LineChart
         let groupedData = {};
 
         data.forEach((a) => {
           const dateObj = dayjs(a.scheduledDate);
 
-          // Key theo filter
           let key =
             revenueFilter === "day"
               ? dateObj.format("HH:mm") // từng giờ trong ngày
@@ -198,19 +195,17 @@ const DashboardOverview = () => {
             customRange.length === 2 &&
             !dateObj.isBetween(customRange[0], customRange[1], "day", "[]")
           ) {
-            return; // skip nếu ngoài khoảng custom
+            return; 
           }
 
           groupedData[key] = (groupedData[key] || 0) + (a.price || 0);
         });
 
-        // Chuyển thành array cho chart
         const chartData = Object.keys(groupedData).map((key) => ({
           date: key,
           doanhthu: groupedData[key],
         }));
 
-        // Sắp xếp theo thời gian
         const sortedChartData = chartData.sort(
           (a, b) =>
             dayjs(a.date, ["HH:mm", "DD/MM", "MM/YYYY"]).unix() -
@@ -234,7 +229,6 @@ const DashboardOverview = () => {
     fetchData();
   }, [user, revenueFilter, customRange]);
 
-  // Lọc upcoming theo ngày chọn
   const filteredUpcoming = appointments.filter(
     (a) =>
       a.status === "pending" &&
@@ -243,7 +237,6 @@ const DashboardOverview = () => {
 
   return (
     <Layout style={{ minHeight: "100vh", background: "#f5f7fb" }}>
-      {/* Header */}
       {/* <Header
         style={{
           background: "#fff",
@@ -264,12 +257,13 @@ const DashboardOverview = () => {
 
       <Content style={{ padding: 24 }}>
         <Spin spinning={loading}>
-          {/* Top 3 cards */}
           <Row gutter={16} style={{ marginBottom: 24 }}>
             {[
               {
                 title: "Tổng số bệnh nhân",
-                value: appointments.length,
+                value:
+                  summaryData.find((s) => s.name === "Tổng số bệnh nhân")
+                    ?.value || 0,
                 color: "#1890ff",
               },
               {

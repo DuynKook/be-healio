@@ -7,17 +7,24 @@ import { NextFunction, Request, Response } from "express";
 
 const saveMessageController = async (req: Request, res: Response) => {
   try {
-    const { lichhen_id, nguoigui_id, role, noidung, file_url, loaitinnhan, thoigian } =
-      req.body;
+    const {
+      appointment_id,
+      sender_id,
+      role,
+      content,
+      file_url,
+      message_type,
+      timestamp,
+    } = req.body;
 
     const message = await createMessageService({
-      lichhen_id,
-      nguoigui_id,
+      appointment_id,
+      sender_id,
       role,
-      noidung,
+      content,
       file_url,
-      loaitinnhan,
-      thoigian,
+      message_type,
+      timestamp,
     });
 
     return res.status(201).json({ success: true, data: message });
@@ -25,14 +32,15 @@ const saveMessageController = async (req: Request, res: Response) => {
     return res.status(500).json({ success: false, error: err.message });
   }
 };
+
 const getMessagesController = async (req: Request, res: Response) => {
   try {
-    const { doctorId, patientId } = req.params; // Lấy từ URL params
+    const { doctorId, patientId } = req.params;
 
     if (!doctorId || !patientId) {
       return res.status(400).json({
         success: false,
-        error: "Thiếu doctorId hoặc patientId",
+        error: "Missing doctorId or patientId",
       });
     }
 

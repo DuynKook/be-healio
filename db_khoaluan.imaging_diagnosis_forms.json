@@ -1,0 +1,235 @@
+[{
+  "_id": {
+    "$oid": "68b2a0e9b49928e6963e092f"
+  },
+  "medicalExaminationId": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "orderingDoctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "imagingOrderList": [
+    {
+      "imagingCategoryId": {
+        "$oid": "68b29c856da76aea0ed4500f"
+      },
+      "images": [],
+      "status": "pending_result",
+      "_id": {
+        "$oid": "68b2a0e9b49928e6963e0930"
+      }
+    },
+    {
+      "imagingCategoryId": {
+        "$oid": "68b29c856da76aea0ed45010"
+      },
+      "images": [],
+      "status": "pending_result",
+      "_id": {
+        "$oid": "68b2a0e9b49928e6963e0931"
+      }
+    },
+    {
+      "imagingCategoryId": {
+        "$oid": "68b29c856da76aea0ed45011"
+      },
+      "images": [],
+      "status": "pending_result",
+      "_id": {
+        "$oid": "68b2a0e9b49928e6963e0932"
+      }
+    }
+  ],
+  "paymentStatus": "unpaid",
+  "orderDate": {
+    "$date": "2025-08-30T06:57:45.750Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T06:57:45.752Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T06:57:45.752Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b2a0feb49928e6963e10ca"
+  },
+  "medicalExaminationId": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "orderingDoctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "imagingOrderList": [
+    {
+      "imagingCategoryId": {
+        "$oid": "68b29c856da76aea0ed4500e"
+      },
+      "images": [],
+      "status": "pending_result",
+      "_id": {
+        "$oid": "68b2a0feb49928e6963e10cb"
+      }
+    },
+    {
+      "imagingCategoryId": {
+        "$oid": "68b29c856da76aea0ed4500f"
+      },
+      "images": [],
+      "status": "pending_result",
+      "_id": {
+        "$oid": "68b2a0feb49928e6963e10cc"
+      }
+    }
+  ],
+  "paymentStatus": "unpaid",
+  "orderDate": {
+    "$date": "2025-08-30T06:58:06.873Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T06:58:06.873Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T06:58:06.873Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b2a176751b4a5d9d853f2e"
+  },
+  "medicalExaminationId": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "orderingDoctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "imagingOrderList": [
+    {
+      "imagingCategoryId": {
+        "$oid": "68b29c856da76aea0ed45014"
+      },
+      "images": [],
+      "status": "pending_result",
+      "_id": {
+        "$oid": "68b2a176751b4a5d9d853f2f"
+      }
+    },
+    {
+      "imagingCategoryId": {
+        "$oid": "68b29c856da76aea0ed45013"
+      },
+      "images": [],
+      "status": "pending_result",
+      "_id": {
+        "$oid": "68b2a176751b4a5d9d853f30"
+      }
+    }
+  ],
+  "paymentStatus": "unpaid",
+  "orderDate": {
+    "$date": "2025-08-30T07:00:06.533Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T07:00:06.536Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T07:00:06.536Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b2a1d2f5ca05007769a79d"
+  },
+  "medicalExaminationId": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "orderingDoctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "imagingOrderList": [
+    {
+      "imagingCategoryId": {
+        "$oid": "68b29c856da76aea0ed4500e"
+      },
+      "images": [],
+      "status": "pending_result",
+      "_id": {
+        "$oid": "68b2a1d2f5ca05007769a79e"
+      }
+    }
+  ],
+  "paymentStatus": "unpaid",
+  "orderDate": {
+    "$date": "2025-08-30T07:01:38.650Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T07:01:38.652Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T07:01:38.652Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b2a2783dc343bae00be858"
+  },
+  "medicalExaminationId": {
+    "$oid": "6895c1dbea96d5cafb9b0fb7"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfc"
+  },
+  "orderingDoctorId": {
+    "$oid": "68786ae72899c9eabcd3abf8"
+  },
+  "imagingOrderList": [
+    {
+      "imagingCategoryId": {
+        "$oid": "68b29c856da76aea0ed4500e"
+      },
+      "images": [],
+      "status": "pending_result",
+      "_id": {
+        "$oid": "68b2a2783dc343bae00be859"
+      }
+    },
+    {
+      "imagingCategoryId": {
+        "$oid": "68b29c856da76aea0ed45010"
+      },
+      "images": [],
+      "status": "pending_result",
+      "_id": {
+        "$oid": "68b2a2783dc343bae00be85a"
+      }
+    }
+  ],
+  "paymentStatus": "unpaid",
+  "orderDate": {
+    "$date": "2025-08-30T07:04:24.055Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T07:04:24.056Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T07:04:24.056Z"
+  },
+  "__v": 0
+}]

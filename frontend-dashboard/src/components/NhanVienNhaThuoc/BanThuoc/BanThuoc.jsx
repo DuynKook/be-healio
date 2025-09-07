@@ -1,39 +1,199 @@
-import React, { useState } from "react";
-import { Input, Button, Table, Card, Typography, message } from "antd";
+import React, { useState, useEffect } from "react";
+import {
+  Input,
+  Button,
+  Table,
+  Card,
+  Typography,
+  message,
+  Tag,
+  Modal,
+  Spin,
+  Row,
+  Col,
+} from "antd";
+import {
+  getPendingPrescriptions,
+  getPrescriptionDetail,
+  confirmDispensePrescription,
+} from "services/nhanviennhathuoc/nvnhathuoc.services";
+import "./BanThuoc.scss";
 
 const { Title } = Typography;
 
-const mockDonThuoc = [
-  {
-    id: "DT001",
-    tenBenhNhan: "Nguyễn Văn A",
-    ngayKe: "2025-08-28",
-    chiTiet: [
-      { tenThuoc: "Paracetamol 500mg", soLuong: 10, donGia: 3000 },
-      { tenThuoc: "Amoxicillin 500mg", soLuong: 20, donGia: 5000 },
-    ],
-  },
-  {
-    id: "DT002",
-    tenBenhNhan: "Trần Thị B",
-    ngayKe: "2025-08-25",
-    chiTiet: [
-      { tenThuoc: "Vitamin C 1000mg", soLuong: 5, donGia: 7000 },
-      { tenThuoc: "Loratadine 10mg", soLuong: 7, donGia: 6000 },
-    ],
-  },
-];
-
 const BanThuoc = () => {
   const [searchValue, setSearchValue] = useState("");
-  const [donThuocList, setDonThuocList] = useState(mockDonThuoc);
+  const [allDonThuoc, setAllDonThuoc] = useState([]); // dữ liệu gốc
+  const [donThuocList, setDonThuocList] = useState([]); // dữ liệu hiển thị
   const [selectedDonThuoc, setSelectedDonThuoc] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleSearch = () => {
-    const result = mockDonThuoc.filter(
+  // Lấy danh sách đơn thuốc chờ phát
+  const fetchPendingPrescriptions = async () => {
+    try {
+      setLoading(true);
+      const res = await getPendingPrescriptions();
+      const mapped = (res.data || []).map((p) => ({
+        _id: p._id,
+        tenBenhNhan: p.patientId?.fullName || "N/A",
+        ngayKe: new Date(p.createdAt).toLocaleDateString("vi-VN"),
+        status: p.status === "WAITING_FOR_DISPENSE" ? "Chờ phát" : "Đã phát",
+        chiTiet: (p.items || []).map((i) => ({
+          _id: i._id,
+          tenThuoc: i.medication?.name || "N/A",
+          soLuong: i.quantity,
+          lieuDung: `${i.dosage} viên x ${i.frequency} lần/ngày x ${i.duration} ngày`,
+          instructions: i.instructions,
+          stock: i.medication?.stock || 0,
+          price: i.medication?.price || 0,
+        })),
+      }));
+      setAllDonThuoc(mapped);
+      setDonThuocList(mapped);
+    } catch (err) {
+      message.error("Lỗi khi tải danh sách đơn thuốc!");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPendingPrescriptions();
+  }, []);
+
+  // Xem chi tiết đơn thuốc
+  const handleSelectDonThuoc = async (record) => {
+    try {
+      setLoading(true);
+      const res = await getPrescriptionDetail(record._id);
+      const p = res.data;
+
+      const mapped = {
+        _id: p._id,
+        tenBenhNhan: p.patientId?.fullName || "N/A",
+        status: p.status === "WAITING_FOR_DISPENSE" ? "Chờ phát" : "Đã phát",
+        chiTiet: (p.items || []).map((i) => ({
+          _id: i._id,
+          tenThuoc: i.medication?.name || "N/A",
+          soLuong: i.quantity,
+          lieuDung: `${i.dosage} viên x ${i.frequency} lần/ngày x ${i.duration} ngày`,
+          instructions: i.instructions,
+          stock: i.medication?.stock || 0,
+          price: i.medication?.price || 0,
+        })),
+      };
+
+      setSelectedDonThuoc(mapped);
+    } catch (err) {
+      message.error("Không tải được chi tiết đơn thuốc!");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Tính tổng tiền
+  const tinhTongTien = (chiTiet = []) =>
+    chiTiet.reduce((sum, item) => sum + item.soLuong * item.price, 0);
+
+  // Xác nhận phát thuốc
+  const handlePhatThuoc = async () => {
+    if (!selectedDonThuoc) return;
+
+    const tongTien = tinhTongTien(selectedDonThuoc.chiTiet);
+
+    Modal.confirm({
+      title: "Xác nhận thanh toán",
+      content: (
+        <p>
+          Tổng tiền cần thanh toán:{" "}
+          <b>{tongTien.toLocaleString("vi-VN")} VND</b>
+        </p>
+      ),
+      okText: "Xác nhận & Phát thuốc",
+      cancelText: "Hủy",
+      okButtonProps: { type: "primary", style: { width: "auto" } },
+      cancelButtonProps: { style: { width: "auto" } },
+      onOk: async () => {
+        try {
+          await confirmDispensePrescription({
+            prescriptionId: selectedDonThuoc._id,
+            dispensedItems: selectedDonThuoc.chiTiet.map((t) => ({
+              itemId: t._id,
+              quantity: t.soLuong,
+            })),
+          });
+          message.success("Đã thanh toán & phát thuốc thành công!");
+          fetchPendingPrescriptions();
+          setSelectedDonThuoc(null);
+        } catch (err) {
+          message.error("Lỗi khi xác nhận phát thuốc!");
+        }
+      },
+    });
+  };
+
+  // Cột danh sách đơn
+  const columnsDonThuoc = [
+    { title: "Mã đơn", dataIndex: "_id", key: "_id" },
+    { title: "Tên bệnh nhân", dataIndex: "tenBenhNhan", key: "tenBenhNhan" },
+    { title: "Ngày kê", dataIndex: "ngayKe", key: "ngayKe" },
+    {
+      title: "Trạng thái",
+      dataIndex: "status",
+      key: "status",
+      render: (status) =>
+        status === "Chờ phát" ? (
+          <Tag color="orange">{status}</Tag>
+        ) : (
+          <Tag color="green">{status}</Tag>
+        ),
+    },
+    {
+      title: "Hành động",
+      key: "action",
+      render: (_, record) => (
+        <Button
+          type="link"
+          disabled={record.status === "Đã phát"}
+          onClick={() => handleSelectDonThuoc(record)}
+        >
+          Xem chi tiết
+        </Button>
+      ),
+    },
+  ];
+
+  // Cột chi tiết đơn
+  const columnsChiTiet = [
+    { title: "Tên thuốc", dataIndex: "tenThuoc", key: "tenThuoc" },
+    { title: "Số lượng", dataIndex: "soLuong", key: "soLuong" },
+    { title: "Liều dùng", dataIndex: "lieuDung", key: "lieuDung" },
+    { title: "Hướng dẫn", dataIndex: "instructions", key: "instructions" },
+    { title: "Tồn kho", dataIndex: "stock", key: "stock" },
+    {
+      title: "Đơn giá",
+      dataIndex: "price",
+      key: "price",
+      render: (val) => `${val.toLocaleString("vi-VN")} VND`,
+    },
+    {
+      title: "Thành tiền",
+      key: "thanhTien",
+      render: (_, record) =>
+        `${(record.soLuong * record.price).toLocaleString("vi-VN")} VND`,
+    },
+  ];
+
+  // Tìm kiếm
+  const handleSearch = (val) => {
+    if (!val) {
+      setDonThuocList(allDonThuoc);
+      return;
+    }
+    const result = allDonThuoc.filter(
       (item) =>
-        item.id.toLowerCase().includes(searchValue.toLowerCase()) ||
-        item.tenBenhNhan.toLowerCase().includes(searchValue.toLowerCase())
+        item._id.toLowerCase().includes(val.toLowerCase()) ||
+        item.tenBenhNhan.toLowerCase().includes(val.toLowerCase())
     );
     setDonThuocList(result);
     if (result.length === 0) {
@@ -42,98 +202,133 @@ const BanThuoc = () => {
     }
   };
 
-  const columnsDonThuoc = [
-    { title: "Mã đơn", dataIndex: "id", key: "id" },
-    { title: "Tên bệnh nhân", dataIndex: "tenBenhNhan", key: "tenBenhNhan" },
-    { title: "Ngày kê", dataIndex: "ngayKe", key: "ngayKe" },
-    {
-      title: "Hành động",
-      key: "action",
-      render: (_, record) => (
-        <Button type="link" onClick={() => setSelectedDonThuoc(record)}>
-          Xem chi tiết
-        </Button>
-      ),
-    },
-  ];
-
-  const columnsChiTiet = [
-    { title: "Tên thuốc", dataIndex: "tenThuoc", key: "tenThuoc" },
-    { title: "Số lượng", dataIndex: "soLuong", key: "soLuong" },
-    {
-      title: "Đơn giá (VNĐ)",
-      dataIndex: "donGia",
-      key: "donGia",
-      render: (val) => val.toLocaleString(),
-    },
-    {
-      title: "Thành tiền (VNĐ)",
-      key: "thanhTien",
-      render: (_, record) =>
-        (record.soLuong * record.donGia).toLocaleString(),
-    },
-  ];
-
-  const tongTien = selectedDonThuoc
-    ? selectedDonThuoc.chiTiet.reduce(
-        (sum, item) => sum + item.soLuong * item.donGia,
-        0
-      )
-    : 0;
-
   return (
-    <div style={{ padding: 20 }}>
-      <Title level={3}>Chức năng bán thuốc</Title>
+    <>
+      <Row>
+        <Col
+          span={24}
+          style={{
+            padding: "10px 0 30px",
+            fontSize: 20,
+            textAlign: "center",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <span style={{ fontWeight: 600, color: "#2A95BF" }}>BÁN THUỐC</span>
+        </Col>
+      </Row>
 
-      {/* Tìm kiếm đơn thuốc */}
-      <div style={{ display: "flex", gap: "8px", marginBottom: 16 }}>
-        <Input
-          placeholder="Nhập mã đơn hoặc tên bệnh nhân..."
-          value={searchValue}
-          onChange={(e) => setSearchValue(e.target.value)}
-          onPressEnter={handleSearch}
-        />
-        <Button type="primary" onClick={handleSearch}>
-          Tìm kiếm
-        </Button>
-      </div>
-
-      {/* Danh sách đơn thuốc */}
-      <Table
-        columns={columnsDonThuoc}
-        dataSource={donThuocList}
-        rowKey="id"
-        pagination={false}
-        style={{ marginBottom: 20 }}
-      />
-
-      {/* Chi tiết thuốc trong đơn */}
-      {selectedDonThuoc && (
-        <Card title={`Chi tiết đơn thuốc: ${selectedDonThuoc.id}`}>
-          <Table
-            columns={columnsChiTiet}
-            dataSource={selectedDonThuoc.chiTiet}
-            rowKey="tenThuoc"
-            pagination={false}
-          />
-          <div
-            style={{
-              textAlign: "right",
-              marginTop: 16,
-              fontWeight: "bold",
-              fontSize: 16,
+      <Row
+        justify="space-between" // tiêu đề bên trái, search bên phải
+        align="middle" // căn giữa theo chiều dọc
+        style={{ marginBottom: 24 }}
+      >
+        <Col>
+          <Title level={4} style={{ margin: 0, color: "#555" }}>
+            DANH SÁCH ĐƠN THUỐC CHỜ PHÁT
+          </Title>
+        </Col>
+        <Col>
+          <Input.Search
+            placeholder="Nhập mã đơn hoặc tên bệnh nhân..."
+            allowClear
+            enterButton="Tìm đơn thuốc"
+            size="large"
+            value={searchValue}
+            onChange={(e) => {
+              const val = e.target.value;
+              setSearchValue(val);
+              if (!val) setDonThuocList(allDonThuoc);
             }}
-          >
-            Tổng tiền: {tongTien.toLocaleString()} VNĐ
-          </div>
-          <div style={{ textAlign: "right", marginTop: 12 }}>
-            <Button type="primary" onClick={() => message.success("Đã bán thuốc!")}>
-              Xác nhận bán
-            </Button>
-          </div>
-        </Card>
-      )}
-    </div>
+            onSearch={handleSearch}
+            style={{
+              width: 700,
+              borderRadius: 8,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+            }}
+          />
+        </Col>
+      </Row>
+
+      <Spin spinning={loading}>
+        <Row justify="center">
+          <Col span={20}>
+            <Table
+              columns={columnsDonThuoc}
+              dataSource={donThuocList}
+              rowKey="_id"
+              pagination={false}
+              bordered
+              size="middle"
+              style={{ marginBottom: 20, borderRadius: 8, overflow: "hidden" }}
+            />
+          </Col>
+        </Row>
+
+        {/* Chi tiết đơn thuốc */}
+        {selectedDonThuoc && (
+          <Row justify="center">
+            <Col span={20}>
+              <Card
+                title={`Chi tiết đơn thuốc: ${selectedDonThuoc._id} - ${selectedDonThuoc.tenBenhNhan}`}
+                style={{
+                  marginBottom: 24,
+                  borderRadius: 8,
+                  boxShadow: "0 2px 12px rgba(0,0,0,0.1)",
+                }}
+              >
+                <Table
+                  columns={columnsChiTiet}
+                  dataSource={selectedDonThuoc.chiTiet}
+                  rowKey="_id"
+                  pagination={false}
+                  size="middle"
+                  bordered
+                />
+
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between", // căn trái - phải
+                    alignItems: "center", // căn giữa theo chiều dọc
+                    marginTop: 16,
+                  }}
+                >
+                  <p
+                    style={{
+                      fontSize: 16,
+                      fontWeight: 600,
+                      margin: 0, // loại bỏ margin mặc định của <p>
+                      lineHeight: "1.5", // đảm bảo vertical align chuẩn
+                    }}
+                  >
+                    Tổng tiền:{" "}
+                    {tinhTongTien(selectedDonThuoc.chiTiet).toLocaleString(
+                      "vi-VN"
+                    )}{" "}
+                    VND
+                  </p>
+                  <Button
+                    type="primary"
+                    onClick={handlePhatThuoc}
+                    disabled={selectedDonThuoc.status === "Đã phát"}
+                    style={{
+                      width: "auto",
+                      display: "flex",
+                      alignItems: "center",
+                    }} // đảm bảo vertical center
+                  >
+                    Xác nhận thanh toán & phát thuốc
+                  </Button>
+                </div>
+              </Card>
+            </Col>
+          </Row>
+        )}
+      </Spin>
+    </>
   );
 };
 

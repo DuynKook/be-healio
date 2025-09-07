@@ -84,15 +84,15 @@ const Chat = () => {
         // Vì API trả về thẳng mảng nên check trực tiếp res
         if (Array.isArray(res)) {
           const formatMessage = (msg) => {
-            const isImage = msg.loaitinnhan === "image";
-            const isFile = msg.loaitinnhan === "file";
+            const isImage = msg.message_type === "image";
+            const isFile = msg.message_type === "file";
 
             return {
-              senderId: msg.nguoigui_id || msg.senderId,
-              text: msg.noidung || msg.text,
+              senderId: msg.sender_id || msg.senderId,
+              text: msg.content || msg.text,
               img: isImage ? msg.file_url || msg.img : null,
               file_url: isFile ? msg.file_url || msg.file_url : null,
-              createdAt: msg.thoigian || msg.createdAt,
+              createdAt: msg.timestamp || msg.createdAt,
               role: msg.role,
             };
           };
@@ -133,13 +133,13 @@ const Chat = () => {
 
     // Dữ liệu mặc định
     let messageContent = {
-      lichhen_id: appointmentId,
-      nguoigui_id: currentUserID,
+      appointment_id: appointmentId,
+      sender_id: currentUserID,
       role: currentUserRole,
-      noidung: text || "",
+      content: text || "",
       file_url: null,
-      loaitinnhan: "text",
-      thoigian: now,
+      message_type: "text",
+      timestamp: now,
     };
 
     let socketPayload = {
@@ -164,8 +164,8 @@ const Chat = () => {
         const fileUrl = `/public/images/upload/${uploadedPath}`;
 
         messageContent.file_url = fileUrl;
-        messageContent.loaitinnhan = isImage ? "image" : "file";
-        if (!text) messageContent.noidung = options.file.name;
+        messageContent.message_type = isImage ? "image" : "file";
+        if (!text) messageContent.content = options.file.name;
 
         socketPayload.img = isImage ? fileUrl : null;
         socketPayload.file_url = !isImage ? fileUrl : null; // <-- file_url chỉ dùng cho file
