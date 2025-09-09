@@ -6612,7 +6612,7 @@
                   ((r.freeMode ||
                     r.watchSlidesProgress ||
                     r.watchSlidesVisibility) &&
-                    (a.updateActiveIndex(), a.updateSlidesClasses()),
+                    (a.updateactiveIndex(), a.updateSlidesClasses()),
                   r.freeMode &&
                     (0 === i.velocities.length &&
                       i.velocities.push({
@@ -6795,7 +6795,7 @@
                     t && !t.destroyed && t.transitionEnd();
                   })))
               : (t.emit("_freeModeNoMomentumRelease"), t.updateProgress(y)),
-              t.updateActiveIndex(),
+              t.updateactiveIndex(),
               t.updateSlidesClasses();
           } else {
             if (i.freeModeSticky) return void t.slideToClosest();
@@ -6803,7 +6803,7 @@
           }
           (!i.freeModeMomentum || c >= i.longSwipesMs) &&
             (t.updateProgress(),
-            t.updateActiveIndex(),
+            t.updateactiveIndex(),
             t.updateSlidesClasses());
         } else {
           for (
@@ -6888,7 +6888,7 @@
               : -t.scrollLeft)
           : (e.translate = -t.scrollTop),
         -0 === e.translate && (e.translate = 0),
-        e.updateActiveIndex(),
+        e.updateactiveIndex(),
         e.updateSlidesClasses();
       var i = e.maxTranslate() - e.minTranslate();
       (0 === i ? 0 : (e.translate - e.minTranslate()) / i) !== e.progress &&
@@ -6987,8 +6987,8 @@
       containerModifierClass: "swiper-container-",
       slideClass: "swiper-slide",
       slideBlankClass: "swiper-slide-invisible-blank",
-      slideActiveClass: "swiper-slide-active",
-      slideDuplicateActiveClass: "swiper-slide-duplicate-active",
+      slideactiveClass: "swiper-slide-active",
+      slideDuplicateactiveClass: "swiper-slide-duplicate-active",
       slideVisibleClass: "swiper-slide-visible",
       slideDuplicateClass: "swiper-slide-duplicate",
       slideNextClass: "swiper-slide-next",
@@ -7507,13 +7507,13 @@
             r = this.realIndex,
             n = this.virtual && a.virtual.enabled;
           t.removeClass(
-            a.slideActiveClass +
+            a.slideactiveClass +
               " " +
               a.slideNextClass +
               " " +
               a.slidePrevClass +
               " " +
-              a.slideDuplicateActiveClass +
+              a.slideDuplicateactiveClass +
               " " +
               a.slideDuplicateNextClass +
               " " +
@@ -7523,7 +7523,7 @@
               ? this.$wrapperEl.find(
                   "." + a.slideClass + '[data-swiper-slide-index="' + s + '"]'
                 )
-              : t.eq(s)).addClass(a.slideActiveClass),
+              : t.eq(s)).addClass(a.slideactiveClass),
             a.loop &&
               (e.hasClass(a.slideDuplicateClass)
                 ? i
@@ -7536,7 +7536,7 @@
                         r +
                         '"]'
                     )
-                    .addClass(a.slideDuplicateActiveClass)
+                    .addClass(a.slideDuplicateactiveClass)
                 : i
                     .children(
                       "." +
@@ -7547,7 +7547,7 @@
                         r +
                         '"]'
                     )
-                    .addClass(a.slideDuplicateActiveClass));
+                    .addClass(a.slideDuplicateactiveClass));
           var l = e
             .nextAll("." + a.slideClass)
             .eq(0)
@@ -7607,7 +7607,7 @@
                     .addClass(a.slideDuplicatePrevClass)),
             this.emitSlidesClasses();
         },
-        updateActiveIndex: function (e) {
+        updateactiveIndex: function (e) {
           var t,
             a = this,
             i = a.rtlTranslate ? a.translate : -a.translate,
@@ -7917,7 +7917,7 @@
             (h && -b === n.translate) || (!h && b === n.translate))
           )
             return (
-              n.updateActiveIndex(l),
+              n.updateactiveIndex(l),
               o.autoHeight && n.updateAutoHeight(),
               n.updateSlidesClasses(),
               "slide" !== o.effect && n.setTranslate(b),
@@ -7945,14 +7945,14 @@
             0 === t
               ? (n.setTransition(0),
                 n.setTranslate(b),
-                n.updateActiveIndex(l),
+                n.updateactiveIndex(l),
                 n.updateSlidesClasses(),
                 n.emit("beforeTransitionStart", t, i),
                 n.transitionStart(a, $),
                 n.transitionEnd(a, $))
               : (n.setTransition(t),
                 n.setTranslate(b),
-                n.updateActiveIndex(l),
+                n.updateactiveIndex(l),
                 n.updateSlidesClasses(),
                 n.emit("beforeTransitionStart", t, i),
                 n.transitionStart(a, $),
@@ -8883,7 +8883,7 @@
           var a = this.minTranslate(),
             i = (this.maxTranslate() - a) * e + a;
           this.translateTo(i, void 0 === t ? 0 : t),
-            this.updateActiveIndex(),
+            this.updateactiveIndex(),
             this.updateSlidesClasses();
         }),
         (r.emitContainerClasses = function () {
@@ -8976,7 +8976,7 @@
               ),
               e.minTranslate()
             );
-            e.setTranslate(t), e.updateActiveIndex(), e.updateSlidesClasses();
+            e.setTranslate(t), e.updateactiveIndex(), e.updateSlidesClasses();
           }
         }),
         (r.changeDirection = function (e, t) {
@@ -9110,7 +9110,7 @@
                     .removeClass(
                       [
                         s.slideVisibleClass,
-                        s.slideActiveClass,
+                        s.slideactiveClass,
                         s.slideNextClass,
                         s.slidePrevClass,
                       ].join(" ")
@@ -9291,7 +9291,7 @@
           h = d.slidesGrid,
           v = d.renderSlide,
           f = d.offset;
-        t.updateActiveIndex();
+        t.updateactiveIndex();
         var m,
           g,
           $,
@@ -9487,7 +9487,7 @@
               if (
                 this.$el.parents("." + this.params.slideClass).length > 0 &&
                 0 ===
-                  this.$el.parents("." + this.params.slideActiveClass).length
+                  this.$el.parents("." + this.params.slideactiveClass).length
               )
                 return;
               var m = this.$el,
@@ -9667,7 +9667,7 @@
                 a.setTransition(0),
                 a.setTranslate(c),
                 a.updateProgress(),
-                a.updateActiveIndex(),
+                a.updateactiveIndex(),
                 a.updateSlidesClasses(),
                 ((!h && a.isBeginning) || (!f && a.isEnd)) &&
                   a.updateSlidesClasses(),
@@ -9952,17 +9952,17 @@
                     l) /
                   2)),
               p.removeClass(
-                a.bulletActiveClass +
+                a.bulletactiveClass +
                   " " +
-                  a.bulletActiveClass +
+                  a.bulletactiveClass +
                   "-next " +
-                  a.bulletActiveClass +
+                  a.bulletactiveClass +
                   "-next-next " +
-                  a.bulletActiveClass +
+                  a.bulletactiveClass +
                   "-prev " +
-                  a.bulletActiveClass +
+                  a.bulletactiveClass +
                   "-prev-prev " +
-                  a.bulletActiveClass +
+                  a.bulletactiveClass +
                   "-main"
               ),
               r.length > 1)
@@ -9970,61 +9970,61 @@
               p.each(function (e) {
                 var t = v(e),
                   s = t.index();
-                s === i && t.addClass(a.bulletActiveClass),
+                s === i && t.addClass(a.bulletactiveClass),
                   a.dynamicBullets &&
                     (s >= l &&
                       s <= o &&
-                      t.addClass(a.bulletActiveClass + "-main"),
+                      t.addClass(a.bulletactiveClass + "-main"),
                     s === l &&
                       t
                         .prev()
-                        .addClass(a.bulletActiveClass + "-prev")
+                        .addClass(a.bulletactiveClass + "-prev")
                         .prev()
-                        .addClass(a.bulletActiveClass + "-prev-prev"),
+                        .addClass(a.bulletactiveClass + "-prev-prev"),
                     s === o &&
                       t
                         .next()
-                        .addClass(a.bulletActiveClass + "-next")
+                        .addClass(a.bulletactiveClass + "-next")
                         .next()
-                        .addClass(a.bulletActiveClass + "-next-next"));
+                        .addClass(a.bulletactiveClass + "-next-next"));
               });
             else {
               var u = p.eq(i),
                 c = u.index();
-              if ((u.addClass(a.bulletActiveClass), a.dynamicBullets)) {
+              if ((u.addClass(a.bulletactiveClass), a.dynamicBullets)) {
                 for (var h = p.eq(l), f = p.eq(o), m = l; m <= o; m += 1)
-                  p.eq(m).addClass(a.bulletActiveClass + "-main");
+                  p.eq(m).addClass(a.bulletactiveClass + "-main");
                 if (e.params.loop) {
                   if (c >= p.length - a.dynamicMainBullets) {
                     for (var g = a.dynamicMainBullets; g >= 0; g -= 1)
                       p.eq(p.length - g).addClass(
-                        a.bulletActiveClass + "-main"
+                        a.bulletactiveClass + "-main"
                       );
                     p.eq(p.length - a.dynamicMainBullets - 1).addClass(
-                      a.bulletActiveClass + "-prev"
+                      a.bulletactiveClass + "-prev"
                     );
                   } else
                     h
                       .prev()
-                      .addClass(a.bulletActiveClass + "-prev")
+                      .addClass(a.bulletactiveClass + "-prev")
                       .prev()
-                      .addClass(a.bulletActiveClass + "-prev-prev"),
+                      .addClass(a.bulletactiveClass + "-prev-prev"),
                       f
                         .next()
-                        .addClass(a.bulletActiveClass + "-next")
+                        .addClass(a.bulletactiveClass + "-next")
                         .next()
-                        .addClass(a.bulletActiveClass + "-next-next");
+                        .addClass(a.bulletactiveClass + "-next-next");
                 } else
                   h
                     .prev()
-                    .addClass(a.bulletActiveClass + "-prev")
+                    .addClass(a.bulletactiveClass + "-prev")
                     .prev()
-                    .addClass(a.bulletActiveClass + "-prev-prev"),
+                    .addClass(a.bulletactiveClass + "-prev-prev"),
                     f
                       .next()
-                      .addClass(a.bulletActiveClass + "-next")
+                      .addClass(a.bulletactiveClass + "-next")
                       .next()
-                      .addClass(a.bulletActiveClass + "-next-next");
+                      .addClass(a.bulletactiveClass + "-next-next");
               }
             }
             if (a.dynamicBullets) {
@@ -10171,7 +10171,7 @@
           t.removeClass(e.hiddenClass),
             t.removeClass(e.modifierClass + e.type),
             this.pagination.bullets &&
-              this.pagination.bullets.removeClass(e.bulletActiveClass),
+              this.pagination.bullets.removeClass(e.bulletactiveClass),
             e.clickable && t.off("click", T(e.bulletClass));
         }
       },
@@ -10275,7 +10275,7 @@
           this.minTranslate() + (this.maxTranslate() - this.minTranslate()) * t;
         this.updateProgress(o),
           this.setTranslate(o),
-          this.updateActiveIndex(),
+          this.updateactiveIndex(),
           this.updateSlidesClasses();
       },
       onDragStart: function (e) {
@@ -10768,7 +10768,7 @@
           _.$slideEl ||
             (this.params.virtual && this.params.virtual.enabled && this.virtual
               ? (_.$slideEl = this.$wrapperEl.children(
-                  "." + this.params.slideActiveClass
+                  "." + this.params.slideactiveClass
                 ))
               : (_.$slideEl = this.slides.eq(this.activeIndex))),
           (_.$imageEl = _.$slideEl.find(
@@ -10819,7 +10819,7 @@
         a.$slideEl ||
           (this.params.virtual && this.params.virtual.enabled && this.virtual
             ? (a.$slideEl = this.$wrapperEl.children(
-                "." + this.params.slideActiveClass
+                "." + this.params.slideactiveClass
               ))
             : (a.$slideEl = this.slides.eq(this.activeIndex)),
           (a.$imageEl = a.$slideEl.find(
@@ -11156,7 +11156,7 @@
             s.params.controller.inverse && (i = e.maxTranslate() - i),
             e.updateProgress(i),
             e.setTranslate(i, s),
-            e.updateActiveIndex(),
+            e.updateactiveIndex(),
             e.updateSlidesClasses();
         }
         if (Array.isArray(r))
@@ -12067,7 +12067,7 @@
             s = t.clickedSlide;
           if (
             !(
-              (s && v(s).hasClass(e.params.thumbs.slideThumbActiveClass)) ||
+              (s && v(s).hasClass(e.params.thumbs.slideThumbactiveClass)) ||
               null == i
             )
           ) {
@@ -12156,12 +12156,12 @@
                 t.slideTo(r, e ? 0 : void 0));
           }
           var p = 1,
-            u = this.params.thumbs.slideThumbActiveClass;
+            u = this.params.thumbs.slideThumbactiveClass;
           if (
             (this.params.slidesPerView > 1 &&
               !this.params.centeredSlides &&
               (p = this.params.slidesPerView),
-            this.params.thumbs.multipleActiveThumbs || (p = 1),
+            this.params.thumbs.multipleactiveThumbs || (p = 1),
             (p = Math.floor(p)),
             t.slides.removeClass(u),
             t.params.loop || (t.params.virtual && t.params.virtual.enabled))
@@ -12365,7 +12365,7 @@
               return e;
             },
             bulletClass: "swiper-pagination-bullet",
-            bulletActiveClass: "swiper-pagination-bullet-active",
+            bulletactiveClass: "swiper-pagination-bullet-active",
             modifierClass: "swiper-pagination-",
             currentClass: "swiper-pagination-current",
             totalClass: "swiper-pagination-total",
@@ -12992,9 +12992,9 @@
         params: {
           thumbs: {
             swiper: null,
-            multipleActiveThumbs: !0,
+            multipleactiveThumbs: !0,
             autoScrollOffset: 0,
-            slideThumbActiveClass: "swiper-slide-thumb-active",
+            slideThumbactiveClass: "swiper-slide-thumb-active",
             thumbsContainerClass: "swiper-container-thumbs",
           },
         },
@@ -13700,21 +13700,21 @@ https://github.com/imakewebthings/waypoints/blob/master/licenses.txt
                     s = a.siblings(t.parentTrigger),
                     o = s.children(t.triggerElement);
                   a.hasClass(d)
-                    ? (r.attr("aria-expanded", "false"), e.removeActive(a))
+                    ? (r.attr("aria-expanded", "false"), e.removeactive(a))
                     : (r.attr("aria-expanded", "true"),
-                      e.setActive(a),
+                      e.setactive(a),
                       t.toggle &&
-                        (e.removeActive(s), o.attr("aria-expanded", "false"))),
+                        (e.removeactive(s), o.attr("aria-expanded", "false"))),
                     t.onTransitionStart && t.onTransitionStart(i);
                 }
               });
         }),
-        (i.setActive = function (e) {
+        (i.setactive = function (e) {
           n(e).addClass(d);
           var t = n(e).children(this.config.subMenu);
           0 < t.length && !t.hasClass(u) && this.show(t);
         }),
-        (i.removeActive = function (e) {
+        (i.removeactive = function (e) {
           n(e).removeClass(d);
           var t = n(e).children(this.config.subMenu + "." + u);
           0 < t.length && this.hide(t);
@@ -14852,7 +14852,7 @@ https://github.com/imakewebthings/waypoints/blob/master/licenses.txt
         to: n,
       });
     }
-    _setActiveIndicatorElement(e) {
+    _setactiveIndicatorElement(e) {
       if (this._indicatorsElement) {
         const i = t.findOne(".active", this._indicatorsElement);
         i.classList.remove("active"), i.removeAttribute("aria-current");
@@ -14899,7 +14899,7 @@ https://github.com/imakewebthings/waypoints/blob/master/licenses.txt
       if (!s || !r) return;
       (this._isSliding = !0),
         l && this.pause(),
-        this._setActiveIndicatorElement(r),
+        this._setactiveIndicatorElement(r),
         (this._activeElement = r);
       const p = () => {
         P.trigger(this._element, "slid.bs.carousel", {
@@ -17378,7 +17378,7 @@ https://github.com/imakewebthings/waypoints/blob/master/licenses.txt
         if (t) {
           const e = this._initializeOnDelegatedTarget(t);
           (e._activeTrigger.click = !e._activeTrigger.click),
-            e._isWithActiveTrigger() ? e._enter(null, e) : e._leave(null, e);
+            e._isWithactiveTrigger() ? e._enter(null, e) : e._leave(null, e);
         } else {
           if (this.getTipElement().classList.contains("show"))
             return void this._leave(null, this);
@@ -17469,7 +17469,7 @@ https://github.com/imakewebthings/waypoints/blob/master/licenses.txt
       const e = this.tip.classList.contains("fade");
       this._queueCallback(
         () => {
-          this._isWithActiveTrigger() ||
+          this._isWithactiveTrigger() ||
             ("show" !== this._hoverState && t.remove(),
             this._cleanTipClass(),
             this._element.removeAttribute("aria-describedby"),
@@ -17661,7 +17661,7 @@ https://github.com/imakewebthings/waypoints/blob/master/licenses.txt
         t &&
           (e._activeTrigger["focusout" === t.type ? "focus" : "hover"] =
             e._element.contains(t.relatedTarget)),
-        e._isWithActiveTrigger() ||
+        e._isWithactiveTrigger() ||
           (clearTimeout(e._timeout),
           (e._hoverState = "out"),
           e._config.delay && e._config.delay.hide
@@ -17670,7 +17670,7 @@ https://github.com/imakewebthings/waypoints/blob/master/licenses.txt
               }, e._config.delay.hide))
             : e.hide());
     }
-    _isWithActiveTrigger() {
+    _isWithactiveTrigger() {
       for (const t in this._activeTrigger)
         if (this._activeTrigger[t]) return !0;
       return !1;

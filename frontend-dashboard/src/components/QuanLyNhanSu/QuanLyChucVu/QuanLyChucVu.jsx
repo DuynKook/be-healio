@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import {
   Table,
@@ -16,8 +15,8 @@ import {
   Tooltip,
 } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
-import { CKEditor } from '@ckeditor/ckeditor5-react';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import { CKEditor } from "@ckeditor/ckeditor5-react";
+import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import {
   fetchAllPosition,
   createPosition,
@@ -44,7 +43,7 @@ const PositionManagement = () => {
       return 0;
     });
   };
-  
+
   const loadPosition = async () => {
     setLoading(true);
     try {
@@ -114,29 +113,29 @@ const PositionManagement = () => {
     });
   };
 
-const showDeleteModal = (id) => {
-  setDeleteId(id);
-  setDeleteModalVisible(true);
-};
+  const showDeleteModal = (id) => {
+    setDeleteId(id);
+    setDeleteModalVisible(true);
+  };
 
-// Xác nhận xóa
-const confirmDelete = async () => {
-  try {
-    // Gọi API xóa
-    const res = await deletePosition(deleteId);
-    if (res?.message) {
-      message.success("Xóa chức vụ thành công");
-      setDeleteModalVisible(false);
-      setDeleteId(null);
-      loadPosition();
-    } else {
-      message.error("Xóa thất bại!");
+  // Xác nhận xóa
+  const confirmDelete = async () => {
+    try {
+      // Gọi API xóa
+      const res = await deletePosition(deleteId);
+      if (res?.message) {
+        message.success("Xóa chức vụ thành công");
+        setDeleteModalVisible(false);
+        setDeleteId(null);
+        loadPosition();
+      } else {
+        message.error("Xóa thất bại!");
+      }
+    } catch (err) {
+      console.error(err);
+      message.error(err.response?.data?.message || "Xóa thất bại!");
     }
-  } catch (err) {
-    console.error(err);
-    message.error(err.response?.data?.message || "Xóa thất bại!");
-  }
-};
+  };
   const columns = [
     { title: "STT", render: (_, __, index) => index + 1, width: 60 },
     { title: "Tên chức vụ", dataIndex: "name" },
@@ -163,38 +162,48 @@ const confirmDelete = async () => {
       dataIndex: "status",
       align: "center",
       render: (status) => {
-        const isActive = status === "active" || status === 1;
+        const isactive = status === "active" || status === 1;
         return (
-          <Tag color={isActive ? "green" : "red"}>
-            {isActive ? "Đang hoạt động" : "Ẩn"}
+          <Tag color={isactive ? "green" : "red"}>
+            {isactive ? "Đang hoạt động" : "Ẩn"}
           </Tag>
         );
       },
     },
-{
-  title: "Hành động",
-  align: "center",
-  render: (_, record) => (
-    <Space>
-      <Tooltip title="Chỉnh sửa chức vụ">
-        <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
-      </Tooltip>
-      <Tooltip title="Xóa chức vụ">
-        <Button
-          type="link"
-          danger
-          icon={<DeleteOutlined />}
-          onClick={() => showDeleteModal(record._id)}
-        />
-      </Tooltip>
-    </Space>
-  ),
-},
+    {
+      title: "Hành động",
+      align: "center",
+      render: (_, record) => (
+        <Space>
+          <Tooltip title="Chỉnh sửa chức vụ">
+            <Button
+              type="link"
+              icon={<EditOutlined />}
+              onClick={() => handleEdit(record)}
+            />
+          </Tooltip>
+          <Tooltip title="Xóa chức vụ">
+            <Button
+              type="link"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => showDeleteModal(record._id)}
+            />
+          </Tooltip>
+        </Space>
+      ),
+    },
   ];
 
   return (
     <div style={{ padding: 20 }}>
-      <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
+      <div
+        style={{
+          padding: "10px 0 20px",
+          fontSize: "24px",
+          textAlign: "center",
+        }}
+      >
         <span style={{ fontWeight: "550", color: "#2A95BF" }}>
           QUẢN LÝ CHỨC VỤ
         </span>
@@ -216,12 +225,18 @@ const confirmDelete = async () => {
         </Col>
       </Row>
 
-      <Table dataSource={position} columns={columns} loading={loading} rowKey="_id" pagination={{ pageSize: 5 }} />
+      <Table
+        dataSource={position}
+        columns={columns}
+        loading={loading}
+        rowKey="_id"
+        pagination={{ pageSize: 5 }}
+      />
 
       <Modal
         title={
           <div style={{ textAlign: "center", fontSize: 20, fontWeight: 600 }}>
-            {selected? "CẬP NHẬT CHỨC VỤ" : "THÊM CHỨC VỤ"}
+            {selected ? "CẬP NHẬT CHỨC VỤ" : "THÊM CHỨC VỤ"}
           </div>
         }
         open={modalVisible}
@@ -238,7 +253,7 @@ const confirmDelete = async () => {
             label="Tên chức vụ"
             rules={[{ required: true, message: "Nhập tên chức vụ" }]}
           >
-             <Input placeholder="Nhập tên chức vụ..." />
+            <Input placeholder="Nhập tên chức vụ..." />
           </Form.Item>
 
           <Form.Item
@@ -274,9 +289,16 @@ const confirmDelete = async () => {
 
           <Form.Item>
             <div style={{ display: "flex", justifyContent: "center" }}>
-              <div style={{ display: "flex", gap: 20, minWidth: 400, justifyContent: "space-between" }}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: 20,
+                  minWidth: 400,
+                  justifyContent: "space-between",
+                }}
+              >
                 <Button type="primary" htmlType="submit">
-                   {selected? "Cập nhật" : "Thêm chức vụ"}
+                  {selected ? "Cập nhật" : "Thêm chức vụ"}
                 </Button>
                 <Button onClick={() => setModalVisible(false)}>Hủy</Button>
               </div>
@@ -291,13 +313,14 @@ const confirmDelete = async () => {
         footer={
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
             <Button onClick={() => setDeleteModalVisible(false)}>Hủy</Button>
-            <Button danger type="primary" onClick={confirmDelete}>Xóa</Button>
+            <Button danger type="primary" onClick={confirmDelete}>
+              Xóa
+            </Button>
           </div>
         }
       >
         <p>Bạn có chắc muốn xóa chức vụ này?</p>
       </Modal>
-
     </div>
   );
 };

@@ -18,10 +18,6 @@ const medicalSpecialtySchema = new mongoose.Schema(
       enum: ["active", "inactive"],
       default: "active",
     },
-    // specialty: {
-    //   type: mongoose.Schema.Types.ObjectId,
-    //   ref: "MedicalSpecialty",
-    // }, // thuộc khoa nào
 
     embedding: {
       type: [Number], // dùng cho tìm kiếm semantic, AI gợi ý

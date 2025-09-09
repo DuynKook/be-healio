@@ -10,11 +10,15 @@ const getAuthHeader = () => {
 };
 
 // Danh sách đơn thuốc chờ phát
-const getPendingPrescriptions = () => {
+const getpendingPrescriptions = () => {
   return axios.get(
     `/api/nhanviennhathuoc/prescriptions/pending`,
     getAuthHeader()
   );
+};
+
+const getListPrescription = () => {
+  return axios.get(`/api/nhanviennhathuoc/prescriptions`, getAuthHeader());
 };
 
 // Lấy chi tiết đơn thuốc theo ID
@@ -44,8 +48,9 @@ const getReplacementSuggestions = (ingredient) => {
 };
 
 export {
-  getPendingPrescriptions,
+  getpendingPrescriptions,
   getPrescriptionDetail,
   confirmDispensePrescription,
   getReplacementSuggestions,
+  getListPrescription,
 };

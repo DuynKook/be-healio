@@ -302,7 +302,7 @@ export const seedData = async () => {
     console.log("✅ Seed dữ liệu thành công!");
     process.exit();
   } catch (error) {
-    console.error("❌ Lỗi seed dữ liệu:", error);
+    console.error(" Lỗi seed dữ liệu:", error);
     process.exit(1);
   }
 };

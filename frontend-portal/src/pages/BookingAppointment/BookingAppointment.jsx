@@ -191,7 +191,7 @@ const BookingAppointment = () => {
   }, [selectedPaymentMethod]);
 
   useEffect(() => {
-    const initSoTien = hinhThucKham === "OFFLINE" ? "30" : "30";
+    const initSoTien = hinhThucKham === "offline" ? "30" : "30";
     setSelectedSoTienTT(initSoTien);
 
     const dob = selectedProfile?.dateOfBirth
@@ -236,7 +236,7 @@ const BookingAppointment = () => {
       // Tính loại đặt cọc
       const soTienTT = values.soTienThanhToan || "30";
       const isFullPayment = soTienTT === "100";
-      const depositType = isFullPayment ? "FULL" : "PARTIAL";
+      const depositType = isFullPayment ? "FULL" : "partial";
 
       // Nếu là COD thì cần phương thức đặt cọc
       let actualPaymentMethod = values.hinhThucTT;
@@ -265,7 +265,7 @@ const BookingAppointment = () => {
         dateOfBirth: values.dateBenhNhan,
         price: giaKham,
         giaKhamSauGiamBHYT: giaKhamSauKhauTru,
-        amountPaid: "", // server cập nhật sau khi thanh toán xong
+        amountpaid: "", // server cập nhật sau khi thanh toán xong
         consultationType: hinhThucKham,
         departmentId: deptId,
         depositType,
@@ -308,7 +308,9 @@ const BookingAppointment = () => {
           if (res.data?.success && res.data.paymentUrl) {
             window.location.href = res.data.paymentUrl; // redirect sang MoMo
           } else {
-            message.error(res.data?.message || "Không lấy được link thanh toán MoMo");
+            message.error(
+              res.data?.message || "Không lấy được link thanh toán MoMo"
+            );
           }
         } catch (err) {
           message.error("Lỗi khi tạo thanh toán MoMo");
@@ -529,7 +531,7 @@ const BookingAppointment = () => {
                       <Typography.Text>
                         Hình thức khám:{" "}
                         <strong>
-                          {hinhThucKham === "ONLINE"
+                          {hinhThucKham === "online"
                             ? "Khám trực tuyến qua video call"
                             : "Khám tại phòng khám"}
                         </strong>
@@ -581,12 +583,12 @@ const BookingAppointment = () => {
                           const value = e.target.value;
                           setSelectedPaymentMethod(value);
                           setIsCOD(value === "COD");
-                          if (hinhThucKham === "OFFLINE" && value === "COD") {
+                          if (hinhThucKham === "offline" && value === "COD") {
                             setSelectedSoTienTT("30"); // COD thì chỉ cọc 30%
                           }
                         }}
                       >
-                        {hinhThucKham === "OFFLINE" && (
+                        {hinhThucKham === "offline" && (
                           <Radio value="COD" style={radioStyle}>
                             <div style={optionStyle}>
                               <DollarOutlined
@@ -624,8 +626,8 @@ const BookingAppointment = () => {
                     </Form.Item>
 
                     <Divider />
-                    {(hinhThucKham === "ONLINE" ||
-                      (hinhThucKham === "OFFLINE" &&
+                    {(hinhThucKham === "online" ||
+                      (hinhThucKham === "offline" &&
                         selectedPaymentMethod &&
                         selectedPaymentMethod !== "COD")) && (
                       <Form.Item
@@ -661,7 +663,7 @@ const BookingAppointment = () => {
                       </Form.Item>
                     )}
 
-                    {hinhThucKham === "OFFLINE" &&
+                    {hinhThucKham === "offline" &&
                       selectedPaymentMethod === "COD" && (
                         <>
                           <Form.Item
@@ -735,7 +737,7 @@ const BookingAppointment = () => {
                         }}
                       />
                       <span>
-                        {hinhThucKham === "ONLINE" ? (
+                        {hinhThucKham === "online" ? (
                           <>
                             Quý khách vui lòng thanh toán trước{" "}
                             <strong>30%</strong> phí khám (phí đặt lịch) để hoàn

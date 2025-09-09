@@ -1,28 +1,4 @@
-// models/LaboratoryTestRecord.js
 import mongoose from "mongoose";
-
-const LaboratoryTestItemSchema = new mongoose.Schema(
-  {
-    laboratoryTestCategoryId: {
-      type: mongoose.Types.ObjectId,
-      ref: "LabTestCategory",
-      required: true,
-    },
-
-    name: { type: String, required: true },
-    group: { type: String },
-    unit: { type: String },
-    referenceValue: { type: String },
-
-    result: { type: String },
-    previousResult: { type: String },
-    note: { type: String },
-
-    resultEnteredBy: { type: mongoose.Types.ObjectId, ref: "User" },
-    resultEntryDate: { type: Date },
-  },
-  { _id: true, timestamps: true, collection: "laboratory_test_records" }
-);
 
 const LaboratoryTestRecordSchema = new mongoose.Schema(
   {
@@ -32,27 +8,34 @@ const LaboratoryTestRecordSchema = new mongoose.Schema(
       required: true,
     },
 
-    sequenceNumber: { type: Number, required: true }, // order number
+    sequenceNumber: { type: Number, required: true }, // số thứ tự trong hồ sơ
 
     orderDate: { type: Date, default: Date.now },
-    sampleCollectionDate: { type: Date },
-    resultDate: { type: Date },
-
-    testItems: [LaboratoryTestItemSchema],
+    sampleCollectionDate: { type: Date }, // ngày lấy mẫu
+    resultDate: { type: Date }, // ngày có kết quả
 
     status: {
       type: String,
-      enum: ["pending_result", "in_progress", "completed", "cancelled"],
-      default: "pending_result",
+      enum: ["pending", "in_progress", "completed", "cancelled"],
+      default: "pending",
     },
 
     paymentStatus: {
       type: String,
-      enum: ["unpaid", "deposit", "paid", "free"],
-      default: "unpaid",
+      enum: [
+        "pending",
+        "partial",
+        "paid",
+        "refunded",
+        "failed",
+        "cancelled",
+        "unpaid",
+      ],
+      default: "pending",
     },
-    equipment: { type: mongoose.Types.ObjectId, ref: "Equipment" },
-    facility: { type: mongoose.Types.ObjectId, ref: "Facility" },
+
+    equipmentId: { type: mongoose.Types.ObjectId, ref: "Equipment" }, // máy xét nghiệm
+    facilityId: { type: mongoose.Types.ObjectId, ref: "Facility" }, // phòng xét nghiệm
   },
   { timestamps: true, collection: "laboratory_test_records" }
 );

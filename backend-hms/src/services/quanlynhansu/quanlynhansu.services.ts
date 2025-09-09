@@ -2,7 +2,7 @@ import getConnection from "config/connect.mongo";
 import "dotenv/config";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
-import Department from "models/Departments";
+import MedicalSpecialty from "models/MedicalSpecialty";
 import Position from "models/Position";
 import Role from "models/Roles";
 import User from "models/Users";
@@ -11,7 +11,7 @@ import MedicalExamination from "models/MedicalExaminations";
 // import { sendWelcomeEmailNhanSu } from "services/email/email.services";
 
 const getListDepartment = async () => {
-    return await Department.find().lean();
+  return await MedicalSpecialty.find().lean();
 };
 
 // Thêm chuyên khoa
@@ -20,18 +20,21 @@ const createDepartment = async (data: {
   image?: string;
   description?: string;
 }) => {
-  const department = new Department(data);
+  const department = new MedicalSpecialty(data);
   return await department.save();
 };
 
 // Sửa chuyên khoa
-const updateDepartment = async (id: string, data: {
-  name?: string;
-  image?: string;
-  description?: string;
-  status?: "active" | "inactive";
-}) => {
-  return await Department.findByIdAndUpdate(id, data, { new: true });
+const updateDepartment = async (
+  id: string,
+  data: {
+    name?: string;
+    image?: string;
+    description?: string;
+    status?: "active" | "inactive";
+  }
+) => {
+  return await MedicalSpecialty.findByIdAndUpdate(id, data, { new: true });
 };
 
 //cập nhật trạng thái chuyên khoa
@@ -43,10 +46,12 @@ const capNhatTrangThaiChuyenKhoa = async (id: string) => {
   });
 
   if (doctorCount > 0) {
-    throw new Error("Không thể xóa! Trong chuyên khoa này vẫn còn bác sĩ hoạt động.");
+    throw new Error(
+      "Không thể xóa! Trong chuyên khoa này vẫn còn bác sĩ hoạt động."
+    );
   }
 
-  return await Department.findByIdAndUpdate(
+  return await MedicalSpecialty.findByIdAndUpdate(
     id,
     { status: "inactive" },
     { new: true }
@@ -54,22 +59,22 @@ const capNhatTrangThaiChuyenKhoa = async (id: string) => {
 };
 
 const getListPosition = async () => {
-    return await Position.find().lean();
-}
+  return await Position.find().lean();
+};
 
-const createPosition = async (data: {
-  name: string;
-  description?: string;
-}) => {
+const createPosition = async (data: { name: string; description?: string }) => {
   const position = new Position(data);
   return await position.save();
 };
 
-const updatePosition = async (id: string, data: {
-  name?: string;
-  description?: string;
-  status?: "active" | "inactive";
-}) => {
+const updatePosition = async (
+  id: string,
+  data: {
+    name?: string;
+    description?: string;
+    status?: "active" | "inactive";
+  }
+) => {
   return await Position.findByIdAndUpdate(id, data, { new: true });
 };
 
@@ -82,7 +87,9 @@ const capNhatTrangThaiChucVu = async (id: string) => {
   });
 
   if (doctorCount > 0) {
-    throw new Error("Không thể xóa! Trong chức vụ này vẫn còn bác sĩ hoạt động.");
+    throw new Error(
+      "Không thể xóa! Trong chức vụ này vẫn còn bác sĩ hoạt động."
+    );
   }
 
   return await Position.findByIdAndUpdate(
@@ -98,20 +105,20 @@ const layVaiTro = async () => {
 };
 
 // Thêm vai trò
-const themVaiTro= async (data: {
-  roleName: string;
-  description?: string;
-}) => {
+const themVaiTro = async (data: { roleName: string; description?: string }) => {
   const role = new Role(data);
   return await role.save();
 };
 
 // Sửa vai trò
-const capNhatVaiTro = async (id: string, data: {
-  roleName?: string;
-  description?: string;
-  status?: "active" | "inactive";
-}) => {
+const capNhatVaiTro = async (
+  id: string,
+  data: {
+    roleName?: string;
+    description?: string;
+    status?: "active" | "inactive";
+  }
+) => {
   return await Role.findByIdAndUpdate(id, data, { new: true });
 };
 
@@ -124,7 +131,9 @@ const capNhatTrangThaiVaiTro = async (id: string) => {
   });
 
   if (doctorCount > 0) {
-    throw new Error("Không thể xóa! Trong vai trò này vẫn còn bác sĩ hoạt động.");
+    throw new Error(
+      "Không thể xóa! Trong vai trò này vẫn còn bác sĩ hoạt động."
+    );
   }
 
   return await Role.findByIdAndUpdate(
@@ -188,9 +197,9 @@ const addNhanSu = async (
 
   //Tìm vai trò
   const role = await Role.findById(roleId);
-    if (!role || role.status !== "active") {
-      throw new Error(`Không tìm thấy vai trò: ${roleId}`);
-    }
+  if (!role || role.status !== "active") {
+    throw new Error(`Không tìm thấy vai trò: ${roleId}`);
+  }
 
   // Nếu là Bác sĩ hoặc Trưởng khoa → bắt buộc có departmentId & positionId
   if (["BacSi", "TruongKhoa"].includes(role.roleName)) {
@@ -203,38 +212,41 @@ const addNhanSu = async (
   }
 
   // Tạo tài khoản mới
-    await User.create({
-      fullName,
-      email,
-      phone,
-      roleId: role._id,
-      accountType: accountType?.toUpperCase() || "SYSTEM",
-      address: address || "",
-      dateOfBirth: dateOfBirth || null,
-      gender,
-      avatar: avatar || null,
-      departmentId,
-      positionId,
-      description,
-      status: "not_created",
-    });
+  await User.create({
+    fullName,
+    email,
+    phone,
+    roleId: role._id,
+    accountType: accountType?.toUpperCase() || "SYSTEM",
+    address: address || "",
+    dateOfBirth: dateOfBirth || null,
+    gender,
+    avatar: avatar || null,
+    departmentId,
+    positionId,
+    description,
+    status: "not_created",
+  });
 };
 
 // Admin cập nhật User
-const updateNhanSu = async (id: string, data: {
-  fullName?: string;
-  gender?: boolean;
-  dateOfBirth?: Date;
-  phone?: string;
-  email?: string;
-  address?: string;
-  avatar?: string | null;
-  positionId?: string[];
-  departmentId?: string[];
-  roleId?: string;
-  description?: string;
-  status?: "active" | "inactive";
-}) => {
+const updateNhanSu = async (
+  id: string,
+  data: {
+    fullName?: string;
+    gender?: boolean;
+    dateOfBirth?: Date;
+    phone?: string;
+    email?: string;
+    address?: string;
+    avatar?: string | null;
+    positionId?: string[];
+    departmentId?: string[];
+    roleId?: string;
+    description?: string;
+    status?: "active" | "inactive";
+  }
+) => {
   const user = await User.findById(id);
   if (!user) throw new Error("Không tìm thấy người dùng");
 
@@ -285,21 +297,26 @@ const updateNhanSu = async (id: string, data: {
   if (data.description) updateData.description = data.description;
   if (data.status) updateData.status = data.status;
   if (data.departmentId) {
-    updateData.departmentId = data.departmentId.map(id => new mongoose.Types.ObjectId(id));
+    updateData.departmentId = data.departmentId.map(
+      (id) => new mongoose.Types.ObjectId(id)
+    );
   }
   if (data.positionId) {
-    updateData.positionId = data.positionId.map(id => new mongoose.Types.ObjectId(id));
+    updateData.positionId = data.positionId.map(
+      (id) => new mongoose.Types.ObjectId(id)
+    );
   }
   if (data.roleId) {
     updateData.roleId = updatedRoleId;
   }
 
-  const updatedUser = await User.findByIdAndUpdate(id, updateData, { new: true });
+  const updatedUser = await User.findByIdAndUpdate(id, updateData, {
+    new: true,
+  });
   if (!updatedUser) throw new Error("Cập nhật không thành công");
 
   return updatedUser;
 };
-
 
 const capNhatTrangThaiNhanSu = async (id: string) => {
   // tìm user theo id
@@ -320,7 +337,7 @@ const capNhatTrangThaiNhanSu = async (id: string) => {
 
 const getListRole = async () => {
   return await Role.find().lean();
-}
+};
 
 const searchUser = async (keyword: string) => {
   return await User.find({
@@ -351,25 +368,25 @@ const layTatCaLichHen = async () => {
     .lean();
 };
 export {
-    getListDepartment,
-    getListPosition,
-    getListDoctor,
-    createDepartment,
-    updateDepartment,
-    capNhatTrangThaiChuyenKhoa,
-    createPosition,
-    updatePosition,
-    capNhatTrangThaiChucVu,
-    getAllNhanSu,
-    addNhanSu,
-    updateNhanSu,
-    getListRole,
-    searchUser,
-    layVaiTro,
-    themVaiTro,
-    capNhatVaiTro,
-    capNhatTrangThaiVaiTro,
-    capNhatTrangThaiNhanSu,
-    layTatCaBenhNhan,
-    layTatCaLichHen,
+  getListDepartment,
+  getListPosition,
+  getListDoctor,
+  createDepartment,
+  updateDepartment,
+  capNhatTrangThaiChuyenKhoa,
+  createPosition,
+  updatePosition,
+  capNhatTrangThaiChucVu,
+  getAllNhanSu,
+  addNhanSu,
+  updateNhanSu,
+  getListRole,
+  searchUser,
+  layVaiTro,
+  themVaiTro,
+  capNhatVaiTro,
+  capNhatTrangThaiVaiTro,
+  capNhatTrangThaiNhanSu,
+  layTatCaBenhNhan,
+  layTatCaLichHen,
 };

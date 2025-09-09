@@ -42,18 +42,18 @@ const createPayment = async (paymentData: any) => {
 
   // appointment.queueNumber = newQueueNumber;
   // Cập nhật thông tin thanh toán
-  appointment.amountPaid += amount; // cộng dồn nếu nhiều lần thanh toán
+  appointment.amountpaid += amount; // cộng dồn nếu nhiều lần thanh toán
   appointment.paymentMethod = method.toLowerCase();
 
   // Xác định depositType và remainingPaymentDeadline
-  if (appointment.amountPaid >= appointment.price) {
+  if (appointment.amountpaid >= appointment.price) {
     // Đã thanh toán toàn bộ
     appointment.depositType = "FULL";
     appointment.paymentStatus = "paid";
     appointment.remainingPaymentDeadline = null;
-  } else if (appointment.amountPaid >= appointment.price * 0.3) {
+  } else if (appointment.amountpaid >= appointment.price * 0.3) {
     // Đã thanh toán cọc 30%
-    appointment.depositType = "PARTIAL";
+    appointment.depositType = "partial";
     appointment.paymentStatus = "paid";
 
     // Tính deadline thanh toán phần còn lại = 12h trước giờ khám
@@ -62,7 +62,7 @@ const createPayment = async (paymentData: any) => {
     appointment.remainingPaymentDeadline = deadline;
   } else {
     // Chưa đủ cọc
-    appointment.depositType = "PARTIAL";
+    appointment.depositType = "partial";
     appointment.paymentStatus = "pending";
   }
 
@@ -108,15 +108,15 @@ const createVnPayUrl = async ({
   const appointment = await MedicalExamination.findById(maLichKham);
   if (!appointment) throw new Error("Không tìm thấy lịch khám");
 
-  const isPartial = amount < appointment.price;
-  const remainingDeadline = isPartial
+  const ispartial = amount < appointment.price;
+  const remainingDeadline = ispartial
     ? dayjs(appointment.scheduledDate).subtract(12, "hour").toDate()
     : null;
 
   await MedicalExamination.findByIdAndUpdate(maLichKham, {
     paymentDeadline: expireDate.toDate(),
     paymentStatus: "pending",
-    depositType: isPartial ? "PARTIAL" : "FULL",
+    depositType: ispartial ? "partial" : "FULL",
     remainingPaymentDeadline: remainingDeadline,
   });
 
@@ -240,7 +240,8 @@ const createMomoPaymentUrl = async ({
     } else {
       return {
         status: false,
-        message: response.data?.message || "Không lấy được link thanh toán MoMo",
+        message:
+          response.data?.message || "Không lấy được link thanh toán MoMo",
       };
     }
   } catch (err) {
@@ -249,4 +250,9 @@ const createMomoPaymentUrl = async ({
   }
 };
 
-export { createPayment, createVnPayUrl, checkPaymentExist, createMomoPaymentUrl };
+export {
+  createPayment,
+  createVnPayUrl,
+  checkPaymentExist,
+  createMomoPaymentUrl,
+};

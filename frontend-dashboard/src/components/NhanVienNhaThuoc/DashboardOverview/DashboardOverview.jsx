@@ -11,24 +11,20 @@ import {
   DatePicker,
   Typography,
 } from "antd";
-import {
-  EyeOutlined,
-  CheckCircleOutlined,
-  FileExcelOutlined,
-} from "@ant-design/icons";
+import { EyeOutlined, CheckCircleOutlined } from "@ant-design/icons";
 import {
   PieChart,
   Pie,
   Cell,
   Tooltip as ReTooltip,
   ResponsiveContainer,
-} from "recharts";
-import {
-  LineChart,
-  Line,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
+  LineChart,
+  Line,
   Legend,
   Tooltip,
 } from "recharts";
@@ -38,14 +34,14 @@ import dayjs from "dayjs";
 import "dayjs/locale/vi";
 
 import {
-  fetchPhieuKhamBenh,
-  fetchPhieuXetNghiem,
-  fetchPhieuChanDoan,
-} from "services/ketoan/ketoan.service";
+  getpendingPrescriptions,
+  getListPrescription,
+} from "services/nhanviennhathuoc/nvnhathuoc.services";
 
 const { RangePicker } = DatePicker;
 const { Content } = Layout;
-const COLORS = ["#1890ff", "#ffc53d", "#73d13d"];
+const { Text } = Typography;
+const COLORS = ["#1890ff", "#faad14", "#f5222d", "#52c41a"];
 
 const cardBaseStyle = {
   borderRadius: 12,
@@ -54,13 +50,20 @@ const cardBaseStyle = {
   background: "#fff",
 };
 
-const DashboardKetoan = () => {
+const STATUS_LABELS = {
+  NEW: "Mới",
+  WAITING_FOR_DISPENSE: "Chờ phát thuốc",
+  DISPENSED: "Đã phát thuốc",
+  partialLY_DISPENSED: "Phát một phần",
+  OUT_OF_STOCK: "Hết thuốc",
+  cancelled: "Đã hủy",
+};
+const DashboardOverview = () => {
   const user = useSelector((state) => state.account.user);
   const [loading, setLoading] = useState(false);
 
-  const [phieuKham, setPhieuKham] = useState([]);
-  const [phieuXetNghiem, setPhieuXetNghiem] = useState([]);
-  const [phieuChanDoan, setPhieuChanDoan] = useState([]);
+  const [prescriptions, setPrescriptions] = useState([]);
+  const [pendingPrescriptions, setpendingPrescriptions] = useState([]);
 
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [revenueFilter, setRevenueFilter] = useState("day");
@@ -68,22 +71,20 @@ const DashboardKetoan = () => {
   const [revenueData, setRevenueData] = useState([]);
 
   const [summaryData, setSummaryData] = useState([]);
-  const { Text } = Typography;
+  const [topMedicines, setTopMedicines] = useState([]);
 
-  const calculateRevenue = (allForms, filter) => {
+  const calculateRevenue = (list, filter) => {
     const now = dayjs();
-    let filtered = allForms;
+    let filtered = list;
 
     if (filter === "day") {
-      filtered = allForms.filter((f) => dayjs(f.createdAt).isSame(now, "day"));
+      filtered = list.filter((f) => dayjs(f.createdAt).isSame(now, "day"));
     } else if (filter === "month") {
-      filtered = allForms.filter((f) =>
-        dayjs(f.createdAt).isSame(now, "month")
-      );
+      filtered = list.filter((f) => dayjs(f.createdAt).isSame(now, "month"));
     } else if (filter === "year") {
-      filtered = allForms.filter((f) => dayjs(f.createdAt).isSame(now, "year"));
+      filtered = list.filter((f) => dayjs(f.createdAt).isSame(now, "year"));
     } else if (filter === "custom" && customRange.length === 2) {
-      filtered = allForms.filter((f) =>
+      filtered = list.filter((f) =>
         dayjs(f.createdAt).isBetween(
           customRange[0],
           customRange[1],
@@ -93,36 +94,32 @@ const DashboardKetoan = () => {
       );
     }
 
-    return filtered.reduce((sum, f) => sum + (f.price || 0), 0);
+    return filtered.reduce((sum, f) => sum + (f.totalPrice || 0), 0);
   };
 
   const fetchData = async () => {
-    if (!user?._id) return;
     setLoading(true);
-
     try {
-      const [resKham, resXetNghiem, resChanDoan] = await Promise.all([
-        fetchPhieuKhamBenh(user._id),
-        fetchPhieuXetNghiem(user._id),
-        fetchPhieuChanDoan(user._id),
+      const [resAll, respending] = await Promise.all([
+        getListPrescription(),
+        getpendingPrescriptions(),
       ]);
 
-      const kham = resKham?.data || [];
-      const xetNghiem = resXetNghiem?.data || [];
-      const chanDoan = resChanDoan?.data || [];
+      console.log("All prescriptions:", resAll?.data);
+      console.log("pending prescriptions:", respending?.data);
 
-      setPhieuKham(kham);
-      setPhieuXetNghiem(xetNghiem);
-      setPhieuChanDoan(chanDoan);
+      const allPres = resAll?.data || [];
+      const pending = respending?.data || [];
 
-      const allForms = [...kham, ...xetNghiem, ...chanDoan];
+      setPrescriptions(allPres);
+      setpendingPrescriptions(pending);
 
-      // Tổng revenue
-      setTotalRevenue(calculateRevenue(allForms, revenueFilter));
+      // Doanh thu
+      setTotalRevenue(calculateRevenue(allPres, revenueFilter));
 
-      // Revenue LineChart
+      // Doanh thu LineChart
       let groupedData = {};
-      allForms.forEach((f) => {
+      allPres.forEach((f) => {
         const dateObj = dayjs(f.createdAt);
         let key =
           revenueFilter === "day"
@@ -138,7 +135,7 @@ const DashboardKetoan = () => {
             return;
         }
 
-        groupedData[key] = (groupedData[key] || 0) + (f.price || 0);
+        groupedData[key] = (groupedData[key] || 0) + (f.totalPrice || 0);
       });
 
       const chartData = Object.keys(groupedData).map((key) => ({
@@ -146,22 +143,45 @@ const DashboardKetoan = () => {
         doanhthu: groupedData[key],
       }));
 
-      const sortedChartData = chartData.sort(
-        (a, b) =>
-          dayjs(a.date, ["HH:mm", "DD/MM", "MM/YYYY"]).unix() -
-          dayjs(b.date, ["HH:mm", "DD/MM", "MM/YYYY"]).unix()
+      setRevenueData(
+        chartData.sort(
+          (a, b) =>
+            dayjs(a.date, ["HH:mm", "DD/MM", "MM/YYYY"]).unix() -
+            dayjs(b.date, ["HH:mm", "DD/MM", "MM/YYYY"]).unix()
+        )
       );
 
-      setRevenueData(sortedChartData);
+      // Tỷ lệ đơn thuốc theo trạng thái
+      const statusCounts = allPres.reduce((acc, p) => {
+        acc[p.status] = (acc[p.status] || 0) + 1;
+        return acc;
+      }, {});
+      setSummaryData(
+        Object.keys(statusCounts).map((key) => ({
+          name: STATUS_LABELS[key] || key,
+          value: statusCounts[key],
+        }))
+      );
 
-      // Summary PieChart
-      setSummaryData([
-        { name: "Phiếu khám", value: kham.length },
-        { name: "Phiếu xét nghiệm", value: xetNghiem.length },
-        { name: "Phiếu chẩn đoán hình ảnh", value: chanDoan.length },
-      ]);
+      // Top thuốc bán chạy
+      // Top thuốc bán chạy
+      const medicineCounts = {};
+      allPres.forEach((pres) => {
+        pres.items?.forEach((item) => {
+          const medName = item.medication?.name || "Không rõ";
+          medicineCounts[medName] =
+            (medicineCounts[medName] || 0) + (item.quantity || 0);
+        });
+      });
+
+      const top = Object.entries(medicineCounts)
+        .map(([name, qty]) => ({ name, qty }))
+        .sort((a, b) => b.qty - a.qty)
+        .slice(0, 5);
+
+      setTopMedicines(top);
     } catch (err) {
-      console.error("Error fetching dashboard data", err);
+      console.error("Error fetching pharmacy dashboard", err);
     } finally {
       setLoading(false);
     }
@@ -172,11 +192,10 @@ const DashboardKetoan = () => {
   }, [user, revenueFilter, customRange]);
 
   const columns = [
-    { title: "Mã phiếu", dataIndex: "_id", key: "_id" },
-    { title: "Loại phiếu", dataIndex: "type", key: "type" },
+    { title: "Mã đơn", dataIndex: "_id", key: "_id" },
     {
       title: "Bệnh nhân",
-      dataIndex: ["patientProfileId", "fullName"],
+      dataIndex: ["patientId", "fullName"],
       key: "patient",
     },
     {
@@ -187,24 +206,42 @@ const DashboardKetoan = () => {
     },
     {
       title: "Giá trị",
-      dataIndex: "price",
-      key: "price",
+      dataIndex: "totalPrice",
+      key: "totalPrice",
       render: (text) => `${text} VND`,
     },
     {
-      title: "Trạng thái thanh toán",
-      dataIndex: "paymentStatus",
-      key: "paymentStatus",
-      render: (text) => (
-        <Text
-          type={["paid", "da_thanh_toan"].includes(text) ? "success" : "danger"}
-        >
-          {text === "paid" || text === "da_thanh_toan"
-            ? "Đã thanh toán"
-            : "Chưa thanh toán"}
-        </Text>
-      ),
+      title: "Trạng thái",
+      dataIndex: "status",
+      key: "status",
+      render: (text) => {
+        const label = STATUS_LABELS[text] || text;
+        let color = "default";
+
+        switch (text) {
+          case "DISPENSED":
+            color = "green";
+            break;
+          case "WAITING_FOR_DISPENSE":
+            color = "orange";
+            break;
+          case "cancelled":
+            color = "red";
+            break;
+          case "partialLY_DISPENSED":
+            color = "blue";
+            break;
+          case "OUT_OF_STOCK":
+            color = "volcano";
+            break;
+          default:
+            color = "gray";
+        }
+
+        return <Text type={color}>{label}</Text>;
+      },
     },
+
     {
       title: "Thao tác",
       key: "action",
@@ -212,16 +249,9 @@ const DashboardKetoan = () => {
         <div style={{ display: "flex", gap: 8 }}>
           <Button size="small" icon={<EyeOutlined />} />
           <Button size="small" type="primary" icon={<CheckCircleOutlined />} />
-          <Button size="small" icon={<FileExcelOutlined />} />
         </div>
       ),
     },
-  ];
-
-  const allFormsWithType = [
-    ...phieuKham.map((f) => ({ ...f, type: "Khám bệnh" })),
-    ...phieuXetNghiem.map((f) => ({ ...f, type: "Xét nghiệm" })),
-    ...phieuChanDoan.map((f) => ({ ...f, type: "Chẩn đoán hình ảnh" })),
   ];
 
   return (
@@ -232,23 +262,23 @@ const DashboardKetoan = () => {
           <Row gutter={16} style={{ marginBottom: 24 }}>
             {[
               {
-                title: "Tổng phiếu khám",
-                value: phieuKham.length,
+                title: "Tổng đơn thuốc",
+                value: prescriptions.length,
                 color: "#1890ff",
               },
               {
-                title: "Tổng phiếu xét nghiệm",
-                value: phieuXetNghiem.length,
+                title: "Đơn chờ phát",
+                value: pendingPrescriptions.length,
                 color: "#faad14",
               },
               {
-                title: "Tổng phiếu chẩn đoán",
-                value: phieuChanDoan.length,
+                title: "Doanh thu hôm nay",
+                value: calculateRevenue(prescriptions, "day"),
                 color: "#52c41a",
               },
               {
-                title: "Doanh thu hôm nay",
-                value: totalRevenue,
+                title: "Doanh thu tháng",
+                value: calculateRevenue(prescriptions, "month"),
                 color: "#eb2f96",
               },
             ].map((card, idx) => (
@@ -272,12 +302,8 @@ const DashboardKetoan = () => {
 
           {/* Charts */}
           <Row gutter={16} style={{ marginBottom: 24 }}>
-            <Col xs={24} md={12}>
-              <Card
-                title="Tỷ lệ phiếu theo loại"
-                style={cardBaseStyle}
-                hoverable
-              >
+            <Col xs={24} md={8}>
+              <Card title="Tỷ lệ đơn thuốc" style={cardBaseStyle} hoverable>
                 <ResponsiveContainer width="100%" height={250}>
                   <PieChart>
                     <Pie
@@ -300,7 +326,20 @@ const DashboardKetoan = () => {
                 </ResponsiveContainer>
               </Card>
             </Col>
-            <Col xs={24} md={12}>
+            <Col xs={24} md={8}>
+              <Card title="Top thuốc bán chạy" style={cardBaseStyle} hoverable>
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={topMedicines}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="qty" fill="#1890ff" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </Card>
+            </Col>
+            <Col xs={24} md={8}>
               <Card
                 title="Doanh thu theo thời gian"
                 style={cardBaseStyle}
@@ -322,7 +361,7 @@ const DashboardKetoan = () => {
                     style={{ marginBottom: 12 }}
                   />
                 )}
-                <ResponsiveContainer width="100%" height={250}>
+                <ResponsiveContainer width="100%" height={180}>
                   <LineChart data={revenueData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="date" />
@@ -341,13 +380,13 @@ const DashboardKetoan = () => {
             </Col>
           </Row>
 
-          {/* Table tất cả phiếu */}
+          {/* Table danh sách đơn thuốc */}
           <Row>
             <Col xs={24}>
-              <Card title="Danh sách phiếu" style={cardBaseStyle} hoverable>
+              <Card title="Danh sách đơn thuốc" style={cardBaseStyle} hoverable>
                 <Table
                   columns={columns}
-                  dataSource={allFormsWithType}
+                  dataSource={prescriptions}
                   rowKey={(record) => record._id}
                   pagination={{ pageSize: 10 }}
                 />
@@ -360,4 +399,4 @@ const DashboardKetoan = () => {
   );
 };
 
-export default DashboardKetoan;
+export default DashboardOverview;

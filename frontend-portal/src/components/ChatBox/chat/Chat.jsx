@@ -35,7 +35,7 @@ const Chat = () => {
       try {
         const currentUser = await getUserById(currentUserID);
         const receiverUser =
-          currentUserRole === "PATIENT"
+          currentUserRole === "KhachHang"
             ? await getUserById(doctorId)
             : await getUserById(patientId);
 
@@ -116,7 +116,7 @@ const Chat = () => {
 
   const sendMessage = async (options = {}) => {
     const now = new Date().toISOString();
-    const receiverId = currentUserRole === "PATIENT" ? doctorId : patientId;
+    const receiverId = currentUserRole === "KhachHang" ? doctorId : patientId;
 
     let messageContent = {
       appointment_id: appointmentId,

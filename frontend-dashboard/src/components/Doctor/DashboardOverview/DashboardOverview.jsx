@@ -160,12 +160,12 @@ const DashboardOverview = () => {
         setNextPatient(upcoming || null);
         console.log("Next patient:", upcoming);
 
-        // Tính số lượng Online / Offline
+        // Tính số lượng online / offline
         const onlineCount = data.filter(
-          (a) => a.consultationType === "ONLINE"
+          (a) => a.consultationType === "online"
         ).length;
         const offlineCount = data.filter(
-          (a) => a.consultationType === "OFFLINE"
+          (a) => a.consultationType === "offline"
         ).length;
 
         setAppointmentTypeStats({

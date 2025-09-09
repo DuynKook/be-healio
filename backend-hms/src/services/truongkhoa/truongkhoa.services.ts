@@ -162,8 +162,8 @@ const phanCongMotNgay = async (data: any) => {
       ? examinationType.toUpperCase()
       : examinationType;
 
-  if (!["ONLINE", "OFFLINE"].includes(normalizedType)) {
-    throw new Error("Loại khám không hợp lệ (ONLINE | OFFLINE)");
+  if (!["online", "offline"].includes(normalizedType)) {
+    throw new Error("Loại khám không hợp lệ (online | offline)");
   }
 
   const shift = await Shift.findById(shiftId).populate("timeSlots").lean();
@@ -177,7 +177,7 @@ const phanCongMotNgay = async (data: any) => {
     timeSlotId: ts._id,
     status: "available" as const,
     examinationType: normalizedType,
-    ...(normalizedType === "OFFLINE" ? { roomId } : {}),
+    ...(normalizedType === "offline" ? { roomId } : {}),
     examinationIds: [],
   }));
 

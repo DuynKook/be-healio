@@ -1,10 +1,12 @@
 /* ===== GLOBAL RESET ===== */
-html, body, #root, .ant-layout {
+html,
+body,
+#root,
+.ant-layout {
   height: 100%;
   margin: 0;
   padding: 0;
 }
-
 
 /* ===== LOGO ===== */
 .logo,
@@ -185,7 +187,6 @@ html, body, #root, .ant-layout {
 }
 
 /* ===== MAIN CONTENT ===== */
-
 
 .ant-layout-content {
   padding: 20px;

@@ -39,7 +39,7 @@ const PaymentNotificationPage = () => {
   const [message, setMessage] = useState("Đang xử lý kết quả thanh toán...");
   const [appointmentInfo, setAppointmentInfo] = useState(null);
   const [countdown, setCountdown] = useState("");
-  const [notifiedCancelled, setNotifiedCancelled] = useState(false);
+  const [notifiedcancelled, setNotifiedcancelled] = useState(false);
 
   // ========== Handle response từ VNPay ==========
   useEffect(() => {
@@ -116,7 +116,7 @@ const PaymentNotificationPage = () => {
               ),
               gioKham: res.appointmentInfo.appointmentTime,
               hinhThucKham:
-                res.appointmentInfo.consultationType === "ONLINE"
+                res.appointmentInfo.consultationType === "online"
                   ? "Khám trực tuyến"
                   : "Khám tại cơ sở",
               tenBacSi: res.appointmentInfo.doctorName,
@@ -200,9 +200,9 @@ const PaymentNotificationPage = () => {
         clearInterval(timer);
         setCountdown("00:00:00");
 
-        if (!notifiedCancelled) {
+        if (!notifiedcancelled) {
           await fetchLatestAppointment();
-          setNotifiedCancelled(true);
+          setNotifiedcancelled(true);
         }
         return;
       }

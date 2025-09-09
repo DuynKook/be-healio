@@ -12,11 +12,7 @@ const ChatMessageSchema = new mongoose.Schema(
       ref: "Users", // can be doctor or patient
       required: true,
     },
-    role: {
-      type: String,
-      enum: ["Doctor", "Patient"],
-      required: true,
-    },
+
     content: {
       type: String,
       required: false, // if text or file name

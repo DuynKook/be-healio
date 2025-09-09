@@ -1,4 +1,3 @@
-// models/ImagingDiagnosticForm.js
 import mongoose from "mongoose";
 
 const ImagingDiagnosticFormSchema = new mongoose.Schema(
@@ -9,50 +8,30 @@ const ImagingDiagnosticFormSchema = new mongoose.Schema(
       required: true,
     },
 
-    imagingOrderList: [
-      {
-        imagingCategoryId: {
-          type: mongoose.Types.ObjectId,
-          ref: "ImagingDiagnosticCategory",
-          required: true,
-        },
-        images: [String],
-
-        // mô tả chi tiết kết quả quan sát (findings)
-        result: String,
-
-        // kết luận cuối cùng (impression)
-        conclusion: String,
-
-        // chẩn đoán lâm sàng ban đầu (optional)
-        clinicalDiagnosis: String,
-
-        //thông tin nhập kết quả
-        resultEnteredBy: {
-          type: mongoose.Types.ObjectId,
-          ref: "User", // có thể là kỹ thuật viên hoặc bác sĩ
-        },
-        //ngày nhập kết quả
-        performedAt: Date,
-      },
-    ],
-
     orderDate: { type: Date, default: Date.now },
-
+    sequenceNumber: { type: Number, required: true },
     status: {
       type: String,
-      enum: ["pending_result", "in_progress", "completed", "cancelled"],
-      default: "pending_result",
+      enum: ["pending", "in_progress", "completed", "cancelled"],
+      default: "pending",
     },
 
     paymentStatus: {
       type: String,
-      enum: ["unpaid", "deposit", "paid", "free"],
-      default: "unpaid",
+      enum: [
+        "pending", // chưa thanh toán
+        "partial", // thanh toán 1 phần (cọc)
+        "paid", // đã thanh toán
+        "refunded", // hoàn tiền
+        "failed", // thất bại
+        "cancelled", // hủy
+        "unpaid", // nợ
+      ],
+      default: "pending",
     },
 
-    device: { type: mongoose.Types.ObjectId, ref: "Device" },
-    room: { type: mongoose.Types.ObjectId, ref: "Facility" },
+    equipmentId: { type: mongoose.Types.ObjectId, ref: "Equipment" }, // máy chụp, máy siêu âm...
+    facilityId: { type: mongoose.Types.ObjectId, ref: "Facility" }, // phòng thực hiện
   },
   {
     timestamps: true,

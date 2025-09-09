@@ -48,8 +48,8 @@ const { Content } = Layout;
 const { Meta } = Card;
 
 const HINH_THUC = [
-  { value: "OFFLINE", label: "Trực tiếp" },
-  { value: "ONLINE", label: "Trực tuyến" },
+  { value: "offline", label: "Trực tiếp" },
+  { value: "online", label: "Trực tuyến" },
 ];
 
 const ChuyenKhoaVaBacSi = () => {
@@ -64,7 +64,7 @@ const ChuyenKhoaVaBacSi = () => {
   const [chuyenkhoa, setChuyenKhoa] = useState("");
   const [priceList, setPriceList] = useState([]);
   const [loadingSubmit, setLoadingSubmit] = useState(false);
-  const [pendingBookingInfo, setPendingBookingInfo] = useState(null);
+  const [pendingBookingInfo, setpendingBookingInfo] = useState(null);
   const [profiles, setProfiles] = useState([]);
   const navigate = useNavigate();
 
@@ -284,7 +284,7 @@ const ChuyenKhoaVaBacSi = () => {
         "redirectBooking",
         `/page-dat-lich-kham?${queryString}`
       );
-      setPendingBookingInfo({ doctor, selected: dataBooking.selected });
+      setpendingBookingInfo({ doctor, selected: dataBooking.selected });
       handleClickSubmit();
       return;
     }
@@ -337,7 +337,7 @@ const ChuyenKhoaVaBacSi = () => {
   useEffect(() => {
     if (user?._id && user?.hasProfile && pendingBookingInfo) {
       proceedToBooking(pendingBookingInfo.doctor, pendingBookingInfo.selected);
-      setPendingBookingInfo(null);
+      setpendingBookingInfo(null);
     }
   }, [user, pendingBookingInfo]);
 
@@ -530,7 +530,7 @@ const ChuyenKhoaVaBacSi = () => {
                           {(() => {
                             const hinhThuc =
                               expandedData?.[doc._id]?.selected?.hinhThuc ||
-                              "OFFLINE";
+                              "offline";
                             const matchedPrice = priceList?.find(
                               (p) => p.examinationType === hinhThuc
                             );

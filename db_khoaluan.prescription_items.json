@@ -1,0 +1,77 @@
+[
+  {
+    "_id": {
+      "$oid": "68b72cb5142b3c1338951a48"
+    },
+    "medication": {
+      "$oid": "688f68a5956ee76bc7f1dcbd"
+    },
+    "dosage": "200mg",
+    "frequency": "2",
+    "duration": "5",
+    "quantity": 10,
+    "instructions": "",
+    "price": 3500,
+    "subTotal": 35000,
+    "dispensedQuantity": 0,
+    "status": "pending",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "68b72cb6142b3c1338951a4b"
+    },
+    "medication": {
+      "$oid": "688f68a5956ee76bc7f1dcc4"
+    },
+    "dosage": "500mg",
+    "frequency": "3",
+    "duration": "5",
+    "quantity": 15,
+    "instructions": "",
+    "price": 1200,
+    "subTotal": 18000,
+    "dispensedQuantity": 0,
+    "status": "pending",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "68b72e969908b7bd168f2ee3"
+    },
+    "medication": {
+      "$oid": "688f68a5956ee76bc7f1dcc4"
+    },
+    "dosage": "2",
+    "frequency": "2",
+    "duration": "2",
+    "quantity": 4,
+    "instructions": "Uống trc khi ăn",
+    "price": 1200,
+    "subTotal": 4800,
+    "dispensedQuantity": 0,
+    "status": "pending",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "68b7310d2d46ef967ba2d6e3"
+    },
+    "medication": {
+      "$oid": "688f68a5956ee76bc7f1dcd4"
+    },
+    "dosage": "2",
+    "frequency": "2",
+    "duration": "3",
+    "quantity": 6,
+    "instructions": "uong",
+    "price": 800,
+    "subTotal": 4800,
+    "dispensedQuantity": 6,
+    "status": "DISPENSED",
+    "__v": 0,
+    "updatedAt": {
+      "$date": "2025-09-07T14:00:41.338Z"
+    }
+  }
+]

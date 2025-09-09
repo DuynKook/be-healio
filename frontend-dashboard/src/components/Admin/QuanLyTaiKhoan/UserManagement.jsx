@@ -12,11 +12,7 @@ import {
   Select,
   Space,
 } from "antd";
-import {
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-} from "@ant-design/icons";
+import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import {
   fetchAllUser,
   fetchAllRole,
@@ -51,11 +47,11 @@ const UserManagement = () => {
     });
   };
 
-    const statusMap = {
-      active: { color: "green", text: "Đang hoạt động" },
-      not_created: { color: "blue", text: "Chưa tạo tài khoản" },
-      inactive: { color: "red", text: "Ngưng hoạt động" },
-    };
+  const statusMap = {
+    active: { color: "green", text: "Đang hoạt động" },
+    not_created: { color: "blue", text: "Chưa tạo tài khoản" },
+    inactive: { color: "red", text: "Ngưng hoạt động" },
+  };
   // const roleNameMap = {
   //   Admin: "Quản trị viên",
   //   KhachHang: "Khách hàng",
@@ -88,69 +84,69 @@ const UserManagement = () => {
     }
   };
 
-useEffect(() => {
-  let data = [...listUsers];
+  useEffect(() => {
+    let data = [...listUsers];
 
-  // lọc theo trạng thái
-  if (selectedRole !== "ALL") {
-    data = data.filter((user) => user.status === selectedRole);
-  }
+    // lọc theo trạng thái
+    if (selectedRole !== "ALL") {
+      data = data.filter((user) => user.status === selectedRole);
+    }
 
-  // nếu có searchText thì ưu tiên debounce search (đoạn bạn đã có ở trên)
-  if (!searchText.trim()) {
-    setFilteredUsers(sortByStatus(data));
-  }
-}, [selectedRole, listUsers]);
-
-useEffect(() => {
-  const delayDebounce = setTimeout(async () => {
+    // nếu có searchText thì ưu tiên debounce search (đoạn bạn đã có ở trên)
     if (!searchText.trim()) {
-      setFilteredUsers(sortByStatus(listUsers));
-      return;
+      setFilteredUsers(sortByStatus(data));
     }
-    setLoading(true);
-    try {
-      const res = await searchUser(searchText);
-      setFilteredUsers(sortByStatus(res?.data || []));
-    } catch (err) {
-      message.error("Lỗi khi tìm kiếm người dùng!");
-    } finally {
-      setLoading(false);
-    }
-  }, 400); // debounce 400ms
+  }, [selectedRole, listUsers]);
 
-  return () => clearTimeout(delayDebounce);
-}, [searchText, listUsers]);
+  useEffect(() => {
+    const delayDebounce = setTimeout(async () => {
+      if (!searchText.trim()) {
+        setFilteredUsers(sortByStatus(listUsers));
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await searchUser(searchText);
+        setFilteredUsers(sortByStatus(res?.data || []));
+      } catch (err) {
+        message.error("Lỗi khi tìm kiếm người dùng!");
+      } finally {
+        setLoading(false);
+      }
+    }, 400); // debounce 400ms
 
-const handleCreateAccount = (record) => {
-  setSelectedUser(record);
-  setModalVisible(true);
-};
+    return () => clearTimeout(delayDebounce);
+  }, [searchText, listUsers]);
+
+  const handleCreateAccount = (record) => {
+    setSelectedUser(record);
+    setModalVisible(true);
+  };
 
   const handleEdit = (record) => {
     setSelectedUser(record);
     setModalVisible(true);
   };
 
-// Mở modal xác nhận xóa tài khoản
-const showDeleteUserModal = (id) => {
-  setDeleteId(id);
-  setDeleteModalVisible(true);
-};
+  // Mở modal xác nhận xóa tài khoản
+  const showDeleteUserModal = (id) => {
+    setDeleteId(id);
+    setDeleteModalVisible(true);
+  };
 
-// Xác nhận xóa tài khoản
-const confirmDeleteUser = async () => {
-  try {
-    const res = await deleteUser(deleteId);
-    message.success(res.data.message || "Xóa tài khoản thành công");
-    setDeleteModalVisible(false);
-    setDeleteId(null);
-    fetchUsers();
-  } catch (err) {
-    console.error(err);
-    message.error(err.response?.data?.message || "Xóa tài khoản thất bại!");
-  }
-};
+  // Xác nhận xóa tài khoản
+  const confirmDeleteUser = async () => {
+    try {
+      const res = await deleteUser(deleteId);
+      message.success(res.data.message || "Xóa tài khoản thành công");
+      setDeleteModalVisible(false);
+      setDeleteId(null);
+      fetchUsers();
+    } catch (err) {
+      console.error(err);
+      message.error(err.response?.data?.message || "Xóa tài khoản thất bại!");
+    }
+  };
 
   const columns = [
     {
@@ -184,71 +180,79 @@ const confirmDeleteUser = async () => {
       },
     },
     {
-  title: "Hành động",
-  align: "center",
-  render: (_, record) => (
-    <Space>
-      {record.status === "not_created" ? (
-        <Tooltip title="Tạo tài khoản cho nhân sự">
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => handleCreateAccount(record)}
-          >
-            Tạo tài khoản
-          </Button>
-        </Tooltip>
-        ) : (
-          <>
-            <Tooltip title="Chỉnh sửa tài khoản">
+      title: "Hành động",
+      align: "center",
+      render: (_, record) => (
+        <Space>
+          {record.status === "not_created" ? (
+            <Tooltip title="Tạo tài khoản cho nhân sự">
               <Button
-                type="link"
-                icon={<EditOutlined />}
-                onClick={() => handleEdit(record)}
-              />
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => handleCreateAccount(record)}
+              >
+                Tạo tài khoản
+              </Button>
             </Tooltip>
-            <Tooltip title="Xóa tài khoản">
-              <Button
-                type="link"
-                danger
-                icon={<DeleteOutlined />}
-                onClick={() => showDeleteUserModal(record._id)}
-              />
-            </Tooltip>
-          </>
-        )}
-      </Space>
-    ),
-  },
+          ) : (
+            <>
+              <Tooltip title="Chỉnh sửa tài khoản">
+                <Button
+                  type="link"
+                  icon={<EditOutlined />}
+                  onClick={() => handleEdit(record)}
+                />
+              </Tooltip>
+              <Tooltip title="Xóa tài khoản">
+                <Button
+                  type="link"
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={() => showDeleteUserModal(record._id)}
+                />
+              </Tooltip>
+            </>
+          )}
+        </Space>
+      ),
+    },
   ];
 
   return (
     <div style={{ padding: 20 }}>
-      <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
-      <span style={{ fontWeight: "550", color: "#2A95BF" }}>
+      <div
+        style={{
+          padding: "10px 0 20px",
+          fontSize: "24px",
+          textAlign: "center",
+        }}
+      >
+        <span style={{ fontWeight: "550", color: "#2A95BF" }}>
           QUẢN LÝ TÀI KHOẢN NGƯỜI DÙNG
         </span>
       </div>
 
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Col>
-        <Input
-          placeholder="Tìm kiếm tài khoản người dùng ...."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          allowClear
-          style={{ width: 250, marginRight: 12, height: 40 }}
-        />
-        <Select
-          value={selectedRole}
-          onChange={(value) => setSelectedRole(value)}
-          style={{ width: 200, height: 40 }}
-        >
-          <Select.Option value="ALL">Tất cả trạng thái</Select.Option>
-          <Select.Option value="active">Đang hoạt động</Select.Option>
-          <Select.Option value="not_created">Chưa tạo tài khoản</Select.Option>
-          <Select.Option value="inactive">Ngưng hoạt động</Select.Option>
-        </Select>
+          <Input
+            placeholder="Tìm kiếm tài khoản người dùng ...."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            allowClear
+            style={{ width: 250, marginRight: 12, height: 40 }}
+          />
+          <Select
+            value={selectedRole}
+            onChange={(value) => setSelectedRole(value)}
+            style={{ width: 200, height: 40 }}
+          >
+            <Select.Option value="ALL">Tất cả trạng thái</Select.Option>
+            <Select.Option value="active">Đang hoạt động</Select.Option>
+            <Select.Option value="not_created">
+              Chưa tạo tài khoản
+            </Select.Option>
+            <Select.Option value="inactive">Ngưng hoạt động</Select.Option>
+          </Select>
         </Col>
       </Row>
 
@@ -280,7 +284,9 @@ const confirmDeleteUser = async () => {
         footer={
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
             <Button onClick={() => setDeleteModalVisible(false)}>Hủy</Button>
-            <Button danger type="primary" onClick={confirmDeleteUser}>Xóa</Button>
+            <Button danger type="primary" onClick={confirmDeleteUser}>
+              Xóa
+            </Button>
           </div>
         }
       >

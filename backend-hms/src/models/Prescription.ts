@@ -2,16 +2,6 @@ import mongoose from "mongoose";
 
 const PrescriptionSchema = new mongoose.Schema(
   {
-    medicalExaminationId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "MedicalExamination",
-      required: true,
-    },
-    patientId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
     doctorId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User", // bác sĩ kê đơn
@@ -23,26 +13,32 @@ const PrescriptionSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["NEW", "WAITING_FOR_DISPENSE", "DISPENSED", "CANCELLED", "OUT_OF_STOCK", "PARTIALLY_DISPENSED"],
-      default: "NEW",
+      enum: [
+        "new",
+        "waiting_for_dispense",
+        "dispensed",
+        "cancelled",
+        "out_of_stock",
+        "partially_dispensed",
+      ],
+      default: "new",
     },
 
     dispensedAt: Date,
     dispensedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // dược sĩ phát thuốc
-    totalPrice: { type: Number, default: 0 },
 
     // Thanh toán
     paymentStatus: {
       type: String,
-      enum: ["UNPAID", "PAID", "PARTIALLY_PAID"],
-      default: "UNPAID",
+      enum: ["unpaid", "paid"],
+      default: "unpaid",
     },
     paymentMethod: {
       type: String,
-      enum: ["CASH", "CARD", "INSURANCE", "TRANSFER"],
+      enum: ["cash", "card", "insurance", "transfer"],
     },
-    insurancePaidAmount: { type: Number, default: 0 },
-    patientPaidAmount: { type: Number, default: 0 },
+    insurancepaidAmount: { type: Number, default: 0 },
+    patientpaidAmount: { type: Number, default: 0 },
   },
   { timestamps: true, collection: "prescriptions" }
 );

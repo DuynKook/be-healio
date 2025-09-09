@@ -50,8 +50,8 @@ const EXAM_STATUS_LABELS = {
 };
 
 const TYPE_MAP = {
-  OFFLINE: { label: "Trực tiếp tại bệnh viện", color: "green" },
-  ONLINE: { label: "Trực tuyến", color: "blue" },
+  offline: { label: "Trực tiếp tại bệnh viện", color: "green" },
+  online: { label: "Trực tuyến", color: "blue" },
 };
 
 const EXAM_STATUS_COLOR = {
@@ -327,7 +327,7 @@ const DoctorWorkSchedule = () => {
 
   return (
     <>
-      <Row>
+      {/* <Row>
         <Col
           span={24}
           style={{ padding: "10px 0 30px", fontSize: 20, textAlign: "center" }}
@@ -374,8 +374,8 @@ const DoctorWorkSchedule = () => {
                 }}
                 placeholder="Chọn hình thức"
               >
-                <Select.Option value="OFFLINE">Chuyên khoa</Select.Option>
-                <Select.Option value="ONLINE">Trực tuyến</Select.Option>
+                <Select.Option value="offline">Chuyên khoa</Select.Option>
+                <Select.Option value="online">Trực tuyến</Select.Option>
               </Select>
             </Form.Item>
           </Col>
@@ -428,7 +428,7 @@ const DoctorWorkSchedule = () => {
         </Row>
       </Form>
 
-      <Divider />
+      <Divider /> */}
 
       <Row>
         <Col

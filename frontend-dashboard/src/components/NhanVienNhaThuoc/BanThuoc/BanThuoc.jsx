@@ -13,7 +13,7 @@ import {
   Col,
 } from "antd";
 import {
-  getPendingPrescriptions,
+  getpendingPrescriptions,
   getPrescriptionDetail,
   confirmDispensePrescription,
 } from "services/nhanviennhathuoc/nvnhathuoc.services";
@@ -29,10 +29,10 @@ const BanThuoc = () => {
   const [loading, setLoading] = useState(false);
 
   // Lấy danh sách đơn thuốc chờ phát
-  const fetchPendingPrescriptions = async () => {
+  const fetchpendingPrescriptions = async () => {
     try {
       setLoading(true);
-      const res = await getPendingPrescriptions();
+      const res = await getpendingPrescriptions();
       const mapped = (res.data || []).map((p) => ({
         _id: p._id,
         tenBenhNhan: p.patientId?.fullName || "N/A",
@@ -58,7 +58,7 @@ const BanThuoc = () => {
   };
 
   useEffect(() => {
-    fetchPendingPrescriptions();
+    fetchpendingPrescriptions();
   }, []);
 
   // Xem chi tiết đơn thuốc
@@ -123,7 +123,7 @@ const BanThuoc = () => {
             })),
           });
           message.success("Đã thanh toán & phát thuốc thành công!");
-          fetchPendingPrescriptions();
+          fetchpendingPrescriptions();
           setSelectedDonThuoc(null);
         } catch (err) {
           message.error("Lỗi khi xác nhận phát thuốc!");
@@ -221,9 +221,9 @@ const BanThuoc = () => {
       </Row>
 
       <Row
-        justify="space-between" // tiêu đề bên trái, search bên phải
-        align="middle" // căn giữa theo chiều dọc
-        style={{ marginBottom: 24 }}
+        justify="space-between"
+        align="middle"
+        style={{ marginBottom: 24, padding: "0 20px" }}
       >
         <Col>
           <Title level={4} style={{ margin: 0, color: "#555" }}>

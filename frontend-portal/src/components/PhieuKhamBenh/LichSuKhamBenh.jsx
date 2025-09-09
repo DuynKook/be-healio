@@ -173,7 +173,7 @@ const MedicalHistory = () => {
   const handlePay = async (record) => {
     try {
       const remain =
-        (record.giaKhamSauGiamBHYT || 0) - (record.amountPaid || 0);
+        (record.giaKhamSauGiamBHYT || 0) - (record.amountpaid || 0);
       if (remain <= 0) {
         message.info("Phiếu này đã thanh toán đủ.");
         return;
@@ -198,14 +198,16 @@ const MedicalHistory = () => {
 
   const filteredData = data.filter((record) => {
     const total = record.giaKhamSauGiamBHYT || 0;
-    const paid = record.amountPaid || 0;
+    const paid = record.amountpaid || 0;
 
-    if (filterType === "paid") 
+    if (filterType === "paid")
       return record.paymentStatus === "paid" && record.status !== "cancelled";
     if (filterType === "partial")
       return record.paymentStatus === "paid" && record.status !== "cancelled";
     if (filterType === "pending")
-      return record.paymentStatus === "pending" && record.status !== "cancelled";
+      return (
+        record.paymentStatus === "pending" && record.status !== "cancelled"
+      );
     if (filterType === "completed")
       return record.status === "completed" && record.status !== "cancelled";
     if (filterType === "cancelled") return record.status === "cancelled";
@@ -257,7 +259,7 @@ const MedicalHistory = () => {
       render: (_, record) => {
         const formatCurrency = (value) => `${(value || 0).toLocaleString()}đ`;
 
-        const paid = record.amountPaid || 0;
+        const paid = record.amountpaid || 0;
         const total = record.giaKhamSauGiamBHYT || 0;
         const remain = Math.max(total - paid, 0);
 

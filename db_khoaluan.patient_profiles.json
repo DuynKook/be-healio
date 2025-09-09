@@ -29,4 +29,36 @@
   },
   "__v": 0,
   "insuranceNumber": "SV479622137460"
+},
+{
+  "_id": {
+    "$oid": "68982f273c2f3f7d483eb498"
+  },
+  "patientId": {
+    "$oid": "68786ae72899c9eabcd3abfd"
+  },
+  "fullName": "Lê Văn Hậu",
+  "dateOfBirth": {
+    "$date": "1995-05-15T17:00:00.000Z"
+  },
+  "phoneNumber": "0988888882",
+  "gender": true,
+  "occupation": "Nhân viên",
+  "identityNumber": "123456789101",
+  "email": "anhn56423@gmail.com",
+  "ethnicity": "Kinh",
+  "insuranceNumber": "447962213745",
+  "address": {
+    "province": "TP.HCM",
+    "district": "Quận Gò Vấp Cũ",
+    "ward": "17",
+    "streetDetail": "Số 1 Nguyễn Huệ"
+  },
+  "createdAt": {
+    "$date": "2025-08-10T05:33:27.878Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-10T05:33:27.878Z"
+  },
+  "__v": 0
 }]

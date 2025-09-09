@@ -1,58 +1,60 @@
-[{
-  "_id": {
-    "$oid": "68786ae52899c9eabcd3aba9"
+[
+  {
+    "_id": {
+      "$oid": "68786ae52899c9eabcd3aba9"
+    },
+    "name": "Bác sĩ điều trị",
+    "description": "Thăm khám và điều trị bệnh nhân",
+    "status": "active",
+    "createdAt": {
+      "$date": "2025-07-17T03:15:49.745Z"
+    },
+    "updatedAt": {
+      "$date": "2025-07-17T03:15:49.745Z"
+    },
+    "__v": 0
   },
-  "name": "Bác sĩ điều trị",
-  "description": "Thăm khám và điều trị bệnh nhân",
-  "status": "active",
-  "createdAt": {
-    "$date": "2025-07-17T03:15:49.745Z"
+  {
+    "_id": {
+      "$oid": "68786ae52899c9eabcd3aba8"
+    },
+    "name": "Trưởng khoa",
+    "description": "Chịu trách nhiệm quản lý toàn bộ khoa",
+    "status": "active",
+    "createdAt": {
+      "$date": "2025-07-17T03:15:49.744Z"
+    },
+    "updatedAt": {
+      "$date": "2025-07-17T03:15:49.744Z"
+    },
+    "__v": 0
   },
-  "updatedAt": {
-    "$date": "2025-07-17T03:15:49.745Z"
+  {
+    "_id": {
+      "$oid": "6897550e9917cf0d6cf314c8"
+    },
+    "name": "Thạc sĩ",
+    "status": "active",
+    "createdAt": {
+      "$date": "2025-08-09T14:02:54.612Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-09T14:02:54.612Z"
+    },
+    "__v": 0
   },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "68786ae52899c9eabcd3aba8"
-  },
-  "name": "Trưởng khoa",
-  "description": "Chịu trách nhiệm quản lý toàn bộ khoa",
-  "status": "active",
-  "createdAt": {
-    "$date": "2025-07-17T03:15:49.744Z"
-  },
-  "updatedAt": {
-    "$date": "2025-07-17T03:15:49.744Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "6897550e9917cf0d6cf314c8"
-  },
-  "name": "Thạc sĩ",
-  "status": "active",
-  "createdAt": {
-    "$date": "2025-08-09T14:02:54.612Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T14:02:54.612Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "689755a49917cf0d6cf31c2d"
-  },
-  "name": "Tiến sĩ",
-  "status": "active",
-  "createdAt": {
-    "$date": "2025-08-09T14:05:24.058Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T14:05:24.058Z"
-  },
-  "__v": 0
-}]
+  {
+    "_id": {
+      "$oid": "689755a49917cf0d6cf31c2d"
+    },
+    "name": "Tiến sĩ",
+    "status": "active",
+    "createdAt": {
+      "$date": "2025-08-09T14:05:24.058Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-09T14:05:24.058Z"
+    },
+    "__v": 0
+  }
+]

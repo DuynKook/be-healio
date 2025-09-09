@@ -1,0 +1,322 @@
+{
+  "modelName": "New Model",
+  "collections": [
+    {
+      "collectionName": "db_khoaluan.articles",
+      "type": "object",
+      "properties": [
+        {
+          "code": "",
+          "name": "_id",
+          "isActivated": true,
+          "type": "objectId",
+          "primaryKey": false,
+          "GUID": "04e1fdea-73a2-4a18-8d6f-8f552a31ebda",
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "title",
+          "isActivated": true,
+          "type": "string",
+          "properties": [],
+          "primaryKey": false,
+          "GUID": "8aafb619-e246-4bda-a9b3-a7b2617197a8",
+          "required": true,
+          "examples": ["6 cách phòng tránh bệnh tay chân miệng"],
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "slug",
+          "isActivated": true,
+          "type": "string",
+          "properties": [],
+          "primaryKey": false,
+          "GUID": "6a3c8543-e5e5-48a0-8759-2b9b5e3554df",
+          "required": true,
+          "examples": ["phong-benh-tay-chan-mieng"],
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "summary",
+          "isActivated": true,
+          "type": "string",
+          "properties": [],
+          "primaryKey": false,
+          "GUID": "360271e8-60dc-4816-9fe3-80bb4d2d36d3",
+          "required": true,
+          "examples": [
+            "Phòng bệnh hơn chữa bệnh. Cùng tìm hiểu các biện pháp."
+          ],
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "content",
+          "isActivated": true,
+          "type": "string",
+          "properties": [],
+          "primaryKey": false,
+          "GUID": "5c392f53-cdc0-42b0-9a41-8bbfd226a6cd",
+          "required": true,
+          "examples": [
+            "<section>\n  <h2>6 cách phòng tránh bệnh tay – chân – miệng ở trẻ</h2>\n  <ol>\n    <li>\n      <strong>Rửa tay sạch sẽ với xà phòng</strong><br>\n      Hướng dẫn trẻ rửa tay đúng cách: trước khi ăn, sau khi đi vệ sinh, sau khi ho/hắt hơi và sau khi thay tã. Dùng xà phòng diệt khuẩn, rửa dưới vòi nước chảy ít nhất 20 giây.\n    </li>\n    <li>\n      <strong>Vệ sinh ăn uống</strong><br>\n      Cho trẻ ăn chín uống sôi, tránh ăn bốc hoặc mớm thức ăn. Đồ dùng ăn uống phải được khử trùng hoặc ngâm nước sôi trước khi dùng.\n    </li>\n    <li>\n      <strong>Khử khuẩn đồ chơi và dụng cụ</strong><br>\n      Vệ sinh và khử trùng thường xuyên đồ chơi, bàn ghế, tay nắm cửa… bằng xà phòng hoặc dung dịch sát khuẩn, sau đó lau khô.\n    </li>\n    <li>\n      <strong>Thu gom và xử lý chất thải đúng cách</strong><br>\n      Sử dụng bô/chậu chứa chất sát khuẩn (vd: nước pha cloramin B), xử lý phân và khăn giấy dùng một lần đúng cách, bỏ vào thùng rác có nắp.\n    </li>\n    <li>\n      <strong>Tránh tiếp xúc với người bệnh</strong><br>\n      Không cho trẻ tiếp xúc, chơi chung, ôm/hôn trẻ đang bị bệnh; tránh dùng chung đồ dùng để giảm nguy cơ lây truyền.\n    </li>\n    <li>\n      <strong>Theo dõi sức khỏe và cách ly khi cần thiết</strong><br>\n      Quan sát các dấu hiệu sốt, mụn nước, đau họng…; khi phát hiện triệu chứng cần đưa trẻ đến cơ sở y tế, đồng thời cách ly trẻ tại nhà ít nhất 10 ngày cho đến khi khỏi hoàn toàn.\n    </li>\n  </ol>\n  <p><em>Lưu ý:</em> Bệnh tay – chân – miệng là bệnh truyền nhiễm, chưa có thuốc đặc hiệu hay vắc-xin phòng ngừa, nên “vệ sinh cá nhân – ở sạch – ăn sạch” là phương pháp hiệu quả nhất.</p>\n</section>\n"
+          ],
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "thumbnail",
+          "isActivated": true,
+          "type": "string",
+          "properties": [],
+          "primaryKey": false,
+          "GUID": "713a36eb-21c8-408e-9559-f49823799586",
+          "required": true,
+          "examples": ["phong-tay-chan-mieng.jpg"],
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "tags",
+          "isActivated": true,
+          "type": "array",
+          "properties": [
+            {
+              "hackoladeMeta": {},
+              "isActivated": true,
+              "type": "string",
+              "properties": [],
+              "GUID": "991a2014-be31-4e3c-8cc5-bcf524f96eb8",
+              "arrayItem": true,
+              "error": {}
+            }
+          ],
+          "additionalItems": true,
+          "primaryKey": false,
+          "GUID": "7c9052ea-8929-440d-b5e3-1a02b32225b5",
+          "required": true,
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "category",
+          "isActivated": true,
+          "type": "string",
+          "properties": [],
+          "primaryKey": false,
+          "GUID": "241c27b5-218c-4991-b660-54262ec03d24",
+          "required": true,
+          "examples": ["Blog"],
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "relatedDoctorIds",
+          "isActivated": true,
+          "type": "array",
+          "properties": [],
+          "additionalItems": true,
+          "primaryKey": false,
+          "GUID": "8276e669-b437-47cd-a221-322019cdb2f7",
+          "required": true,
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "isPublished",
+          "isActivated": true,
+          "type": "boolean",
+          "primaryKey": false,
+          "GUID": "0233e010-822e-4e75-82a1-931ec6369cdd",
+          "required": true,
+          "examples": [true],
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "publishedAt",
+          "isActivated": true,
+          "type": "date",
+          "primaryKey": false,
+          "GUID": "0bfbc6f2-a39f-45e6-95ce-eb865faddcbe",
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "__v",
+          "isActivated": true,
+          "type": "integer",
+          "properties": [],
+          "primaryKey": false,
+          "GUID": "10c9df47-0fb7-4b7c-b1c7-a5cf21f13317",
+          "required": true,
+          "examples": [0],
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "createdAt",
+          "isActivated": true,
+          "type": "date",
+          "primaryKey": false,
+          "GUID": "bdd9a3c8-06f2-4833-b7a0-0f46f371b0b4",
+          "error": {}
+        },
+        {
+          "code": "",
+          "name": "updatedAt",
+          "isActivated": true,
+          "type": "date",
+          "primaryKey": false,
+          "GUID": "8b1ad905-44d2-4ea5-ad7e-ad5e5c1c162d",
+          "error": {}
+        }
+      ],
+      "definitions": {
+        "type": "definitions",
+        "GUID": "b7a9b773-315b-4a3e-bcb4-8614b18e3102",
+        "properties": []
+      },
+      "isActivated": true,
+      "additionalProperties": true,
+      "GUID": "d072bacf-2e4f-47ee-8b00-6b876a62c052",
+      "code": "",
+      "hackoladeMeta": {
+        "validationErrors": {}
+      },
+      "bucketId": "4875d449-99f8-4f6d-8260-0817919d97c3"
+    }
+  ],
+  "buckets": [
+    {
+      "name": "db_khoaluan.articles",
+      "type": "bucket",
+      "collectionIds": ["d072bacf-2e4f-47ee-8b00-6b876a62c052"],
+      "backgroundColor": {
+        "r": 129,
+        "g": 212,
+        "b": 250,
+        "a": 1
+      },
+      "show": true,
+      "isActivated": true,
+      "GUID": "4875d449-99f8-4f6d-8260-0817919d97c3",
+      "code": "",
+      "hackoladeMeta": {
+        "validationErrors": {}
+      }
+    }
+  ],
+  "views": [],
+  "relationships": [],
+  "users": [],
+  "diagramViews": [],
+  "idToNameHashTable": {
+    "4875d449-99f8-4f6d-8260-0817919d97c3": "db_khoaluan.articles",
+    "04e1fdea-73a2-4a18-8d6f-8f552a31ebda": "_id",
+    "8aafb619-e246-4bda-a9b3-a7b2617197a8": "title",
+    "6a3c8543-e5e5-48a0-8759-2b9b5e3554df": "slug",
+    "360271e8-60dc-4816-9fe3-80bb4d2d36d3": "summary",
+    "5c392f53-cdc0-42b0-9a41-8bbfd226a6cd": "content",
+    "713a36eb-21c8-408e-9559-f49823799586": "thumbnail",
+    "7c9052ea-8929-440d-b5e3-1a02b32225b5": "tags",
+    "241c27b5-218c-4991-b660-54262ec03d24": "category",
+    "8276e669-b437-47cd-a221-322019cdb2f7": "relatedDoctorIds",
+    "0233e010-822e-4e75-82a1-931ec6369cdd": "isPublished",
+    "0bfbc6f2-a39f-45e6-95ce-eb865faddcbe": "publishedAt",
+    "10c9df47-0fb7-4b7c-b1c7-a5cf21f13317": "__v",
+    "bdd9a3c8-06f2-4833-b7a0-0f46f371b0b4": "createdAt",
+    "8b1ad905-44d2-4ea5-ad7e-ad5e5c1c162d": "updatedAt",
+    "d072bacf-2e4f-47ee-8b00-6b876a62c052": "db_khoaluan.articles"
+  },
+  "definitions": {
+    "type": "definitions",
+    "properties": [],
+    "GUID": "246cfb9d-97a6-41fe-87cb-72cab7fc21b5"
+  },
+  "polyglotDefinitions": {
+    "type": "polyglotDefinitions",
+    "properties": [],
+    "GUID": "af18ac1e-f802-418b-92f2-0504f7a5dcf9"
+  },
+  "externalDefinitions": {
+    "type": "externalDefinitions",
+    "properties": [],
+    "GUID": "b884eb5e-a13b-42c7-91c5-adb7f8e3a771"
+  },
+  "sources": [],
+  "decorativeSymbols": [],
+  "dbVendor": "JSON",
+  "dbVersion": "2019-09",
+  "appTarget": "JSON",
+  "creationTS": "2025-09-07T16:55:38.309Z",
+  "GUID": "c4cce7b8-1e04-4516-b985-c208526a1623",
+  "isLineageEnabled": false,
+  "lastModifTS": "2025-09-07T16:56:38.776Z",
+  "persistenceSchemaVersion": "8",
+  "isCreatedByPlugin": true,
+  "pluginInformation": {
+    "pluginEngineVersion": "1.0.0"
+  },
+  "applicationInformation": {
+    "version": "8.4.1"
+  },
+  "settings": {
+    "centralPane": {
+      "dbLevel": {
+        "erd": [
+          {
+            "GUID": "d072bacf-2e4f-47ee-8b00-6b876a62c052",
+            "x": 1050,
+            "y": 1050,
+            "width": 238,
+            "height": 299,
+            "color": {}
+          }
+        ],
+        "erdDefinitions": {
+          "erd": [],
+          "rootPath": [],
+          "entities": [],
+          "decorativeSymbols": []
+        },
+        "buckets": [
+          {
+            "x": 1010,
+            "y": 1010,
+            "GUID": "4875d449-99f8-4f6d-8260-0817919d97c3"
+          }
+        ],
+        "collapsedNodes": [],
+        "activeRelationship": "",
+        "activeRelationshipFields": {
+          "childField": [],
+          "parentField": []
+        },
+        "selectedCollections": [],
+        "displayColorPicker": false,
+        "graphView": {
+          "erd": [],
+          "buckets": [],
+          "decorativeSymbols": [],
+          "forceLayout": true,
+          "defaultLinkLength": 300
+        },
+        "diagramViews": [],
+        "decorativeSymbols": [],
+        "nestedCollectionsLayout": "horizontal",
+        "options": [],
+        "relationshipUpdateDisabled": false
+      },
+      "collectionLevel": {},
+      "changed": false
+    },
+    "dtDiagram": {
+      "collapsedNodes": [],
+      "shouldDistributeCollections": false
+    }
+  }
+}

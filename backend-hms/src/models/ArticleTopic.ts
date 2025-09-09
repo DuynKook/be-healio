@@ -3,25 +3,18 @@ import getConnection from "config/connect.mongo";
 
 const ArticleTopicSchema = new mongoose.Schema(
   {
-    /** ========== THÔNG TIN CHÍNH ========== */
     name: { type: String, required: true },
     slug: { type: String, required: true, unique: true },
     description: { type: String },
-    image: { type: String }, // banner nếu có
+    image: { type: String },
 
-    /** ========== TRẠNG THÁI ========== */
-    isActive: { type: Boolean, default: true },
+    order: { type: Number, default: 0 },
+    isactive: { type: Boolean, default: true },
 
-    /** ========== AI/SEARCH SUPPORT ========== */
-    embedding: {
-      type: [Number],
-      default: [],
-    },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
-  {
-    timestamps: true,
-    collection: "article_topics",
-  }
+  { timestamps: true, collection: "article_topics" }
 );
 
 ArticleTopicSchema.index({

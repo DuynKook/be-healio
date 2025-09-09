@@ -1,5 +1,8 @@
 import { Request, Response } from "express";
-import { fetchAIResponse, getChatHistoryService } from "services/gemini/ai.gemini.service";
+import {
+  fetchAIResponse,
+  getChatHistoryService,
+} from "services/gemini/ai.gemini.service";
 
 // Đây là static description của hệ thống để AI tham khảo
 const SYSTEM_STATIC_DESCRIPTION = `
@@ -20,16 +23,16 @@ export const handleChat = async (req: Request, res: Response) => {
   try {
     // Chuẩn bị systemContext cho AI
     const systemContext = {
-      doctors,       // danh sách bác sĩ hiện có (tùy chọn)
-      departments,   // danh sách chuyên khoa (tùy chọn)
-      articles,      // danh sách bài viết (tùy chọn)
+      doctors, // danh sách bác sĩ hiện có (tùy chọn)
+      departments, // danh sách chuyên khoa (tùy chọn)
+      articles, // danh sách bài viết (tùy chọn)
       staticDescription: SYSTEM_STATIC_DESCRIPTION,
     };
 
     const result = await fetchAIResponse(uid, message, systemContext);
     res.json(result);
   } catch (err: any) {
-    console.error("❌ Chatbot error:", err);
+    console.error(" Chatbot error:", err);
     res.status(500).json({ error: err.message || "Internal server error" });
   }
 };
@@ -43,7 +46,7 @@ export const getChatHistory = async (req: Request, res: Response) => {
     const history = await getChatHistoryService(userId);
     res.json(history);
   } catch (err: any) {
-    console.error("❌ Error getChatHistory:", err.message);
+    console.error(" Error getChatHistory:", err.message);
     res.status(500).json({ error: "Lỗi khi lấy lịch sử chat" });
   }
 };

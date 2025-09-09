@@ -12,11 +12,7 @@ const CardSkeleton = ({ count = 4 }) => {
             className="article-card"
             cover={<Skeleton.Image style={{ width: "100%", height: 180 }} />}
           >
-            <Skeleton
-              active
-              paragraph={{ rows: 2 }}
-              title={{ width: "80%" }}
-            />
+            <Skeleton active paragraph={{ rows: 2 }} title={{ width: "80%" }} />
           </Card>
         </div>
       ))}

@@ -212,7 +212,7 @@ const MedicalReport = () => {
           </Col>
         </Row>
         <Collapse
-          defaultActiveKey={["1", "2", "3", "4", "5", "6", "7", "8"]}
+          defaultactiveKey={["1", "2", "3", "4", "5", "6", "7", "8"]}
           ghost
         >
           {/* 1. Thông tin bệnh nhân */}

@@ -38,13 +38,13 @@ const doctors = Array(4).fill({
 });
 
 const priceList = [
-  { examinationType: "ONLINE", price: 300000 },
-  { examinationType: "OFFLINE", price: 500000 },
+  { examinationType: "online", price: 300000 },
+  { examinationType: "offline", price: 500000 },
 ];
 
 const HINH_THUC = [
-  { label: "Trực tiếp", value: "OFFLINE" },
-  { label: "Tư vấn", value: "ONLINE" },
+  { label: "Trực tiếp", value: "offline" },
+  { label: "Tư vấn", value: "online" },
 ];
 
 const TuVan = () => {
@@ -177,7 +177,6 @@ const TuVan = () => {
         </Col>
       </Row>
 
-
       {/* Cards */}
       <Content style={{ padding: "50px 50px 100px 50px", marginTop: 50 }}>
         <Row gutter={[16, 16]}>
@@ -224,7 +223,7 @@ const TuVan = () => {
                       <p>
                         <strong>Giá khám:</strong>{" "}
                         {(() => {
-                          const hinhThuc = selected.hinhThuc || "OFFLINE";
+                          const hinhThuc = selected.hinhThuc || "offline";
                           const matched = priceList.find(
                             (p) => p.examinationType === hinhThuc
                           );

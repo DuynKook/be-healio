@@ -38,7 +38,7 @@ const BangGia = () => {
       title: "Loại khám",
       dataIndex: "examinationType",
       render: (type) =>
-        type === "ONLINE" ? "Khám Trực tuyến" : "Khám Trực tiếp",
+        type === "online" ? "Khám Trực tuyến" : "Khám Trực tiếp",
       width: 150,
       align: "center",
     },

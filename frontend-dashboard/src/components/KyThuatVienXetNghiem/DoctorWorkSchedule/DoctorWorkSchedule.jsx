@@ -18,7 +18,7 @@ import { getUserById } from "services/user/user.auth.services";
 import {
   fetchAllTimeSlots,
   fetchWorkScheduleByDoctor,
-  createWorkSchedule
+  createWorkSchedule,
 } from "services/doctor/doctors.services";
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
@@ -70,7 +70,9 @@ const DoctorWorkSchedule = () => {
   useEffect(() => {
     if (selectedDate && selectedType) {
       const matched = workSchedules.find(
-        (s) =>dayjs(s.date).local().format("YYYY-MM-DD") === selectedDate.format("YYYY-MM-DD")
+        (s) =>
+          dayjs(s.date).local().format("YYYY-MM-DD") ===
+          selectedDate.format("YYYY-MM-DD")
       );
 
       const matchedSlots = matched?.slots || [];
@@ -102,19 +104,19 @@ const DoctorWorkSchedule = () => {
     }
   };
 
-const fetchAllTimes = async () => {
-  const res = await fetchAllTimeSlots();
-  if (res?.data) {
-    const sortedTime = [...res.data].sort((a, b) => {
-      const [aStart] = a.timeRange.split("-");
-      const [bStart] = b.timeRange.split("-");
+  const fetchAllTimes = async () => {
+    const res = await fetchAllTimeSlots();
+    if (res?.data) {
+      const sortedTime = [...res.data].sort((a, b) => {
+        const [aStart] = a.timeRange.split("-");
+        const [bStart] = b.timeRange.split("-");
 
-      return dayjs(aStart, "HH:mm").isBefore(dayjs(bStart, "HH:mm")) ? -1 : 1;
-    });
+        return dayjs(aStart, "HH:mm").isBefore(dayjs(bStart, "HH:mm")) ? -1 : 1;
+      });
 
-    setDataTime(sortedTime);
-  }
-};
+      setDataTime(sortedTime);
+    }
+  };
   const fetchDoctorSchedule = async (id) => {
     try {
       const res = await fetchWorkScheduleByDoctor(id);
@@ -125,16 +127,18 @@ const fetchAllTimes = async () => {
   };
 
   const changeWeek = (direction) => {
-    const newWeek = direction === "prev"
-      ? selectedWeek.subtract(1, "week")
-      : selectedWeek.add(1, "week");
+    const newWeek =
+      direction === "prev"
+        ? selectedWeek.subtract(1, "week")
+        : selectedWeek.add(1, "week");
     setSelectedWeek(newWeek.startOf("week"));
   };
 
   useEffect(() => {
     const startOfWeek = selectedWeek.startOf("week");
     const days = Array.from({ length: 7 }, (_, i) => startOfWeek.add(i, "day"));
-    const capitalizeFirstLetter = (str) => str.charAt(0).toUpperCase() + str.slice(1);
+    const capitalizeFirstLetter = (str) =>
+      str.charAt(0).toUpperCase() + str.slice(1);
     const columns = [
       {
         title: "Khung giờ",
@@ -161,9 +165,11 @@ const fetchAllTimes = async () => {
                   }}
                 >
                   <Tag
-                    color={item.examinationType === "OFFLINE" ? "green" : "blue"}
+                    color={
+                      item.examinationType === "offline" ? "green" : "blue"
+                    }
                   >
-                    {item.examinationType === "OFFLINE"
+                    {item.examinationType === "offline"
                       ? "Chuyên khoa"
                       : "Trực tuyến"}{" "}
                     - {statusMap[item.status] || item.status}
@@ -196,28 +202,30 @@ const fetchAllTimes = async () => {
       }),
     ];
 
-    const rows = Array.isArray(dataTime) ? dataTime.map((timeSlot) => {
-      const row = {
-        key: timeSlot._id,
-        timeRange: timeSlot.timeRange,
-      };
+    const rows = Array.isArray(dataTime)
+      ? dataTime.map((timeSlot) => {
+          const row = {
+            key: timeSlot._id,
+            timeRange: timeSlot.timeRange,
+          };
 
-      days.forEach((day) => {
-        const dateStr = day.format("YYYY-MM-DD");
+          days.forEach((day) => {
+            const dateStr = day.format("YYYY-MM-DD");
 
-        const matchedSchedules = workSchedules.find(
-          (s) => dayjs(s.date).local().format("YYYY-MM-DD") === dateStr
-        );
+            const matchedSchedules = workSchedules.find(
+              (s) => dayjs(s.date).local().format("YYYY-MM-DD") === dateStr
+            );
 
-        const matchedSlots = matchedSchedules?.slots?.filter(
-          (slot) => slot.timeSlotId?.timeRange === timeSlot.timeRange
-        );
+            const matchedSlots = matchedSchedules?.slots?.filter(
+              (slot) => slot.timeSlotId?.timeRange === timeSlot.timeRange
+            );
 
-        row[dateStr] = matchedSlots || [];
-      });
+            row[dateStr] = matchedSlots || [];
+          });
 
-      return row;
-    }) : [];
+          return row;
+        })
+      : [];
 
     setColumns(columns);
     setData(rows);
@@ -234,7 +242,12 @@ const fetchAllTimes = async () => {
   };
 
   const handleCreateSchedule = async () => {
-    if (!dataDoctor?._id || !selectedDate || !selectedType || selectedTimes.length === 0) {
+    if (
+      !dataDoctor?._id ||
+      !selectedDate ||
+      !selectedType ||
+      selectedTimes.length === 0
+    ) {
       message.error("Vui lòng chọn đầy đủ thông tin để tạo lịch làm việc.");
       return;
     }
@@ -263,22 +276,33 @@ const fetchAllTimes = async () => {
 
   useEffect(() => {
     console.log("Selected times updated:", selectedTimes);
-  }, [selectedTimes])
+  }, [selectedTimes]);
 
   return (
     <>
-    <Row>
-      <Col span={24} style={{ padding: "10px 0 30px", fontSize: "20px", textAlign: "center" }}>
-              <span style={{ fontWeight: "550", color: "#2A95BF" }}>
-                ĐĂNG KÝ LỊCH LÀM VIỆC
-              </span>
-      </Col>
-    </Row>
- 
+      <Row>
+        <Col
+          span={24}
+          style={{
+            padding: "10px 0 30px",
+            fontSize: "20px",
+            textAlign: "center",
+          }}
+        >
+          <span style={{ fontWeight: "550", color: "#2A95BF" }}>
+            ĐĂNG KÝ LỊCH LÀM VIỆC
+          </span>
+        </Col>
+      </Row>
+
       <Form form={form} onFinish={handleCreateSchedule}>
         <Row gutter={[16, 16]} justify="center">
           <Col span={8}>
-            <Form.Item label="Chọn ngày" name="date" rules={[{ required: true, message: "Vui lòng chọn ngày!" }]}> 
+            <Form.Item
+              label="Chọn ngày"
+              name="date"
+              rules={[{ required: true, message: "Vui lòng chọn ngày!" }]}
+            >
               <DatePicker
                 value={selectedDate}
                 onChange={handleDateChange}
@@ -289,62 +313,89 @@ const fetchAllTimes = async () => {
           </Col>
 
           <Col span={8}>
-            <Form.Item label="Hình thức khám" name="type" rules={[{ required: true, message: "Vui lòng chọn hình thức khám!" }]}> 
+            <Form.Item
+              label="Hình thức khám"
+              name="type"
+              rules={[
+                { required: true, message: "Vui lòng chọn hình thức khám!" },
+              ]}
+            >
               <Select
                 value={selectedType}
                 onChange={handleTypeChange}
                 placeholder="Chọn hình thức"
               >
-                <Select.Option value="OFFLINE">Chuyên khoa</Select.Option>
-                <Select.Option value="ONLINE">Trực tuyến</Select.Option>
+                <Select.Option value="offline">Chuyên khoa</Select.Option>
+                <Select.Option value="online">Trực tuyến</Select.Option>
               </Select>
             </Form.Item>
           </Col>
         </Row>
 
         <Row gutter={[16, 16]} justify="center">
-          {Array.isArray(dataTime) && dataTime.map((time) => {
-            const isDisabled = !selectedDate || !selectedType || disabledSlots.includes(time._id);
-            const isSelected = selectedTimes.includes(time._id);
+          {Array.isArray(dataTime) &&
+            dataTime.map((time) => {
+              const isDisabled =
+                !selectedDate ||
+                !selectedType ||
+                disabledSlots.includes(time._id);
+              const isSelected = selectedTimes.includes(time._id);
 
-            return (
-              <Col key={time._id} span={3}>
-                <Button
-                  type={isSelected ? "primary" : "default"}
-                  style={{
-                    backgroundColor: isSelected ? "#1890ff" : undefined,
-                    borderColor: isSelected ? "#1890ff" : undefined,
-                    color: isSelected ? "#fff" : undefined,
-                  }}
-                  disabled={isDisabled}
-                  block
-                  onClick={() => {
-                    setSelectedTimes((prev) =>
-                      prev.includes(time._id)
-                        ? prev.filter((id) => id !== time._id)
-                        : [...prev, time._id]
-                    );
-                  }}
-                >
-                  {time.timeRange}
-                </Button>
-              </Col>
-            );
-          })}
+              return (
+                <Col key={time._id} span={3}>
+                  <Button
+                    type={isSelected ? "primary" : "default"}
+                    style={{
+                      backgroundColor: isSelected ? "#1890ff" : undefined,
+                      borderColor: isSelected ? "#1890ff" : undefined,
+                      color: isSelected ? "#fff" : undefined,
+                    }}
+                    disabled={isDisabled}
+                    block
+                    onClick={() => {
+                      setSelectedTimes((prev) =>
+                        prev.includes(time._id)
+                          ? prev.filter((id) => id !== time._id)
+                          : [...prev, time._id]
+                      );
+                    }}
+                  >
+                    {time.timeRange}
+                  </Button>
+                </Col>
+              );
+            })}
         </Row>
 
         <Row justify="center" style={{ marginTop: 20 }}>
-          <Button type="primary" htmlType="submit" style={{width: "200px", height: "40px", backgroundColor: "#2A95BF"}}>LƯU LỊCH</Button>
+          <Button
+            type="primary"
+            htmlType="submit"
+            style={{
+              width: "200px",
+              height: "40px",
+              backgroundColor: "#2A95BF",
+            }}
+          >
+            LƯU LỊCH
+          </Button>
         </Row>
       </Form>
 
       <Divider />
 
       <Row>
-        <Col span={24} style={{ padding: "10px 0 20px", fontSize: "20px", textAlign: "center" }}>
-                <span style={{ fontWeight: "550", color: "#2A95BF" }}>
-                  LỊCH LÀM VIỆC
-                </span>
+        <Col
+          span={24}
+          style={{
+            padding: "10px 0 20px",
+            fontSize: "20px",
+            textAlign: "center",
+          }}
+        >
+          <span style={{ fontWeight: "550", color: "#2A95BF" }}>
+            LỊCH LÀM VIỆC
+          </span>
         </Col>
       </Row>
 
@@ -363,7 +414,7 @@ const fetchAllTimes = async () => {
           <Button onClick={() => changeWeek("next")}>Tuần sau</Button>
         </Col>
       </Row>
- 
+
       <Table
         columns={columns}
         dataSource={data}
@@ -375,6 +426,5 @@ const fetchAllTimes = async () => {
     </>
   );
 };
-
 
 export default DoctorWorkSchedule;

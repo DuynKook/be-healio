@@ -55,7 +55,7 @@ const ModalBooking = ({ open, onClose, record }) => {
 
   const [selected, setSelected] = useState({
     date: null,
-    hinhThuc: "OFFLINE", // ← mặc định là khám tại bệnh viện
+    hinhThuc: "offline", // ← mặc định là khám tại bệnh viện
     timeSlot: "",
   });
   const fetchDoctorSchedule = async (doctorId) => {
@@ -90,7 +90,7 @@ const ModalBooking = ({ open, onClose, record }) => {
         (p) => p.examinationType === selected.hinhThuc
       );
       const price = priceObj?.price || 0;
-      const amountPaid = Math.floor(price * 0.3);
+      const amountpaid = Math.floor(price * 0.3);
       const fixedDate = new Date(selected.date);
       fixedDate.setHours(0, 0, 0, 0);
       const payload = {
@@ -101,7 +101,7 @@ const ModalBooking = ({ open, onClose, record }) => {
         reasonForVisit: reason,
         paymentMethod: "cash",
         price,
-        amountPaid,
+        amountpaid,
         consultationType: selected.hinhThuc,
         departmentId: record.departmentId._id,
       };
@@ -121,7 +121,7 @@ const ModalBooking = ({ open, onClose, record }) => {
         ngayKham: moment(selected.date).format("DD/MM/YYYY"),
         gioKham: selected.timeSlot,
         hinhThucKham:
-          selected.hinhThuc === "ONLINE" ? "Khám Online" : "Khám tại bệnh viện",
+          selected.hinhThuc === "online" ? "Khám online" : "Khám tại bệnh viện",
         tenBacSi: user?.fullName,
         khoa: record?.departmentId?.name || "Chưa rõ",
         diaChi: examination?.clinicAddress || "Chưa rõ",
@@ -161,7 +161,6 @@ const ModalBooking = ({ open, onClose, record }) => {
   const handleDateChange = (date) => {
     setSelected((prev) => ({ ...prev, date }));
   };
-
 
   return (
     <Modal
@@ -240,8 +239,8 @@ const ModalBooking = ({ open, onClose, record }) => {
                   }))
                 }
               >
-                <Radio.Button value="OFFLINE">Khám tại bệnh viện</Radio.Button>
-                <Radio.Button value="ONLINE">Khám trực tuyến</Radio.Button>
+                <Radio.Button value="offline">Khám tại bệnh viện</Radio.Button>
+                <Radio.Button value="online">Khám trực tuyến</Radio.Button>
               </Radio.Group>
             </Col>
           </Row>

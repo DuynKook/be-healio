@@ -5,7 +5,7 @@ import MedicalExamination from "models/MedicalExaminations";
 
 dayjs.extend(utc);
 
-const cancelUnpaidAppointments = () => {
+const cancelunpaidAppointments = () => {
   // Chạy mỗi phút
   cron.schedule("* * * * *", async () => {
     console.log("[Cron] Tick at", new Date().toISOString());
@@ -16,12 +16,12 @@ const cancelUnpaidAppointments = () => {
       const unpaidDepositsAll = await MedicalExamination.find({
         status: "pending",
         paymentStatus: "pending",
-        depositType: "PARTIAL",
+        depositType: "partial",
         paymentDeadline: { $lte: now },
       });
 
       const unpaidDeposits = unpaidDepositsAll.filter(
-        (a) => a.amountPaid < a.giaKhamSauGiamBHYT * 0.3
+        (a) => a.amountpaid < a.giaKhamSauGiamBHYT * 0.3
       );
 
       for (const appointment of unpaidDeposits) {
@@ -35,20 +35,20 @@ const cancelUnpaidAppointments = () => {
         console.log(`Đã hủy ${unpaidDeposits.length} phiếu do không cọc 30%`);
 
       /** 2. Hủy nếu đã cọc 30% nhưng không thanh toán phần còn lại trước 12h */
-      const partialPaidAll = await MedicalExamination.find({
+      const partialpaidAll = await MedicalExamination.find({
         status: "pending",
         paymentStatus: "partial",
-        depositType: "PARTIAL",
+        depositType: "partial",
         remainingPaymentDeadline: { $lte: now },
       });
 
-      const partialPaidAppointments = partialPaidAll.filter(
+      const partialpaidAppointments = partialpaidAll.filter(
         (a) =>
-          a.amountPaid >= a.giaKhamSauGiamBHYT * 0.3 &&
-          a.amountPaid < a.giaKhamSauGiamBHYT
+          a.amountpaid >= a.giaKhamSauGiamBHYT * 0.3 &&
+          a.amountpaid < a.giaKhamSauGiamBHYT
       );
 
-      for (const appointment of partialPaidAppointments) {
+      for (const appointment of partialpaidAppointments) {
         appointment.status = "cancelled";
         appointment.paymentStatus = "partial";
         appointment.cancelledBy = "system";
@@ -56,9 +56,9 @@ const cancelUnpaidAppointments = () => {
           "Không thanh toán phần còn lại trước 12h so với giờ khám - giữ lại cọc 30%";
         await appointment.save();
       }
-      if (partialPaidAppointments.length > 0)
+      if (partialpaidAppointments.length > 0)
         console.log(
-          `Đã hủy ${partialPaidAppointments.length} phiếu do thiếu phần còn lại`
+          `Đã hủy ${partialpaidAppointments.length} phiếu do thiếu phần còn lại`
         );
 
       /** 3. Hủy nếu FULL nhưng không trả đủ và quá hạn */
@@ -69,7 +69,7 @@ const cancelUnpaidAppointments = () => {
         paymentDeadline: { $lte: now },
       });
 
-      const unpaidFull = unpaidFullAll.filter((a) => a.amountPaid < a.price);
+      const unpaidFull = unpaidFullAll.filter((a) => a.amountpaid < a.price);
 
       for (const appointment of unpaidFull) {
         appointment.status = "cancelled";
@@ -86,4 +86,4 @@ const cancelUnpaidAppointments = () => {
   });
 };
 
-export { cancelUnpaidAppointments };
+export { cancelunpaidAppointments };

@@ -1,19 +1,20 @@
 import { NextFunction, Request, Response } from "express";
-import 'dotenv/config'; // sử dụng dotenv để quản lý biến môi trường
-import { 
+import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
+import {
   getListDoctor,
-  getListUser, 
-  taoTaiKhoanChoNhanSu, 
-  capNhatTaiKhoan, getListRole, 
+  getListUser,
+  taoTaiKhoanChoNhanSu,
+  capNhatTaiKhoan,
+  getListRole,
   searchUser,
-  layBaiViet, 
-  themBaiViet, 
-  capNhatBaiViet, 
-  capNhatTrangThaiTaiKhoan, 
+  layBaiViet,
+  themBaiViet,
+  capNhatBaiViet,
+  capNhatTrangThaiTaiKhoan,
   capNhatTrangThaiXuatBan,
-  layChuDeBaiViet, 
-  themChuDeBaiViet, 
-  capNhatChuDeBaiViet, 
+  layChuDeBaiViet,
+  themChuDeBaiViet,
+  capNhatChuDeBaiViet,
   capNhatTrangThaiChuDe,
   layVaiTro,
   themVaiTro,
@@ -24,29 +25,21 @@ import {
 // Xem thông tin user
 const getAllUser = async (req: Request, res: Response) => {
   try {
-    const user = await getListUser(); 
-    res.status(200).json({data: user}); 
+    const user = await getListUser();
+    res.status(200).json({ data: user });
     return;
   } catch (error) {
     console.error("Error viewing doctors:", error);
     res.status(500).send("Internal Server Error");
     return;
   }
-} 
+};
 
 const postCreateUser = async (req: Request, res: Response) => {
   try {
-    const {
-      userId,
-      username,
-      password,
-    } = req.body;
+    const { userId, username, password } = req.body;
     // Tạo user
-    const updatedUser = await taoTaiKhoanChoNhanSu(
-      userId,
-      username,
-      password
-    );
+    const updatedUser = await taoTaiKhoanChoNhanSu(userId, username, password);
     return res.status(201).json({
       success: true,
       message: "Tạo tài khoản nhân sự thành công",
@@ -88,25 +81,25 @@ const putCapNhatTaiKhoan = async (req: Request, res: Response) => {
   }
 };
 
-
-
 const getAllDoctors = async (req: Request, res: Response) => {
   try {
     const doctors = await getListDoctor(); // Lấy danh sách bác sĩ từ service
-    res.status(200).json({data: doctors}); // Gửi response về client
+    res.status(200).json({ data: doctors }); // Gửi response về client
     return;
   } catch (error) {
     console.error("Error viewing doctors:", error);
     res.status(500).send("Internal Server Error");
     return;
   }
-} 
+};
 
 const getSearchUser = async (req: Request, res: Response) => {
   try {
-    const { keyword  } = req.query;
+    const { keyword } = req.query;
     if (!keyword || typeof keyword !== "string") {
-      return res.status(400).json({ message: "Thiếu hoặc sai từ khóa tìm kiếm" });
+      return res
+        .status(400)
+        .json({ message: "Thiếu hoặc sai từ khóa tìm kiếm" });
     }
 
     const users = await searchUser(keyword);
@@ -120,7 +113,7 @@ const getSearchUser = async (req: Request, res: Response) => {
 const getBaiViet = async (req: Request, res: Response) => {
   try {
     const article = await layBaiViet(); // Lấy danh sách vai trò từ service
-    res.status(200).json({data: article}); // Gửi response về client
+    res.status(200).json({ data: article }); // Gửi response về client
     return;
   } catch (error) {
     console.error("Error viewing user:", error);
@@ -144,7 +137,10 @@ const putUpdateBaiViet = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const article = await capNhatBaiViet(id, req.body);
-    if (!article) return res.status(404).json({ success: false, message: "Bài viết không tồn tại" });
+    if (!article)
+      return res
+        .status(404)
+        .json({ success: false, message: "Bài viết không tồn tại" });
     res.json({ success: true, data: article });
   } catch (error) {
     res.status(500).json({ success: false, message: (error as Error).message });
@@ -157,7 +153,9 @@ const updateTrangThaiXuatBan = async (req: Request, res: Response) => {
     res.status(200).json({
       success: true,
       data: article,
-      message: article.isPublished ? "Bài viết đã được xuất bản" : "Bài viết đã ẩn",
+      message: article.isPublished
+        ? "Bài viết đã được xuất bản"
+        : "Bài viết đã ẩn",
     });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });
@@ -194,7 +192,9 @@ const getArticleTopics = async (req: Request, res: Response) => {
 const createArticleTopic = async (req: Request, res: Response) => {
   try {
     const topic = await themChuDeBaiViet(req.body);
-    res.status(201).json({ success: true, data: topic, message: "Thêm chủ đề thành công" });
+    res
+      .status(201)
+      .json({ success: true, data: topic, message: "Thêm chủ đề thành công" });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });
   }
@@ -204,7 +204,13 @@ const createArticleTopic = async (req: Request, res: Response) => {
 const updateArticleTopic = async (req: Request, res: Response) => {
   try {
     const topic = await capNhatChuDeBaiViet(req.params.id, req.body);
-    res.status(200).json({ success: true, data: topic, message: "Cập nhật chủ đề thành công" });
+    res
+      .status(200)
+      .json({
+        success: true,
+        data: topic,
+        message: "Cập nhật chủ đề thành công",
+      });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });
   }
@@ -217,7 +223,7 @@ const toggleArticleTopic = async (req: Request, res: Response) => {
     res.status(200).json({
       success: true,
       data: topic,
-      message: topic.isActive ? "Chủ đề đã được kích hoạt" : "Chủ đề đã bị ẩn",
+      message: topic.isactive ? "Chủ đề đã được kích hoạt" : "Chủ đề đã bị ẩn",
     });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });
@@ -228,7 +234,7 @@ const getVaiTro = async (req: Request, res: Response) => {
   try {
     const roles = await layVaiTro(); // Lấy danh sách vai trò từ service
 
-    res.status(200).json({data: roles}); // Gửi response về client
+    res.status(200).json({ data: roles }); // Gửi response về client
     return;
   } catch (error) {
     console.error("Error viewing user:", error);
@@ -254,7 +260,9 @@ const putUpdateVaiTro = async (req: Request, res: Response) => {
     const { roleName, description, status } = req.body;
     const updateData = { roleName, description, status };
     const updated = await capNhatVaiTro(id, updateData);
-    res.status(200).json({ data: updated, message: "Cập nhật vai trò thành công" });
+    res
+      .status(200)
+      .json({ data: updated, message: "Cập nhật vai trò thành công" });
   } catch (error) {
     console.error("Error updating department:", error);
     res.status(500).send("Internal Server Error");
@@ -277,22 +285,22 @@ const deleteVaiTro = async (req: Request, res: Response) => {
 };
 
 export {
-    getAllDoctors,
-    getAllUser,
-    postCreateUser,
-    putCapNhatTaiKhoan,
-    getVaiTro,
-    postCreateVaiTro,
-    putUpdateVaiTro,
-    deleteVaiTro,
-    getSearchUser,
-    getBaiViet,
-    postCreateBaiViet,
-    putUpdateBaiViet,
-    updateTrangThaiTaiKhoan,
-    updateTrangThaiXuatBan,
-    getArticleTopics,
-    createArticleTopic,
-    updateArticleTopic,
-    toggleArticleTopic,
+  getAllDoctors,
+  getAllUser,
+  postCreateUser,
+  putCapNhatTaiKhoan,
+  getVaiTro,
+  postCreateVaiTro,
+  putUpdateVaiTro,
+  deleteVaiTro,
+  getSearchUser,
+  getBaiViet,
+  postCreateBaiViet,
+  putUpdateBaiViet,
+  updateTrangThaiTaiKhoan,
+  updateTrangThaiXuatBan,
+  getArticleTopics,
+  createArticleTopic,
+  updateArticleTopic,
+  toggleArticleTopic,
 };

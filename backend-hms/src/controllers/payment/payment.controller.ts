@@ -60,7 +60,7 @@ const handleCreatePayment = async (req: Request, res: Response) => {
 
     // Tính tổng số tiền đã thanh toán của lịch khám này (đã cộng tất cả payment)
     const payments = await Payment.find({ maLichKham, status: "SUCCESS" });
-    const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0);
+    const totalpaid = payments.reduce((sum, p) => sum + p.amount, 0);
 
     const totalPrice = appointment.giaKhamSauGiamBHYT || appointment.price || 0;
 
@@ -77,9 +77,9 @@ const handleCreatePayment = async (req: Request, res: Response) => {
     let newPaymentStatus: PaymentStatus = appointment.paymentStatus;
 
     if (totalPrice > 0) {
-      if (totalPaid >= totalPrice) {
+      if (totalpaid >= totalPrice) {
         newPaymentStatus = "paid";
-      } else if (totalPaid > 0 && totalPaid < totalPrice) {
+      } else if (totalpaid > 0 && totalpaid < totalPrice) {
         newPaymentStatus = "partial";
       } else {
         newPaymentStatus = "pending";
@@ -123,11 +123,11 @@ const handleCreatePayment = async (req: Request, res: Response) => {
       paymentMethod: method,
       price: appointment.price,
       giaKhamSauGiamBHYT: appointment.giaKhamSauGiamBHYT,
-      amount: totalPaid,
+      amount: totalpaid,
       location:
-        examinationType === "OFFLINE"
+        examinationType === "offline"
           ? "Phòng khám A1, Bệnh viện XYZ"
-          : examinationType === "ONLINE"
+          : examinationType === "online"
           ? "Khám trực tuyến"
           : "Chưa rõ",
       queueNumber: appointment.queueNumber || "Đang cập nhật",
@@ -232,17 +232,22 @@ const checkPaymentExists = async (req: Request, res: Response) => {
 };
 
 const handleCreateMomoUrl = async (req: Request, res: Response) => {
-try {
+  try {
     const { maLichKham, amount, tenNguoiDung } = req.body;
 
     if (!maLichKham || !amount || !tenNguoiDung) {
       return res.status(400).json({
         success: false,
-        message: "Missing required fields: maLichKham, amount, or tenNguoiDung.",
+        message:
+          "Missing required fields: maLichKham, amount, or tenNguoiDung.",
       });
     }
 
-    const result = await createMomoPaymentUrl({ maLichKham, amount, tenNguoiDung });
+    const result = await createMomoPaymentUrl({
+      maLichKham,
+      amount,
+      tenNguoiDung,
+    });
 
     return res.json({ success: true, ...result });
   } catch (err: any) {

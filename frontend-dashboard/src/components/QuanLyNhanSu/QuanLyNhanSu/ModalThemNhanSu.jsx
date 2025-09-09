@@ -40,7 +40,12 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedStaff }) => {
   useEffect(() => {
     if (!open) return;
     setLoading(true);
-    Promise.all([fetchAllRole(), fetchAllDepartment(), fetchAllPosition(), fetchAllUser()])
+    Promise.all([
+      fetchAllRole(),
+      fetchAllDepartment(),
+      fetchAllPosition(),
+      fetchAllUser(),
+    ])
       .then(([roleRes, deptRes, posRes, userRes]) => {
         setRoles(roleRes?.data || []);
         setDepartments(deptRes?.data || []);
@@ -185,8 +190,7 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedStaff }) => {
               { required: true, message: "Vui lòng nhập số điện thoại" },
               {
                 pattern: /^0\d{9}$/,
-                message:
-                  "Số điện thoại phải có 10 chữ số và bắt đầu bằng số 0",
+                message: "Số điện thoại phải có 10 chữ số và bắt đầu bằng số 0",
               },
             ]}
           >
@@ -266,7 +270,10 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedStaff }) => {
 
           {/* Mô tả */}
           <Form.Item label="Mô tả" name="description" rules={[{ max: 500 }]}>
-            <Input.TextArea rows={4} placeholder="Nhập mô tả thêm cho nhân sự" />
+            <Input.TextArea
+              rows={4}
+              placeholder="Nhập mô tả thêm cho nhân sự"
+            />
           </Form.Item>
 
           {/* Trạng thái chỉ hiện khi edit */}
@@ -284,9 +291,7 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedStaff }) => {
             wrapperCol={{ span: 24 }}
             style={{ textAlign: "center", marginTop: 24 }}
           >
-            <div
-              style={{ display: "inline-flex", gap: 12, minWidth: 400 }}
-            >
+            <div style={{ display: "inline-flex", gap: 12, minWidth: 400 }}>
               <Button
                 onClick={() => {
                   form.resetFields();

@@ -1,27 +1,23 @@
 import React, { useEffect, useState } from "react";
-import { 
-  Table, 
-  Button, 
-  Tag, 
-  Space, 
-  message, 
-  Tooltip, 
+import {
+  Table,
+  Button,
+  Tag,
+  Space,
+  message,
+  Tooltip,
   Modal,
   Row,
   Col,
   Form,
   Input,
-  Select
+  Select,
 } from "antd";
-import { 
-  PlusOutlined, 
-  EditOutlined, 
-  DeleteOutlined 
-} from "@ant-design/icons";
+import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import { 
-  fetchAllArticleTopics, 
+import {
+  fetchAllArticleTopics,
   createArticleTopicService,
   updateArticleTopicService,
   deleteArticleTopicService,
@@ -104,10 +100,10 @@ const ArticleTopicManagement = () => {
     {
       title: "Trạng thái",
       align: "center",
-      dataIndex: "isActive",
-      render: (isActive) => (
-        <Tag color={isActive ? "green" : "red"}>
-          {isActive ? "Kích hoạt" : "Ẩn"}
+      dataIndex: "isactive",
+      render: (isactive) => (
+        <Tag color={isactive ? "green" : "red"}>
+          {isactive ? "Kích hoạt" : "Ẩn"}
         </Tag>
       ),
     },
@@ -117,10 +113,19 @@ const ArticleTopicManagement = () => {
       render: (_, record) => (
         <Space>
           <Tooltip title="Chỉnh sửa">
-            <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
+            <Button
+              type="link"
+              icon={<EditOutlined />}
+              onClick={() => handleEdit(record)}
+            />
           </Tooltip>
           <Tooltip title="Xóa">
-            <Button type="link" danger icon={<DeleteOutlined />} onClick={() => showDeleteModal(record._id)} />
+            <Button
+              type="link"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => showDeleteModal(record._id)}
+            />
           </Tooltip>
         </Space>
       ),
@@ -129,7 +134,13 @@ const ArticleTopicManagement = () => {
 
   return (
     <div style={{ padding: 20 }}>
-      <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
+      <div
+        style={{
+          padding: "10px 0 20px",
+          fontSize: "24px",
+          textAlign: "center",
+        }}
+      >
         <span style={{ fontWeight: "550", color: "#2A95BF" }}>
           DANH SÁCH CHỦ ĐỀ BÀI VIẾT
         </span>
@@ -152,7 +163,12 @@ const ArticleTopicManagement = () => {
         </Col>
       </Row>
 
-      <Table rowKey="_id" dataSource={topics} columns={columns} loading={loading} />
+      <Table
+        rowKey="_id"
+        dataSource={topics}
+        columns={columns}
+        loading={loading}
+      />
 
       <Modal
         title={
@@ -206,7 +222,7 @@ const ArticleTopicManagement = () => {
           {selectedTopic && (
             <Form.Item
               label="Trạng thái"
-              name="isActive"
+              name="isactive"
               rules={[{ required: true, message: "Vui lòng chọn trạng thái!" }]}
             >
               <Select>
@@ -218,7 +234,14 @@ const ArticleTopicManagement = () => {
 
           <Form.Item>
             <div style={{ display: "flex", justifyContent: "center" }}>
-              <div style={{ display: "flex", gap: 20, minWidth: 400, justifyContent: "space-between" }}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: 20,
+                  minWidth: 400,
+                  justifyContent: "space-between",
+                }}
+              >
                 <Button type="primary" htmlType="submit">
                   {selectedTopic ? "Cập nhật" : "Thêm chủ đề"}
                 </Button>
@@ -234,8 +257,12 @@ const ArticleTopicManagement = () => {
         open={deleteModalVisible}
         onCancel={() => setDeleteModalVisible(false)}
         footer={[
-          <Button key="cancel" onClick={() => setDeleteModalVisible(false)}>Hủy</Button>,
-          <Button key="delete" type="primary" danger onClick={confirmDelete}>Xóa</Button>,
+          <Button key="cancel" onClick={() => setDeleteModalVisible(false)}>
+            Hủy
+          </Button>,
+          <Button key="delete" type="primary" danger onClick={confirmDelete}>
+            Xóa
+          </Button>,
         ]}
       >
         <p>Bạn có chắc muốn xóa chủ đề này?</p>

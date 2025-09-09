@@ -9,8 +9,8 @@ const MedicalEquipmentSchema = new mongoose.Schema(
     description: { type: String },
     status: {
       type: String,
-      enum: ["AVAILABLE", "IN_USE", "MAINTENANCE", "BROKEN"],
-      default: "AVAILABLE",
+      enum: ["available", "in_use", "maintenance", "broken"],
+      default: "available",
     },
     facility: { type: mongoose.Schema.Types.ObjectId, ref: "Facility" },
     purchaseDate: { type: Date },
@@ -20,5 +20,8 @@ const MedicalEquipmentSchema = new mongoose.Schema(
   { timestamps: true, collection: "medical_equipments" }
 );
 
-const MedicalEquipment = mongoose.model("MedicalEquipment", MedicalEquipmentSchema);
+const MedicalEquipment = mongoose.model(
+  "MedicalEquipment",
+  MedicalEquipmentSchema
+);
 export default MedicalEquipment;

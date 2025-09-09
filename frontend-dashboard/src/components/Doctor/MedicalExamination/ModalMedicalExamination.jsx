@@ -64,7 +64,7 @@ const ModalMedicalExamination = ({
   const [henTaiKham, setHenTaiKham] = useState(false);
   const [taiKhamInfo, setTaiKhamInfo] = useState({
     date: null,
-    hinhThuc: "OFFLINE",
+    hinhThuc: "offline",
     timeSlot: "",
     reason: "Tái khám theo chỉ định",
   });
@@ -74,7 +74,7 @@ const ModalMedicalExamination = ({
   const [listMedication, setListMedication] = useState([]);
   const [selected, setSelected] = useState({
     date: null,
-    hinhThuc: "OFFLINE",
+    hinhThuc: "offline",
     timeSlot: "",
   });
 
@@ -346,7 +346,7 @@ const ModalMedicalExamination = ({
           priceList.find((p) => p.examinationType === taiKhamInfo.hinhThuc) ||
           {};
         const price = priceObj.price || 0;
-        const amountPaid = Math.floor(price * 0.3);
+        const amountpaid = Math.floor(price * 0.3);
 
         const appointmentPayload = {
           patientProfileId: editingRecord.patientProfileId._id,
@@ -357,7 +357,7 @@ const ModalMedicalExamination = ({
           reasonForVisit: "Tái khám",
           paymentMethod: "cash",
           price,
-          amountPaid,
+          amountpaid,
           consultationType: taiKhamInfo.hinhThuc,
           departmentId: editingRecord.departmentId._id,
         };
@@ -374,8 +374,8 @@ const ModalMedicalExamination = ({
           ngayKham: moment(taiKhamInfo.date).format("DD/MM/YYYY"),
           gioKham: taiKhamInfo.timeSlot,
           hinhThucKham:
-            taiKhamInfo.hinhThuc === "ONLINE"
-              ? "Khám Online"
+            taiKhamInfo.hinhThuc === "online"
+              ? "Khám online"
               : "Khám tại bệnh viện",
           tenBacSi: editingRecord?.doctorId?.fullName,
           khoa: editingRecord?.departmentId?.name || "Chưa rõ",
@@ -558,7 +558,7 @@ const ModalMedicalExamination = ({
       key: "status",
       render: (status) => {
         const map = {
-          pending_result: "Chờ kết quả",
+          pending_RESULT: "Chờ kết quả",
           completed: "Hoàn thành",
           canceled: "Hủy",
         };
@@ -606,7 +606,7 @@ const ModalMedicalExamination = ({
 
       <Form form={form} layout="vertical" onFinish={handleSubmit}>
         <Tabs
-          defaultActiveKey="1"
+          defaultactiveKey="1"
           style={{
             position: "sticky",
             top: 0,
@@ -1287,10 +1287,10 @@ const ModalMedicalExamination = ({
                           style={{ marginTop: 8 }}
                           buttonStyle="solid"
                         >
-                          <Radio.Button value="OFFLINE">
+                          <Radio.Button value="offline">
                             Khám tại bệnh viện
                           </Radio.Button>
-                          <Radio.Button value="ONLINE">
+                          <Radio.Button value="online">
                             Khám trực tuyến
                           </Radio.Button>
                         </Radio.Group>

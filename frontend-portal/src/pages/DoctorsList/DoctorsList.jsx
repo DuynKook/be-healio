@@ -37,8 +37,8 @@ import BreadcrumbCustom from "../../components/Breadcum/BreadcrumbCustom";
 import { Stethoscope } from "lucide-react";
 import { AiOutlineDownCircle } from "react-icons/ai";
 const HINH_THUC = [
-  { value: "OFFLINE", label: "Trực tiếp" },
-  { value: "ONLINE", label: "Trực tuyến" },
+  { value: "offline", label: "Trực tiếp" },
+  { value: "online", label: "Trực tuyến" },
 ];
 const { Meta } = Card;
 const { Option } = Select;
@@ -51,7 +51,7 @@ const DoctorsList = () => {
   const [priceList, setPriceList] = useState({});
   const [loadingSubmit, setLoadingSubmit] = useState(false);
   const [openModalLogin, setOpenModalLogin] = useState(false);
-  const [pendingBookingInfo, setPendingBookingInfo] = useState(null);
+  const [pendingBookingInfo, setpendingBookingInfo] = useState(null);
   const [profiles, setProfiles] = useState([]);
   const navigate = useNavigate();
   const user = useSelector((state) => state.account.user);
@@ -219,7 +219,7 @@ const DoctorsList = () => {
         "redirectBooking",
         `/page-dat-lich-kham?${queryString}`
       );
-      setPendingBookingInfo({ doctor, selected: dataBooking.selected });
+      setpendingBookingInfo({ doctor, selected: dataBooking.selected });
       navigate("/login");
       return;
     }
@@ -280,7 +280,7 @@ const DoctorsList = () => {
         //   );
         //   navigate(`/user/dashboard/chon-ho-so?${queryString}`);
       }
-      setPendingBookingInfo(null);
+      setpendingBookingInfo(null);
     }
   }, [user, profiles, pendingBookingInfo]);
 

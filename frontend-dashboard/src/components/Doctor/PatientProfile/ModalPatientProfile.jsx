@@ -140,7 +140,7 @@ const ModalPatientProfile = ({
             >
               <div style={{ textAlign: "center", marginBottom: 10 }}>
                 <Button
-                style={{width: "auto"}}
+                  style={{ width: "auto" }}
                   onClick={() => handleDownloadPDF(`printArea-${item._id}`)}
                   type="primary"
                 >

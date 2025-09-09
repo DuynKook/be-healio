@@ -292,7 +292,7 @@ const googleLogin = async (token: string) => {
       password: null,
       accountType: ACCOUNT_TYPE.GOOGLE,
       avatar: userData.picture,
-      roleId: patientRole._id, // ✅ sẽ đúng roleId KhachHang trong DB
+      roleId: patientRole._id, // sẽ đúng roleId KhachHang trong DB
       status: "active",
     });
 

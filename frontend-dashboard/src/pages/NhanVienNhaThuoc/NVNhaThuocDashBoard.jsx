@@ -18,7 +18,7 @@ import {
   AppstoreOutlined,
   CheckCircleOutlined,
 } from "@ant-design/icons";
-import { FaSun, FaMoon, FaClipboardList } from "react-icons/fa";
+import { FaSun, FaMoon, FaClipboardList, FaFilePrescription } from "react-icons/fa";
 
 import {
   useNavigate,
@@ -41,6 +41,7 @@ import "./NVNhaThuocDashboard.css";
 import ThongTinCaNhan from "components/NhanVienNhaThuoc/ThongTinCaNhan/ThongTinCaNhan";
 import BroadcastEmail from "components/NhanVienNhaThuoc/BroadcastEmail/BroadcastEmail";
 import BanThuoc from "../../components/NhanVienNhaThuoc/BanThuoc/BanThuoc";
+import DanhSachDonThuoc from "../../components/NhanVienNhaThuoc/DanhSachDonThuoc/DanhSachDonThuoc";
 const { Sider, Content } = Layout;
 
 const NhanVienNhaThuocDashboard = () => {
@@ -120,7 +121,7 @@ const NhanVienNhaThuocDashboard = () => {
       label: "Nghiệp vụ",
       children: [
         { label: "Bán thuốc", key: "ban-thuoc", icon: <FaClipboardList /> },
-
+        { label: "Danh sách đơn thuốc", key: "danh-sach-don-thuoc", icon: <FaFilePrescription   /> },
         { label: "Tin nhắn", key: "messages", icon: <MessageOutlined /> },
         { label: "Gửi Email", key: "send-email", icon: <MailOutlined /> },
       ],
@@ -203,6 +204,7 @@ const NhanVienNhaThuocDashboard = () => {
             <Routes>
               <Route path="dashboard" element={<DashboardOverview />} />
               <Route path="ban-thuoc" element={<BanThuoc />} />
+              <Route path="danh-sach-don-thuoc" element={<DanhSachDonThuoc />} />
               <Route path="messages" element={<ChatPage />} />
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="thong-tin-ca-nhan" element={<ThongTinCaNhan />} />

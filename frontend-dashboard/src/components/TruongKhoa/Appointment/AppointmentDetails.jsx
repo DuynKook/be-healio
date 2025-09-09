@@ -55,8 +55,8 @@ const AppointmentDetails = ({
   };
 
   const CONSULTATION_TYPE_MAP = {
-    ONLINE: "Khám trực tuyến",
-    OFFLINE: "Khám trực tiếp",
+    online: "Khám trực tuyến",
+    offline: "Khám trực tiếp",
   };
 
   const formatAddress = (addr) => {

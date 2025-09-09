@@ -8,7 +8,6 @@ import {
   Avatar,
   Input,
   Calendar,
-  Tag,
   Button,
   Tabs,
   DatePicker,
@@ -16,6 +15,9 @@ import {
 } from "antd";
 import {
   UserOutlined,
+  TeamOutlined,
+  ToolOutlined,
+  HomeOutlined,
   BellOutlined,
   MessageOutlined,
   PhoneOutlined,
@@ -23,18 +25,42 @@ import {
   EllipsisOutlined,
   EyeOutlined,
 } from "@ant-design/icons";
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Legend,
+} from "recharts";
 
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
+
+// Services cho trưởng khoa
+import {
+  getListBacSiByKhoa,
+  getDanhSachBenhNhanByKhoa,
+  fetchDanhSachThietBi,
+  fetchDanhSachCoSoVatChat,
+  getDanhSachCaLamViec,
+  fetchLichLamViecTuan,
+} from "services/truongkhoa/truongkhoa.service";
+
 import { fetchMedicalExaminationsByDoctor } from "services/doctor/doctors.services";
 
 const { RangePicker } = DatePicker;
-const { Header, Content } = Layout;
-const COLORS = ["#1890ff", "#ffc53d", "#73d13d"];
+const { Content } = Layout;
+const { Text } = Typography;
+
+const COLORS = ["#1890ff", "#ffc53d", "#73d13d", "#ff4d4f"];
 
 const cardBaseStyle = {
   borderRadius: 12,
@@ -42,74 +68,81 @@ const cardBaseStyle = {
   transition: "all 0.3s ease",
   background: "#fff",
 };
-const cardHoverStyle = {
-  transform: "translateY(-2px)",
-  boxShadow: "0 6px 18px rgba(0,0,0,0.12)",
-};
 
 const DashboardOverview = () => {
   const user = useSelector((state) => state.account.user);
+
   const [loading, setLoading] = useState(false);
+
+  // Thống kê quản lý khoa
+  const [doctorsCount, setDoctorsCount] = useState(0);
+  const [patientsCount, setPatientsCount] = useState(0);
+  const [devicesCount, setDevicesCount] = useState(0);
+  const [facilitiesCount, setFacilitiesCount] = useState(0);
+  const [shiftStats, setShiftStats] = useState([]);
+
+  // Data giống dashboard bác sĩ
   const [appointments, setAppointments] = useState([]);
   const [summaryData, setSummaryData] = useState([]);
   const [todayAppointments, setTodayAppointments] = useState([]);
-  const [nextPatient, setNextPatient] = useState(null);
-  const { Text } = Typography;
-  // Revenue states
-  const [revenueFilter, setRevenueFilter] = useState("day"); // day | month | year | custom
-  const [customRange, setCustomRange] = useState([]);
-  const [revenueData, setRevenueData] = useState([]);
-  const [totalRevenue, setTotalRevenue] = useState(0);
-
-  // Appointment type stats
   const [appointmentTypeStats, setAppointmentTypeStats] = useState({
     online: 0,
     offline: 0,
   });
+  const [revenueData, setRevenueData] = useState([]);
+  const [totalRevenue, setTotalRevenue] = useState(0);
 
-  // Selected date for upcoming appointments
-  const [selectedDate, setSelectedDate] = useState(dayjs());
+  const [revenueFilter, setRevenueFilter] = useState("month");
+  const [customRange, setCustomRange] = useState([]);
 
-  const changeDate = (direction) => {
-    setSelectedDate((prev) =>
-      direction === "prev" ? prev.subtract(1, "day") : prev.add(1, "day")
-    );
-  };
+  // Fetch dữ liệu trưởng khoa
+  const fetchKhoaData = async () => {
+    if (!user?.khoa) return;
+    setLoading(true);
+    try {
+      const [resDoctors, resPatients, resDevices, resFacilities, resCaLamViec] =
+        await Promise.all([
+          getListBacSiByKhoa(user.khoa?.[0]?._id),
+          getDanhSachBenhNhanByKhoa(user.khoa?.[0]?._id),
+          fetchDanhSachThietBi(),
+          fetchDanhSachCoSoVatChat(),
+          getDanhSachCaLamViec(),
+        ]);
 
-  const calculateRevenue = (data, filter) => {
-    const now = dayjs();
-    let filtered = data;
-    if (filter === "day") {
-      filtered = data.filter((a) => dayjs(a.scheduledDate).isSame(now, "day"));
-    } else if (filter === "month") {
-      filtered = data.filter((a) =>
-        dayjs(a.scheduledDate).isSame(now, "month")
-      );
-    } else if (filter === "year") {
-      filtered = data.filter((a) => dayjs(a.scheduledDate).isSame(now, "year"));
-    } else if (filter === "custom" && customRange.length === 2) {
-      filtered = data.filter((a) =>
-        dayjs(a.scheduledDate).isBetween(
-          customRange[0],
-          customRange[1],
-          "day",
-          "[]"
-        )
-      );
+      setDoctorsCount(resDoctors?.data?.length || 0);
+      setPatientsCount(resPatients?.data?.length || 0);
+      setDevicesCount(resDevices?.data?.length || 0);
+      setFacilitiesCount(resFacilities?.data?.length || 0);
+
+      if (resCaLamViec?.data) {
+        const grouped = resCaLamViec.data.reduce((acc, item) => {
+          acc[item.shiftName] = (acc[item.shiftName] || 0) + 1;
+          return acc;
+        }, {});
+        const arr = Object.keys(grouped).map((k) => ({
+          name: k,
+          value: grouped[k],
+        }));
+        setShiftStats(arr);
+      }
+    } catch (err) {
+      console.error("Error fetching khoa data", err);
+    } finally {
+      setLoading(false);
     }
-    return filtered.reduce((sum, a) => sum + (a.price || 0), 0);
   };
 
-  const fetchData = async () => {
+  // Fetch dữ liệu appointments (bác sĩ trong khoa)
+  const fetchAppointments = async () => {
     if (!user?._id) return;
     setLoading(true);
     try {
       const res = await fetchMedicalExaminationsByDoctor(user._id);
       if (res?.data) {
-        const data = res.data.filter((item) => item.doctorId?._id === user._id);
+        const data = res.data;
         setAppointments(data);
 
-        // Patients summary
+        // Tổng hợp bệnh nhân
         const patientMap = {};
         data.forEach((appt) => {
           const pid = appt.patientProfileId?._id;
@@ -135,69 +168,41 @@ const DashboardOverview = () => {
           { name: "Tổng số bệnh nhân", value: totalPatients },
         ]);
 
-        // Today appointments
         const today = dayjs();
         const todayList = data.filter((a) =>
           dayjs(a.scheduledDate).isSame(today, "day")
         );
         setTodayAppointments(todayList);
 
-        // Next patient
-        const nowTime = dayjs();
-        const upcoming = data
-          .filter(
-            (a) =>
-              a.status === "pending" &&
-              (dayjs(a.scheduledDate).isAfter(nowTime, "day") ||
-                (dayjs(a.scheduledDate).isSame(nowTime, "day") &&
-                  a.scheduledTimeSlot &&
-                  dayjs(
-                    `${a.scheduledDate} ${a.scheduledTimeSlot.split("-")[0]}`
-                  ).isAfter(nowTime)))
-          )
-          .sort((a, b) => dayjs(a.scheduledDate) - dayjs(b.scheduledDate))[0];
-
-        setNextPatient(upcoming || null);
-        console.log("Next patient:", upcoming);
-
-        // Tính số lượng Online / Offline
+        // Loại hình khám
         const onlineCount = data.filter(
-          (a) => a.consultationType === "ONLINE"
+          (a) => a.consultationType === "online"
         ).length;
         const offlineCount = data.filter(
-          (a) => a.consultationType === "OFFLINE"
+          (a) => a.consultationType === "offline"
         ).length;
+        setAppointmentTypeStats({ online: onlineCount, offline: offlineCount });
 
-        setAppointmentTypeStats({
-          online: onlineCount,
-          offline: offlineCount,
-        });
-        // Revenue
-        const total = calculateRevenue(data, revenueFilter);
-        setTotalRevenue(total);
-
-        let groupedData = {};
-
+        // Doanh thu
+        const groupedData = {};
         data.forEach((a) => {
           const dateObj = dayjs(a.scheduledDate);
-
           let key =
             revenueFilter === "day"
-              ? dateObj.format("HH:mm") // từng giờ trong ngày
+              ? dateObj.format("HH:mm")
               : revenueFilter === "month"
-              ? dateObj.format("DD/MM") // từng ngày trong tháng
+              ? dateObj.format("DD/MM")
               : revenueFilter === "year"
-              ? dateObj.format("MM/YYYY") // từng tháng trong năm
-              : dateObj.format("DD/MM"); // custom -> mặc định ngày
+              ? dateObj.format("MM/YYYY")
+              : dateObj.format("DD/MM");
 
           if (
             revenueFilter === "custom" &&
             customRange.length === 2 &&
             !dateObj.isBetween(customRange[0], customRange[1], "day", "[]")
           ) {
-            return; 
+            return;
           }
-
           groupedData[key] = (groupedData[key] || 0) + (a.price || 0);
         });
 
@@ -205,98 +210,75 @@ const DashboardOverview = () => {
           date: key,
           doanhthu: groupedData[key],
         }));
-
-        const sortedChartData = chartData.sort(
-          (a, b) =>
-            dayjs(a.date, ["HH:mm", "DD/MM", "MM/YYYY"]).unix() -
-            dayjs(b.date, ["HH:mm", "DD/MM", "MM/YYYY"]).unix()
-        );
-
-        setRevenueData(sortedChartData);
+        setRevenueData(chartData);
+        setTotalRevenue(chartData.reduce((sum, d) => sum + d.doanhthu, 0));
       }
-    } catch {
-      console.error("Error fetching data");
+    } catch (err) {
+      console.error("Error fetching appointments", err);
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    fetchKhoaData();
+    fetchAppointments();
+  }, [user, revenueFilter, customRange]);
+
   const appointmentTypeChart = [
     { name: "Trực tuyến", value: appointmentTypeStats.online },
     { name: "Trực tiếp", value: appointmentTypeStats.offline },
   ];
-  useEffect(() => {
-    fetchData();
-  }, [user, revenueFilter, customRange]);
-
-  const filteredUpcoming = appointments.filter(
-    (a) =>
-      a.status === "pending" &&
-      dayjs(a.scheduledDate).isSame(selectedDate, "day")
-  );
 
   return (
     <Layout style={{ minHeight: "100vh", background: "#f5f7fb" }}>
-      {/* <Header
-        style={{
-          background: "#fff",
-          padding: "0 24px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          borderBottom: "1px solid #f0f0f0",
-          boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
-        }}
-      >
-        <Input.Search placeholder="Search..." style={{ width: "500px" }} />
-        <div style={{ display: "flex", gap: 16 }}>
-          <BellOutlined style={{ fontSize: 20 }} />
-          <MessageOutlined style={{ fontSize: 20 }} />
-        </div>
-      </Header> */}
-
       <Content style={{ padding: 24 }}>
         <Spin spinning={loading}>
+          {/* Quản lý khoa */}
           <Row gutter={16} style={{ marginBottom: 24 }}>
-            {[
-              {
-                title: "Tổng số bệnh nhân",
-                value:
-                  summaryData.find((s) => s.name === "Tổng số bệnh nhân")
-                    ?.value || 0,
-                color: "#1890ff",
-              },
-              {
-                title: "Bệnh nhân hôm nay",
-                value: todayAppointments.length,
-                color: "#faad14",
-              },
-              {
-                title: "Lịch khám hôm nay",
-                value: todayAppointments.length,
-                color: "#52c41a",
-              },
-            ].map((item, idx) => (
-              <Col xs={24} md={8} key={idx}>
-                <Card
-                  style={{
-                    ...cardBaseStyle,
-                    borderLeft: `5px solid ${item.color}`,
-                  }}
-                  hoverable
-                  bodyStyle={{ padding: 20 }}
-                >
-                  <Statistic
-                    title={item.title}
-                    value={item.value}
-                    valueStyle={{ color: item.color }}
-                  />
-                </Card>
-              </Col>
-            ))}
+            <Col xs={24} md={6}>
+              <Card style={cardBaseStyle} hoverable>
+                <Statistic
+                  title="Số bác sĩ trong khoa"
+                  value={doctorsCount}
+                  valueStyle={{ color: "#1890ff" }}
+                  prefix={<TeamOutlined />}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} md={6}>
+              <Card style={cardBaseStyle} hoverable>
+                <Statistic
+                  title="Tổng số bệnh nhân"
+                  value={patientsCount}
+                  valueStyle={{ color: "#52c41a" }}
+                  prefix={<UserOutlined />}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} md={6}>
+              <Card style={cardBaseStyle} hoverable>
+                <Statistic
+                  title="Trang thiết bị"
+                  value={devicesCount}
+                  valueStyle={{ color: "#fa8c16" }}
+                  prefix={<ToolOutlined />}
+                />
+              </Card>
+            </Col>
+            <Col xs={24} md={6}>
+              <Card style={cardBaseStyle} hoverable>
+                <Statistic
+                  title="Cơ sở vật chất"
+                  value={facilitiesCount}
+                  valueStyle={{ color: "#eb2f96" }}
+                  prefix={<HomeOutlined />}
+                />
+              </Card>
+            </Col>
           </Row>
 
-          {/* Revenue card riêng */}
+          {/* Doanh thu */}
           <Row gutter={16} style={{ marginBottom: 24 }}>
             <Col xs={24}>
               <Card style={cardBaseStyle} hoverable>
@@ -317,7 +299,7 @@ const DashboardOverview = () => {
                   />
                 )}
                 <Statistic
-                  title="DOANH THU"
+                  title="DOANH THU KHOA"
                   prefix="VND"
                   value={totalRevenue}
                   precision={2}
@@ -342,8 +324,8 @@ const DashboardOverview = () => {
             </Col>
           </Row>
 
-          {/* Patients Summary + Today + Upcoming */}
-          <Row gutter={16}>
+          {/* Tổng quan bệnh nhân + Hình thức khám + Ca làm việc */}
+          <Row gutter={16} style={{ marginBottom: 24 }}>
             <Col xs={24} md={8}>
               <Card title="Tổng quan bệnh nhân" style={cardBaseStyle} hoverable>
                 <ResponsiveContainer width="100%" height={250}>
@@ -371,16 +353,15 @@ const DashboardOverview = () => {
               </Card>
             </Col>
 
-            {/* Appointment type stats */}
             <Col xs={24} md={8}>
               <Card title="Hình thức khám bệnh" style={cardBaseStyle} hoverable>
-                <ResponsiveContainer width="100%" height={200}>
+                <ResponsiveContainer width="100%" height={250}>
                   <PieChart>
                     <Pie
                       data={appointmentTypeChart}
                       cx="50%"
                       cy="50%"
-                      outerRadius={80}
+                      outerRadius={90}
                       dataKey="value"
                       label={({ name, percent }) =>
                         `${name} ${(percent * 100).toFixed(0)}%`
@@ -392,321 +373,41 @@ const DashboardOverview = () => {
                     <Tooltip />
                   </PieChart>
                 </ResponsiveContainer>
-                <div
-                  style={{ display: "flex", justifyContent: "space-around" }}
-                >
-                  <Statistic
-                    title="Trực tuyến"
-                    value={appointmentTypeStats.online}
-                  />
-                  <Statistic
-                    title="Trực tiếp"
-                    value={appointmentTypeStats.offline}
-                  />
-                </div>
               </Card>
             </Col>
 
-            {/* Upcoming Appointments */}
             <Col xs={24} md={8}>
-              <Card title="Lịch hẹn sắp tới" style={cardBaseStyle} hoverable>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: 12,
-                  }}
-                >
-                  <Button
-                    type="text"
-                    style={{
-                      width: 30,
-                      height: 30,
-                      padding: 0,
-                      fontSize: 14,
-                      lineHeight: "30px",
-                    }}
-                    onClick={() => changeDate("prev")}
-                  >
-                    ‹
-                  </Button>
-
-                  <div style={{ textAlign: "center", flex: 1 }}>
-                    <strong>
-                      {selectedDate
-                        .locale("vi")
-                        .format("dddd DD/MM/YYYY")
-                        .replace(/^\p{L}/u, (c) => c.toUpperCase())}
-                    </strong>
-                  </div>
-
-                  <Button
-                    type="text"
-                    style={{
-                      width: 30,
-                      height: 30,
-                      padding: 0,
-                      fontSize: 14,
-                      lineHeight: "30px",
-                    }}
-                    onClick={() => changeDate("next")}
-                  >
-                    ›
-                  </Button>
-                </div>
-
-                {filteredUpcoming.length > 0 ? (
-                  filteredUpcoming.map((appt, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "8px 0",
-                        borderBottom: "1px solid #f0f0f0",
-                      }}
+              <Card title="Phân bổ ca làm việc" style={cardBaseStyle} hoverable>
+                <ResponsiveContainer width="100%" height={250}>
+                  <PieChart>
+                    <Pie
+                      data={shiftStats}
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={90}
+                      dataKey="value"
+                      label={({ name, percent }) =>
+                        `${name}: ${(percent * 100).toFixed(0)}%`
+                      }
                     >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 10,
-                        }}
-                      >
-                        <Avatar
-                          src={appt.patientProfileId?.avatar}
-                          icon={<UserOutlined />}
+                      {shiftStats.map((entry, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={COLORS[index % COLORS.length]}
                         />
-                        <div>
-                          <strong>{appt.patientProfileId?.fullName}</strong>
-                          <p style={{ margin: 0, color: "#888" }}>
-                            {/* {appt.reasonForVisit || "Checkup"} */}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 12,
-                        }}
-                      >
-                        <span>
-                          {appt.scheduledTimeSlot ||
-                            dayjs(appt.scheduledDate).format("HH:mm")}
-                        </span>
-
-                        <Button
-                          type="text"
-                          shape="circle"
-                          icon={
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                width: "100%",
-                                height: "100%",
-                              }}
-                            >
-                              <PhoneOutlined
-                                style={{ color: "#52c41a", fontSize: 16 }}
-                              />
-                            </div>
-                          }
-                        />
-
-                        <Button
-                          type="text"
-                          shape="circle"
-                          icon={
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                width: "100%",
-                                height: "100%",
-                              }}
-                            >
-                              <MessageOutlined
-                                style={{ color: "#1890ff", fontSize: 16 }}
-                              />
-                            </div>
-                          }
-                        />
-
-                        <Button
-                          type="text"
-                          shape="circle"
-                          icon={
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                width: "100%",
-                                height: "100%",
-                              }}
-                            >
-                              <VideoCameraOutlined
-                                style={{ color: "#faad14", fontSize: 16 }}
-                              />
-                            </div>
-                          }
-                        />
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p>Không có lịch hẹn nào</p>
-                )}
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
               </Card>
             </Col>
           </Row>
 
-          {/* Appointment type + Next patient + Calendar */}
-          <Row gutter={16} style={{ marginTop: 24 }}>
-            {/* Patients Today */}
-            <Col xs={24} md={8}>
-              <Card
-                style={cardBaseStyle}
-                hoverable
-                title={
-                  <div
-                    style={{ display: "flex", justifyContent: "space-between" }}
-                  >
-                    <span>Danh sách bệnh nhân hôm nay</span>
-                    <a style={{ fontSize: 12, color: "#1890ff" }}>
-                      Tất cả {"->"}
-                    </a>
-                  </div>
-                }
-              >
-                {todayAppointments.length > 0 ? (
-                  todayAppointments.map((appt, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "8px 0",
-                        borderBottom: "1px solid #f0f0f0",
-                      }}
-                    >
-                      <span style={{ width: 70, fontWeight: 500 }}>
-                        {appt.scheduledTimeSlot ||
-                          dayjs(appt.scheduledDate).format("HH:mm")}
-                      </span>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 10,
-                          flex: 1,
-                        }}
-                      >
-                        <Avatar
-                          src={appt.patientProfileId?.avatar}
-                          icon={<UserOutlined />}
-                        />
-                        <div>
-                          <strong>{appt.patientProfileId?.fullName}</strong>
-                          <p style={{ margin: 0, color: "#888" }}>
-                            Lý do khám: {appt.reasonForVisit || "Checkup"}
-                          </p>
-                        </div>
-                      </div>
-                      <Button type="text" icon={<EllipsisOutlined />} />
-                    </div>
-                  ))
-                ) : (
-                  <p>Không có bệnh nhân</p>
-                )}
-              </Card>
-            </Col>
-            {/* Next patient */}
-            {nextPatient && (
-              <Col xs={24} md={8}>
-                <Card
-                  title="Thông tin bệnh nhân tiếp theo"
-                  style={cardBaseStyle}
-                  hoverable
-                >
-                  <div
-                    style={{ display: "flex", gap: 15, alignItems: "center" }}
-                  >
-                    <Avatar size={64} icon={<UserOutlined />} />
-                    <div>
-                      <h4 style={{ marginBottom: 0 }}>
-                        {nextPatient.patientProfileId?.fullName}
-                      </h4>
-                    </div>
-                  </div>
-                  <p style={{ margin: "8px 0" }}>
-                    Ngày sinh:{" "}
-                    {nextPatient.patientProfileId?.dateOfBirth
-                      ? dayjs(nextPatient.patientProfileId.dateOfBirth).format(
-                          "DD MMM YYYY"
-                        )
-                      : "--"}
-                  </p>
-                  <p style={{ margin: "8px 0" }}>
-                    Giới tính:{" "}
-                    {nextPatient.patientProfileId?.gender ? "Nam" : "Nữ"}
-                  </p>
-                  <p style={{ margin: "8px 0" }}>
-                    Cân nặng: {nextPatient.vitalSigns?.weight || "--"} kg
-                  </p>
-                  <p style={{ margin: "8px 0" }}>
-                    Chiều cao: {nextPatient.vitalSigns?.height || "--"} cm
-                  </p>
-                  <p style={{ margin: "8px 0" }}>
-                    Lý do khám: {nextPatient.reasonForVisit || "Checkup"}
-                  </p>
-
-                  {/* <Tag color="orange">Hen suyễn</Tag>{" "}
-                  <Tag color="blue">Tăng huyết áp</Tag> */}
-                  <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
-                    <Button
-                      size="small"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 4,
-                        height: 32,
-                      }}
-                    >
-                      <EyeOutlined style={{ fontSize: 14 }} />
-                      Chi tiết
-                    </Button>
-                    <Button
-                      size="small"
-                      type="primary"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 4,
-                        height: 32,
-                      }}
-                    >
-                      <MessageOutlined style={{ fontSize: 14 }} />
-                      Nhắn tin
-                    </Button>
-                  </div>
-                </Card>
-              </Col>
-            )}
-
-            {/* Calendar */}
-            <Col xs={24} md={8}>
-              <Card title="Lịch" style={cardBaseStyle} hoverable>
+          {/* Calendar */}
+          <Row gutter={16}>
+            <Col xs={24} md={12}>
+              <Card title="Lịch khoa" style={cardBaseStyle} hoverable>
                 <Calendar fullscreen={false} />
               </Card>
             </Col>

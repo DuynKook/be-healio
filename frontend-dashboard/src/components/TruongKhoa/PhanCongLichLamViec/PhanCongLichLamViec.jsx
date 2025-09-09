@@ -26,6 +26,7 @@ import {
 } from "services/truongkhoa/truongkhoa.service";
 import { useSelector } from "react-redux";
 import { CalendarOutlined, CopyOutlined } from "@ant-design/icons";
+import "./PhanCongLichLamViec.scss";
 
 const PhanCongLichLamViec = () => {
   const [danhSachCaLamViec, setDanhSachCaLamViec] = useState([]);
@@ -134,16 +135,16 @@ const PhanCongLichLamViec = () => {
               [key]: {
                 ...(prev[key] || {}),
                 type: val,
-                roomId: val === "ONLINE" ? "ONLINE" : prev[key]?.roomId,
+                roomId: val === "online" ? "online" : prev[key]?.roomId,
               },
             }))
           }
         >
-          <Select.Option value="ONLINE">Online</Select.Option>
-          <Select.Option value="OFFLINE">Offline</Select.Option>
+          <Select.Option value="online">online</Select.Option>
+          <Select.Option value="offline">offline</Select.Option>
         </Select>
 
-        {obj.type === "ONLINE" ? (
+        {obj.type === "online" ? (
           <span style={{ color: "#888" }}>Phòng trực tuyến</span>
         ) : (
           <Select
@@ -190,7 +191,7 @@ const PhanCongLichLamViec = () => {
               doctorId: obj.doctorId,
               date: d.format("YYYY-MM-DD"),
               shiftId: ca._id,
-              examinationType: obj.type || "OFFLINE",
+              examinationType: obj.type || "offline",
               roomId: obj.roomId,
               timeRange: obj.timeRange || ca.timeRange,
             });
@@ -240,7 +241,7 @@ const PhanCongLichLamViec = () => {
                       padding: "4px 6px",
                       borderRadius: 6,
                       background:
-                        s.examinationType === "ONLINE" ? "#e6f7ff" : "#f6ffed",
+                        s.examinationType === "online" ? "#e6f7ff" : "#f6ffed",
                       border: "1px solid #d9d9d9",
                       fontSize: 12,
                       lineHeight: 1.5,
@@ -260,7 +261,7 @@ const PhanCongLichLamViec = () => {
                           padding: "2px 6px",
                           borderRadius: 4,
                           background:
-                            s.examinationType === "ONLINE"
+                            s.examinationType === "online"
                               ? "#1890ff"
                               : "#52c41a",
                           color: "#fff",
@@ -270,7 +271,7 @@ const PhanCongLichLamViec = () => {
                       >
                         {s.examinationType}
                       </span>
-                      {s.examinationType === "ONLINE"
+                      {s.examinationType === "online"
                         ? "Phòng trực tuyến"
                         : s.roomId?.name || "Chưa phân phòng"}
                     </div>
@@ -392,7 +393,11 @@ const PhanCongLichLamViec = () => {
       />
 
       <Modal
-        title="PHÂN CÔNG LỊCH LÀM VIỆC THEO THÁNG"
+        title={
+          <div style={{ textAlign: "center", width: "100%" }}>
+            PHÂN CÔNG LỊCH LÀM VIỆC THEO THÁNG
+          </div>
+        }
         open={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={null}
@@ -402,14 +407,15 @@ const PhanCongLichLamViec = () => {
       >
         <Form form={form} layout="vertical" initialValues={{ month: dayjs() }}>
           <Form.Item
+            style={{ width: 200 }}
             name="month"
-            label="Tháng"
+            label="CHỌN THÁNG"
             rules={[{ required: true, message: "Vui lòng chọn tháng" }]}
           >
             <DatePicker picker="month" style={{ width: "100%" }} />
           </Form.Item>
 
-          <Tabs defaultActiveKey="pattern">
+          <Tabs defaultactiveKey="pattern">
             <Tabs.TabPane tab="Mẫu tuần" key="pattern">
               <Table
                 bordered
@@ -465,48 +471,89 @@ const PhanCongLichLamViec = () => {
           </Tabs>
         </Form>
 
-        <div style={{ textAlign: "right", marginTop: 16 }}>
-          <Button onClick={() => setModalVisible(false)}>Cancel</Button>
-          <Button type="primary" onClick={handleSaveShift}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            gap: 8,
+            marginTop: 16,
+          }}
+        >
+          <Button
+            size="large"
+            style={{ width: "auto" }}
+            onClick={() => setModalVisible(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            size="large"
+            style={{ width: "auto" }}
+            type="primary"
+            onClick={handleSaveShift}
+          >
             Lưu lịch tháng
           </Button>
         </div>
       </Modal>
       <Modal
-        title="Sao chép lịch sang tháng khác"
+        title={
+          <div style={{ textAlign: "center", fontWeight: 600, fontSize: 18 }}>
+            SAO CHÉP LỊCH LÀM VIỆC THÁNG
+          </div>
+        }
         open={copyModalVisible}
         onCancel={() => setCopyModalVisible(false)}
-        footer={null} // tắt footer mặc định
+        footer={null}
+        centered
       >
-        <p>Chọn tháng nguồn:</p>
-        <DatePicker
-          picker="month"
-          style={{ width: "100%", marginBottom: 12 }}
-          value={sourceMonth}
-          onChange={(val) => setSourceMonth(val)}
-        />
+        <div style={{ padding: "8px 0" }}>
+          <div style={{ marginBottom: 16 }}>
+            <label
+              style={{ display: "block", marginBottom: 6, fontWeight: 500 }}
+            >
+              Chọn tháng nguồn
+            </label>
+            <DatePicker
+              picker="month"
+              style={{ width: "100%" }}
+              value={sourceMonth}
+              onChange={(val) => setSourceMonth(val)}
+              placeholder="Chọn tháng nguồn"
+              getPopupContainer={(trigger) => trigger.parentNode}
+            />
+          </div>
 
-        <p>Chọn tháng đích:</p>
-        <DatePicker
-          picker="month"
-          style={{ width: "100%", marginBottom: 24 }}
-          value={targetMonth}
-          onChange={(val) => setTargetMonth(val)}
-        />
+          <div style={{ marginBottom: 24 }}>
+            <label
+              style={{ display: "block", marginBottom: 6, fontWeight: 500 }}
+            >
+              Chọn tháng đích
+            </label>
+            <DatePicker
+              picker="month"
+              style={{ width: "100%" }}
+              value={targetMonth}
+              onChange={(val) => setTargetMonth(val)}
+              placeholder="Chọn tháng đích"
+              getPopupContainer={(trigger) => trigger.parentNode}
+            />
+          </div>
 
-        {/* custom footer */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: 8,
-            marginTop: 16,
-          }}
-        >
-          <Button onClick={() => setCopyModalVisible(false)}>Hủy</Button>
-          <Button type="primary" onClick={handleCopyMonth}>
-            Đồng ý
-          </Button>
+          {/* Footer nút hành động */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: 8,
+              marginTop: 16,
+            }}
+          >
+            <Button onClick={() => setCopyModalVisible(false)}>Hủy</Button>
+            <Button type="primary" onClick={handleCopyMonth}>
+              Đồng ý
+            </Button>
+          </div>
         </div>
       </Modal>
     </div>

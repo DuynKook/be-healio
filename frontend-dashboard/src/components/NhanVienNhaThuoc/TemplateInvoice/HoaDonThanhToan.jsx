@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 const InvoiceTemplate = React.forwardRef(({ record, user }, ref) => {
   if (!record) return null;
 
-  const amount = record.amountPaid || record.totalPrice || 0;
+  const amount = record.amountpaid || record.totalPrice || 0;
 
   const numberToWords = (num) => {
     return `${num.toLocaleString("vi-VN")} đồng`;

@@ -1,19 +1,31 @@
 import { Request, Response } from "express";
 import {
-  findPendingPrescriptions,
+  findpendingPrescriptions,
   findPrescriptionById,
   dispensePrescription,
   suggestReplacementMedication,
+  findPrescription,
 } from "services/nhanviennhathuoc/nvnhathuoc.services";
 
 /** Lấy danh sách đơn thuốc chờ phát */
-const getPendingPrescriptions = async (req: Request, res: Response) => {
+const getpendingPrescriptions = async (req: Request, res: Response) => {
   try {
-    const prescriptions = await findPendingPrescriptions();
+    const prescriptions = await findpendingPrescriptions();
     res.status(200).json({ data: prescriptions });
   } catch (error) {
-    console.error("Error getPendingPrescriptions:", error);
+    console.error("Error getpendingPrescriptions:", error);
     res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+//Lấy danh sách đơn thuốc
+const getListPrescription = async (req: Request, res: Response) => {
+  try {
+    const prescriptions = await findPrescription();
+    res.status(200).json({ success: true, data: prescriptions });
+  } catch (error) {
+    console.error("Error getListPrescription:", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
 
@@ -61,8 +73,9 @@ const getReplacementSuggestions = async (req: Request, res: Response) => {
 };
 
 export {
-  getPendingPrescriptions,
+  getpendingPrescriptions,
   getPrescriptionDetail,
   confirmDispensePrescription,
   getReplacementSuggestions,
+  getListPrescription,
 };

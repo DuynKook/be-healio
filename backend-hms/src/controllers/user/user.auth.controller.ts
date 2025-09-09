@@ -254,7 +254,9 @@ const loginWithGoogle = async (req: Request, res: Response) => {
   try {
     const { token } = req.body;
     if (!token) {
-      return res.status(400).json({ success: false, message: "Google token is required" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Google token is required" });
     }
 
     const { user, accessToken } = await googleLogin(token);
@@ -265,7 +267,9 @@ const loginWithGoogle = async (req: Request, res: Response) => {
       data: { user, accessToken },
     });
   } catch (error: any) {
-    return res.status(500).json({ success: false, message: error.message || "Server error" });
+    return res
+      .status(500)
+      .json({ success: false, message: error.message || "Server error" });
   }
 };
 

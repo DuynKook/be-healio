@@ -18,7 +18,7 @@ import {
 import dayjs from "dayjs";
 import {
   getAvailableDates,
-  getAvailableTimeSlots
+  getAvailableTimeSlots,
 } from "../../services/patient/patient.services";
 
 const EditMedicalExaminationModal = ({
@@ -35,9 +35,13 @@ const EditMedicalExaminationModal = ({
   const [availableDates, setAvailableDates] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
 
-  const hasCompleted = record?.status === "completed";
+  const hascompleted = record?.status === "completed";
 
-  const fetchWorkSchedule = async (doctorId, consultationType, selectedDateStr = null) => {
+  const fetchWorkSchedule = async (
+    doctorId,
+    consultationType,
+    selectedDateStr = null
+  ) => {
     setLoadingSlots(true);
     try {
       // Lấy ngày khả dụng
@@ -47,13 +51,22 @@ const EditMedicalExaminationModal = ({
 
       // Nếu có ngày chọn trước thì load slot
       if (selectedDateStr) {
-        const resSlots = await getAvailableTimeSlots(doctorId, selectedDateStr, consultationType);
+        const resSlots = await getAvailableTimeSlots(
+          doctorId,
+          selectedDateStr,
+          consultationType
+        );
         let slots = resSlots?.data || [];
 
         // Thêm slot cũ nếu không có trong danh sách
-        if (record?.scheduledTimeSlot && 
-            !slots.some(s => s.time === record.scheduledTimeSlot)) {
-          slots = [{ time: record.scheduledTimeSlot, disabled: true }, ...slots];
+        if (
+          record?.scheduledTimeSlot &&
+          !slots.some((s) => s.time === record.scheduledTimeSlot)
+        ) {
+          slots = [
+            { time: record.scheduledTimeSlot, disabled: true },
+            ...slots,
+          ];
         }
 
         setAvailableTimeSlots(slots);
@@ -110,12 +123,18 @@ const EditMedicalExaminationModal = ({
     const selectedDateStr = dayjs(date).format("YYYY-MM-DD");
 
     try {
-      const resSlots = await getAvailableTimeSlots(doctorId, selectedDateStr, consultationType);
+      const resSlots = await getAvailableTimeSlots(
+        doctorId,
+        selectedDateStr,
+        consultationType
+      );
       console.log(resSlots);
       let slots = resSlots?.data || [];
 
-      if (record?.scheduledTimeSlot && 
-          !slots.some(s => s.time === record.scheduledTimeSlot)) {
+      if (
+        record?.scheduledTimeSlot &&
+        !slots.some((s) => s.time === record.scheduledTimeSlot)
+      ) {
         slots = [{ time: record.scheduledTimeSlot, disabled: true }, ...slots];
       }
 
@@ -128,21 +147,24 @@ const EditMedicalExaminationModal = ({
 
   useEffect(() => {
     if (record && doctors.length > 0) {
-      const deptId = typeof record.departmentId === "object" ? record.departmentId._id : record.departmentId;
+      const deptId =
+        typeof record.departmentId === "object"
+          ? record.departmentId._id
+          : record.departmentId;
       const patient = record.patientProfileId || {};
       const dob = patient.dateOfBirth || patient.dob; // tên trường ngày sinh có thể khác
 
       const age = dob ? dayjs().diff(dayjs(dob), "year") : "";
       const address = patient.address
-      ? [
-          patient.address.streetDetail,
-          patient.address.ward,
-          patient.address.district,
-          patient.address.province,
-        ]
-          .filter(Boolean) // loại bỏ phần null/undefined
-          .join(", ")
-      : "";
+        ? [
+            patient.address.streetDetail,
+            patient.address.ward,
+            patient.address.district,
+            patient.address.province,
+          ]
+            .filter(Boolean) // loại bỏ phần null/undefined
+            .join(", ")
+        : "";
       const filtered = doctors.filter((doc) => {
         if (Array.isArray(doc.departmentId)) {
           return doc.departmentId.some((d) =>
@@ -168,7 +190,9 @@ const EditMedicalExaminationModal = ({
           departmentId: deptId,
           doctorId: record.doctorId?._id,
           consultationType: record.consultationType,
-          scheduledDate: record.scheduledDate ? dayjs(record.scheduledDate) : null,
+          scheduledDate: record.scheduledDate
+            ? dayjs(record.scheduledDate)
+            : null,
           scheduledTimeSlot: record.scheduledTimeSlot,
           symptoms: record.symptoms,
           reasonForVisit: record.reasonForVisit || "",
@@ -197,15 +221,15 @@ const EditMedicalExaminationModal = ({
     <Modal
       open={open}
       title={
-        <div style={{ textAlign: "center", width: "100%",  fontSize: "20px", }}>
+        <div style={{ textAlign: "center", width: "100%", fontSize: "20px" }}>
           Cập nhật phiếu khám bệnh
         </div>
       }
       onCancel={onCancel}
-      width={1000} 
+      width={1000}
       footer={null}
     >
-      <Form form={form} layout="vertical" onFinish={onOk}> 
+      <Form form={form} layout="vertical" onFinish={onOk}>
         <Row gutter={16}>
           <Col span={12}>
             <Typography.Title level={5}>Thông tin bệnh nhân</Typography.Title>
@@ -244,9 +268,16 @@ const EditMedicalExaminationModal = ({
             <Typography.Title level={5}>Thông tin đặt khám</Typography.Title>
             <Row gutter={8}>
               <Col span={12}>
-                <Form.Item label="Chuyên khoa" name="departmentId" rules={[{ required: true, message: "Vui lòng chọn chuyên khoa" }]} hasFeedback>
+                <Form.Item
+                  label="Chuyên khoa"
+                  name="departmentId"
+                  rules={[
+                    { required: true, message: "Vui lòng chọn chuyên khoa" },
+                  ]}
+                  hasFeedback
+                >
                   <Select
-                    disabled={hasCompleted}
+                    disabled={hascompleted}
                     placeholder="Chọn chuyên khoa"
                     onChange={handleDepartmentChange}
                   >
@@ -260,9 +291,14 @@ const EditMedicalExaminationModal = ({
               </Col>
 
               <Col span={12}>
-                <Form.Item label="Bác sĩ" name="doctorId" rules={[{ required: true, message: "Vui lòng chọn bác sĩ" }]} hasFeedback>
+                <Form.Item
+                  label="Bác sĩ"
+                  name="doctorId"
+                  rules={[{ required: true, message: "Vui lòng chọn bác sĩ" }]}
+                  hasFeedback
+                >
                   <Select
-                    disabled={hasCompleted}
+                    disabled={hascompleted}
                     placeholder="Chọn bác sĩ"
                     onChange={handleDoctorOrTypeChange}
                   >
@@ -274,12 +310,24 @@ const EditMedicalExaminationModal = ({
                   </Select>
                 </Form.Item>
               </Col>
-        
+
               <Col span={12}>
-                <Form.Item label="Hình thức khám" name="consultationType" rules={[{ required: true, message: "Vui lòng chọn hình thức khám" }]} hasFeedback>
-                  <Select disabled={hasCompleted} onChange={handleDoctorOrTypeChange}>
-                    <Select.Option value="OFFLINE">Khám trực tiếp</Select.Option>
-                    <Select.Option value="ONLINE">Khám online</Select.Option>
+                <Form.Item
+                  label="Hình thức khám"
+                  name="consultationType"
+                  rules={[
+                    { required: true, message: "Vui lòng chọn hình thức khám" },
+                  ]}
+                  hasFeedback
+                >
+                  <Select
+                    disabled={hascompleted}
+                    onChange={handleDoctorOrTypeChange}
+                  >
+                    <Select.Option value="offline">
+                      Khám trực tiếp
+                    </Select.Option>
+                    <Select.Option value="online">Khám online</Select.Option>
                   </Select>
                 </Form.Item>
               </Col>
@@ -287,11 +335,18 @@ const EditMedicalExaminationModal = ({
 
             <Row gutter={8}>
               <Col span={12}>
-                <Form.Item label="Ngày khám" name="scheduledDate" rules={[{ required: true, message: "Vui lòng chọn ngày khám" }]} hasFeedback>
+                <Form.Item
+                  label="Ngày khám"
+                  name="scheduledDate"
+                  rules={[
+                    { required: true, message: "Vui lòng chọn ngày khám" },
+                  ]}
+                  hasFeedback
+                >
                   <DatePicker
                     format="DD/MM/YYYY"
                     style={{ width: "100%" }}
-                    disabled={hasCompleted}
+                    disabled={hascompleted}
                     onChange={handleDateChange}
                     disabledDate={(current) => {
                       const formatted = current.format("YYYY-MM-DD");
@@ -300,15 +355,17 @@ const EditMedicalExaminationModal = ({
                   />
                 </Form.Item>
               </Col>
-        
+
               <Col span={12}>
                 <Form.Item
                   name="scheduledTimeSlot"
                   label="Khung giờ"
-                  rules={[{ required: true, message: "Vui lòng chọn khung giờ" }]}
+                  rules={[
+                    { required: true, message: "Vui lòng chọn khung giờ" },
+                  ]}
                   hasFeedback
                 >
-                  <Select placeholder="Chọn khung giờ" disabled={hasCompleted}>
+                  <Select placeholder="Chọn khung giờ" disabled={hascompleted}>
                     {availableTimeSlots.map((slot) => (
                       <Select.Option
                         key={slot._id}
@@ -323,8 +380,15 @@ const EditMedicalExaminationModal = ({
               </Col>
 
               <Col span={24}>
-                <Form.Item label="Lý do khám" name="reasonForVisit" rules={[{ required: true, message: "Vui lòng nhập lý do khám" }]} hasFeedback>
-                  <Input.TextArea disabled={hasCompleted} rows={3} />
+                <Form.Item
+                  label="Lý do khám"
+                  name="reasonForVisit"
+                  rules={[
+                    { required: true, message: "Vui lòng nhập lý do khám" },
+                  ]}
+                  hasFeedback
+                >
+                  <Input.TextArea disabled={hascompleted} rows={3} />
                 </Form.Item>
               </Col>
             </Row>

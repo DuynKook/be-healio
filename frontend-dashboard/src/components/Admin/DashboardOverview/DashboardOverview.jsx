@@ -25,10 +25,9 @@ import {
 } from "recharts";
 import { useEffect, useState } from "react";
 import dayjs from "dayjs";
-import {
-  // fetchAllPatientProfiles,
-  // fetchAllUser,
-} from "../../../services/admin/admin.services";
+import // fetchAllPatientProfiles,
+// fetchAllUser,
+"../../../services/admin/admin.services";
 
 const { Content } = Layout;
 const { RangePicker } = DatePicker;
@@ -54,11 +53,12 @@ const DashboardAdmin = () => {
       ]);
 
       if (resPatients?.data) setPatients(resPatients.data);
-        const staffList = resUsers?.data?.filter(
+      const staffList =
+        resUsers?.data?.filter(
           (u) => u && u.roleId?.roleName?.toLowerCase() !== "khachhang"
         ) || [];
 
-        setUsers(staffList);
+      setUsers(staffList);
 
       // Filter bác sĩ
       const doctorsList =
@@ -139,7 +139,9 @@ const DashboardAdmin = () => {
         <Avatar
           src={
             record?.avatar
-              ? `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${record.avatar}`
+              ? `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${
+                  record.avatar
+                }`
               : undefined
           }
           icon={<UserOutlined />}
@@ -277,7 +279,11 @@ const DashboardAdmin = () => {
                           dayjs(appt.scheduledDate).format("HH:mm")}
                       </span>
                       <div
-                        style={{ display: "flex", alignItems: "center", gap: 10 }}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 10,
+                        }}
                       >
                         <Avatar
                           src={appt.patientProfileId?.avatar}

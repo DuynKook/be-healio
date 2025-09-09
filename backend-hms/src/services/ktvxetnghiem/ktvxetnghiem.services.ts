@@ -6,7 +6,7 @@ import MedicalEquipment from "models/MedicalEquipment";
 
 const fetchAllTests = async () => {
   const tests = await LaboratoryTestRecord.find()
-    .populate("patientId", "fullName dateOfBirth address")
+    .populate("medicalExaminationId")
     .populate("orderingDoctorId", "fullName")
     .populate("testItems.laboratoryTestCategoryId", "name")
     .sort({ orderDate: -1 });
@@ -15,7 +15,12 @@ const fetchAllTests = async () => {
 };
 
 const updateTestStatus = async (phieuId: string, trangThaiMoi: string) => {
-  const validStatus = ["pending_result", "in_progress", "completed", "cancelled"];
+  const validStatus = [
+    "pending_RESULT",
+    "in_progress",
+    "completed",
+    "cancelled",
+  ];
   if (!validStatus.includes(trangThaiMoi)) {
     throw new Error("Invalid status");
   }
@@ -61,9 +66,7 @@ const updateTestResults = async (
   // if (trangThietBiId) phieu.trangThietBiId = trangThietBiId;
 
   // Nếu tất cả đã có kết quả thì chuyển trạng thái
-  if (
-    phieu.testItems.every((x) => x.result && x.result.trim() !== "")
-  ) {
+  if (phieu.testItems.every((x) => x.result && x.result.trim() !== "")) {
     phieu.status = "completed";
     phieu.resultDate = new Date();
   } else {

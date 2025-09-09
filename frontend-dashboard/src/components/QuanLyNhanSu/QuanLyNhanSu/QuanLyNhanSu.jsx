@@ -12,11 +12,7 @@ import {
   Select,
   Space,
 } from "antd";
-import {
-  PlusOutlined,
-  EditOutlined,
-  DeleteOutlined,
-} from "@ant-design/icons";
+import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import {
   fetchAllUser,
   fetchAllRole,
@@ -76,7 +72,7 @@ const QuanLyNhanSu = () => {
       const res = await fetchAllUser();
       if (res?.data) {
         // Chỉ lấy user có roleId
-        const usersWithRole = res.data.filter(user => user.roleId);
+        const usersWithRole = res.data.filter((user) => user.roleId);
 
         const sortedByCreatedAt = [...usersWithRole].sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
@@ -104,63 +100,61 @@ const QuanLyNhanSu = () => {
     }
   };
 
-const handleRoleChange = (role) => {
-  setSelectedRole(role);
-  let filtered = listUsers;
-  if (role !== "ALL") {
-    filtered = listUsers.filter(
-      (user) => roleNameMap[user?.roleId?.roleName] === role
-    );
-  }
-  setFilteredUsers(sortByStatus(filtered));
-};
-
-useEffect(() => {
-  const delayDebounce = setTimeout(async () => {
-    if (!searchText.trim()) {
-      setFilteredUsers(sortByStatus(listUsers));
-      return;
+  const handleRoleChange = (role) => {
+    setSelectedRole(role);
+    let filtered = listUsers;
+    if (role !== "ALL") {
+      filtered = listUsers.filter(
+        (user) => roleNameMap[user?.roleId?.roleName] === role
+      );
     }
-    setLoading(true);
-    try {
-      const res = await searchUser(searchText);
-      setFilteredUsers(sortByStatus(res?.data || []));
-    } catch (err) {
-      message.error("Lỗi khi tìm kiếm người dùng!");
-    } finally {
-      setLoading(false);
-    }
-  }, 400); // debounce 400ms
+    setFilteredUsers(sortByStatus(filtered));
+  };
 
-  return () => clearTimeout(delayDebounce);
-}, [searchText, listUsers]);
+  useEffect(() => {
+    const delayDebounce = setTimeout(async () => {
+      if (!searchText.trim()) {
+        setFilteredUsers(sortByStatus(listUsers));
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await searchUser(searchText);
+        setFilteredUsers(sortByStatus(res?.data || []));
+      } catch (err) {
+        message.error("Lỗi khi tìm kiếm người dùng!");
+      } finally {
+        setLoading(false);
+      }
+    }, 400); // debounce 400ms
 
+    return () => clearTimeout(delayDebounce);
+  }, [searchText, listUsers]);
 
   const handleEdit = (record) => {
     setSelectedUser(record);
     setModalVisible(true);
   };
 
-// Mở modal xác nhận xóa nhân sự
-const showDeleteUserModal = (id) => {
-  setDeleteId(id);
-  setDeleteModalVisible(true);
-};
+  // Mở modal xác nhận xóa nhân sự
+  const showDeleteUserModal = (id) => {
+    setDeleteId(id);
+    setDeleteModalVisible(true);
+  };
 
-// Xác nhận xóa nhân sự
-const confirmDeleteUser = async () => {
-  try {
-    const res = await deleteNhanSu(deleteId);
-    message.success(res.data.message || "Xóa nhân sự thành công");
-    setDeleteModalVisible(false);
-    setDeleteId(null);
-    fetchUsers();
-  } catch (err) {
-    console.error(err);
-    message.error(err.response?.data?.message || "Xóa nhân sự thất bại!");
-  }
-};
-
+  // Xác nhận xóa nhân sự
+  const confirmDeleteUser = async () => {
+    try {
+      const res = await deleteNhanSu(deleteId);
+      message.success(res.data.message || "Xóa nhân sự thành công");
+      setDeleteModalVisible(false);
+      setDeleteId(null);
+      fetchUsers();
+    } catch (err) {
+      console.error(err);
+      message.error(err.response?.data?.message || "Xóa nhân sự thất bại!");
+    }
+  };
 
   const columns = [
     {
@@ -235,21 +229,27 @@ const confirmDeleteUser = async () => {
 
   return (
     <div style={{ padding: 20 }}>
-      <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
-      <span style={{ fontWeight: "550", color: "#2A95BF" }}>
+      <div
+        style={{
+          padding: "10px 0 20px",
+          fontSize: "24px",
+          textAlign: "center",
+        }}
+      >
+        <span style={{ fontWeight: "550", color: "#2A95BF" }}>
           QUẢN LÝ NHÂN SỰ
         </span>
       </div>
 
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Col>
-        <Input
-          placeholder="Tìm kiếm nhân sự ...."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          allowClear
-          style={{ width: 250, marginRight: 12, height: 40 }}
-        />
+          <Input
+            placeholder="Tìm kiếm nhân sự ...."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            allowClear
+            style={{ width: 250, marginRight: 12, height: 40 }}
+          />
           <Select
             value={selectedRole}
             onChange={handleRoleChange}
@@ -306,7 +306,9 @@ const confirmDeleteUser = async () => {
         footer={
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
             <Button onClick={() => setDeleteModalVisible(false)}>Hủy</Button>
-            <Button danger type="primary" onClick={confirmDeleteUser}>Xóa</Button>
+            <Button danger type="primary" onClick={confirmDeleteUser}>
+              Xóa
+            </Button>
           </div>
         }
       >

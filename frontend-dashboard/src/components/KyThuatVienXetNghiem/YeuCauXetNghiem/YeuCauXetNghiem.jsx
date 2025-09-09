@@ -21,10 +21,10 @@ import {
 const { Option } = Select;
 
 const statusLabels = {
-  pending_result: "Chờ kết quả", 
+  pending_RESULT: "Chờ kết quả",
   in_progress: "Đang xử lý",
   completed: "Hoàn thành",
-  cancelled: "Hủy"
+  cancelled: "Hủy",
 };
 
 const TestList = () => {

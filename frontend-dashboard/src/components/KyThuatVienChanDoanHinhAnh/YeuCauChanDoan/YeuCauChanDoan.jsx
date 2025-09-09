@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { Table, Select, message, Tooltip, Button, Modal, Input, Descriptions, Upload } from "antd";
+import {
+  Table,
+  Select,
+  message,
+  Tooltip,
+  Button,
+  Modal,
+  Input,
+  Descriptions,
+  Upload,
+} from "antd";
 import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 import {
   fetchAllPhieuChanDoan,
@@ -11,7 +21,7 @@ import {
 const { Option } = Select;
 
 const statusLabels = {
-  pending_result: "Chờ kết quả",
+  pending_RESULT: "Chờ kết quả",
   in_progress: "Đang xử lý",
   completed: "Hoàn thành",
   cancelled: "Hủy",
@@ -70,7 +80,9 @@ const DanhSachChanDoan = () => {
         uid: `${item._id}-${idx}`,
         name: fileName, // DB chỉ lưu tên
         status: "done",
-        url: `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${fileName}`, // ghép url để hiển thị
+        url: `${
+          import.meta.env.VITE_BACKEND_URL
+        }/public/images/upload/${fileName}`, // ghép url để hiển thị
       })),
     }));
     setDanhSachChiDinh(mappedList);
@@ -94,30 +106,30 @@ const DanhSachChanDoan = () => {
   };
 
   // Lưu kết quả chẩn đoán
-const handleSaveResults = async () => {
-  try {
-    if (!selectedPhieu) return;
+  const handleSaveResults = async () => {
+    try {
+      if (!selectedPhieu) return;
 
-    const uploadedResults = danhSachChiDinh.map((item) => ({
-      _id: item._id,
-      result: item.ketQua,
-      conclusion: item.ketLuan,
-      images: (item.hinhAnh || []).map((f) => f.name), // chỉ lưu tên file
-    }));
+      const uploadedResults = danhSachChiDinh.map((item) => ({
+        _id: item._id,
+        result: item.ketQua,
+        conclusion: item.ketLuan,
+        images: (item.hinhAnh || []).map((f) => f.name), // chỉ lưu tên file
+      }));
 
-    console.log("Payload gửi đi:", uploadedResults);
+      console.log("Payload gửi đi:", uploadedResults);
 
-    await capNhatKetQuaChanDoan(selectedPhieu._id, uploadedResults);
+      await capNhatKetQuaChanDoan(selectedPhieu._id, uploadedResults);
 
-    message.success("Lưu kết quả thành công");
-    setModalVisible(false);
-    setSelectedPhieu(null);
-    setDanhSachChiDinh([]);
-    loadData();
-  } catch (err) {
-    message.error(err.response?.data?.message || "Lưu kết quả thất bại");
-  }
-};
+      message.success("Lưu kết quả thành công");
+      setModalVisible(false);
+      setSelectedPhieu(null);
+      setDanhSachChiDinh([]);
+      loadData();
+    } catch (err) {
+      message.error(err.response?.data?.message || "Lưu kết quả thất bại");
+    }
+  };
 
   // Cập nhật trạng thái phiếu
   const handleStatusChange = async (id, newStatus) => {
@@ -126,7 +138,9 @@ const handleSaveResults = async () => {
       message.success("Cập nhật trạng thái thành công");
       loadData();
     } catch (err) {
-      message.error(err.response?.data?.message || "Cập nhật trạng thái thất bại");
+      message.error(
+        err.response?.data?.message || "Cập nhật trạng thái thất bại"
+      );
     }
   };
 
@@ -169,100 +183,117 @@ const handleSaveResults = async () => {
   ];
 
   const columnsDetail = [
-  { title: "STT", dataIndex: "stt", key: "stt", width: 60, align: "center" },
-  { title: "Tên chẩn đoán", dataIndex: "name", key: "name", align: "center" },
-  {
-    title: "Hình ảnh",
-    dataIndex: "hinhAnh",
-    key: "hinhAnh",
-    align: "center",
-    render: (_, record) => (
-      <Upload
-        multiple
-        listType="picture-card"
-        fileList={record.hinhAnh || []}
-        customRequest={async ({ file, onSuccess, onError }) => {
-          try {
-            const res = await uploadFile(file); // API upload
-            const result = res.data;
+    { title: "STT", dataIndex: "stt", key: "stt", width: 60, align: "center" },
+    { title: "Tên chẩn đoán", dataIndex: "name", key: "name", align: "center" },
+    {
+      title: "Hình ảnh",
+      dataIndex: "hinhAnh",
+      key: "hinhAnh",
+      align: "center",
+      render: (_, record) => (
+        <Upload
+          multiple
+          listType="picture-card"
+          fileList={record.hinhAnh || []}
+          customRequest={async ({ file, onSuccess, onError }) => {
+            try {
+              const res = await uploadFile(file); // API upload
+              const result = res.data;
 
-            if (result?.status === "success") {
-              const fileName = result.path; // backend trả về "abc.jpg"
-              const imageUrl = `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${fileName}`;
+              if (result?.status === "success") {
+                const fileName = result.path; // backend trả về "abc.jpg"
+                const imageUrl = `${
+                  import.meta.env.VITE_BACKEND_URL
+                }/public/images/upload/${fileName}`;
 
-              handleUploadChange(record.key, [
-                ...(record.hinhAnh || []),
-                {
-                  uid: file.uid,
-                  name: fileName,  // chỉ tên file để lưu DB
-                  status: "done",
-                  url: imageUrl,   // url đầy đủ cho Upload hiển thị
-                },
-              ]);
+                handleUploadChange(record.key, [
+                  ...(record.hinhAnh || []),
+                  {
+                    uid: file.uid,
+                    name: fileName, // chỉ tên file để lưu DB
+                    status: "done",
+                    url: imageUrl, // url đầy đủ cho Upload hiển thị
+                  },
+                ]);
 
-              onSuccess(result, file);
-            } else {
-              throw new Error(result?.error || "Tải ảnh thất bại!");
+                onSuccess(result, file);
+              } else {
+                throw new Error(result?.error || "Tải ảnh thất bại!");
+              }
+            } catch (err) {
+              console.error("Upload error:", err);
+              onError(err);
             }
-          } catch (err) {
-            console.error("Upload error:", err);
-            onError(err);
+          }}
+          onRemove={(file) => {
+            handleUploadChange(
+              record.key,
+              (record.hinhAnh || []).filter((f) => f.uid !== file.uid)
+            );
+          }}
+        >
+          {(!record.hinhAnh || record.hinhAnh.length < 5) && (
+            <div>
+              <PlusOutlined />
+              <div style={{ marginTop: 8 }}>Thêm ảnh</div>
+            </div>
+          )}
+        </Upload>
+      ),
+    },
+    {
+      title: "Kết quả",
+      dataIndex: "ketQua",
+      align: "center",
+      key: "ketQua",
+      render: (text, record) => (
+        <Input.TextArea
+          value={text}
+          autoSize={{ minRows: 2, maxRows: 6 }}
+          onChange={(e) =>
+            handleInputChange(record.key, "ketQua", e.target.value)
           }
-        }}
-        onRemove={(file) => {
-          handleUploadChange(
-            record.key,
-            (record.hinhAnh || []).filter((f) => f.uid !== file.uid)
-          );
-        }}
-      >
-        {(!record.hinhAnh || record.hinhAnh.length < 5) && (
-          <div>
-            <PlusOutlined />
-            <div style={{ marginTop: 8 }}>Thêm ảnh</div>
-          </div>
-        )}
-      </Upload>
-    ),
-  },
-  {
-    title: "Kết quả",
-    dataIndex: "ketQua",
-    align: "center",
-    key: "ketQua",
-    render: (text, record) => (
-      <Input.TextArea
-        value={text}
-        autoSize={{ minRows: 2, maxRows: 6 }}
-        onChange={(e) => handleInputChange(record.key, "ketQua", e.target.value)}
-      />
-    ),
-  },
-  {
-    title: "Kết luận",
-    dataIndex: "ketLuan",
-    align: "center",
-    key: "ketLuan",
-    render: (text, record) => (
-      <Input.TextArea
-        value={text}
-        autoSize={{ minRows: 2, maxRows: 6 }}
-        onChange={(e) => handleInputChange(record.key, "ketLuan", e.target.value)}
-      />
-    ),
-  },
-];
-
+        />
+      ),
+    },
+    {
+      title: "Kết luận",
+      dataIndex: "ketLuan",
+      align: "center",
+      key: "ketLuan",
+      render: (text, record) => (
+        <Input.TextArea
+          value={text}
+          autoSize={{ minRows: 2, maxRows: 6 }}
+          onChange={(e) =>
+            handleInputChange(record.key, "ketLuan", e.target.value)
+          }
+        />
+      ),
+    },
+  ];
 
   return (
     <div style={{ padding: 20 }}>
-      <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
+      <div
+        style={{
+          padding: "10px 0 20px",
+          fontSize: "24px",
+          textAlign: "center",
+        }}
+      >
         <span style={{ fontWeight: "550", color: "#2A95BF" }}>
           DANH SÁCH YÊU CẦU CHẨN ĐOÁN
         </span>
       </div>
 
-      <Table rowKey="_id" columns={columnsMain} dataSource={data} loading={loading} pagination={{ pageSize: 5 }}/>
+      <Table
+        rowKey="_id"
+        columns={columnsMain}
+        dataSource={data}
+        loading={loading}
+        pagination={{ pageSize: 5 }}
+      />
 
       <Modal
         open={modalVisible}
@@ -277,12 +308,27 @@ const handleSaveResults = async () => {
       >
         {selectedPhieu && (
           <>
-            <Descriptions bordered size="small" column={2} style={{ marginBottom: 20 }}>
-              <Descriptions.Item label="Họ tên">{selectedPhieu.patientName}</Descriptions.Item>
-              <Descriptions.Item label="Năm sinh">{selectedPhieu.yearOfBirth || "N/A"}</Descriptions.Item>
-              <Descriptions.Item label="Địa chỉ">{selectedPhieu.address || "N/A"}</Descriptions.Item>
-              <Descriptions.Item label="Bác sĩ chỉ định">{selectedPhieu.doctorName}</Descriptions.Item>
-              <Descriptions.Item label="Ngày chỉ định">{selectedPhieu.testDate}</Descriptions.Item>
+            <Descriptions
+              bordered
+              size="small"
+              column={2}
+              style={{ marginBottom: 20 }}
+            >
+              <Descriptions.Item label="Họ tên">
+                {selectedPhieu.patientName}
+              </Descriptions.Item>
+              <Descriptions.Item label="Năm sinh">
+                {selectedPhieu.yearOfBirth || "N/A"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Địa chỉ">
+                {selectedPhieu.address || "N/A"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Bác sĩ chỉ định">
+                {selectedPhieu.doctorName}
+              </Descriptions.Item>
+              <Descriptions.Item label="Ngày chỉ định">
+                {selectedPhieu.testDate}
+              </Descriptions.Item>
             </Descriptions>
 
             <Table
@@ -295,8 +341,17 @@ const handleSaveResults = async () => {
             />
           </>
         )}
-        <div style={{ display: "flex", justifyContent: "center", marginTop: 20 }}>
-          <div style={{ display: "flex", gap: 20, minWidth: 400, justifyContent: "space-between" }}>
+        <div
+          style={{ display: "flex", justifyContent: "center", marginTop: 20 }}
+        >
+          <div
+            style={{
+              display: "flex",
+              gap: 20,
+              minWidth: 400,
+              justifyContent: "space-between",
+            }}
+          >
             <Button type="primary" onClick={handleSaveResults}>
               Lưu kết quả
             </Button>

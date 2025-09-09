@@ -1,13 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  Modal,
-  Form,
-  Input,
-  Select,
-  Button,
-  message,
-  Spin,
-} from "antd";
+import { Modal, Form, Input, Select, Button, message, Spin } from "antd";
 import dayjs from "dayjs";
 import { useWatch } from "antd/es/form/Form";
 import {
@@ -125,7 +117,7 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
           </Form.Item>
 
           {/* Mật khẩu: chỉ nhập khi tạo mới hoặc tạo account */}
-          {(isCreatingNew || isCreatingAccount) ? (
+          {isCreatingNew || isCreatingAccount ? (
             <Form.Item
               label="Mật khẩu"
               name="password"

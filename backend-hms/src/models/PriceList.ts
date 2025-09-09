@@ -10,14 +10,10 @@ const priceListSchema = new mongoose.Schema(
     },
     examinationType: {
       type: String,
-      enum: ["ONLINE", "OFFLINE"],
+      enum: ["online", "offline"],
       required: true,
     },
-    // doctorId: {
-    //   type: mongoose.Schema.Types.ObjectId,
-    //   ref: "User",
-    //   required: false, 
-    // },
+
     price: {
       type: Number,
       required: true,

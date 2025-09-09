@@ -14,9 +14,14 @@ import {
   Tooltip,
 } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
-import { CKEditor } from '@ckeditor/ckeditor5-react';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-import { fetchAllRole, createRoles, updateRoles, deleteRoles } from "../../../services/admin/admin.services";
+import { CKEditor } from "@ckeditor/ckeditor5-react";
+import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
+import {
+  fetchAllRole,
+  createRoles,
+  updateRoles,
+  deleteRoles,
+} from "../../../services/admin/admin.services";
 
 const { Option } = Select;
 
@@ -145,10 +150,10 @@ const RoleManagement = () => {
       dataIndex: "status",
       align: "center",
       render: (status) => {
-        const isActive = status === "active" || status === 1;
+        const isactive = status === "active" || status === 1;
         return (
-          <Tag color={isActive ? "green" : "red"}>
-            {isActive ? "Đang hoạt động" : "Ẩn"}
+          <Tag color={isactive ? "green" : "red"}>
+            {isactive ? "Đang hoạt động" : "Ẩn"}
           </Tag>
         );
       },
@@ -159,7 +164,11 @@ const RoleManagement = () => {
       render: (_, record) => (
         <Space>
           <Tooltip title="Chỉnh sửa vai trò">
-            <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
+            <Button
+              type="link"
+              icon={<EditOutlined />}
+              onClick={() => handleEdit(record)}
+            />
           </Tooltip>
           <Tooltip title="Xóa vai trò">
             <Button
@@ -176,7 +185,13 @@ const RoleManagement = () => {
 
   return (
     <div style={{ padding: 20 }}>
-      <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
+      <div
+        style={{
+          padding: "10px 0 20px",
+          fontSize: "24px",
+          textAlign: "center",
+        }}
+      >
         <span style={{ fontWeight: "550", color: "#2A95BF" }}>
           QUẢN LÝ VAI TRÒ
         </span>
@@ -198,12 +213,18 @@ const RoleManagement = () => {
         </Col>
       </Row>
 
-      <Table dataSource={roles} columns={columns} loading={loading} rowKey="_id" pagination={{ pageSize: 5 }}/>
+      <Table
+        dataSource={roles}
+        columns={columns}
+        loading={loading}
+        rowKey="_id"
+        pagination={{ pageSize: 5 }}
+      />
 
       <Modal
         title={
           <div style={{ textAlign: "center", fontSize: 20, fontWeight: 600 }}>
-            {selected? "CẬP NHẬT VAI TRÒ" : "THÊM VAI TRÒ"}
+            {selected ? "CẬP NHẬT VAI TRÒ" : "THÊM VAI TRÒ"}
           </div>
         }
         open={modalVisible}
@@ -220,7 +241,7 @@ const RoleManagement = () => {
             label="Tên vai trò"
             rules={[{ required: true, message: "Nhập tên vai trò" }]}
           >
-            <Input placeholder="Nhập tên vai trò..."/>
+            <Input placeholder="Nhập tên vai trò..." />
           </Form.Item>
 
           <Form.Item
@@ -256,9 +277,16 @@ const RoleManagement = () => {
 
           <Form.Item>
             <div style={{ display: "flex", justifyContent: "center" }}>
-              <div style={{ display: "flex", gap: 20, minWidth: 400, justifyContent: "space-between" }}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: 20,
+                  minWidth: 400,
+                  justifyContent: "space-between",
+                }}
+              >
                 <Button type="primary" htmlType="submit">
-                  {selected? "Cập nhật" : "Thêm vai trò"}
+                  {selected ? "Cập nhật" : "Thêm vai trò"}
                 </Button>
                 <Button onClick={() => setModalVisible(false)}>Hủy</Button>
               </div>
@@ -274,7 +302,9 @@ const RoleManagement = () => {
         footer={
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
             <Button onClick={() => setDeleteModalVisible(false)}>Hủy</Button>
-            <Button danger type="primary" onClick={confirmDelete}>Xóa</Button>
+            <Button danger type="primary" onClick={confirmDelete}>
+              Xóa
+            </Button>
           </div>
         }
       >

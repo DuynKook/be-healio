@@ -41,8 +41,8 @@ const { Title, Text } = Typography;
 const { Option } = Select;
 
 const HINH_THUC = [
-  { value: "OFFLINE", label: "Trực tiếp" },
-  { value: "ONLINE", label: "Trực tuyến" },
+  { value: "offline", label: "Trực tiếp" },
+  { value: "online", label: "Trực tuyến" },
 ];
 
 const DoctorDetail = () => {
@@ -54,7 +54,7 @@ const DoctorDetail = () => {
   const [price, setPrice] = useState(0);
   const [selectedDepartment, setSelectedDepartment] = useState(null);
   const [loadingSubmit, setLoadingSubmit] = useState(false);
-  const [pendingBookingInfo, setPendingBookingInfo] = useState(null);
+  const [pendingBookingInfo, setpendingBookingInfo] = useState(null);
   const [profiles, setProfiles] = useState([]);
   const user = useSelector((state) => state.account.user);
 
@@ -118,7 +118,7 @@ const DoctorDetail = () => {
       // Ngày đầu tiên
       const selectedDate = allDates[0] || null;
 
-      // Mặc định hình thức: OFFLINE
+      // Mặc định hình thức: offline
       const defaultHinhThuc = HINH_THUC[0].value;
 
       // Lọc slot theo ngày + hình thức
@@ -205,7 +205,7 @@ const DoctorDetail = () => {
         "redirectBooking",
         `/page-dat-lich-kham?${queryString}`
       );
-      setPendingBookingInfo({ doctor, selected: workData.selected });
+      setpendingBookingInfo({ doctor, selected: workData.selected });
       navigate("/login");
       return;
     }

@@ -2,37 +2,49 @@ import mongoose from "mongoose";
 
 const ArticleSchema = new mongoose.Schema(
   {
-    /** ================== NỘI DUNG CHÍNH ================== */
-    title: String,
-    slug: { type: String, required: true, unique: true },
-    summary: String,
-    content: String,
-    thumbnail: String,
+    //nội dung chính
+    title: { type: String, required: true },
+    slug: { type: String, required: true, unique: true }, //Đường dẫn SEO của bài viết (định danh duy nhất, phục vụ SEO/URL) Ví dụ: "5-luu-y-khi-di-kham-benh-lan-dau"
+    summary: { type: String }, //tóm tắt ngắn
+    content: { type: String },
+    thumbnail: { type: String }, //Ảnh đại diện (thumbnail) của bài viết.
 
-    /** ================== PHÂN LOẠI & LIÊN KẾT ================== */
+    //Phân loại & liên kết
     tags: [String],
-    category: { type: String, enum: ["Blog", "Tư vấn", "Tin tức"] },
-    topicId: {
+    topicId: { type: mongoose.Schema.Types.ObjectId, ref: "ArticleTopic" },
+    author: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "ArticleTopic",
-      required: false,
+      ref: "User",
+      required: true,
     },
-    author: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     relatedDoctorIds: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     relatedDepartmentId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "MedicalSpecialty",
     },
 
-    /** ================== AI/SEARCH SUPPORT ================== */
-    embedding: {
-      type: [Number],
-      default: [],
+    // trạng thái bài viết
+    status: {
+      type: String,
+      enum: ["draft", "pending_review", "published", "rejected"],
+      default: "draft",
+    },
+    submittedAt: { type: Date }, // khi bác sĩ gửi duyệt
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // admin duyệt
+    reviewedAt: { type: Date },
+    rejectedReason: { type: String },
+
+    //thống kê và seo
+    views: { type: Number, default: 0 },
+    likes: { type: Number, default: 0 },
+    attachments: [String],
+    seo: {
+      keywords: [String],
+      metaDescription: String,
     },
 
-    /** ================== TRẠNG THÁI & THỜI GIAN ================== */
-    isPublished: { type: Boolean, default: true },
-    publishedAt: { type: Date, default: Date.now },
+    //thời gian xuất bản
+    publishedAt: { type: Date },
   },
   { timestamps: true, collection: "articles" }
 );

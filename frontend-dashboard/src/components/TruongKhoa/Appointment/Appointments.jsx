@@ -69,7 +69,6 @@ const PAYMENT_COLOR_MAP = {
   partial: "orange",
   paid: "green",
   refunded: "orange",
-
 };
 
 const STATUS_ICON_MAP = {
@@ -124,8 +123,8 @@ const Appointment = () => {
   const dispatch = useDispatch();
 
   const CONSULTATION_TYPE_MAP = {
-    ONLINE: "Khám trực tuyến",
-    OFFLINE: "Khám trực tiếp",
+    online: "Khám trực tuyến",
+    offline: "Khám trực tiếp",
   };
   // ---- Fetch data ----
 
@@ -597,8 +596,8 @@ const Appointment = () => {
             DANH SÁCH LỊCH HẸN
           </span>
         </Col>
-        <Col xs={12}> 
-        {/* 14 */}
+        <Col xs={12}>
+          {/* 14 */}
           <SearchComponent
             onSearch={setSearchValue}
             placeholder="Tìm bệnh nhân theo tên, email hoặc số điện thoại"
@@ -618,8 +617,8 @@ const Appointment = () => {
             className="custom-select-height"
             options={[
               { value: "tatca", label: "Tất cả hình thức khám" },
-              { value: "ONLINE", label: "Khám trực tuyến" },
-              { value: "OFFLINE", label: "Khám trực tiếp" },
+              { value: "online", label: "Khám trực tuyến" },
+              { value: "offline", label: "Khám trực tiếp" },
             ]}
           />
         </Col>

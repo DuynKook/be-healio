@@ -7,11 +7,11 @@ const FacilitySchema = new mongoose.Schema(
     type: {
       type: String,
       enum: [
-        "CLINIC_ROOM",
-        "LABORATORY",
-        "OPERATING_ROOM",
-        "HOSPITAL_BED",
-        "OTHER",
+        "clinic_room",
+        "laboratory",
+        "operating_room",
+        "hospital_bed",
+        "other",
       ],
       required: true,
     },
@@ -19,8 +19,8 @@ const FacilitySchema = new mongoose.Schema(
     description: { type: String },
     status: {
       type: String,
-      enum: ["IN_USE", "MAINTENANCE", "OUT_OF_SERVICE", "DAMAGED"],
-      default: "IN_USE",
+      enum: ["in_use", "maintenance", "out_of_service", "damaged"],
+      default: "in_use",
     },
     specialty: {
       type: mongoose.Schema.Types.ObjectId,

@@ -1,0 +1,11 @@
+.ant-picker-dropdown {
+  min-width: 600px !important; /* cho panel đủ rộng */
+
+  .ant-picker-panel-container {
+    width: 100% !important;
+
+    .ant-picker-panel-layout {
+      width: 100% !important;
+    }
+  }
+}

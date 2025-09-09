@@ -2,7 +2,7 @@ import Medication from "models/Medication";
 import Prescription from "models/Prescription";
 import PrescriptionItem from "models/PrescriptionItem";
 
-const findPendingPrescriptions = async () => {
+const findpendingPrescriptions = async () => {
   return await Prescription.find({ status: "WAITING_FOR_DISPENSE" })
     .populate({
       path: "items",
@@ -75,7 +75,7 @@ const dispensePrescription = async (
 
   // Cập nhật trạng thái đơn
   await prescription.updateOne({
-    status: outOfStock ? "PARTIALLY_DISPENSED" : "DISPENSED",
+    status: outOfStock ? "partialLY_DISPENSED" : "DISPENSED",
     dispensedAt: new Date(),
     dispensedBy: pharmacistId,
   });
@@ -88,15 +88,31 @@ const suggestReplacementMedication = async (ingredient: string) => {
   return await Medication.find({
     ingredient,
     stock: { $gt: 0 },
-    status: "ACTIVE",
+    status: "active",
   })
     .select("name stock price batchNumber expiryDate")
     .lean();
 };
 
+const findPrescription = async () => {
+  return await Prescription.find()
+    .populate({
+      path: "items",
+      populate: {
+        path: "medication",
+        model: "Medication",
+        select: "name", // Lấy tên thuốc
+      },
+    })
+    .populate("medicalExaminationId", "examinationCode diagnosis createdAt")
+    .populate("patientId", "fullName dateOfBirth gender")
+    .populate("doctorId", "fullName specialty");
+};
+
 export {
-  findPendingPrescriptions,
+  findpendingPrescriptions,
   findPrescriptionById,
   dispensePrescription,
   suggestReplacementMedication,
+  findPrescription,
 };

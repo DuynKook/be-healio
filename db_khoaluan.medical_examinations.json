@@ -1,728 +1,893 @@
-[{
-  "_id": {
-    "$oid": "6895c1dbea96d5cafb9b0fb7"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "68786ae72899c9eabcd3abf8"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abaf"
-  },
-  "reasonForVisit": "Chật chân do đi làm ngương",
-  "status": "pending",
-  "paymentStatus": "paid",
-  "paymentMethod": "vnpay",
-  "price": 250000,
-  "amountPaid": 250000,
-  "paymentDeadline": {
-    "$date": "2025-08-08T09:23:35.673Z"
-  },
-  "depositType": "FULL",
-  "remainingPaymentDeadline": null,
-  "cancelledBy": null,
-  "cancelReason": "",
-  "scheduledDate": {
-    "$date": "2025-08-11T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "08:00-08:30",
-  "consultationType": "OFFLINE",
-  "queueNumber": 1,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-08T09:22:35.484Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-08T09:23:08.765Z"
-  },
-  "__v": 0,
-  "giaKhamSauGiamBHYT": "250000"
-},
-{
-  "_id": {
-    "$oid": "6896fc4956f9e4dbcce772c1"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "6890c39448f9518f8511d8b6"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abb3"
-  },
-  "reasonForVisit": "Khám tư vấn niềng răng",
-  "status": "pending",
-  "paymentStatus": "paid",
-  "paymentMethod": "vnpay",
-  "price": 190000,
-  "amountPaid": 95000,
-  "paymentDeadline": {
-    "$date": "2025-08-09T07:45:09.806Z"
-  },
-  "depositType": "FULL",
-  "remainingPaymentDeadline": {
-    "$date": "2025-08-11T12:00:00.000Z"
-  },
-  "cancelledBy": "system",
-  "cancelReason": "Quá hạn thanh toán toàn bộ phí",
-  "scheduledDate": {
-    "$date": "2025-08-12T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "15:30-16:00",
-  "consultationType": "ONLINE",
-  "queueNumber": 3,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T07:44:09.594Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T09:01:00.189Z"
-  },
-  "__v": 0,
-  "giaKhamSauGiamBHYT": "95000"
-},
-{
-  "_id": {
-    "$oid": "6896fea46068f6d833883433"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "68786ae72899c9eabcd3abf8"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abaf"
-  },
-  "reasonForVisit": "Khó thở, nhói tim",
-  "status": "pending",
-  "paymentStatus": "partial",
-  "paymentMethod": "vnpay",
-  "price": 180000,
-  "giaKhamSauGiamBHYT": 90000,
-  "amountPaid": 27000,
-  "paymentDeadline": {
-    "$date": "2025-08-09T09:09:01.257Z"
-  },
-  "depositType": "PARTIAL",
-  "remainingPaymentDeadline": {
-    "$date": "2025-08-11T12:00:00.000Z"
-  },
-  "cancelledBy": "",
-  "cancelReason": "",
-  "scheduledDate": {
-    "$date": "2025-08-12T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "15:00-15:30",
-  "consultationType": "ONLINE",
-  "queueNumber": 1,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T07:54:12.228Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T09:08:01.313Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "6896ffccb7589e9fa64706b7"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "68786ae72899c9eabcd3abf9"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abb4"
-  },
-  "reasonForVisit": "Khám thai",
-  "status": "pending",
-  "paymentStatus": "partial",
-  "paymentMethod": "vnpay",
-  "price": 270000,
-  "giaKhamSauGiamBHYT": 135000,
-  "amountPaid": 40500,
-  "paymentDeadline": {
-    "$date": "2025-08-09T10:24:27.377Z"
-  },
-  "depositType": "PARTIAL",
-  "remainingPaymentDeadline": {
-    "$date": "2025-08-11T12:00:00.000Z"
-  },
-  "cancelledBy": null,
-  "cancelReason": "",
-  "scheduledDate": {
-    "$date": "2025-08-12T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "08:00-08:30",
-  "consultationType": "OFFLINE",
-  "queueNumber": 1,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T07:59:08.183Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T10:23:27.490Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "68970344f2a0bb3a29dbb902"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "688ec30fbbe1c7295e4c0559"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abb1"
-  },
-  "reasonForVisit": "Khám da mụn",
-  "status": "cancelled",
-  "paymentStatus": "pending",
-  "paymentMethod": "cod",
-  "price": 230000,
-  "giaKhamSauGiamBHYT": 115000,
-  "amountPaid": null,
-  "paymentDeadline": {
-    "$date": "2025-08-09T08:14:57.078Z"
-  },
-  "depositType": "PARTIAL",
-  "remainingPaymentDeadline": {
-    "$date": "2025-08-11T12:00:00.000Z"
-  },
-  "cancelledBy": "system",
-  "cancelReason": "Quá hạn thanh toán cọc 30%",
-  "scheduledDate": {
-    "$date": "2025-08-12T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "08:30-09:00",
-  "consultationType": "OFFLINE",
-  "queueNumber": 1,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T08:13:56.875Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T08:15:00.084Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "689715258535ffa6b248b794"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "68786ae72899c9eabcd3abf8"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abaf"
-  },
-  "reasonForVisit": "Khám lưng",
-  "status": "cancelled",
-  "paymentStatus": "pending",
-  "paymentMethod": "vnpay",
-  "price": 180000,
-  "giaKhamSauGiamBHYT": 90000,
-  "amountPaid": null,
-  "paymentDeadline": {
-    "$date": "2025-08-09T09:31:13.799Z"
-  },
-  "depositType": "PARTIAL",
-  "remainingPaymentDeadline": {
-    "$date": "2025-08-14T12:00:00.000Z"
-  },
-  "cancelledBy": "system",
-  "cancelReason": "Quá hạn thanh toán cọc 30%",
-  "scheduledDate": {
-    "$date": "2025-08-15T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "10:00-10:30",
-  "consultationType": "ONLINE",
-  "queueNumber": 1,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T09:30:13.674Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T09:32:00.082Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "689716549746bdedce97e699"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "68786ae72899c9eabcd3abf8"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abaf"
-  },
-  "reasonForVisit": "Khám chân tay",
-  "status": "cancelled",
-  "paymentStatus": "pending",
-  "paymentMethod": "vnpay",
-  "price": 180000,
-  "giaKhamSauGiamBHYT": 90000,
-  "amountPaid": null,
-  "paymentDeadline": {
-    "$date": "2025-08-09T09:36:16.442Z"
-  },
-  "depositType": "PARTIAL",
-  "remainingPaymentDeadline": {
-    "$date": "2025-08-13T12:00:00.000Z"
-  },
-  "cancelledBy": "system",
-  "cancelReason": "Quá hạn thanh toán cọc 30%",
-  "scheduledDate": {
-    "$date": "2025-08-14T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "09:00-09:30",
-  "consultationType": "ONLINE",
-  "queueNumber": 1,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T09:35:16.332Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T09:37:00.100Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "689717a29746bdedce97f303"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "68786ae72899c9eabcd3abf8"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abaf"
-  },
-  "reasonForVisit": "Khám bụng",
-  "status": "pending",
-  "paymentStatus": "partial",
-  "paymentMethod": "vnpay",
-  "price": 180000,
-  "giaKhamSauGiamBHYT": 90000,
-  "amountPaid": 27000,
-  "paymentDeadline": {
-    "$date": "2025-08-09T10:19:57.199Z"
-  },
-  "depositType": "PARTIAL",
-  "remainingPaymentDeadline": {
-    "$date": "2025-08-13T12:00:00.000Z"
-  },
-  "cancelledBy": null,
-  "cancelReason": "",
-  "scheduledDate": {
-    "$date": "2025-08-14T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "07:30-08:00",
-  "consultationType": "ONLINE",
-  "queueNumber": 2,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T09:40:50.122Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T10:18:57.307Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "689719b36274ac68df873d9b"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "688eca87bbe1c7295e4c0892"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abb2"
-  },
-  "reasonForVisit": "Khám thần kinh",
-  "status": "pending",
-  "paymentStatus": "partial",
-  "paymentMethod": "vnpay",
-  "price": 210000,
-  "giaKhamSauGiamBHYT": 105000,
-  "amountPaid": 31500,
-  "paymentDeadline": {
-    "$date": "2025-08-09T09:50:40.115Z"
-  },
-  "depositType": "PARTIAL",
-  "remainingPaymentDeadline": {
-    "$date": "2025-08-11T12:00:00.000Z"
-  },
-  "cancelledBy": null,
-  "cancelReason": "",
-  "scheduledDate": {
-    "$date": "2025-08-12T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "08:00-08:30",
-  "consultationType": "OFFLINE",
-  "queueNumber": 1,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T09:49:39.928Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T09:50:04.115Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "68971a6f4740e1a43adb448f"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "688f07e32448357f465327ef"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abad"
-  },
-  "reasonForVisit": "Kham noi",
-  "status": "pending",
-  "paymentStatus": "paid",
-  "paymentMethod": "vnpay",
-  "price": 200000,
-  "giaKhamSauGiamBHYT": 100000,
-  "amountPaid": 100000,
-  "paymentDeadline": {
-    "$date": "2025-08-09T10:27:45.080Z"
-  },
-  "depositType": "PARTIAL",
-  "remainingPaymentDeadline": {
-    "$date": "2025-08-13T12:00:00.000Z"
-  },
-  "cancelledBy": null,
-  "cancelReason": "",
-  "scheduledDate": {
-    "$date": "2025-08-14T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "09:00-09:30",
-  "consultationType": "OFFLINE",
-  "queueNumber": 1,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T09:52:47.060Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T10:30:28.651Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "68971b574740e1a43adb4eb6"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "688eca87bbe1c7295e4c0892"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abb2"
-  },
-  "reasonForVisit": "Đo cận",
-  "status": "pending",
-  "paymentStatus": "paid",
-  "paymentMethod": "vnpay",
-  "price": 150000,
-  "giaKhamSauGiamBHYT": 75000,
-  "amountPaid": 75000,
-  "paymentDeadline": {
-    "$date": "2025-08-09T10:31:57.993Z"
-  },
-  "depositType": "PARTIAL",
-  "remainingPaymentDeadline": {
-    "$date": "2025-08-11T12:00:00.000Z"
-  },
-  "cancelledBy": null,
-  "cancelReason": "",
-  "scheduledDate": {
-    "$date": "2025-08-12T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "15:30-16:00",
-  "consultationType": "ONLINE",
-  "queueNumber": 2,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T09:56:39.901Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T10:31:48.752Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "68971daf08712ab7ed3f7fcd"
-  },
-  "patientProfileId": {
-    "$oid": "6895bcfaea96d5cafb9b0906"
-  },
-  "patientId": {
-    "$oid": "68786ae72899c9eabcd3abfc"
-  },
-  "doctorId": {
-    "$oid": "6890c39448f9518f8511d8b6"
-  },
-  "departmentId": {
-    "$oid": "68786ae52899c9eabcd3abb3"
-  },
-  "reasonForVisit": "Trám răng",
-  "status": "pending",
-  "paymentStatus": "paid",
-  "paymentMethod": "vnpay",
-  "price": 260000,
-  "giaKhamSauGiamBHYT": 130000,
-  "amountPaid": 130000,
-  "paymentDeadline": {
-    "$date": "2025-08-09T10:08:46.916Z"
-  },
-  "depositType": "FULL",
-  "remainingPaymentDeadline": null,
-  "cancelledBy": null,
-  "cancelReason": "",
-  "scheduledDate": {
-    "$date": "2025-08-22T00:00:00.000Z"
-  },
-  "scheduledTimeSlot": "08:00-08:30",
-  "consultationType": "OFFLINE",
-  "queueNumber": 1,
-  "phieuXetNghiemIds": [],
-  "phieuChanDoanHinhAnhIds": [],
-  "vitalSigns": {
-    "heartRate": null,
-    "bloodPressure": "",
-    "temperature": null,
-    "respiratoryRate": null,
-    "weight": null,
-    "height": null,
-    "drugAllergy": ""
-  },
-  "isFollowUp": false,
-  "followUpFor": null,
-  "followUpNote": "",
-  "nextFollowUpDate": null,
-  "createdAt": {
-    "$date": "2025-08-09T10:06:39.354Z"
-  },
-  "updatedAt": {
-    "$date": "2025-08-09T10:23:48.167Z"
-  },
-  "__v": 0
-}]
+[
+  {
+    "_id": {
+      "$oid": "6895c1dbea96d5cafb9b0fb7"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "68786ae72899c9eabcd3abf8"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abaf"
+    },
+    "reasonForVisit": "Chật chân do đi làm ngương",
+    "status": "completed",
+    "paymentStatus": "paid",
+    "paymentMethod": "vnpay",
+    "price": 250000,
+    "amountpaid": 250000,
+    "paymentDeadline": {
+      "$date": "2025-08-08T09:23:35.673Z"
+    },
+    "depositType": "FULL",
+    "remainingPaymentDeadline": null,
+    "cancelledBy": null,
+    "cancelReason": "",
+    "scheduledDate": {
+      "$date": "2025-08-11T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "08:00-08:30",
+    "consultationType": "offline",
+    "queueNumber": 1,
+    "phieuXetNghiemIds": [
+      {
+        "$oid": "68b2a0e9b49928e6963e092a"
+      },
+      {
+        "$oid": "68b2a0feb49928e6963e10c7"
+      },
+      {
+        "$oid": "68b2a176751b4a5d9d853f2b"
+      },
+      {
+        "$oid": "68b2a1d2f5ca05007769a799"
+      },
+      {
+        "$oid": "68b2a2773dc343bae00be854"
+      }
+    ],
+    "phieuChanDoanHinhAnhIds": [
+      {
+        "$oid": "68b2a0e9b49928e6963e092f"
+      },
+      {
+        "$oid": "68b2a0feb49928e6963e10ca"
+      },
+      {
+        "$oid": "68b2a176751b4a5d9d853f2e"
+      },
+      {
+        "$oid": "68b2a1d2f5ca05007769a79d"
+      },
+      {
+        "$oid": "68b2a2783dc343bae00be858"
+      }
+    ],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-08T09:22:35.484Z"
+    },
+    "updatedAt": {
+      "$date": "2025-09-02T18:01:50.029Z"
+    },
+    "__v": 5,
+    "giaKhamSauGiamBHYT": "250000",
+    "conclusion": "khong",
+    "diagnosis": "Không",
+    "passMedicalHistory": "Không",
+    "prescriptionId": {
+      "$oid": "68b7310d2d46ef967ba2d6e5"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6896fc4956f9e4dbcce772c1"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "6890c39448f9518f8511d8b6"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abb3"
+    },
+    "reasonForVisit": "Khám tư vấn niềng răng",
+    "status": "pending",
+    "paymentStatus": "paid",
+    "paymentMethod": "vnpay",
+    "price": 190000,
+    "amountpaid": 95000,
+    "paymentDeadline": {
+      "$date": "2025-08-09T07:45:09.806Z"
+    },
+    "depositType": "FULL",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-11T12:00:00.000Z"
+    },
+    "cancelledBy": "system",
+    "cancelReason": "Quá hạn thanh toán toàn bộ phí",
+    "scheduledDate": {
+      "$date": "2025-08-12T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "15:30-16:00",
+    "consultationType": "online",
+    "queueNumber": 3,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T07:44:09.594Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-09T09:01:00.189Z"
+    },
+    "__v": 0,
+    "giaKhamSauGiamBHYT": "95000"
+  },
+  {
+    "_id": {
+      "$oid": "6896fea46068f6d833883433"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "68786ae72899c9eabcd3abf8"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abaf"
+    },
+    "reasonForVisit": "Khó thở, nhói tim",
+    "status": "cancelled",
+    "paymentStatus": "da_thanh_toan",
+    "paymentMethod": "vnpay",
+    "price": 180000,
+    "giaKhamSauGiamBHYT": 90000,
+    "amountpaid": 27000,
+    "paymentDeadline": {
+      "$date": "2025-08-09T09:09:01.257Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-11T12:00:00.000Z"
+    },
+    "cancelledBy": "system",
+    "cancelReason": "Không thanh toán phần còn lại trước 12h so với giờ khám - giữ lại cọc 30%",
+    "scheduledDate": {
+      "$date": "2025-08-12T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "15:00-15:30",
+    "consultationType": "online",
+    "queueNumber": 1,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T07:54:12.228Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-28T15:50:01.649Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "6896ffccb7589e9fa64706b7"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "68786ae72899c9eabcd3abf9"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abb4"
+    },
+    "reasonForVisit": "Khám thai",
+    "status": "cancelled",
+    "paymentStatus": "da_thanh_toan",
+    "paymentMethod": "vnpay",
+    "price": 270000,
+    "giaKhamSauGiamBHYT": 135000,
+    "amountpaid": 40500,
+    "paymentDeadline": {
+      "$date": "2025-08-09T10:24:27.377Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-11T12:00:00.000Z"
+    },
+    "cancelledBy": "system",
+    "cancelReason": "Không thanh toán phần còn lại trước 12h so với giờ khám - giữ lại cọc 30%",
+    "scheduledDate": {
+      "$date": "2025-08-12T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "08:00-08:30",
+    "consultationType": "offline",
+    "queueNumber": 1,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T07:59:08.183Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-28T08:51:15.440Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "68970344f2a0bb3a29dbb902"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "688ec30fbbe1c7295e4c0559"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abb1"
+    },
+    "reasonForVisit": "Khám da mụn",
+    "status": "cancelled",
+    "paymentStatus": "da_thanh_toan",
+    "paymentMethod": "cod",
+    "price": 230000,
+    "giaKhamSauGiamBHYT": 115000,
+    "amountpaid": null,
+    "paymentDeadline": {
+      "$date": "2025-08-09T08:14:57.078Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-11T12:00:00.000Z"
+    },
+    "cancelledBy": "system",
+    "cancelReason": "Quá hạn thanh toán cọc 30%",
+    "scheduledDate": {
+      "$date": "2025-08-12T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "08:30-09:00",
+    "consultationType": "offline",
+    "queueNumber": 1,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T08:13:56.875Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-28T14:25:39.368Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "689715258535ffa6b248b794"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "68786ae72899c9eabcd3abf8"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abaf"
+    },
+    "reasonForVisit": "Khám lưng",
+    "status": "cancelled",
+    "paymentStatus": "da_thanh_toan",
+    "paymentMethod": "vnpay",
+    "price": 180000,
+    "giaKhamSauGiamBHYT": 90000,
+    "amountpaid": null,
+    "paymentDeadline": {
+      "$date": "2025-08-09T09:31:13.799Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-14T12:00:00.000Z"
+    },
+    "cancelledBy": "system",
+    "cancelReason": "Quá hạn thanh toán cọc 30%",
+    "scheduledDate": {
+      "$date": "2025-08-15T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "10:00-10:30",
+    "consultationType": "online",
+    "queueNumber": 1,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T09:30:13.674Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-28T14:25:42.063Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "689716549746bdedce97e699"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "68786ae72899c9eabcd3abf8"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abaf"
+    },
+    "reasonForVisit": "Khám chân tay",
+    "status": "cancelled",
+    "paymentStatus": "da_thanh_toan",
+    "paymentMethod": "vnpay",
+    "price": 180000,
+    "giaKhamSauGiamBHYT": 90000,
+    "amountpaid": null,
+    "paymentDeadline": {
+      "$date": "2025-08-09T09:36:16.442Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-13T12:00:00.000Z"
+    },
+    "cancelledBy": "system",
+    "cancelReason": "Quá hạn thanh toán cọc 30%",
+    "scheduledDate": {
+      "$date": "2025-08-14T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "09:00-09:30",
+    "consultationType": "online",
+    "queueNumber": 1,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T09:35:16.332Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-28T14:25:44.222Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "689717a29746bdedce97f303"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "68786ae72899c9eabcd3abf8"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abaf"
+    },
+    "reasonForVisit": "Khám bụng",
+    "status": "completed",
+    "paymentStatus": "partial",
+    "paymentMethod": "vnpay",
+    "price": 180000,
+    "giaKhamSauGiamBHYT": 90000,
+    "amountpaid": 27000,
+    "paymentDeadline": {
+      "$date": "2025-08-09T10:19:57.199Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-13T12:00:00.000Z"
+    },
+    "cancelledBy": null,
+    "cancelReason": "",
+    "scheduledDate": {
+      "$date": "2025-08-14T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "07:30-08:00",
+    "consultationType": "online",
+    "queueNumber": 2,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": 80,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T09:40:50.122Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-11T07:16:32.361Z"
+    },
+    "__v": 0,
+    "conclusion": "a",
+    "diagnosis": "aa",
+    "passMedicalHistory": "â"
+  },
+  {
+    "_id": {
+      "$oid": "689719b36274ac68df873d9b"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "688eca87bbe1c7295e4c0892"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abb2"
+    },
+    "reasonForVisit": "Khám thần kinh",
+    "status": "cancelled",
+    "paymentStatus": "da_thanh_toan",
+    "paymentMethod": "vnpay",
+    "price": 210000,
+    "giaKhamSauGiamBHYT": 105000,
+    "amountpaid": 31500,
+    "paymentDeadline": {
+      "$date": "2025-08-09T09:50:40.115Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-11T12:00:00.000Z"
+    },
+    "cancelledBy": "system",
+    "cancelReason": "Không thanh toán phần còn lại trước 12h so với giờ khám - giữ lại cọc 30%",
+    "scheduledDate": {
+      "$date": "2025-08-12T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "08:00-08:30",
+    "consultationType": "offline",
+    "queueNumber": 1,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T09:49:39.928Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-28T15:53:17.156Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "68971a6f4740e1a43adb448f"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "688f07e32448357f465327ef"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abad"
+    },
+    "reasonForVisit": "Kham noi",
+    "status": "pending",
+    "paymentStatus": "paid",
+    "paymentMethod": "vnpay",
+    "price": 200000,
+    "giaKhamSauGiamBHYT": 100000,
+    "amountpaid": 100000,
+    "paymentDeadline": {
+      "$date": "2025-08-09T10:27:45.080Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-13T12:00:00.000Z"
+    },
+    "cancelledBy": null,
+    "cancelReason": "",
+    "scheduledDate": {
+      "$date": "2025-08-14T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "09:00-09:30",
+    "consultationType": "offline",
+    "queueNumber": 1,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T09:52:47.060Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-09T10:30:28.651Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "68971b574740e1a43adb4eb6"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "688eca87bbe1c7295e4c0892"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abb2"
+    },
+    "reasonForVisit": "Đo cận",
+    "status": "pending",
+    "paymentStatus": "paid",
+    "paymentMethod": "vnpay",
+    "price": 150000,
+    "giaKhamSauGiamBHYT": 75000,
+    "amountpaid": 75000,
+    "paymentDeadline": {
+      "$date": "2025-08-09T10:31:57.993Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-11T12:00:00.000Z"
+    },
+    "cancelledBy": null,
+    "cancelReason": "",
+    "scheduledDate": {
+      "$date": "2025-08-12T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "15:30-16:00",
+    "consultationType": "online",
+    "queueNumber": 2,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T09:56:39.901Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-09T10:31:48.752Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "68971daf08712ab7ed3f7fcd"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "6890c39448f9518f8511d8b6"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abb3"
+    },
+    "reasonForVisit": "Trám răng",
+    "status": "pending",
+    "paymentStatus": "paid",
+    "paymentMethod": "vnpay",
+    "price": 260000,
+    "giaKhamSauGiamBHYT": 130000,
+    "amountpaid": 130000,
+    "paymentDeadline": {
+      "$date": "2025-08-09T10:08:46.916Z"
+    },
+    "depositType": "FULL",
+    "remainingPaymentDeadline": null,
+    "cancelledBy": null,
+    "cancelReason": "",
+    "scheduledDate": {
+      "$date": "2025-08-22T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "08:00-08:30",
+    "consultationType": "offline",
+    "queueNumber": 1,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-09T10:06:39.354Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-09T10:23:48.167Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "68982cbf3c2f3f7d483e9b60"
+    },
+    "patientProfileId": {
+      "$oid": "6895bcfaea96d5cafb9b0906"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfc"
+    },
+    "doctorId": {
+      "$oid": "68786ae72899c9eabcd3abf9"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abb4"
+    },
+    "reasonForVisit": "khám thai",
+    "status": "cancelled",
+    "paymentStatus": "pending",
+    "paymentMethod": "vnpay",
+    "price": 200000,
+    "giaKhamSauGiamBHYT": 100000,
+    "amountpaid": null,
+    "paymentDeadline": {
+      "$date": "2025-08-10T05:24:11.656Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-12T12:00:00.000Z"
+    },
+    "cancelledBy": "system",
+    "cancelReason": "Quá hạn thanh toán cọc 30%",
+    "scheduledDate": {
+      "$date": "2025-08-13T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "08:00-08:30",
+    "consultationType": "online",
+    "queueNumber": 1,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-10T05:23:11.467Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-28T08:18:00.539Z"
+    },
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "68982f353c2f3f7d483eb4a9"
+    },
+    "patientProfileId": {
+      "$oid": "68982f273c2f3f7d483eb498"
+    },
+    "patientId": {
+      "$oid": "68786ae72899c9eabcd3abfd"
+    },
+    "doctorId": {
+      "$oid": "68786ae72899c9eabcd3abf9"
+    },
+    "departmentId": {
+      "$oid": "68786ae52899c9eabcd3abb4"
+    },
+    "reasonForVisit": "OKIE",
+    "status": "cancelled",
+    "paymentStatus": "pending",
+    "paymentMethod": "vnpay",
+    "price": 200000,
+    "giaKhamSauGiamBHYT": 100000,
+    "amountpaid": null,
+    "paymentDeadline": {
+      "$date": "2025-08-10T05:34:41.367Z"
+    },
+    "depositType": "partial",
+    "remainingPaymentDeadline": {
+      "$date": "2025-08-12T12:00:00.000Z"
+    },
+    "cancelledBy": "system",
+    "cancelReason": "Quá hạn thanh toán cọc 30%",
+    "scheduledDate": {
+      "$date": "2025-08-13T00:00:00.000Z"
+    },
+    "scheduledTimeSlot": "08:00-08:30",
+    "consultationType": "online",
+    "queueNumber": 2,
+    "phieuXetNghiemIds": [],
+    "phieuChanDoanHinhAnhIds": [],
+    "vitalSigns": {
+      "heartRate": null,
+      "bloodPressure": "",
+      "temperature": null,
+      "respiratoryRate": null,
+      "weight": null,
+      "height": null,
+      "drugAllergy": ""
+    },
+    "isFollowUp": false,
+    "followUpFor": null,
+    "followUpNote": "",
+    "nextFollowUpDate": null,
+    "createdAt": {
+      "$date": "2025-08-10T05:33:41.177Z"
+    },
+    "updatedAt": {
+      "$date": "2025-08-28T08:17:53.772Z"
+    },
+    "__v": 0
+  }
+]

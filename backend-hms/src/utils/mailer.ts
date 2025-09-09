@@ -31,7 +31,7 @@ const sendMail = async (
   try {
     await transporter.sendMail(mailOptions);
   } catch (error) {
-    console.error(`Failed to send email to ${to}:`, error.message);
+    console.error(`failed to send email to ${to}:`, error.message);
     throw error;
   }
 };

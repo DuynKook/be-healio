@@ -32,11 +32,12 @@ const Chat = () => {
   const [img, setImg] = useState({ file: null, url: "" });
   const [emojiOpen, setEmojiOpen] = useState(false);
 
+  console.log(currentUserRole);
   // Lấy thông tin người dùng
   useEffect(() => {
     const fetchData = async () => {
       try {
-        if (currentUserRole === "PATIENT") {
+        if (currentUserRole === "KhachHang") {
           const currentUser = await getUserById(currentUserID);
           const receiverUser = await getUserById(doctorId);
           setCurrentUserData(currentUser.data);
@@ -129,7 +130,7 @@ const Chat = () => {
    ========================== */
   const sendMessage = async (options = {}) => {
     const now = new Date().toISOString();
-    const receiverId = currentUserRole === "KHACHHANG" ? doctorId : patientId;
+    const receiverId = currentUserRole === "KhachHang" ? doctorId : patientId;
 
     // Dữ liệu mặc định
     let messageContent = {

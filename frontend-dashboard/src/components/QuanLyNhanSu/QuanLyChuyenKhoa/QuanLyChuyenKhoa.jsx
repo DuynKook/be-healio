@@ -1,11 +1,24 @@
 import { useEffect, useState } from "react";
-import { Table, Button, Modal, Form, Input, Select, Upload, message, Row, Col, Tooltip, Tag } from "antd";
+import {
+  Table,
+  Button,
+  Modal,
+  Form,
+  Input,
+  Select,
+  Upload,
+  message,
+  Row,
+  Col,
+  Tooltip,
+  Tag,
+} from "antd";
 import {
   PlusOutlined,
   UploadOutlined,
   EditOutlined,
-  DeleteOutlined ,
-  ExclamationCircleOutlined 
+  DeleteOutlined,
+  ExclamationCircleOutlined,
 } from "@ant-design/icons";
 import {
   fetchAllDepartment,
@@ -14,8 +27,8 @@ import {
   deleteDepartment,
   callUploadImg,
 } from "../../../services/quanlynhansu/quanlynhansu.services";
-import { CKEditor } from '@ckeditor/ckeditor5-react';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import { CKEditor } from "@ckeditor/ckeditor5-react";
+import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 
 const DepartmentManagement = () => {
   const [listChuyenKhoa, setListChuyenKhoa] = useState([]);
@@ -52,7 +65,7 @@ const DepartmentManagement = () => {
         );
         const sorted = sortByStatus(sortedByCreatedAt);
         setListChuyenKhoa(sorted);
-      } 
+      }
     } catch (err) {
       message.error("Lỗi khi tải danh sách chuyên khoa!");
     } finally {
@@ -74,7 +87,9 @@ const DepartmentManagement = () => {
 
       if (result?.status === "success") {
         const fileName = result.path;
-        const fullUrl = `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${fileName}`;
+        const fullUrl = `${
+          import.meta.env.VITE_BACKEND_URL
+        }/public/images/upload/${fileName}`;
 
         setFileName(fileName);
         setImageUrl(fullUrl);
@@ -105,40 +120,40 @@ const DepartmentManagement = () => {
     message.success("Đã xóa ảnh");
   };
 
-const handleFinish = async (values) => {
-  try {
-    const payload = {
-      name: values.name,
-      image: fileName || selectedChuyenKhoa?.image || "",
-      description: values.description,
-      status: values.status || selectedChuyenKhoa?.status || "active",
-    };
+  const handleFinish = async (values) => {
+    try {
+      const payload = {
+        name: values.name,
+        image: fileName || selectedChuyenKhoa?.image || "",
+        description: values.description,
+        status: values.status || selectedChuyenKhoa?.status || "active",
+      };
 
-    if (selectedChuyenKhoa) {
-      await updateDepartment(selectedChuyenKhoa._id, payload);
-      message.success("Cập nhật chuyên khoa thành công!");
-    } else {
-      await createDepartment(payload);
-      message.success("Thêm chuyên khoa thành công!");
+      if (selectedChuyenKhoa) {
+        await updateDepartment(selectedChuyenKhoa._id, payload);
+        message.success("Cập nhật chuyên khoa thành công!");
+      } else {
+        await createDepartment(payload);
+        message.success("Thêm chuyên khoa thành công!");
+      }
+
+      setModalVisible(false);
+      resetForm();
+      fetchChuyenKhoa();
+    } catch (err) {
+      console.error(err);
+      message.error("Có lỗi xảy ra!");
     }
-
-    setModalVisible(false);
-    resetForm();
-    fetchChuyenKhoa();
-  } catch (err) {
-    console.error(err);
-    message.error("Có lỗi xảy ra!");
-  }
-};
-
-
+  };
 
   const handleEdit = (record) => {
     setSelectedChuyenKhoa(record);
     form.setFieldsValue(record);
 
     if (record.image) {
-      const fullUrl = `${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${record.image}`;
+      const fullUrl = `${
+        import.meta.env.VITE_BACKEND_URL
+      }/public/images/upload/${record.image}`;
       setFileList([
         {
           uid: "-1",
@@ -154,29 +169,29 @@ const handleFinish = async (values) => {
     setModalVisible(true);
   };
 
-const handleDelete = (id) => {
-  setDeleteId(id);
-  setDeleteModalVisible(true);
-};
+  const handleDelete = (id) => {
+    setDeleteId(id);
+    setDeleteModalVisible(true);
+  };
 
-const confirmDelete = async () => {
-  try {
-    const res = await deleteDepartment(deleteId);
-    console.log(res);
-    if (res?.message) {
-      message.success(res.message);
-      fetchChuyenKhoa();
-    } else {
-      message.error("Xóa thất bại!");
+  const confirmDelete = async () => {
+    try {
+      const res = await deleteDepartment(deleteId);
+      console.log(res);
+      if (res?.message) {
+        message.success(res.message);
+        fetchChuyenKhoa();
+      } else {
+        message.error("Xóa thất bại!");
+      }
+    } catch (err) {
+      console.error(err);
+      message.error(err.response?.data?.message || "Xóa thất bại!");
+    } finally {
+      setDeleteModalVisible(false);
+      setDeleteId(null);
     }
-  } catch (err) {
-    console.error(err);
-    message.error(err.response?.data?.message || "Xóa thất bại!");
-  } finally {
-    setDeleteModalVisible(false);
-    setDeleteId(null);
-  }
-};
+  };
 
   const resetForm = () => {
     form.resetFields();
@@ -191,7 +206,7 @@ const confirmDelete = async () => {
       title: "STT",
       render: (_, __, index) => index + 1,
       width: 60,
-      align: "center", 
+      align: "center",
     },
     {
       title: "Tên chuyên khoa",
@@ -202,7 +217,9 @@ const confirmDelete = async () => {
       dataIndex: "image",
       render: (text) => (
         <img
-          src={`${import.meta.env.VITE_BACKEND_URL}/public/images/upload/${text}`}
+          src={`${
+            import.meta.env.VITE_BACKEND_URL
+          }/public/images/upload/${text}`}
           alt="img"
           style={{ width: 60, height: 60, objectFit: "cover" }}
         />
@@ -230,12 +247,12 @@ const confirmDelete = async () => {
     {
       title: "Trạng thái",
       dataIndex: "status",
-      align: "center", 
+      align: "center",
       render: (status) => {
-        const isActive = status === "active" || status === 1;
+        const isactive = status === "active" || status === 1;
         return (
-          <Tag color={isActive ? "green" : "red"}>
-            {isActive ? "Đang hoạt động" : "Ẩn"}
+          <Tag color={isactive ? "green" : "red"}>
+            {isactive ? "Đang hoạt động" : "Ẩn"}
           </Tag>
         );
       },
@@ -267,7 +284,13 @@ const confirmDelete = async () => {
 
   return (
     <div style={{ padding: 20 }}>
-      <div style={{ padding: "10px 0 20px", fontSize: "24px", textAlign: "center" }}>
+      <div
+        style={{
+          padding: "10px 0 20px",
+          fontSize: "24px",
+          textAlign: "center",
+        }}
+      >
         <span style={{ fontWeight: "550", color: "#2A95BF" }}>
           QUẢN LÝ CHUYÊN KHOA
         </span>
@@ -276,16 +299,16 @@ const confirmDelete = async () => {
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Col></Col>
         <Col>
-            <Button
+          <Button
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => {
-                setModalVisible(true);
-                resetForm();
+              setModalVisible(true);
+              resetForm();
             }}
-            >
+          >
             Thêm chuyên khoa
-            </Button>
+          </Button>
         </Col>
       </Row>
 
@@ -322,7 +345,9 @@ const confirmDelete = async () => {
           <Form.Item
             label="Tên chuyên khoa"
             name="name"
-            rules={[{ required: true, message: "Vui lòng nhập tên chuyên khoa!" }]}
+            rules={[
+              { required: true, message: "Vui lòng nhập tên chuyên khoa!" },
+            ]}
           >
             <Input />
           </Form.Item>
@@ -344,7 +369,7 @@ const confirmDelete = async () => {
               }}
             />
           </Form.Item>
-          
+
           <Form.Item label="Hình ảnh">
             <Upload
               name="logo"
@@ -366,17 +391,17 @@ const confirmDelete = async () => {
           </Form.Item>
 
           {selectedChuyenKhoa && (
-              <Form.Item
-                label="Trạng thái"
-                name="status"
-                rules={[{ required: true, message: "Vui lòng chọn trạng thái!" }]}
-              >
+            <Form.Item
+              label="Trạng thái"
+              name="status"
+              rules={[{ required: true, message: "Vui lòng chọn trạng thái!" }]}
+            >
               <Select>
                 <Option value="active">Đang hoạt động</Option>
                 <Option value="inactive">Ẩn</Option>
               </Select>
-              </Form.Item>
-            )}
+            </Form.Item>
+          )}
           <Form.Item>
             <div style={{ display: "flex", justifyContent: "center" }}>
               <div
@@ -402,7 +427,6 @@ const confirmDelete = async () => {
                 </Button>
               </div>
             </div>
-
           </Form.Item>
         </Form>
       </Modal>
@@ -411,7 +435,9 @@ const confirmDelete = async () => {
         open={deleteModalVisible}
         onCancel={() => setDeleteModalVisible(false)}
         footer={
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+          <div
+            style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}
+          >
             <Button key="cancel" onClick={() => setDeleteModalVisible(false)}>
               Hủy
             </Button>

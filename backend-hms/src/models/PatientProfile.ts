@@ -9,15 +9,16 @@ const PatientProfileSchema = new Schema(
       ref: "User", // hoặc 'PatientProfile'
       required: true,
     },
+    
     fullName: { type: String, required: true }, // Họ và tên có dấu
     dateOfBirth: { type: Date, required: true }, // Ngày sinh
     phoneNumber: { type: String, required: true },
     gender: { type: Boolean },
     occupation: { type: String, required: true }, //nghề nghiệp
-    identityNumber: { type: String, required: true }, // CCCD/Passport
+    identityNumber: { type: String, required: true, unique: true }, // CCCD/Passport
     email: { type: String, required: false },
     ethnicity: { type: String, required: false },
-    insuranceNumber: { type: String, required: false }, // Bảo hiểm y tế
+    insuranceNumber: { type: String, required: false, unique: true }, // Bảo hiểm y tế
 
     // Địa chỉ theo CCCD
     address: {

@@ -48,7 +48,7 @@ import "models/ImagingDiagnosticCategory";
 import TimeSlot from "./models/TimeSlot";
 import MedicalExamination from "./models/MedicalExaminations";
 
-import { cancelUnpaidAppointments } from "./cron/cancel.appointment";
+import { cancelunpaidAppointments } from "./cron/cancel.appointment";
 import { updateWorkScheduleStatus } from "./cron/updateWorkScheduleStatus";
 // import { seedData } from "./seed_copy";
 
@@ -87,8 +87,8 @@ app.get("/", (_req, res) => {
 
 connection().then(async () => {
   // await seedData();
-  cancelUnpaidAppointments();
-  console.log("cancelUnpaidAppointments initialized");
+  cancelunpaidAppointments();
+  console.log("cancelunpaidAppointments initialized");
   updateWorkScheduleStatus();
   console.log("updateWorkScheduleStatus initialized");
   server.listen(PORT, () => {
