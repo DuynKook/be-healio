@@ -1,12 +1,12 @@
 import { NextFunction, Request, Response } from "express";
-import 'dotenv/config'; // sử dụng dotenv để quản lý biến môi trường
-import { 
-  fetchAllTests, 
-  updateTestStatus, 
+import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
+import {
+  fetchAllTests,
+  updateTestStatus,
   updateTestResults,
   getAllCoSoVatChat,
   getAllTrangThietBi,
-} from "services/ktvxetnghiem/ktvxetnghiem.services";
+} from "src/services/ktvxetnghiem/ktvxetnghiem.services";
 
 // Lấy tất cả phiếu xét nghiệm
 const getAllPhieuXetNghiem = async (req: Request, res: Response) => {
@@ -23,17 +23,19 @@ const getAllPhieuXetNghiem = async (req: Request, res: Response) => {
       message: "Lỗi server khi lấy phiếu xét nghiệm",
     });
   }
-}
+};
 
 const capNhatTrangThai = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params; 
+    const { id } = req.params;
     const { trangThai } = req.body;
 
     const phieu = await updateTestStatus(id, trangThai);
 
     if (!phieu) {
-      return res.status(404).json({ message: "Không tìm thấy phiếu xét nghiệm" });
+      return res
+        .status(404)
+        .json({ message: "Không tìm thấy phiếu xét nghiệm" });
     }
 
     res.json({ message: "Cập nhật trạng thái thành công", data: phieu });
@@ -44,19 +46,21 @@ const capNhatTrangThai = async (req: Request, res: Response) => {
 
 const capNhatKetQuaXetNghiem = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params; 
+    const { id } = req.params;
     const { danhSachXetNghiem } = req.body;
     const userId = (req as any).user?._id; // nếu middleware auth có set user
 
     if (!userId) {
-      return res.status(401).json({ message: "Không xác định được người nhập kết quả" });
+      return res
+        .status(401)
+        .json({ message: "Không xác định được người nhập kết quả" });
     }
 
     const phieu = await updateTestResults(
-      id, 
-      danhSachXetNghiem, 
-      userId, 
-      // coSoVatChatId, 
+      id,
+      danhSachXetNghiem,
+      userId
+      // coSoVatChatId,
       // trangThietBiId
     );
 
@@ -88,9 +92,9 @@ const fetchTrangThietBi = async (req: Request, res: Response) => {
 };
 
 export {
-    getAllPhieuXetNghiem,
-    capNhatTrangThai,
-    capNhatKetQuaXetNghiem,
-    fetchCoSoVatChat,
-    fetchTrangThietBi,
+  getAllPhieuXetNghiem,
+  capNhatTrangThai,
+  capNhatKetQuaXetNghiem,
+  fetchCoSoVatChat,
+  fetchTrangThietBi,
 };

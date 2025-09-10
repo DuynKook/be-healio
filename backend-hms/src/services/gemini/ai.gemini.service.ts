@@ -141,7 +141,6 @@ const fetchAIResponse = async (
 };
 
 const getChatHistoryService = async (userId: string) => {
-  // ------------------- Interface -------------------
   type ChatMessage = { role: "user" | "assistant"; text: string };
 
   const chatHistoryKey = `chat:${userId}`;

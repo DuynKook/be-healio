@@ -14,15 +14,13 @@ const callUploadImg = (file) => {
   const formData = new FormData();
   formData.append("image", file);
 
-  return axios.post("/api/upload-file/single", formData, 
-    {
+  return axios.post("/api/upload-file/single", formData, {
     headers: {
       "Content-Type": "multipart/form-data",
-      Authorization: `Bearer ${localStorage.getItem("access_token")}`, 
+      Authorization: `Bearer ${localStorage.getItem("access_token")}`,
     },
   });
 };
-
 
 //fetch user
 const fetchAllUser = async () => {
@@ -42,7 +40,11 @@ const fetchAllBaiViet = async () => {
 };
 
 const updateArticlePublishStatus = (id, isPublished) => {
-  return axios.put(`/api/admin/update-trang-thai-xuat-ban}/${id}/publish-status`, { isPublished }, getAuthHeader());
+  return axios.put(
+    `/api/admin/update-trang-thai-xuat-ban}/${id}/publish-status`,
+    { isPublished },
+    getAuthHeader()
+  );
 };
 const createUserByAdmin = async (userData) => {
   return axios.post("/api/admin/create-user", userData, getAuthHeader());
@@ -52,9 +54,11 @@ const updateUserByAdmin = (id, data) => {
   return axios.put(`/api/admin/update-user/${id}`, data, getAuthHeader());
 };
 
-
 const deleteUser = async (id) => {
-  return await axios.delete(`/api/admin/update-trang-thai-nhan-su/${id}`, getAuthHeader());
+  return await axios.delete(
+    `/api/admin/update-trang-thai-nhan-su/${id}`,
+    getAuthHeader()
+  );
 };
 
 const searchUser = async (keyword) => {
@@ -63,7 +67,6 @@ const searchUser = async (keyword) => {
     getAuthHeader()
   );
 };
-
 
 const fetchAllArticleTopics = () => {
   return axios.get(`/api/admin/get-all-chu-de-bai-viet`, getAuthHeader());
@@ -76,28 +79,35 @@ const createArticleTopicService = (data) => {
 
 // Cập nhật chủ đề
 const updateArticleTopicService = (id, data) => {
-  return axios.put(`/api/admin/cap-nhat-chu-de-bai-viet/${id}`, data, getAuthHeader());
+  return axios.put(
+    `/api/admin/cap-nhat-chu-de-bai-viet/${id}`,
+    data,
+    getAuthHeader()
+  );
 };
 
 // Xóa chủ đề
 const deleteArticleTopicService = (id) => {
-  return axios.put(`/api/admin/cap-nhat-trang-thai-chu-de/${id}`, getAuthHeader());
+  return axios.put(
+    `/api/admin/cap-nhat-trang-thai-chu-de/${id}`,
+    getAuthHeader()
+  );
 };
 
-const fetchAllRole = async () => {
-  return axios.get(`/api/admin/get-all-roles`, getAuthHeader());
+const fetchAllRoles = () => {
+  return axios.get(`/api/roles`, getAuthHeader());
 };
 
-const createRoles = (data) => {
-  return axios.post("/api/admin/create-role", data, getAuthHeader());
+const createRole = (data) => {
+  return axios.post(`/api/roles`, data, getAuthHeader());
 };
 
-const updateRoles = (_id, data) => {
-  return axios.put(`/api/admin/update-role/${_id}`, data, getAuthHeader());
+const updateRole = (id, data) => {
+  return axios.put(`/api/roles/${id}`, data, getAuthHeader());
 };
 
-const deleteRoles = (id) => {
-  return axios.delete(`/api/admin/delete-role/${id}`, getAuthHeader());
+const deleteRole = (id) => {
+  return axios.delete(`/api/roles/${id}`, getAuthHeader());
 };
 
 export {
@@ -108,14 +118,14 @@ export {
   createUserByAdmin,
   updateUserByAdmin,
   deleteUser,
-  fetchAllRole,
-  createRoles,
-  updateRoles, 
-  deleteRoles,
+  fetchAllRoles,
+  createRole,
+  updateRole,
+  deleteRole,
   fetchAllBaiViet,
   createBaiViet,
   updateBaiViet,
-  updateArticlePublishStatus,  
+  updateArticlePublishStatus,
   fetchAllArticleTopics,
   createArticleTopicService,
   updateArticleTopicService,

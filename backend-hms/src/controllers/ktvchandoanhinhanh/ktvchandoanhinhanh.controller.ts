@@ -1,10 +1,10 @@
 import { NextFunction, Request, Response } from "express";
-import 'dotenv/config'; // sử dụng dotenv để quản lý biến môi trường
-import { 
-  layTatCaPhieuChanDoan, 
+import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
+import {
+  layTatCaPhieuChanDoan,
   capNhatTrangThaiPhieuChanDoan,
   capNhatKetQuaChanDoan,
-} from "services/ktvchandoanhinhanh/ktvchandoanhinhanh.services";
+} from "src/services/ktvchandoanhinhanh/ktvchandoanhinhanh.services";
 
 // Lấy tất cả phiếu chẩn đoán
 const getAllPhieuChanDoan = async (req: Request, res: Response) => {
@@ -21,7 +21,7 @@ const getAllPhieuChanDoan = async (req: Request, res: Response) => {
       message: "Lỗi server khi lấy phiếu chẩn đoán",
     });
   }
-}
+};
 
 const updateTrangThaiPhieuChanDoan = async (req: Request, res: Response) => {
   try {
@@ -31,7 +31,9 @@ const updateTrangThaiPhieuChanDoan = async (req: Request, res: Response) => {
     const phieu = await capNhatTrangThaiPhieuChanDoan(id, trangThai);
 
     if (!phieu) {
-      return res.status(404).json({ message: "Không tìm thấy phiếu xét nghiệm" });
+      return res
+        .status(404)
+        .json({ message: "Không tìm thấy phiếu xét nghiệm" });
     }
 
     res.json({ message: "Cập nhật trạng thái thành công", data: phieu });
@@ -47,14 +49,16 @@ const updateKetQuaChanDoan = async (req: Request, res: Response) => {
     const userId = (req as any).user?._id; // nếu middleware auth có set user
 
     if (!userId) {
-      return res.status(401).json({ message: "Không xác định được người nhập kết quả" });
+      return res
+        .status(401)
+        .json({ message: "Không xác định được người nhập kết quả" });
     }
 
     const phieu = await capNhatKetQuaChanDoan(
-      id, 
-      danhSachChanDoan, 
-      userId, 
-      // coSoVatChatId, 
+      id,
+      danhSachChanDoan,
+      userId
+      // coSoVatChatId,
       // trangThietBiId
     );
 
@@ -86,10 +90,10 @@ const updateKetQuaChanDoan = async (req: Request, res: Response) => {
 // };
 
 export {
-    getAllPhieuChanDoan,
-    updateTrangThaiPhieuChanDoan,
-    updateKetQuaChanDoan,
-    // capNhatKetQuaXetNghiem,
-    // fetchCoSoVatChat,
-    // fetchTrangThietBi,
+  getAllPhieuChanDoan,
+  updateTrangThaiPhieuChanDoan,
+  updateKetQuaChanDoan,
+  // capNhatKetQuaXetNghiem,
+  // fetchCoSoVatChat,
+  // fetchTrangThietBi,
 };

@@ -21,8 +21,8 @@ const workSlotSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["AVAILABLE", "BOOKED", "UNAVAILABLE"],
-      default: "AVAILABLE",
+      enum: ["available", "booked"],
+      default: "available",
     },
 
     examinationType: {

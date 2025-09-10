@@ -9,7 +9,7 @@ import {
 } from "controllers/payment/payment.controller";
 const router = express.Router();
 
-const patientRoutes = (app: Express) => {
+const paymentRoutes = (app: Express) => {
   router.use(authjwt([ACCOUNT_ROLE.KHACHHANG]));
 
   router.post("/create-payment", handleCreatePayment);
@@ -19,4 +19,4 @@ const patientRoutes = (app: Express) => {
   app.use("/api/payment", router);
 };
 
-export default patientRoutes;
+export default paymentRoutes;

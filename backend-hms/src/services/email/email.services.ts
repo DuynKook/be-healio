@@ -10,7 +10,7 @@ const formatCurrency = (value) => {
     minimumFractionDigits: 0,
   })
     .format(value)
-    .replace("₫", "VNĐ"); // đổi ký hiệu nếu bạn muốn VNĐ thay vì ₫
+    .replace("₫", "VNĐ"); 
 };
 
 const sendAppointmentConfirmationEmail = async ({

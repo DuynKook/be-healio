@@ -7,7 +7,7 @@ import {
   createPayment,
   createVnPayUrl,
   createMomoPaymentUrl,
-} from "services/payment/payment.services";
+} from "src/services/payment/payment.service";
 
 const handleCreatePayment = async (req: Request, res: Response) => {
   try {

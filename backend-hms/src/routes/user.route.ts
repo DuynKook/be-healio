@@ -12,7 +12,7 @@ import {
   getInfoTruongKhoa,
   getUserList,
   loginWithGoogle,
-} from "controllers/user/user.auth.controller";
+} from "../../../user/user.controller";
 
 import { ACCOUNT_ROLE } from "config/constants"; // Import ACCOUNT_ROLE nếu cần
 

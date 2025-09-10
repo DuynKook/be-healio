@@ -15,8 +15,8 @@ import {
   findAvailableTimeSlots,
   updateMedicalExamination,
   fetchTestsByMedicalExamination,
-} from "services/patient/patient.services";
-import { getListDoctor } from "services/admin/admin.services";
+} from "src/services/patient/patient.services";
+import { getListDoctor } from "src/services/admin/admin.services";
 import WorkSchedule from "models/WorkSchedules";
 import MedicalExamination from "models/MedicalExaminations";
 import PatientProfile from "models/PatientProfile";

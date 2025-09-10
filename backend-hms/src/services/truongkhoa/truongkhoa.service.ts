@@ -150,9 +150,7 @@ const cancelCoSoVatChat = async (id) => {
   }
 };
 
-const getCaLamViec = async () => {
-  return await Shift.find().populate("timeSlots");
-};
+
 
 const phanCongMotNgay = async (data: any) => {
   const { doctorId, date, shiftId, examinationType, roomId, timeRanges } = data;
@@ -322,7 +320,6 @@ export {
   cancelCoSoVatChat,
   updateTrangThietBi,
   huyTrangThietBi,
-  getCaLamViec,
   phanCongLichLamViecTheoThang,
   getLichLamViecNhanVienTheoTuan,
   copyWorkSchedule,

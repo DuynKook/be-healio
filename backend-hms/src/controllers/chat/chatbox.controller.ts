@@ -2,7 +2,7 @@ import {
   createMessageService,
   getChatListService,
   getMessagesByDoctorPatientService,
-} from "services/chat/chatbox.service";
+} from "src/services/chat/chatbox.service";
 import { NextFunction, Request, Response } from "express";
 
 const saveMessageController = async (req: Request, res: Response) => {

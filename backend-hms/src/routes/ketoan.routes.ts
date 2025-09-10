@@ -1,7 +1,7 @@
 import express, { Express } from "express";
 import authjwt from "middleware/auth.jwt";
 import { ACCOUNT_ROLE } from "config/constants";
-import { getDanhSachPhieuChanDoanHinhAnh, getDanhSachPhieuKhamBenh, getDanhSachPhieuXetNghiem, postCapNhatThanhToan } from "controllers/ketoan/ketoan.controller";
+import { getDanhSachPhieuChanDoanHinhAnh, getDanhSachPhieuKhamBenh, getDanhSachPhieuXetNghiem, postCapNhatThanhToan } from "controllers/ktvxetnghiem/ketoan/ketoan.controller";
 const router = express.Router();
 
 const keToanRoutes = (app: Express) => {

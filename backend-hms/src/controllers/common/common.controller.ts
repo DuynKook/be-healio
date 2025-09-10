@@ -13,8 +13,8 @@ import {
   getPriceListByDepartmentId,
   getPriceListByDoctorId,
   searchAllCollections,
-} from "services/common/common.services";
-import { geminiSuggestKeyword } from "services/gemini/ai.gemini.service";
+} from "src/services/common/common.services";
+import { geminiSuggestKeyword } from "src/services/gemini/ai.gemini.service";
 
 const getDoctorByDeptID = async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -197,32 +197,29 @@ const extractKeywordSuggestions = (results: any) => {
     .slice(0, 10); // giới hạn số lượng gợi ý
 };
 
-
 const getDMXetNghiem = async (req: Request, res: Response) => {
   try {
     const danhMucXetNghiem = await getDanhMucXetNghiem();
     res.status(200).json({ data: danhMucXetNghiem });
     return;
-  }
-  catch (error) {
+  } catch (error) {
     console.error("Error fetching danh muc xet nghiem:", error);
     res.status(500).json({ message: "Internal server error" });
     return;
   }
-}
+};
 
 const getDMChanDoanHinhAnh = async (req: Request, res: Response) => {
   try {
     const danhMucChanDoanHinhAnh = await getDanhMucChanDoanHinhAnh();
     res.status(200).json({ data: danhMucChanDoanHinhAnh });
     return;
-  }
-  catch (error) {
+  } catch (error) {
     console.error("Error fetching danh muc chan doan hinh anh:", error);
     res.status(500).json({ message: "Internal server error" });
     return;
   }
-}
+};
 export {
   getDoctorByDeptID,
   getDepartment,
@@ -235,5 +232,5 @@ export {
   getListArticles,
   globalSearch,
   getDMXetNghiem,
-  getDMChanDoanHinhAnh
+  getDMChanDoanHinhAnh,
 };

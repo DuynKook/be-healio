@@ -265,203 +265,8 @@ const updateResultMedicalExamination = async (
     .lean();
 };
 
-// const updateResultMedicalExamination = async (
-//   id: string,
-//   result: {
-//     passMedicalHistory: string;
-//     diagnosis: string;
-//     conclusion: string;
-//     vitalSigns: {
-//       temperature?: number;
-//       bloodPressure?: string;
-//       heartRate?: number;
-//       respiratoryRate?: number;
-//       weight?: number;
-//       height?: number;
-//       drugAllergy?: string;
-//     };
-//     prescriptionItems: {
-//       tenThuoc: string;
-//       lieuLuong: string;
-//       soLanDungTrongNgay: number;
-//       soNgayDung: number;
-//       ghiChu?: string;
-//     }[];
-//   }
-// ) => {
-//   const medicalExam = await MedicalExamination.findById(id);
-//   if (!medicalExam) throw new Error("Không tìm thấy phiếu khám");
-
-//   // Cập nhật thông tin cơ bản
-//   medicalExam.passMedicalHistory = result.passMedicalHistory;
-//   medicalExam.diagnosis = result.diagnosis;
-//   medicalExam.conclusion = result.conclusion;
-//   // === Cập nhật đầy đủ Vital Signs ===
-//   medicalExam.vitalSigns = {
-//     heartRate: result.vitalSigns?.heartRate ?? null,
-//     bloodPressure: result.vitalSigns?.bloodPressure ?? "",
-//     temperature: result.vitalSigns?.temperature ?? null,
-//     respiratoryRate: result.vitalSigns?.respiratoryRate ?? null,
-//     weight: result.vitalSigns?.weight ?? null,
-//     height: result.vitalSigns?.height ?? null,
-//     drugAllergy: result.vitalSigns?.drugAllergy ?? "",
-//   };
-
-//   medicalExam.status = "completed";
-
-//   // Xoá Prescription cũ (nếu có)
-//   if (medicalExam.prescriptionId) {
-//     const oldPrescription = await Prescription.findById(
-//       medicalExam.prescriptionId
-//     );
-//     if (oldPrescription) {
-//       await PrescriptionItem.deleteMany({
-//         _id: { $in: oldPrescription.items },
-//       });
-//       await Prescription.findByIdAndDelete(oldPrescription._id);
-//     }
-//     medicalExam.prescriptionId = undefined;
-//   }
-
-//   // Tạo Prescription mới nếu có đơn thuốc
-//   if (result.prescriptionItems && result.prescriptionItems.length > 0) {
-//     const newPrescriptionItems = [];
-
-//     for (const item of result.prescriptionItems) {
-//       const newItem = await PrescriptionItem.create({
-//         medicationName: item.tenThuoc, // Lưu trực tiếp tên thuốc
-//         dosage: item.lieuLuong,
-//         frequency: `${item.soLanDungTrongNgay} lần/ngày`,
-//         duration: `${item.soNgayDung} ngày`,
-//         quantity: item.soLanDungTrongNgay * item.soNgayDung,
-//         instructions: item.ghiChu || "",
-//       });
-
-//       newPrescriptionItems.push(newItem._id);
-//     }
-
-//     const newPrescription = await Prescription.create({
-//       medicalExaminationId: medicalExam._id,
-//       items: newPrescriptionItems,
-//     });
-
-//     medicalExam.prescriptionId = newPrescription._id as any;
-//   }
-
-//   return await medicalExam.save();
-// };
-
-const findWorkScheduleByDoctorID = async (doctorId: string) => {
-  return await WorkSchedule.find({ doctorId })
-    .populate({
-      path: "slots.timeSlotId",
-      select: "timeRange start end",
-    })
-    .populate({
-      path: "slots.examinationIds",
-      select: "patientProfileId status",
-      populate: {
-        path: "patientProfileId",
-        select: "fullName",
-        model: "PatientProfile",
-      },
-    })
-    .lean();
-};
-
-const findWorkScheduleByDate = async (doctorId: string, date: Date) => {
-  const startOfDay = new Date(date);
-  startOfDay.setHours(0, 0, 0, 0);
-
-  const endOfDay = new Date(date);
-  endOfDay.setHours(23, 59, 59, 999);
-
-  return await WorkSchedule.find({
-    doctorId: doctorId,
-    date: {
-      $gte: startOfDay,
-      $lte: endOfDay,
-    },
-  });
-};
-
-const findWordScheduleByDoctorIDAndType = async (
-  doctorId: string,
-  examinationType: string
-) => {
-  return await WorkSchedule.find({
-    doctorId: doctorId,
-    "slots.examinationType": examinationType,
-  })
-    .select("slots.$")
-    .lean();
-};
-
 const getListDepartment = async () => {
   return await MedicalSpecialty.find().lean();
-};
-
-const getListPosition = async () => {
-  return await Position.find().lean();
-};
-
-const getAllTimeSlots = async () => {
-  return await TimeSlot.find().lean();
-};
-
-const createWorkSchedule = async (workScheduleData: any) => {
-  const { doctorId, date, slots } = workScheduleData;
-
-  const normalizedDate = new Date(date);
-
-  const currentType = slots[0]?.examinationType;
-  if (!currentType) throw new Error("Missing examinationType in slots");
-
-  let schedule = await WorkSchedule.findOne({ doctorId, date: normalizedDate });
-
-  const incomingSlotKeys = new Set(
-    slots.map((s: any) => `${s.timeSlotId}-${s.examinationType}`)
-  );
-
-  if (!schedule) {
-    // Nếu chưa có lịch thì tạo mới luôn
-    return await WorkSchedule.create({
-      doctorId,
-      date: normalizedDate,
-      slots,
-    });
-  }
-
-  // Tách các slot hiện có thành:
-  // - slot khác loại (không phải loại đang gửi lên): giữ nguyên
-  // - slot cùng loại: xử lý so sánh
-  const otherTypeSlots = schedule.slots.filter(
-    (s) => s.examinationType !== currentType
-  );
-
-  const sameTypeSlots = schedule.slots.filter(
-    (s) => s.examinationType === currentType
-  );
-
-  const existingKeys = new Set(
-    sameTypeSlots.map((s) => `${s.timeSlotId}-${s.examinationType}`)
-  );
-
-  // Những slot cùng loại cần giữ lại (vẫn còn trong request)
-  const keepSlots = sameTypeSlots.filter((s) =>
-    incomingSlotKeys.has(`${s.timeSlotId}-${s.examinationType}`)
-  );
-
-  // Những slot mới (chưa có trong DB)
-  const newSlots = slots.filter(
-    (s: any) => !existingKeys.has(`${s.timeSlotId}-${s.examinationType}`)
-  );
-
-  // Gộp lại: slot khác loại + slot giữ lại cùng loại + slot mới
-  schedule.slots = [...otherTypeSlots, ...keepSlots, ...newSlots];
-
-  await schedule.save();
-  return schedule;
 };
 
 const getPhieuXetNghiemByMedicalId = async (medicalId: string) => {
@@ -519,24 +324,13 @@ const taoChiDinhCanLamSang = async ({
   return { phieuXetNghiemDoc, phieuChanDoanDoc };
 };
 
-const findListMedication = async () => {
-  return await Medication.find().lean();
-};
-
 export {
   findMedicalExaminationByPatientID,
   findMedicalExaminationByDoctorID,
   findMedicalExaminationByID,
   updateStatusMedicalExamination,
   updateResultMedicalExamination,
-  findWorkScheduleByDoctorID,
-  findWorkScheduleByDate,
-  findWordScheduleByDoctorIDAndType,
   getListDepartment,
-  getListPosition,
-  getAllTimeSlots,
-  createWorkSchedule,
   getPhieuXetNghiemByMedicalId,
   taoChiDinhCanLamSang,
-  findListMedication,
 };

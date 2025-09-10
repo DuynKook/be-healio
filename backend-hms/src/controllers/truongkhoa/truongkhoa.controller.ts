@@ -17,24 +17,8 @@ import {
   phanCongLichLamViecTheoThang,
   updateCoSoVatChat,
   updateTrangThietBi,
-} from "services/truongkhoa/truongkhoa.services";
+} from "src/services/truongkhoa/truongkhoa.service";
 
-const getListBacSiByKhoa = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  const { khoaId } = req.params;
-  try {
-    const bacSiList = await getDanhSachBacSiByKhoa(khoaId);
-    res.status(200).json({ data: bacSiList });
-    return;
-  } catch (error) {
-    console.error("Error viewing user:", error);
-    res.status(500).send("Internal Server Error");
-    return;
-  }
-};
 
 const getBenhNhanByChuyenKhoa = async (req, res) => {
   try {
@@ -158,75 +142,9 @@ const huyCoSoVatChat = async (req, res) => {
   }
 };
 
-const getDanhSachCaLamViec = async (req: Request, res: Response) => {
-  try {
-    const data = await getCaLamViec();
-    res.status(200).json({
-      success: true,
-      data,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
 
-const phanCongLichLamViecNhanVienTheoThang = async (
-  req: Request,
-  res: Response
-) => {
-  try {
-    const { assignments } = req.body;
-    const results = await phanCongLichLamViecTheoThang(assignments);
-
-    return res.status(200).json({
-      success: true,
-      message: "Phân công lịch làm việc thành công",
-      data: results,
-    });
-  } catch (error: any) {
-    return res.status(400).json({
-      success: false,
-      message: error.message || "Phân công thất bại",
-    });
-  }
-};
-
-const getLichLamViecTheoTuan = async (req: Request, res: Response) => {
-  try {
-    const weekOffset = Number(req.query.weekOffset || 0);
-    const result = await getLichLamViecNhanVienTheoTuan(weekOffset);
-
-    return res.status(200).json({ success: true, ...result });
-  } catch (error: any) {
-    return res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-const copyLichThangSau = async (req: Request, res: Response) => {
-  try {
-    const { sourceYear, sourceMonth, targetYear, targetMonth } = req.body;
-
-    const count = await copyWorkSchedule(
-      sourceYear,
-      sourceMonth,
-      targetYear,
-      targetMonth
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: `Đã sao chép ${count} lịch từ ${sourceMonth}/${sourceYear} sang ${targetMonth}/${targetYear}`,
-    });
-  } catch (error: any) {
-    return res.status(500).json({ success: false, message: error.message });
-  }
-};
 
 export {
-  getListBacSiByKhoa,
   getBenhNhanByChuyenKhoa,
   themTrangThietBi,
   getDanhSachThietBi,
@@ -236,8 +154,4 @@ export {
   huyCoSoVatChat,
   capNhatTrangThietBi,
   huyThietBi,
-  getDanhSachCaLamViec,
-  phanCongLichLamViecNhanVienTheoThang,
-  getLichLamViecTheoTuan,
-  copyLichThangSau,
 };

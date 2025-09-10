@@ -1,6 +1,11 @@
 import { NextFunction, Request, Response } from "express";
 import "dotenv/config";
-import { getPhieuChanDoan, getPhieuKhamBenh, getPhieuXetNgiem, updatePaymentStatus } from "services/ketoan/ketoan.services";
+import {
+  getPhieuChanDoan,
+  getPhieuKhamBenh,
+  getPhieuXetNgiem,
+  updatePaymentStatus,
+} from "src/services/ketoan/ketoan.services";
 
 const getDanhSachPhieuKhamBenh = async (
   req: Request,
@@ -62,10 +67,9 @@ const postCapNhatThanhToan = async (req: Request, res: Response) => {
   }
 };
 
-
 export {
-    getDanhSachPhieuChanDoanHinhAnh,
-    getDanhSachPhieuKhamBenh,
-    getDanhSachPhieuXetNghiem,
-    postCapNhatThanhToan
-}
+  getDanhSachPhieuChanDoanHinhAnh,
+  getDanhSachPhieuKhamBenh,
+  getDanhSachPhieuXetNghiem,
+  postCapNhatThanhToan,
+};

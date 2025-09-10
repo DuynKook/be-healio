@@ -1,6 +1,5 @@
 import getConnection from "config/connect.mongo";
 import "dotenv/config";
-
 import ChatMessage from "models/ChatMessage";
 import MedicalExamination from "models/MedicalExaminations";
 import User from "models/Users";

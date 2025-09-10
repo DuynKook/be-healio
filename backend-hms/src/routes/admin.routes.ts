@@ -36,6 +36,8 @@ const adminRoutes = (app: Express) => {
   router.get('/get-all-articles', getBaiViet);
   router.post("/create-article", postCreateBaiViet);
   router.put("/update-article/:id", putUpdateBaiViet);
+  
+  router.use(authjwt([ACCOUNT_ROLE.BACSI]));
   router.put("/update-trang-thai-xuat-ban/:id", updateTrangThaiXuatBan);
   router.get("/get-all-doctors", getAllDoctors);
   router.get("/get-all-user", getAllUser);

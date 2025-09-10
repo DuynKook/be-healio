@@ -10,7 +10,7 @@ import PatientProfile from "models/PatientProfile";
 import MedicalExamination from "models/MedicalExaminations";
 // import { sendWelcomeEmailNhanSu } from "services/email/email.services";
 
-const getListDepartment = async () => {
+const findAllDepartments = async () => {
   return await MedicalSpecialty.find().lean();
 };
 
@@ -58,120 +58,7 @@ const capNhatTrangThaiChuyenKhoa = async (id: string) => {
   );
 };
 
-const getListPosition = async () => {
-  return await Position.find().lean();
-};
 
-const createPosition = async (data: { name: string; description?: string }) => {
-  const position = new Position(data);
-  return await position.save();
-};
-
-const updatePosition = async (
-  id: string,
-  data: {
-    name?: string;
-    description?: string;
-    status?: "active" | "inactive";
-  }
-) => {
-  return await Position.findByIdAndUpdate(id, data, { new: true });
-};
-
-//cập nhật trạng thái chức vụ
-const capNhatTrangThaiChucVu = async (id: string) => {
-  // Kiểm tra bác sĩ trong khoa
-  const doctorCount = await User.countDocuments({
-    positionId: id,
-    status: "active",
-  });
-
-  if (doctorCount > 0) {
-    throw new Error(
-      "Không thể xóa! Trong chức vụ này vẫn còn bác sĩ hoạt động."
-    );
-  }
-
-  return await Position.findByIdAndUpdate(
-    id,
-    { status: "inactive" },
-    { new: true }
-  );
-};
-
-// Lấy vai trò
-const layVaiTro = async () => {
-  return await Role.find().lean();
-};
-
-// Thêm vai trò
-const themVaiTro = async (data: { roleName: string; description?: string }) => {
-  const role = new Role(data);
-  return await role.save();
-};
-
-// Sửa vai trò
-const capNhatVaiTro = async (
-  id: string,
-  data: {
-    roleName?: string;
-    description?: string;
-    status?: "active" | "inactive";
-  }
-) => {
-  return await Role.findByIdAndUpdate(id, data, { new: true });
-};
-
-//cập nhật trạng thái  vai trò
-const capNhatTrangThaiVaiTro = async (id: string) => {
-  // Kiểm tra bác sĩ
-  const doctorCount = await User.countDocuments({
-    roleId: id,
-    status: "active",
-  });
-
-  if (doctorCount > 0) {
-    throw new Error(
-      "Không thể xóa! Trong vai trò này vẫn còn bác sĩ hoạt động."
-    );
-  }
-
-  return await Role.findByIdAndUpdate(
-    id,
-    { status: "inactive" },
-    { new: true }
-  );
-};
-
-//fetch doctor
-const getListDoctor = async () => {
-  const doctorRole = await Role.findOne({ roleName: "DOCTOR" });
-
-  if (!doctorRole) {
-    throw new Error('Role "doctor" not found');
-  }
-
-  const doctors = await User.find({
-    roleId: doctorRole._id,
-    status: "active",
-  })
-    .select("-password")
-    .populate("roleId")
-    .populate("positionId")
-    .populate("departmentId");
-
-  return doctors;
-};
-
-const getAllNhanSu = async () => {
-  const users = await User.find({})
-    .select("-password") // không trả về password
-    .populate("roleId")
-    .populate("positionId")
-    .populate("departmentId");
-
-  return users;
-};
 
 const addNhanSu = async (
   fullName: string,
@@ -318,47 +205,10 @@ const updateNhanSu = async (
   return updatedUser;
 };
 
-const capNhatTrangThaiNhanSu = async (id: string) => {
-  // tìm user theo id
-  const user = await User.findById(id);
-  if (!user) {
-    throw new Error("Không tìm thấy nhân sự");
-  }
 
-  // update status thành inactive
-  const updatedUser = await User.findByIdAndUpdate(
-    id,
-    { status: "inactive" },
-    { new: true }
-  );
 
-  return updatedUser;
-};
 
-const getListRole = async () => {
-  return await Role.find().lean();
-};
 
-const searchUser = async (keyword: string) => {
-  return await User.find({
-    $or: [
-      { fullName: { $regex: keyword, $options: "i" } },
-      { email: { $regex: keyword, $options: "i" } },
-      { phone: { $regex: keyword, $options: "i" } },
-    ],
-  })
-    .select("-password")
-    .populate("roleId")
-    .populate("positionId")
-    .populate("departmentId");
-};
-
-// lấy bệnh nhân
-const layTatCaBenhNhan = async () => {
-  return await PatientProfile.find()
-    .populate("patientId", "name email") // lấy thông tin cơ bản của user
-    .lean();
-};
 
 // lấy tất cả lịch hẹn
 const layTatCaLichHen = async () => {
@@ -368,7 +218,6 @@ const layTatCaLichHen = async () => {
     .lean();
 };
 export {
-  getListDepartment,
   getListPosition,
   getListDoctor,
   createDepartment,

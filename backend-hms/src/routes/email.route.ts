@@ -12,7 +12,7 @@ import {
 const router = express.Router();
 
 const mailRoutes = (app: Express) => {
-  //   router.use(authjwt([ACCOUNT_ROLE.PATIENT])); // Gắn middleware yêu cầu phải là bệnh nhân
+  router.use(authjwt()); // Gắn middleware yêu cầu phải là bệnh nhân
   router.post("/confirm-appointment", sendEmailLichKham);
   router.post("/cancel-appointment", sendCancellationEmail);
   router.post("/send-schedule", sendEmail);

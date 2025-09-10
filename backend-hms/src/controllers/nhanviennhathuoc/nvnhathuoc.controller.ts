@@ -5,7 +5,7 @@ import {
   dispensePrescription,
   suggestReplacementMedication,
   findPrescription,
-} from "services/nhanviennhathuoc/nvnhathuoc.services";
+} from "src/services/nhanviennhathuoc/nvnhathuoc.services";
 
 /** Lấy danh sách đơn thuốc chờ phát */
 const getpendingPrescriptions = async (req: Request, res: Response) => {

@@ -1,8 +1,5 @@
 import { Request, Response } from "express";
-import {
-  fetchAIResponse,
-  getChatHistoryService,
-} from "services/gemini/ai.gemini.service";
+import { fetchAIResponse, getChatHistoryService } from "services/gemini/ai.gemini.service";
 
 // Đây là static description của hệ thống để AI tham khảo
 const SYSTEM_STATIC_DESCRIPTION = `
@@ -10,7 +7,7 @@ Hệ thống bệnh viện với đầy đủ chức năng: quản lý bệnh nh
 quy trình khám trực tuyến, chatbot AI hỗ trợ, và quản lý dữ liệu nội bộ.
 `.trim();
 
-export const handleChat = async (req: Request, res: Response) => {
+const handleChat = async (req: Request, res: Response) => {
   const { userId, message, doctors, departments, articles } = req.body;
 
   if (!message) {
@@ -37,7 +34,7 @@ export const handleChat = async (req: Request, res: Response) => {
   }
 };
 
-export const getChatHistory = async (req: Request, res: Response) => {
+const getChatHistory = async (req: Request, res: Response) => {
   const { userId } = req.params;
 
   if (!userId) return res.status(400).json({ error: "userId là bắt buộc" });
@@ -50,3 +47,5 @@ export const getChatHistory = async (req: Request, res: Response) => {
     res.status(500).json({ error: "Lỗi khi lấy lịch sử chat" });
   }
 };
+
+export { handleChat, getChatHistory };

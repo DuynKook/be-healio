@@ -10,109 +10,6 @@ import User from "models/Users";
 import LaboratoryTestRecord from "models/LaboratoryTestRecord";
 import ImagingDiagnosticForm from "models/ImagingDiagnosticForm";
 
-// Patient Profiles
-
-const findPatientProfilesByUserID = async (patientId: string) => {
-  return await PatientProfile.find({ patientId });
-};
-
-const findPatientProfilesById = async (id: string) => {
-  return await PatientProfile.findById(id);
-};
-
-const createPatientProfile = async (
-  patientId: string,
-  fullName: string,
-  dateOfBirth: Date,
-  phoneNumber: string,
-  gender: boolean,
-  occupation: string,
-  identityNumber: string,
-  insuranceNumber: string,
-  email: string,
-  ethnicity: string,
-  address: string
-) => {
-  // 1. Kiểm tra trùng số điện thoại
-  const existingPhone = await PatientProfile.findOne({ phoneNumber });
-  if (existingPhone) throw new Error("Số điện thoại đã được sử dụng");
-
-  // 2. Kiểm tra trùng email
-  const existingEmail = await PatientProfile.findOne({ email });
-  if (existingEmail) throw new Error("Email đã được sử dụng");
-
-  // 3. Kiểm tra trùng CCCD/CMND (identityNumber)
-  const existingIdentity = await PatientProfile.findOne({ identityNumber });
-  if (existingIdentity) throw new Error("CCCD/CMND đã được sử dụng");
-
-  // 4. Nếu có, kiểm tra trùng bảo hiểm y tế (insuranceNumber)
-  if (insuranceNumber) {
-    const existingInsurance = await PatientProfile.findOne({ insuranceNumber });
-    if (existingInsurance) throw new Error("Số bảo hiểm y tế đã được sử dụng");
-  }
-
-  // 5. Tạo hồ sơ mới
-  const newProfile = await PatientProfile.create({
-    patientId,
-    fullName,
-    dateOfBirth,
-    phoneNumber,
-    gender,
-    occupation,
-    identityNumber,
-    insuranceNumber,
-    email,
-    ethnicity,
-    address,
-  });
-
-  return newProfile;
-};
-
-const updatePatientProfile = async (
-  patientId: string,
-  fullName?: string,
-  dateOfBirth?: Date,
-  phoneNumber?: string,
-  gender?: boolean,
-  occupation?: string,
-  identityNumber?: string,
-  email?: string,
-  ethnicity?: string,
-  insuranceNumber?: string,
-  address?: {
-    province: string;
-    district: string;
-    ward: string;
-    streetDetail: string;
-  }
-) => {
-  const updateData: any = {
-    ...(fullName !== undefined && { fullName }),
-    ...(dateOfBirth !== undefined && { dateOfBirth }),
-    ...(phoneNumber !== undefined && { phoneNumber }),
-    ...(gender !== undefined && { gender }),
-    ...(occupation !== undefined && { occupation }),
-    ...(identityNumber !== undefined && { identityNumber }),
-    ...(email !== undefined && { email }),
-    ...(ethnicity !== undefined && { ethnicity }),
-    ...(insuranceNumber !== undefined && { insuranceNumber }),
-
-    ...(address !== undefined && { address }),
-  };
-
-  const updatedProfile = await PatientProfile.findOneAndUpdate(
-    { patientId },
-    updateData,
-    { new: true } // trả về document sau khi cập nhật
-  );
-
-  if (!updatedProfile) {
-    throw new Error("Không tìm thấy hoặc không cập nhật được hồ sơ bệnh nhân.");
-  }
-
-  return updatedProfile;
-};
 
 const findMedicalExaminationByPatientID = async (patientId: string) => {
   return await MedicalExamination.find({ patientId })
@@ -157,25 +54,7 @@ const findMedicalExaminationById = async (id: string) => {
 
 // const cancelMedicalExamination = async (id: string, status: string) => {};
 
-//fetch doctor
-const getListDoctor = async () => {
-  const doctorRole = await Role.findOne({ roleName: "BacSi" });
 
-  if (!doctorRole) {
-    throw new Error('Role "BacSi" not found');
-  }
-
-  const doctors = await User.find({
-    roleId: doctorRole._id,
-    status: "active",
-  })
-    .select("-password")
-    .populate("roleId")
-    .populate("positionId")
-    .populate("departmentId");
-
-  return doctors;
-};
 
 const createMedicalExamination = async (data: any) => {
   const {
@@ -253,71 +132,6 @@ const updatePaymentStatus = async (id: string, status: string) => {
     throw new Error("Cập nhật trạng thái thanh toán không thành công");
   }
   return result;
-};
-
-const findAvailableDates = async (
-  doctorId: string,
-  consultationType: string
-) => {
-  const schedules = await WorkSchedule.find({
-    doctorId,
-    "slots.examinationType": consultationType, // Lọc ngay từ DB
-    "slots.status": "available", // Chỉ lấy slot còn trống
-  })
-    .select("date")
-    .lean();
-
-  return schedules.map((s) => s.date.toISOString().split("T")[0]);
-};
-
-const findAvailableTimeSlots = async (
-  doctorId: string,
-  date: Date,
-  consultationType: string
-) => {
-  const startOfDay = new Date(date);
-  startOfDay.setHours(0, 0, 0, 0);
-
-  const endOfDay = new Date(date);
-  endOfDay.setHours(23, 59, 59, 999);
-
-  const schedules = await WorkSchedule.find({
-    doctorId,
-    date: { $gte: startOfDay, $lte: endOfDay },
-  })
-    .populate({
-      path: "slots.timeSlotId",
-      select: "timeRange start end",
-    })
-    .populate({
-      path: "slots.examinationIds",
-      select: "status consultationType",
-      model: "MedicalExamination",
-    })
-    .lean();
-
-  const availableSlots = schedules.flatMap((s) =>
-    s.slots
-      .filter(
-        (slot) =>
-          slot.examinationType === consultationType &&
-          !((slot.examinationIds as any) || []).some(
-            (e: any) =>
-              e.status === "confirmed" &&
-              e.consultationType !== consultationType
-          )
-      )
-      .map((slot) => {
-        const ts = slot.timeSlotId as any;
-        return {
-          time: ts?.timeRange,
-          start: ts?.start,
-          end: ts?.end,
-        };
-      })
-  );
-
-  return availableSlots;
 };
 
 const updateMedicalExamination = async (
@@ -499,16 +313,11 @@ const fetchTestsByMedicalExamination = async (medicalExaminationId: string) => {
 
 export {
   findMedicalExaminationByPatientID,
-  findPatientProfilesByUserID,
-  findPatientProfilesById,
-  createPatientProfile,
-  updatePatientProfile,
-  getListDoctor,
+
   createMedicalExamination,
   updatePaymentStatus,
   findMedicalExaminationById,
-  findAvailableDates,
-  findAvailableTimeSlots,
+
   updateMedicalExamination,
   cancelMedicalExamination,
   fetchTestsByMedicalExamination,

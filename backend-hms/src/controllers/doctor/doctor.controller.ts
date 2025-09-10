@@ -15,7 +15,7 @@ import {
   taoChiDinhCanLamSang,
   updateResultMedicalExamination,
   updateStatusMedicalExamination,
-} from "services/doctor/doctor.services";
+} from "src/services/doctor/doctor.services";
 
 const getMedicalExaminationsByPatient = async (req: Request, res: Response) => {
   const { id } = req.params;
