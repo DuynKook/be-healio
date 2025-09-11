@@ -14,7 +14,7 @@ import {
     updateResultMedicalExamination,
     createClinicalOrders,
     findPatientBySpecialty
-} from "services/medicalExamination/medicalExamination.services";
+} from "services/medicalExamination/medicalExamination.service";
 
 const getAllMedicalExaminations = async (req: Request, res: Response) => {
   try {

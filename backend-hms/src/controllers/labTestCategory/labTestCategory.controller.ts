@@ -3,7 +3,7 @@ import {
     findAllCategories,
     createCategory,
     updateCategory
-} from "services/labTestCategory/labTestCategory.services";
+} from "services/labTestCategory/labTestCategory.service";
 
 const getAllCategories = async (req: Request, res: Response) => {
   try {

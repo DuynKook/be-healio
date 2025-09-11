@@ -6,7 +6,7 @@ import {
     createSpecialty,
     updateSpecialty,
     updateSpecialtyStatus 
-} from "services/medicalSpecialty/medicalSpecialty.services";
+} from "services/medicalSpecialty/medicalSpecialty.service";
 
 const getAllSpecialty = async (req: Request, res: Response) => {
   try {

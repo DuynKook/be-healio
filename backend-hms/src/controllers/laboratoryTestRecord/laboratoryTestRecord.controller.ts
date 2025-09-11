@@ -5,7 +5,7 @@ import {
     createLaboratoryTestRecord,
     updateLaboratoryTestRecord,
     updateLaboratoryTestRecordStatus
-} from "services/laboratoryTestRecord/laboratoryTestRecord.services";
+} from "services/laboratoryTestRecord/laboratoryTestRecord.service";
 
 const getAllRecords = async (req: Request, res: Response) => {
   try {

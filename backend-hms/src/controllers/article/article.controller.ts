@@ -4,7 +4,7 @@ import {
     createArticle,
     updateArticle,
     updateArticleStatus
-} from "services/article/article.services";
+} from "services/article/article.service";
 
 // lay bai viet
 const getAllArticles = async (req: Request, res: Response) => {

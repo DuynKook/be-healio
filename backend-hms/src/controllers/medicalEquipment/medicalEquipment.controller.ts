@@ -7,7 +7,7 @@ import {
     createEquipment,
     updateEquipment,
     cancelEquipment
-} from "services/medicalEquipment/medicalEquipment.services";
+} from "services/medicalEquipment/medicalEquipment.service";
 
 const getAllEquipments = async (req: Request, res: Response) => {
   try {

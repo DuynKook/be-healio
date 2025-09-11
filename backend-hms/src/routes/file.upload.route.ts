@@ -3,7 +3,7 @@ import express, { Express } from "express";
 import {
   postUploadMultipleFilesApi,
   postUploadSingleFileApi,
-} from "controllers/upload/file.upload.controllers";
+} from "controllers/upload/file.upload.controller";
 import authjwt from "middleware/auth.jwt";
 
 const router = express.Router();

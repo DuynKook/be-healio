@@ -4,7 +4,7 @@ import {
     createTopic,
     updateTopic,
     updateTopicStatus
-} from "services/articleTopic/articleTopic.services";
+} from "services/articleTopic/articleTopic.service";
 
 const getAllTopics = async (req: Request, res: Response) => {
     try {

@@ -6,7 +6,7 @@ import {
     updateImagingDiagnosticForm,
     updateImagingDiagnosticFormStatus,
     deleteImagingDiagnosticForm
-} from "services/imagingDiagnosticForm/imagingDiagnosticForm.services";
+} from "services/imagingDiagnosticForm/imagingDiagnosticForm.service";
 
 const getAllImagingDiagnosticForms = async (req: Request, res: Response) => {
   try {

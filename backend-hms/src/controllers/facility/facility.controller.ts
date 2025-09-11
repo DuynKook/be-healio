@@ -7,7 +7,7 @@ import {
     createFacility,
     updateFacility,
     cancelFacility
-} from "services/facility/facility.services";
+} from "services/facility/facility.service";
 
 const getAllFacilities = async (req: Request, res: Response) => {
   try {

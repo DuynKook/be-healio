@@ -7,7 +7,7 @@ import {
   sendAppointmentCancellationEmail,
   sendAppointmentConfirmationEmail,
   sendEmailResult,
-} from "src/services/email/email.services";
+} from "services/email/email.service";
 
 const sendEmail = async (req: Request, res: Response) => {
   try {

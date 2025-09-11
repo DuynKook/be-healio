@@ -20,7 +20,7 @@ import {
   themVaiTro,
   capNhatVaiTro,
   capNhatTrangThaiVaiTro,
-} from "src/services/admin/admin.services";
+} from "services/admin/admin.service";
 
 // Xem thông tin user
 const getAllUser = async (req: Request, res: Response) => {

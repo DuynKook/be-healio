@@ -3,7 +3,7 @@ import {
     findAllItems,
     createItem,
     updateItemResult
-} from "services/imagingDiagnosticItem/imagingDiagnosticItem.services";
+} from "services/imagingDiagnosticItem/imagingDiagnosticItem.service";
 
 const getAllItems = async (req: Request, res: Response) => {
   try {

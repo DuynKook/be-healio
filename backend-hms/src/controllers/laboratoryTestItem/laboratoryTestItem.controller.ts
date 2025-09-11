@@ -4,7 +4,7 @@ import {
     findLaboratoryTestItemById,
     createLaboratoryTestItem,
     updateLaboratoryTestItemResult
-} from "services/laboratoryTestItem/laboratoryTestItem.services";
+} from "services/laboratoryTestItem/laboratoryTestItem.service";
 
 const getAllItems = async (req: Request, res: Response) => {
   try {

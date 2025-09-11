@@ -7,7 +7,7 @@ import Role from "models/Roles";
 import User from "models/Users";
 import Article from "models/Article";
 import ArticleTopic from "models/ArticleTopic";
-import { sendWelcomeEmail } from "../email/email.services";
+import { sendWelcomeEmail } from "../email/email.service";
 
 // ================== Chuyên khoa ================== //
 const getListDepartment = async () => {
@@ -53,7 +53,6 @@ const capNhatTrangThaiChuyenKhoa = async (id: string) => {
     { new: true }
   );
 };
-
 
 // ================== Bài viết ================== //
 const layBaiViet = async () => {

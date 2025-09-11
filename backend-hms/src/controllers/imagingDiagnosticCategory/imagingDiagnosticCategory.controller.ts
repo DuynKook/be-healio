@@ -5,7 +5,7 @@ import {
     updateCategory,
     cancelCategory,
     searchCategories
-} from "services/imagingDiagnosticCategory/imagingDiagnosticCategory.services";
+} from "services/imagingDiagnosticCategory/imagingDiagnosticCategory.service";
 
 const getAllCategories = async (req: Request, res: Response) => {
   try {
