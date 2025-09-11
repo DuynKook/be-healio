@@ -1,0 +1,31 @@
+import { Router, Express } from "express";
+import { 
+    getAllRecords,
+    getLaboratoryTestRecordByMedicalExamination,
+    postCreateRecord,
+    putUpdateRecord,
+    putUpdateRecordStatus
+} from "controllers/laboratoryTestRecord/laboratoryTestRecord.controller";
+import authjwt from "middleware/auth.jwt";
+import { ACCOUNT_ROLE } from "config/constants";
+
+const router = Router();
+
+const laboratoryTestRecordRoutes = (app: Express) => {
+  router.get(
+    "/get-laboratoryTestRecord/:medicalExaminationId",
+    authjwt([ACCOUNT_ROLE.KHACHHANG, ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM, ACCOUNT_ROLE.BACSI]),
+    getLaboratoryTestRecordByMedicalExamination
+  );
+
+  router.use(authjwt([ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM]));
+
+  router.get("/get-all-laboratoryTestRecord", getAllRecords);
+  router.post("/create-laboratoryTestRecord", postCreateRecord);
+  router.put("/update-laboratoryTestRecord/:id", putUpdateRecord);
+  router.put("/update-laboratoryTestRecord-status/:id/status", putUpdateRecordStatus);
+
+  app.use("/api/laboratoryTestRecord", router);
+};
+
+export default laboratoryTestRecordRoutes;

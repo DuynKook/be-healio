@@ -1,0 +1,47 @@
+import LaboratoryTestItem from "models/LaboratoryTestItem";
+
+const populateOptions = [
+  { path: "laboratoryTestRecordId" },
+  { path: "laboratoryTestCategoryId", select: "group name unit referenceRange price" },
+  { path: "resultEnteredBy", select: "fullName email" },
+];
+
+// Lấy tất cả
+const findAllLaboratoryTestItems = async () => {
+  return await LaboratoryTestItem.find()
+    .populate(populateOptions)
+    .sort({ createdAt: -1 })
+    .lean();
+};
+
+// Lấy theo ID
+const findLaboratoryTestItemById = async (id: string) => {
+  return await LaboratoryTestItem.findById(id).populate(populateOptions);
+};
+
+// Tạo mới
+const createLaboratoryTestItem = async (dto: any) => {
+  const item = new LaboratoryTestItem(dto);
+  return await item.save();
+};
+
+// Cập nhật kết quả
+const updateLaboratoryTestItemResult = async (itemId: string, dto: any, userId: string) => {
+  const item = await LaboratoryTestItem.findById(itemId);
+  if (!item) throw new Error("Không tìm thấy hạng mục xét nghiệm");
+
+  item.result = dto.result || item.result;
+  item.note = dto.note || item.note;
+  item.resultEnteredBy = userId;
+  item.resultEntryDate = new Date();
+
+  await item.save();
+  return item.populate(populateOptions);
+};
+
+export {
+  findAllLaboratoryTestItems,
+  findLaboratoryTestItemById,
+  createLaboratoryTestItem,
+  updateLaboratoryTestItemResult,
+};
