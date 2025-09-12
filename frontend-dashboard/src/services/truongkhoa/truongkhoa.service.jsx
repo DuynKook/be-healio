@@ -123,21 +123,5 @@ const copyLichThangSau = async ({ sourceYear, sourceMonth, targetYear, targetMon
 
 
 export {
-  getListBacSiByKhoa,
-  getDanhSachBenhNhanByKhoa,
-  themTrangThietBi,
-  fetchDanhSachThietBi,
-  themCoSoVatChat,
-  fetchDanhSachCoSoVatChat,
-  updateThongTinCoSoVatChat,
-  updateThongTinTrangThietBi,
-  cancelCoSoVatChat,
-  cancelTrangThietBi,
-  fetchAllDepartments,
-  fetchAllPositons,
-  uploadFile,
-  getDanhSachCaLamViec,
-  phanCongLichLamViec,
-  fetchLichLamViecTuan,
-  copyLichThangSau,
+ 
 };

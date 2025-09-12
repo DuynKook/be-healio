@@ -31,11 +31,11 @@ import { getUserById, logoutUser } from "services/user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/KyThuatVienChanDoanHinhAnh/DashboardOverview/DashboardOverview";
-import CapNhatAdmin from "../../components/KyThuatVienChanDoanHinhAnh/ThongTinCaNhan/CapNhatAdmin";
-import ChangePasswordModal from "components/KyThuatVienChanDoanHinhAnh/ChangePasswordModal/ChangePasswordModal";
-import HeaderDashboard from "components/KyThuatVienChanDoanHinhAnh/Header/Header.Dashboard";
+import UpdateProfile from "../../components/Common/UpdateProfile/UpdateProfile";
+import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePasswordModal";
+import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import DanhSachChanDoan from "../../components/KyThuatVienChanDoanHinhAnh/YeuCauChanDoan/YeuCauChanDoan";
-import BroadcastEmail from "../../components/KyThuatVienChanDoanHinhAnh/BroadcastEmail/BroadcastEmail";
+import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
 import "./KtvChanDoanHinhAnh.css";
 const { Sider, Content } = Layout;
 
@@ -198,7 +198,7 @@ const KtvChanDoanHinhAnhDashboard = () => {
           <div className="dashboard-content-wrapper">
             <Routes>
               <Route path="dashboard" element={<DashboardOverview />} />
-              <Route path="thong-tin-ca-nhan" element={<CapNhatAdmin />} />
+              <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="mat-khau" element={<ChangePasswordModal />} />
               <Route path="chan-doan-hinh-anh" element={<DanhSachChanDoan />} />
               <Route path="send-email" element={<BroadcastEmail />} />

@@ -4,7 +4,7 @@ import {
   layTatCaPhieuChanDoan,
   capNhatTrangThaiPhieuChanDoan,
   capNhatKetQuaChanDoan,
-} from "src/services/ktvchandoanhinhanh/ktvchandoanhinhanh.services";
+} from "../../services/ktvchandoanhinhanh/ktvchandoanhinhanh.services";
 
 // Lấy tất cả phiếu chẩn đoán
 const getAllPhieuChanDoan = async (req: Request, res: Response) => {

@@ -1,30 +1,29 @@
 // src/routes/user.routes.ts
 import express, { Express } from "express";
 import authjwt from "middleware/auth.jwt";
-
+import { ACCOUNT_ROLE } from "config/constants";
 import {
-  loginAPI,
-  postLogout,
+  getAllDoctors,
+  getAllUsers,
+  getDepartmentHeads,
+  getDoctorsByDepartmentId,
+  getSearchUser,
   getViewUserByID,
-  putUpdateUser,
+  postCreateStaff,
+  postCreateUser,
+  postDeleteUser,
+  putDeactivateStaffAccount,
   putUpdatePassword,
-  postPatientRegister,
-  getInfoTruongKhoa,
-  getUserList,
-  loginWithGoogle,
-} from "../../../user/user.controller";
-
-import { ACCOUNT_ROLE } from "config/constants"; // Import ACCOUNT_ROLE nếu cần
+  putUpdateStaff,
+  putUpdateStaffAccount,
+  putUpdateStaffStatus,
+  putUpdateUser,
+} from "controllers/user/user.controller";
 
 const router = express.Router();
 
 const userRoutes = (app: Express) => {
-  //Route public (Không cần auth)
-  router.post("/auth/login", loginAPI);
   router.get("/view-user/:id", getViewUserByID);
-  router.get("/user-list", getUserList);
-  router.post("/patient-register", postPatientRegister);
-  router.post("/google-login", loginWithGoogle);
 
   const authorizeUser = authjwt([
     ACCOUNT_ROLE.ADMIN,
@@ -32,18 +31,33 @@ const userRoutes = (app: Express) => {
     ACCOUNT_ROLE.KHACHHANG,
     ACCOUNT_ROLE.TRUONGKHOA,
   ]);
-
-  // Gắn middleware vào router (KHÔNG gắn vào app)
   router.use(authorizeUser);
 
-  router.post("/auth/logout", postLogout);
+  // Các route dành cho người dùng đã xác thực
   router.put("/update-user", putUpdateUser);
   router.put("/update-account", putUpdatePassword);
-  router.get("/info-TruongKhoa", getInfoTruongKhoa);
-  // router.post("/handle-create-user", fileUploadMiddleware("avatar"), postCreateUser);
-  // router.post("/handle-delete-user/:id", postDeleteUser);
-  // router.get("/handle-view-detail-user/:id", getViewUser);
-  // router.post("/handle-update-user", postUpdateUser);
+  router.get("/all", getAllUsers);
+  router.get("/search", getSearchUser);
+  router.get("/all-doctors", getAllDoctors);
+  router.get("/doctors-by-department/:id", getDoctorsByDepartmentId);
+  router.get("/department-heads", getDepartmentHeads);
+
+  // Admin - Quản lý tài khoản
+  const authorizeAdmin = authjwt([ACCOUNT_ROLE.ADMIN]);
+  router.use("/admin", authorizeAdmin);
+
+  router.post("/admin/create-user", postCreateUser);
+  router.put("/admin/update-account/:id", putUpdateStaffAccount);
+  router.put("/admin/deactivate-account/:id", putDeactivateStaffAccount);
+  router.delete("/admin/delete-user/:id", postDeleteUser);
+
+  // HRM - Quản lý nhân sự
+  const authorizeHR = authjwt([ACCOUNT_ROLE.QUANLYNHANSU, ACCOUNT_ROLE.ADMIN]);
+  router.use("/staff", authorizeHR);
+
+  router.post("/staff/create", postCreateStaff);
+  router.put("/staff/update/:id", putUpdateStaff);
+  router.put("/staff/update-status/:id", putUpdateStaffStatus);
 
   app.use("/api/user", router);
 };

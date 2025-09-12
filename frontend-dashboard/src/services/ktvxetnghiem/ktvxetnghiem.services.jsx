@@ -63,11 +63,5 @@ const fetchAllUser = async () => {
 };
 
 export {
-  fetchAllPhieuXetNghiem,
-  updatePhieuXetNghiemStatus,
-  capNhatKetQuaXetNghiem,
-  fetchCoSoVatChat,
-  fetchTrangThietBi,
-  fetchAllUser,
-  fetchAllLichHen,
+
 };

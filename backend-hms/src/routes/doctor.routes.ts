@@ -34,12 +34,12 @@ const doctorRoutes = (app: Express) => {
   router.put("/update-examination-status", updateMedicalExaminationStatus); // Cập nhật trạng thái khám bệnh
   router.put("/update-examination-result", updateMedicalExaminationResult); // Cập nhật kết quả khám bệnh
   router.get("/view-work-schedule/:doctorId", getWorkScheduleByDoctor); // Lấy lịch làm việc theo bác sĩ
-  router.get("/view-work-schedule/:doctorId/:date", getWorkScheduleByDates); // Lấy lịch làm việc theo bác sĩ và ngày
-  router.post("/create-work-schedule", postCreateWorkSchedule);
   router.get("/get-all-departments", getDepartment);
   router.get("/get-all-positions", getPosition);
   router.get("/get/time-slots", getTimeSlots); // Lấy danh sách khung giờ
-  router.get("/get-phieu-xet-nghiem/:id", getPhieuXetNghiem); // Lấy phiếu xét nghiệm theo ID
+  r  router.get("/view-work-schedule/:doctorId/:date", getWorkScheduleByDates); // Lấy lịch làm việc theo bác sĩ và ngày
+  router.post("/create-work-schedule", postCreateWorkSchedule);
+outer.get("/get-phieu-xet-nghiem/:id", getPhieuXetNghiem); // Lấy phiếu xét nghiệm theo ID
   router.post("/gui-chi-dinh-can-lam-sang", createChiDinhCanLamSang); // Tạo chỉ định cận lâm sàng
   router.get("/get-list-medication", getListMedication);
 

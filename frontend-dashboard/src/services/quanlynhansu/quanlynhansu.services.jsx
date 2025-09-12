@@ -117,26 +117,5 @@ const fetchAllLichHen = () => {
 };
 
 export {
-  getAuthHeader,
-  searchUser,
-  createRoles,
-  updateRoles, 
-  deleteRoles,
-  fetchAllBenhNhan,
-  callUploadImg,
-  fetchAllDepartment,
-  fetchAllPosition,
-  createDepartment,
-  deleteDepartment,
-  createPosition,
-  updatePosition,
-  deletePosition,
-  updateDepartment,
-  fetchAllUser,
-  createNhanSu,
-  updateNhanSu,
-  fetchAllRole,
-  fetchAllPatientProfiles,
-  deleteNhanSu,
-  fetchAllLichHen,
+  
 };

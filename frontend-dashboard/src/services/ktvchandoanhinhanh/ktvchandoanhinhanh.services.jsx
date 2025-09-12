@@ -73,11 +73,5 @@ export{
     fetchAllPhieuChanDoan,
     updatePhieuChanDoanStatus,
     capNhatKetQuaChanDoan,
-    // updatePhieuXetNghiemStatus,
-    // capNhatKetQuaXetNghiem,
-    // fetchCoSoVatChat,
-    // fetchTrangThietBi,
-    fetchAllUser,
-    fetchAllLichHen,
-    uploadFile,
+
 };

@@ -12,7 +12,7 @@ import {
   TagsOutlined,
   ReadOutlined,
   FileDoneOutlined,
-  MailOutlined
+  MailOutlined,
 } from "@ant-design/icons";
 import { FaSun, FaMoon } from "react-icons/fa";
 
@@ -30,14 +30,14 @@ import { getUserById, logoutUser } from "services/user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/Admin/DashboardOverview/DashboardOverview";
-import CapNhatAdmin from "../../components/Admin/ThongTinAdmin/CapNhatAdmin";
-import ChangePasswordModal from "components/Admin/ChangePasswordModal/ChangePasswordModal";
+import UpdateProfile from "../../components/Common/UpdateProfile/UpdateProfile";
+import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePasswordModal";
 import UserManagement from "../../components/Admin/QuanLyTaiKhoan/UserManagement";
 import PostManagement from "../../components/Admin/QuanLyBaiViet/QuanLyBaiViet";
 import ArticleTopicManagement from "../../components/Admin/QuanLyBaiViet/ChuDeBaiViet";
 import RoleManagement from "../../components/Admin/QuanLyVaiTro/QuanLyVaiTro";
-import HeaderDashboard from "components/Admin/Header/Header.Dashboard";
-import BroadcastEmail from "../../components/Admin/BroadcastEmail/BroadcastEmail";
+import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
+import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
 import "./AdminDashboard.css";
 const { Sider, Content } = Layout;
 
@@ -106,16 +106,16 @@ const AdminDashboard = () => {
       type: "group",
       label: "QUẢN LÝ",
       children: [
-        { label: "Trang chủ", key: "dashboard", icon: <HomeOutlined  /> },
-        { 
-          label: "Quản lý tài khoản", 
-          key: "tai-khoan", 
-          icon: <TeamOutlined  /> 
+        { label: "Trang chủ", key: "dashboard", icon: <HomeOutlined /> },
+        {
+          label: "Quản lý tài khoản",
+          key: "tai-khoan",
+          icon: <TeamOutlined />,
         },
-        { 
-          label: "Quản lý vai trò", 
-          key: "vai-tro", 
-          icon: <TeamOutlined  /> 
+        {
+          label: "Quản lý vai trò",
+          key: "vai-tro",
+          icon: <TeamOutlined />,
         },
         {
           label: "Quản lý bài viết",
@@ -144,7 +144,7 @@ const AdminDashboard = () => {
         {
           label: "Thông tin cá nhân",
           key: "thong-tin-ca-nhan",
-          icon: <UserOutlined  />,
+          icon: <UserOutlined />,
         },
         {
           label: "Đổi mật khẩu ",
@@ -216,8 +216,11 @@ const AdminDashboard = () => {
               <Route path="tai-khoan" element={<UserManagement />} />
               <Route path="vai-tro" element={<RoleManagement />} />
               <Route path="bai-viet" element={<PostManagement />} />
-              <Route path="chu-de-bai-viet" element={<ArticleTopicManagement />} />
-              <Route path="thong-tin-ca-nhan" element={<CapNhatAdmin />} />
+              <Route
+                path="chu-de-bai-viet"
+                element={<ArticleTopicManagement />}
+              />
+              <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="mat-khau" element={<ChangePasswordModal />} />
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />

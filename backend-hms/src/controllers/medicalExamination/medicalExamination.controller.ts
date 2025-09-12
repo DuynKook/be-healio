@@ -1,19 +1,20 @@
 import { NextFunction, Request, Response } from "express";
 import mongoose from "mongoose";
 import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
-import { 
-    findAllMedicalExaminations,
-    findMedicalExaminationByDoctorID,
-    findMedicalExaminationById,
-    findMedicalExaminationByPatientID,
-    createMedicalExamination,
-    updateMedicalExamination,
-    cancelMedicalExamination,
-    updatePaymentStatus,
-    updateStatusMedicalExamination,
-    updateResultMedicalExamination,
-    createClinicalOrders,
-    findPatientBySpecialty
+import {
+  findAllMedicalExaminations,
+  findMedicalExaminationByDoctorID,
+  findMedicalExaminationById,
+  findMedicalExaminationByPatientID,
+  createMedicalExamination,
+  updateMedicalExamination,
+  cancelMedicalExamination,
+  updatePaymentStatus,
+  updateStatusMedicalExamination,
+  updateResultMedicalExamination,
+  createClinicalOrders,
+  findPatientBySpecialty,
+  updateRecordPaymentStatus,
 } from "services/medicalExamination/medicalExamination.service";
 
 const getAllMedicalExaminations = async (req: Request, res: Response) => {
@@ -249,7 +250,10 @@ const putUpdatePaymentStatus = async (req: Request, res: Response) => {
   }
 };
 
-const putUpdateMedicalExaminationStatus = async (req: Request, res: Response) => {
+const putUpdateMedicalExaminationStatus = async (
+  req: Request,
+  res: Response
+) => {
   const { id, status } = req.body;
   try {
     const updatedExam = await updateStatusMedicalExamination(id, status);
@@ -262,7 +266,10 @@ const putUpdateMedicalExaminationStatus = async (req: Request, res: Response) =>
   }
 };
 
-const putUpdateMedicalExaminationResult = async (req: Request, res: Response) => {
+const putUpdateMedicalExaminationResult = async (
+  req: Request,
+  res: Response
+) => {
   const { id, result } = req.body;
   try {
     const updatedExam = await updateResultMedicalExamination(id, result);
@@ -315,17 +322,33 @@ const postCreateClinicalOrders = async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, message: error.message });
   }
 };
+
+const postUpdateRecordPaymentStatus = async (req: Request, res: Response) => {
+  try {
+    const { type, id, status } = req.body;
+    if (!type || !id || !status) {
+      return res.status(400).json({ message: "Thiếu dữ liệu" });
+    }
+
+    const updated = await updateRecordPaymentStatus(type, id, status);
+    res.status(200).json({ message: "Cập nhật thành công", data: updated });
+  } catch (error) {
+    console.error("Error updating payment status:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
 export {
-    getAllMedicalExaminations,
-    getMedicalExaminationsByDoctor,
-    getMedicalExaminationById,
-    getMedicalExaminationsByPatient,
-    postCreateMedicalExamination,
-    putUpdateExamination,
-    putCancelMedicalExamination,
-    putUpdatePaymentStatus,
-    putUpdateMedicalExaminationStatus,
-    putUpdateMedicalExaminationResult,
-    postCreateClinicalOrders,
-    getPatientBySpecialty
+  getAllMedicalExaminations,
+  getMedicalExaminationsByDoctor,
+  getMedicalExaminationById,
+  getMedicalExaminationsByPatient,
+  postCreateMedicalExamination,
+  putUpdateExamination,
+  putCancelMedicalExamination,
+  putUpdatePaymentStatus,
+  putUpdateMedicalExaminationStatus,
+  putUpdateMedicalExaminationResult,
+  postCreateClinicalOrders,
+  getPatientBySpecialty,
+  postUpdateRecordPaymentStatus,
 };

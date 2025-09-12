@@ -48,9 +48,5 @@ const getReplacementSuggestions = (ingredient) => {
 };
 
 export {
-  getpendingPrescriptions,
-  getPrescriptionDetail,
-  confirmDispensePrescription,
-  getReplacementSuggestions,
-  getListPrescription,
+
 };

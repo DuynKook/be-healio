@@ -1,4 +1,3 @@
-// src/routes/medicalExamination.routes.ts
 import {
   getAllMedicalExaminations,
   getMedicalExaminationsByDoctor,
@@ -12,6 +11,7 @@ import {
   putUpdateMedicalExaminationResult,
   postCreateClinicalOrders,
   getPatientBySpecialty,
+  postUpdateRecordPaymentStatus,
 } from "controllers/medicalExamination/medicalExamination.controller";
 import express, { Express } from "express";
 import authjwt from "middleware/auth.jwt";
@@ -21,23 +21,77 @@ const router = express.Router();
 
 const medicalExaminationRoutes = (app: Express) => {
   // --- bệnh nhân & bác sĩ đều được lấy phiếu theo bệnh nhân ---
-  router.get("/get-medical-examinations/patient/:patientId",authjwt([ACCOUNT_ROLE.KHACHHANG, ACCOUNT_ROLE.BACSI]),getMedicalExaminationsByPatient);
+  router.get(
+    "/get-medical-examinations/patient/:patientId",
+    authjwt([ACCOUNT_ROLE.KHACHHANG, ACCOUNT_ROLE.BACSI]),
+    getMedicalExaminationsByPatient
+  );
 
   // --- bệnh nhân ---
-  router.post("/create-medical-examinations", authjwt([ACCOUNT_ROLE.KHACHHANG]), postCreateMedicalExamination);
-  router.put("/update-medical-examinations/:id",authjwt([ACCOUNT_ROLE.KHACHHANG]),putUpdateExamination);
-  router.put("/cancel-medical-examinations/:id/cancel",authjwt([ACCOUNT_ROLE.KHACHHANG]),putCancelMedicalExamination );
-  router.put("/update-payment-status/:id/payment-status",authjwt([ACCOUNT_ROLE.KHACHHANG]),putUpdatePaymentStatus);
+  router.post(
+    "/create-medical-examinations",
+    authjwt([ACCOUNT_ROLE.KHACHHANG]),
+    postCreateMedicalExamination
+  );
+  router.put(
+    "/update-medical-examinations/:id",
+    authjwt([ACCOUNT_ROLE.KHACHHANG]),
+    putUpdateExamination
+  );
+  router.put(
+    "/cancel-medical-examinations/:id",
+    authjwt([ACCOUNT_ROLE.KHACHHANG]),
+    putCancelMedicalExamination
+  );
+  router.put(
+    "/update-payment-status/:id",
+    authjwt([ACCOUNT_ROLE.KHACHHANG]),
+    putUpdatePaymentStatus
+  );
 
   // --- bác sĩ ---
-  router.get("/get-all-medical-examinations",authjwt([ACCOUNT_ROLE.BACSI]),getAllMedicalExaminations);
-  router.get("/get-medical-examinations/doctor/:doctorId",authjwt([ACCOUNT_ROLE.BACSI]),getMedicalExaminationsByDoctor);
-  router.get("/get-medical-examinations/:id",authjwt([ACCOUNT_ROLE.BACSI]),getMedicalExaminationById);
-  router.put("/update-medical-examination-status/:id/status",authjwt([ACCOUNT_ROLE.BACSI]),putUpdateMedicalExaminationStatus);
-  router.put("/update-medical-examination-result/:id/result",authjwt([ACCOUNT_ROLE.BACSI]),putUpdateMedicalExaminationResult);
-  router.post("/create-clinical-orders/:id/clinical-orders",authjwt([ACCOUNT_ROLE.BACSI]),postCreateClinicalOrders);
-  router.get("/get-patient-specialty/:departmentId",authjwt([ACCOUNT_ROLE.BACSI]),getPatientBySpecialty);
+  router.get(
+    "/get-all-medical-examinations",
+    authjwt([ACCOUNT_ROLE.BACSI]),
+    getAllMedicalExaminations
+  );
+  router.get(
+    "/get-medical-examinations/doctor/:doctorId",
+    authjwt([ACCOUNT_ROLE.BACSI]),
+    getMedicalExaminationsByDoctor
+  );
+  router.get(
+    "/get-medical-examinations/:id",
+    authjwt([ACCOUNT_ROLE.BACSI]),
+    getMedicalExaminationById
+  );
+  router.put(
+    "/update-medical-examination-status/:id",
+    authjwt([ACCOUNT_ROLE.BACSI]),
+    putUpdateMedicalExaminationStatus
+  );
+  router.put(
+    "/update-medical-examination-result/:id",
+    authjwt([ACCOUNT_ROLE.BACSI]),
+    putUpdateMedicalExaminationResult
+  );
+  router.post(
+    "/create-clinical-orders/:id",
+    authjwt([ACCOUNT_ROLE.BACSI]),
+    postCreateClinicalOrders
+  );
+  router.get(
+    "/get-patient-specialty/:departmentId",
+    authjwt([ACCOUNT_ROLE.BACSI]),
+    getPatientBySpecialty
+  );
 
+  //kế toán cập nhật thanh toán
+  router.post(
+    "/update-record-payment-status",
+    authjwt([ACCOUNT_ROLE.KETOAN]),
+    postUpdateRecordPaymentStatus
+  );
   // Gắn router vào app
   app.use("/api/medicalExamination", router);
 };

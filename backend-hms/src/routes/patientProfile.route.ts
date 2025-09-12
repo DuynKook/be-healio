@@ -35,7 +35,7 @@ const patientProfileRoutes = (app: Express) => {
   router.post("/", createPatientProfile);
 
   // Cập nhật hồ sơ bệnh nhân
-  router.put("/:id", updatePatientProfile);
+  router.put("/", updatePatientProfile);
 
   // Mount vào app
   app.use("/api/patient-profiles", router);

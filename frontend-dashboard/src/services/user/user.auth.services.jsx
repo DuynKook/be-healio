@@ -10,7 +10,7 @@ const getAuthHeader = () => {
 };
 // Đăng nhập
 const loginUser = (username, password) => {
-  const URL = "/api/user/auth/login";
+  const URL = "/api/auth/login";
   return axios.post(URL, { username, password });
 };
 
@@ -18,7 +18,7 @@ const loginUser = (username, password) => {
 const logoutUser = () => {
   const token = localStorage.getItem("access_token");
   return axios.post(
-    "/api/user/auth/logout",
+    "/api/auth/logout",
     {},
     {
       headers: {

@@ -21,7 +21,7 @@ const getPhieuChanDoan = async () => {
 
 type PaymentStatus = "unpaid" | "partial" | "paid" | "free";
 
-const updatePaymentStatus = async (
+const updateRecordPaymentStatus = async (
   type: "kham_benh" | "xet_nghiem" | "chan_doan_hinh_anh",
   id: string,
   status: PaymentStatus

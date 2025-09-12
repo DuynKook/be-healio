@@ -111,23 +111,6 @@ const deleteRole = (id) => {
 };
 
 export {
-  getAuthHeader,
-  searchUser,
-  callUploadImg,
-  fetchAllUser,
-  createUserByAdmin,
-  updateUserByAdmin,
-  deleteUser,
-  fetchAllRoles,
-  createRole,
-  updateRole,
-  deleteRole,
-  fetchAllBaiViet,
-  createBaiViet,
-  updateBaiViet,
-  updateArticlePublishStatus,
-  fetchAllArticleTopics,
-  createArticleTopicService,
-  updateArticleTopicService,
-  deleteArticleTopicService,
+
+
 };

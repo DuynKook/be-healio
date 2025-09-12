@@ -2,30 +2,19 @@ import express, { Express } from "express";
 import authjwt from "middleware/auth.jwt";
 import { ACCOUNT_ROLE } from "config/constants";
 
-import {
-  getAllRoles,
-  postCreateRole,
-  putUpdateRole,
-  deleteRole,
-} from "controllers/role/role.controller";
+import { findAllTimeSlots } from "services/timeSlot/timeSlot.service";
 
 const router = express.Router();
 
 const timeSlotRoutes = (app: Express) => {
   router.use(
-    authjwt([
-      ACCOUNT_ROLE.BACSI,
-      ACCOUNT_ROLE.QUANLYNHANSU,
-      ACCOUNT_ROLE.TRUONGKHOA,
-    ])
+    authjwt()
   ); 
 
-  router.get("/", getAllRoles);
-  router.post("/", postCreateRole);
-  router.put("/:id", putUpdateRole);
-  router.delete("/:id", deleteRole);
+  router.get("/", findAllTimeSlots);
 
-  app.use("/api/roles", router);
+
+  app.use("/api/time-slot", router);
 };
 
 export default timeSlotRoutes;

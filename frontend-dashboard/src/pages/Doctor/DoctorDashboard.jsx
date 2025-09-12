@@ -33,11 +33,11 @@ import { doLogoutAction } from "@redux/account/accountSlice";
 import DashboardOverview from "components/Doctor/DashboardOverview/DashboardOverview";
 import Appointment from "components/Doctor/Appointment/Appointments";
 import PatientProfile from "components/Doctor/PatientProfile/PatientProfile";
-import DoctorUpdate from "components/Doctor/DoctorInformation/DoctorUpdate";
+import UpdateProfile from "components/Common/UpdateProfile/UpdateProfile";
 import DoctorWorkSchedule from "components/Doctor/DoctorWorkSchedule/DoctorWorkSchedule";
-import ChangePasswordModal from "components/Doctor/ChangePasswordModal/ChangePasswordModal";
-import HeaderDashboard from "components/Doctor/Header/Header.Dashboard";
-import BroadcastEmail from "components/Doctor/BroadcastEmail/BroadcastEmail";
+import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePasswordModal";
+import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
+import BroadcastEmail from "components/Common/BroadcastEmail/BroadcastEmail";
 import ChatPage from "../ChatBox/ChatPage";
 import "./DoctorDashboard.css";
 import MedicalReport from "components/Doctor/MedicalReport/MedicalReport";
@@ -223,7 +223,7 @@ const DoctorDashboard = () => {
               <Route path="schedule" element={<DoctorWorkSchedule />} />
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="messages" element={<ChatPage />} />
-              <Route path="doctorinfo" element={<DoctorUpdate />} />
+              <Route path="doctorinfo" element={<UpdateProfile />} />
               <Route path="changepassword" element={<ChangePasswordModal />} />
               <Route path="video-call" element={<VideoCallPage />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />

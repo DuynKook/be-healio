@@ -22,7 +22,7 @@ const laboratoryTestRecordRoutes = (app: Express) => {
 
   router.get("/get-all-laboratoryTestRecord", getAllRecords);
   router.post("/create-laboratoryTestRecord", postCreateRecord);
-  router.put("/update-laboratoryTestRecord/:id", putUpdateRecord);
+  router.put("/update-laboratoryTestRecord/:id/result", putUpdateRecord);
   router.put("/update-laboratoryTestRecord-status/:id/status", putUpdateRecordStatus);
 
   app.use("/api/laboratoryTestRecord", router);

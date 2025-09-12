@@ -34,14 +34,14 @@ import { getUserById, logoutUser } from "services/user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/NhanVienNhaThuoc/DashboardOverview/DashboardOverview";
-import ChangePasswordModal from "components/NhanVienNhaThuoc/ChangePasswordModal/ChangePasswordModal";
-import HeaderDashboard from "components/NhanVienNhaThuoc/Header/Header.Dashboard";
+import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePasswordModal";
+import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import ChatPage from "../ChatBox/ChatPage";
 import "./NVNhaThuocDashboard.css";
-import ThongTinCaNhan from "components/NhanVienNhaThuoc/ThongTinCaNhan/ThongTinCaNhan";
-import BroadcastEmail from "components/NhanVienNhaThuoc/BroadcastEmail/BroadcastEmail";
+import BroadcastEmail from "components/Common/BroadcastEmail/BroadcastEmail";
 import BanThuoc from "../../components/NhanVienNhaThuoc/BanThuoc/BanThuoc";
 import DanhSachDonThuoc from "../../components/NhanVienNhaThuoc/DanhSachDonThuoc/DanhSachDonThuoc";
+import UpdateProfile from "../../components/Common/UpdateProfile/UpdateProfile";
 const { Sider, Content } = Layout;
 
 const NhanVienNhaThuocDashboard = () => {
@@ -207,7 +207,7 @@ const NhanVienNhaThuocDashboard = () => {
               <Route path="danh-sach-don-thuoc" element={<DanhSachDonThuoc />} />
               <Route path="messages" element={<ChatPage />} />
               <Route path="send-email" element={<BroadcastEmail />} />
-              <Route path="thong-tin-ca-nhan" element={<ThongTinCaNhan />} />
+              <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="change-password" element={<ChangePasswordModal />} />
 
               <Route path="*" element={<Navigate to="dashboard" replace />} />

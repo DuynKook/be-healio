@@ -3,6 +3,8 @@ import dayjs from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
 dayjs.extend(isoWeek);
 import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
+import ImagingDiagnosticForm from "models/ImagingDiagnosticForm";
+import LaboratoryTestRecord from "models/LaboratoryTestRecord";
 import MedicalExamination from "models/MedicalExaminations";
 
 const findAllMedicalExaminations = async () => {
@@ -589,6 +591,33 @@ const createClinicalOrders = async ({
 
   return { phieuXetNghiemDoc, phieuChanDoanDoc };
 };
+
+type PaymentStatus = "unpaid" | "partial" | "paid" | "free";
+
+const updateRecordPaymentStatus = async (
+  type: "kham_benh" | "xet_nghiem" | "chan_doan_hinh_anh",
+  id: string,
+  status: PaymentStatus
+) => {
+  let Model;
+  let updateField: any;
+
+  if (type === "kham_benh") {
+    Model = MedicalExamination;
+    updateField = { paymentStatus: status };
+  } else if (type === "xet_nghiem") {
+    Model = LaboratoryTestRecord;
+    updateField = { trangThaiThanhToan: status };
+  } else if (type === "chan_doan_hinh_anh") {
+    Model = ImagingDiagnosticForm;
+    updateField = { trangThaiThanhToan: status };
+  } else {
+    throw new Error("Loại phiếu không hợp lệ");
+  }
+
+  const updated = await Model.findByIdAndUpdate(id, updateField, { new: true });
+  return updated;
+};
 export {
   findAllMedicalExaminations,
   findMedicalExaminationByDoctorID,
@@ -601,5 +630,6 @@ export {
   updatePaymentStatus,
   updateStatusMedicalExamination,
   updateResultMedicalExamination,
-  createClinicalOrders
+  createClinicalOrders,
+  updateRecordPaymentStatus,
 };

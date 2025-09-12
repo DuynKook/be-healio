@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { doLoginAction } from "@redux/account/accountSlice";
 import { forgotPassword, loginUser } from "services/user/user.auth.services";
 import "./Login.css";
-import HeaderLogin from "../../components/Doctor/Header/Header.Login";
+import HeaderLogin from "../../components/Layout/Header/Header.Login";
 
 const Login = () => {
   const [form] = Form.useForm();

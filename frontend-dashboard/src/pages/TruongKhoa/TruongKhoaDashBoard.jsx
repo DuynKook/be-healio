@@ -35,8 +35,8 @@ import { doLogoutAction } from "@redux/account/accountSlice";
 import DashboardOverview from "components/TruongKhoa/DashboardOverview/DashboardOverview";
 import Appointment from "components/TruongKhoa/Appointment/Appointments";
 import PatientProfile from "components/TruongKhoa/PatientProfile/PatientProfile";
-import ChangePasswordModal from "components/TruongKhoa/ChangePasswordModal/ChangePasswordModal";
-import HeaderDashboard from "components/TruongKhoa/Header/Header.Dashboard";
+import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePasswordModal";
+import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import ChatPage from "../ChatBox/ChatPage";
 import "./TruongKhoaDashboard.css";
 import MedicalReport from "components/TruongKhoa/MedicalReport/MedicalReport";
@@ -45,10 +45,9 @@ import QuanLyNhanSu from "components/TruongKhoa/QuanLyNhanSu/QuanLyNhanSu";
 import HoSoBenhNhanByKhoa from "components/TruongKhoa/QuanLyBenhNhan/QuanLyBenhNhan";
 import TrangThietBiPage from "components/TruongKhoa/QuanLyTrangThietBi/QuanLyTrangThietBi";
 import CoSoVatChatPage from "components/TruongKhoa/QuanLyCoSoVatChat/QuanLyCoSoVatChat";
-import ThongTinCaNhan from "components/TruongKhoa/ThongTinCaNhan/ThongTinCaNhan";
+import UpdateProfile from "components/Common/ThongTinCaNhan/ThongTinCaNhan";
 import PhanCongLichLamViec from "../../components/TruongKhoa/PhanCongLichLamViec/PhanCongLichLamViec";
-import BroadcastEmail from "../../components/TruongKhoa/BroadcastEmail/BroadcastEmail";
-import DoctorWorkSchedule from "../../components/TruongKhoa/DoctorWorkSchedule/DoctorWorkSchedule";
+import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
 const { Sider, Content } = Layout;
 
 const TruongKhoaDashboard = () => {
@@ -269,7 +268,7 @@ const TruongKhoaDashboard = () => {
               <Route path="patient" element={<PatientProfile />} />
               <Route path="messages" element={<ChatPage />} />
               <Route path="send-email" element={<BroadcastEmail />} />
-              <Route path="thong-tin-ca-nhan" element={<ThongTinCaNhan />} />
+              <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="change-password" element={<ChangePasswordModal />} />
               <Route path="video-call" element={<VideoCallPage />} />
               <Route path="quanlynhansu" element={<QuanLyNhanSu />} />

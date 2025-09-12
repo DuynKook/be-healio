@@ -34,12 +34,12 @@ import { getUserById, logoutUser } from "services/user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/KeToan/DashboardOverview/DashboardOverview";
-import ChangePasswordModal from "components/KeToan/ChangePasswordModal/ChangePasswordModal";
-import HeaderDashboard from "components/KeToan/Header/Header.Dashboard";
+import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePasswordModal";
+import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import ChatPage from "../ChatBox/ChatPage";
 import "./KeToanDashboard.css";
-import ThongTinCaNhan from "components/KeToan/ThongTinCaNhan/ThongTinCaNhan";
-import BroadcastEmail from "components/KeToan/BroadcastEmail/BroadcastEmail";
+import UpdateProfile from "components/Common/UpdateProfile/ThongTinCUpdateProfileaNhan";
+import BroadcastEmail from "components/Common/BroadcastEmail/BroadcastEmail";
 import XacNhanThanhToan from "../../components/KeToan/XacNhanThanhToan/XacNhanThanhToan";
 const { Sider, Content } = Layout;
 
@@ -206,11 +206,14 @@ const KeToanDashboard = () => {
           <div className="dashboard-content-wrapper">
             <Routes>
               <Route path="dashboard" element={<DashboardOverview />} />
-              <Route path="xac-nhan-thanh-toan" element={<XacNhanThanhToan />} />
+              <Route
+                path="xac-nhan-thanh-toan"
+                element={<XacNhanThanhToan />}
+              />
 
               <Route path="messages" element={<ChatPage />} />
               <Route path="send-email" element={<BroadcastEmail />} />
-              <Route path="thong-tin-ca-nhan" element={<ThongTinCaNhan />} />
+              <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="change-password" element={<ChangePasswordModal />} />
 
               <Route path="*" element={<Navigate to="dashboard" replace />} />

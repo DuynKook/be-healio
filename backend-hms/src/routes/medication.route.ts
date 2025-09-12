@@ -15,6 +15,5 @@ const medicationRoutes = (app: Express) => {
   router.get("/suggestions", getReplacementSuggestions);
 
   app.use("/api/medications", router);
-};
 
 export default medicationRoutes;

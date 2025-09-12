@@ -30,15 +30,15 @@ import { getUserById, logoutUser } from "services/user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/QuanLyNhanSu/DashboardOverview/DashboardOverview";
-import CapNhatThongTin from "../../components/QuanLyNhanSu/ThongTinCaNhan/CapNhatThongTin";
+import UpdateProfile from "../../components/Common/UpdateProfile/UpdateProfile";
 import DepartmentManagement from "../../components/QuanLyNhanSu/QuanLyChuyenKhoa/QuanLyChuyenKhoa";
 import PositionManagement from "../../components/QuanLyNhanSu/QuanLyChucVu/QuanLyChucVu";
-import ChangePasswordModal from "components/QuanLyNhanSu/ChangePasswordModal/ChangePasswordModal";
+import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePasswordModal";
 import QuanLyNhanSu from "../../components/QuanLyNhanSu/QuanLyNhanSu/QuanLyNhanSu";
 import RoleManagement from "../../components/QuanLyNhanSu/QuanLyVaiTro/QuanLyVaiTro";
 import PatientManagement from "../../components/QuanLyNhanSu/QuanLyBenhNhan/QuanLyBenhNhan";
-import HeaderDashboard from "components/QuanLyNhanSu/Header/Header.Dashboard";
-import BroadcastEmail from "../../components/QuanLyNhanSu/BroadcastEmail/BroadcastEmail";
+import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
+import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
 import "./QuanLyNhanSuDashboard.css";
 const { Sider, Content } = Layout;
 
@@ -217,7 +217,7 @@ const QuanLyNhanSuDashboard = () => {
               <Route path="vai-tro" element={<RoleManagement />} />
               <Route path="nhan-su" element={<QuanLyNhanSu />} />
               <Route path="benh-nhan" element={<PatientManagement />} />
-              <Route path="thong-tin-ca-nhan" element={<CapNhatThongTin />} />
+              <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="mat-khau" element={<ChangePasswordModal />} />
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />

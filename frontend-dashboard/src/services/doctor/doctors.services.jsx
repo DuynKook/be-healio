@@ -176,29 +176,6 @@ const fetchListMedication = () => {
 };
 // ==================== EXPORT ====================
 export {
-  fetchMedicalExaminationsByDoctor,
-  fetchMedicalExaminationsByPatient,
-  fetchMedicalExaminationById,
-  sendCancellationEmailToPatient,
-  updateMedicalExaminationStatus,
-  updateMedicalExaminationResult,
-  fetchWorkScheduleByDoctor,
-  fetchWorkScheduleByDoctorAndDate,
-  fetchAllDepartments,
-  fetchAllPositons,
-  fetchAllTimeSlots,
-  createWorkSchedule,
-  sendEmailSchedule,
-  getAuthHeader,
-  handleCreateAppointment,
-  sendAppointmentConfirmationEmail,
-  fetchPriceList,
-  fetchPriceByDepartment,
-  getWorkScheduleByDoctor,
-  sendEmailResultAppointment,
-  fetchPatientProfiles,
-  fetchDanhMucXetNghiem,
-  fetchDanhMucChanDoanHinhAnh,
-  guiChiDinhCanLamSang,
+
   fetchListMedication
 };
