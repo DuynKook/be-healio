@@ -15,11 +15,11 @@ import {
 } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import {
-  themCoSoVatChat,
-  fetchDanhSachCoSoVatChat,
   cancelCoSoVatChat,
+  fetchDanhSachCoSoVatChat,
+  themCoSoVatChat,
   updateThongTinCoSoVatChat,
-} from "services/truongkhoa/truongkhoa.service";
+} from "../../../services/facility.api";
 
 const { Option } = Select;
 

@@ -7,15 +7,13 @@ import { init } from "emoji-mart";
 import { Download } from "lucide-react";
 
 import { format } from "timeago.js";
-import {
-  getUserById,
-  saveMessage,
-  fetchMessages,
-  uploadFile,
-} from "services/chatbox/api.chat";
+
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import "./Chat.css";
+import { uploadFile } from "../../../services/upload.api";
+import { getUserById } from "../../../services/user.api";
+import { fetchMessages, saveMessage } from "../../../services/chatMessage.api";
 
 const Chat = () => {
   const [searchParams] = useSearchParams();

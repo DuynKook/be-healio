@@ -30,7 +30,7 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
-import { fetchMedicalExaminationsByDoctor } from "services/doctor/doctors.services";
+import { fetchMedicalExaminationsByDoctor } from "../../../services/medicationRecord.api";
 
 const { RangePicker } = DatePicker;
 const { Header, Content } = Layout;

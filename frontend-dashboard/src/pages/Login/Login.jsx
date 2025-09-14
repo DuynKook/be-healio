@@ -3,9 +3,10 @@ import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { doLoginAction } from "@redux/account/accountSlice";
-import { forgotPassword, loginUser } from "services/user/user.auth.services";
 import "./Login.css";
 import HeaderLogin from "../../components/Layout/Header/Header.Login";
+import { loginUser } from "../../services/auth.api";
+import { forgotPassword } from "../../services/user.api";
 
 const Login = () => {
   const [form] = Form.useForm();

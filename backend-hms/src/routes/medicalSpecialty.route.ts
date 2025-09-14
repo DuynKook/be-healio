@@ -1,10 +1,10 @@
 import express, { Express } from "express";
-import { 
-    getAllSpecialty,
-    getSpecialtyById,
-    postCreateSpecialty,
-    putUpdateSpecialty,
-    deleteSpecialty
+import {
+  getAllSpecialty,
+  getSpecialtyById,
+  postCreateSpecialty,
+  putUpdateSpecialty,
+  deleteSpecialty,
 } from "controllers/medicalSpecialty/medicalSpecialty.controller";
 import authjwt from "middleware/auth.jwt";
 import { ACCOUNT_ROLE } from "config/constants";

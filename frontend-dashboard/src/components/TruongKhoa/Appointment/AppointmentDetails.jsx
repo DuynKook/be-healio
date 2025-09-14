@@ -127,7 +127,7 @@ const AppointmentDetails = ({
       label: "Chi phí khám bệnh",
       children: (
         <span style={{ color: "red" }}>
-          {formatCurrency(dataViewDH?.giaKhamSauGiamBHYT || dataViewDH?.price)}
+          {formatCurrency(dataViewDH?.discountedPrice || dataViewDH?.price)}
         </span>
       ),
       span: 4,

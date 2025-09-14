@@ -38,7 +38,7 @@ import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePas
 import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import ChatPage from "../ChatBox/ChatPage";
 import "./KeToanDashboard.css";
-import UpdateProfile from "components/Common/UpdateProfile/ThongTinCUpdateProfileaNhan";
+import UpdateProfile from "components/Common/UpdateProfile/UpdateProfile";
 import BroadcastEmail from "components/Common/BroadcastEmail/BroadcastEmail";
 import XacNhanThanhToan from "../../components/KeToan/XacNhanThanhToan/XacNhanThanhToan";
 const { Sider, Content } = Layout;

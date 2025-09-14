@@ -27,7 +27,7 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 
-import { getUserById, logoutUser } from "services/user/user.auth.services";
+import { getUserById } from "services/user.api";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/KyThuatVienChanDoanHinhAnh/DashboardOverview/DashboardOverview";
@@ -37,6 +37,7 @@ import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import DanhSachChanDoan from "../../components/KyThuatVienChanDoanHinhAnh/YeuCauChanDoan/YeuCauChanDoan";
 import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
 import "./KtvChanDoanHinhAnh.css";
+import { logoutUser } from "../../services/auth.api";
 const { Sider, Content } = Layout;
 
 const KtvChanDoanHinhAnhDashboard = () => {

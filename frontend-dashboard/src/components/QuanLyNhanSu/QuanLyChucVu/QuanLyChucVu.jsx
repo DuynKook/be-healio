@@ -17,12 +17,8 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import {
-  fetchAllPosition,
-  createPosition,
-  updatePosition,
-  deletePosition,
-} from "../../../services/quanlynhansu/quanlynhansu.services";
+import { createPosition, deletePosition, fetchAllPositons, updatePosition } from "../../../services/position.api";
+
 
 const { Option } = Select;
 
@@ -47,7 +43,7 @@ const PositionManagement = () => {
   const loadPosition = async () => {
     setLoading(true);
     try {
-      const res = await fetchAllPosition();
+      const res = await fetchAllPositons();
       if (res?.data) {
         const sortedByCreatedAt = [...res.data].sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)

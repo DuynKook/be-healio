@@ -123,10 +123,10 @@ const PaymentNotificationPage = () => {
               khoa: res.appointmentInfo.department,
               diaChi: res.appointmentInfo.location,
               soThuTu: res.appointmentInfo.queueNumber,
-              giaKham: res.appointmentInfo.giaKhamSauGiamBHYT,
+              giaKham: res.appointmentInfo.discountedPrice,
               daThanhToan: res.appointmentInfo.amount,
               soTienConLai:
-                res.appointmentInfo.giaKhamSauGiamBHYT -
+                res.appointmentInfo.discountedPrice -
                 res.appointmentInfo.amount,
             });
           } else {
@@ -332,15 +332,14 @@ const PaymentNotificationPage = () => {
                     {appointmentInfo.location}
                   </Descriptions.Item>
                   <Descriptions.Item label="Giá khám">
-                    {formatCurrency(appointmentInfo.giaKhamSauGiamBHYT)}
+                    {formatCurrency(appointmentInfo.discountedPrice)}
                   </Descriptions.Item>
                   <Descriptions.Item label="Đã thanh toán">
                     {formatCurrency(appointmentInfo.amount)}
                   </Descriptions.Item>
                   <Descriptions.Item label="Số tiền còn lại cần thanh toán">
                     {formatCurrency(
-                      appointmentInfo.giaKhamSauGiamBHYT -
-                        appointmentInfo.amount
+                      appointmentInfo.discountedPrice - appointmentInfo.amount
                     )}
                   </Descriptions.Item>
                 </Descriptions>

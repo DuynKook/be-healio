@@ -10,10 +10,19 @@ import axios from "axios";
 dayjs.extend(utc);
 dayjs.extend(timezone);
 import MedicalExamination from "models/MedicalExaminations";
+import mongoose from "mongoose";
 
-const createPayment = async (paymentData: any) => {
+const createPayment = async (paymentData: {
+  medicalExaminationId: string;
+  method: string;
+  amount: number;
+  status?: string;
+  payDate?: Date;
+  gatewayResponse?: any;
+  txnRef?: string;
+}) => {
   const {
-    maLichKham,
+    medicalExaminationId,
     method,
     amount,
     status,
@@ -22,70 +31,20 @@ const createPayment = async (paymentData: any) => {
     txnRef,
   } = paymentData;
 
-  // Kiểm tra lịch khám có tồn tại không
-  const appointment = await MedicalExamination.findById(maLichKham);
-  if (!appointment) {
-    throw new Error("Không tìm thấy lịch khám tương ứng.");
-  }
+  const appointment = await MedicalExamination.findById(medicalExaminationId);
+  if (!appointment) throw new Error("Không tìm thấy lịch khám.");
 
-  // // Tính số thứ tự (lấy số lớn nhất trong ngày & bác sĩ)
-  // const currentMax = await MedicalExamination.findOne({
-  //   scheduledDate: appointment.scheduledDate,
-  //   scheduledTimeSlot: appointment.scheduledTimeSlot,
-  //   doctorId: appointment.doctorId,
-  //   queueNumber: { $ne: null },
-  // })
-  //   .sort({ queueNumber: -1 })
-  //   .select("queueNumber");
-
-  // const newQueueNumber = (currentMax?.queueNumber || 0) + 1;
-
-  // appointment.queueNumber = newQueueNumber;
-  // Cập nhật thông tin thanh toán
-  appointment.amountpaid += amount; // cộng dồn nếu nhiều lần thanh toán
-  appointment.paymentMethod = method.toLowerCase();
-
-  // Xác định depositType và remainingPaymentDeadline
-  if (appointment.amountpaid >= appointment.price) {
-    // Đã thanh toán toàn bộ
-    appointment.depositType = "FULL";
-    appointment.paymentStatus = "paid";
-    appointment.remainingPaymentDeadline = null;
-  } else if (appointment.amountpaid >= appointment.price * 0.3) {
-    // Đã thanh toán cọc 30%
-    appointment.depositType = "partial";
-    appointment.paymentStatus = "paid";
-
-    // Tính deadline thanh toán phần còn lại = 12h trước giờ khám
-    const deadline = new Date(appointment.scheduledDate);
-    deadline.setHours(deadline.getHours() - 12);
-    appointment.remainingPaymentDeadline = deadline;
-  } else {
-    // Chưa đủ cọc
-    appointment.depositType = "partial";
-    appointment.paymentStatus = "pending";
-  }
-
-  await appointment.save();
-
-  // Lưu lịch sử thanh toán vào collection Payment
   const newPayment = new Payment({
-    maLichKham,
-    method,
+    medicalExaminationId,
+    method: method.toUpperCase(),
     amount,
-    status: status || "SUCCESS",
-    payDate: payDate || new Date().toISOString(),
+    status: status?.toUpperCase() || "SUCCESS",
+    payDate: payDate || new Date(),
     gatewayResponse: gatewayResponse || {},
     txnRef,
   });
 
-  try {
-    await newPayment.save();
-  } catch (error) {
-    console.error("Lỗi khi save Payment:", error);
-    throw error;
-  }
-
+  await newPayment.save();
   return newPayment;
 };
 
@@ -167,23 +126,6 @@ const createVnPayUrl = async ({
   };
 };
 
-const checkPaymentExist = async (txnRef: string) => {
-  const payment = await Payment.findOne({ txnRef });
-
-  // Lấy maLichKham từ txnRef format: "maLichKham-<timestamp>"
-  const maLichKham = txnRef?.split("-")[0];
-
-  const appointment = await MedicalExamination.findById(maLichKham)
-    .populate("doctorId", "fullName position")
-    .populate("departmentId", "name")
-    .lean();
-
-  return {
-    exists: !!payment,
-    appointment,
-  };
-};
-
 const createMomoPaymentUrl = async ({
   maLichKham,
   amount,
@@ -250,9 +192,50 @@ const createMomoPaymentUrl = async ({
   }
 };
 
+const getPaymentStatus = async (medicalExaminationId: string) => {
+  const appointment = await MedicalExamination.findById(
+    medicalExaminationId
+  ).lean();
+  if (!appointment) throw new Error("Không tìm thấy lịch khám");
+
+  const payments = await Payment.aggregate([
+    {
+      $match: {
+        medicalExaminationId: new mongoose.Types.ObjectId(medicalExaminationId),
+        status: "SUCCESS",
+      },
+    },
+    { $group: { _id: null, total: { $sum: "$amount" } } },
+  ]);
+
+  const amountPaid = payments[0]?.total || 0;
+
+  let paymentStatus: "pending" | "partial" | "paid" | "refunded"
+  if (amountPaid >= appointment.price) {
+    paymentStatus = "paid";
+  } else if (amountPaid >= appointment.price * 0.3) {
+    paymentStatus = "partial";
+  }
+
+  return { appointment, amountPaid, paymentStatus };
+};
+
+const checkPaymentExist = async (txnRef: string) => {
+  const payment = await Payment.findOne({ txnRef });
+
+  const medicalExaminationId = txnRef?.split("-")[0];
+
+  const appointment = await MedicalExamination.findById(medicalExaminationId)
+    .populate("doctorId", "fullName positionId departmentId")
+    .lean();
+
+  return { exists: !!payment, appointment };
+};
+
 export {
   createPayment,
   createVnPayUrl,
   checkPaymentExist,
   createMomoPaymentUrl,
+  getPaymentStatus,
 };

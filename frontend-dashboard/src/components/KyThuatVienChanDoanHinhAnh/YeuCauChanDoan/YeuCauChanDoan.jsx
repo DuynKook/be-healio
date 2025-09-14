@@ -12,11 +12,10 @@ import {
 } from "antd";
 import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 import {
+  capNhatKetQuaChanDoan,
   fetchAllPhieuChanDoan,
   updatePhieuChanDoanStatus,
-  capNhatKetQuaChanDoan,
-  uploadFile,
-} from "../../../services/ktvchandoanhinhanh/ktvchandoanhinhanh.services";
+} from "../../../services/imagingDiagnosticForm.api";
 
 const { Option } = Select;
 

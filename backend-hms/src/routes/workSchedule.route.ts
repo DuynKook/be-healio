@@ -16,10 +16,13 @@ import {
 const router = express.Router();
 
 const workScheduleRoutes = (app: Express) => {
+  // ========== PUBLIC ==========
   router.get("/doctor/:doctorId", getWorkSchedulesByDoctor);
   router.get("/doctor/:id/date/:date", getWorkScheduleByDate);
   router.get("/available-dates", getAvailableDatesController);
   router.get("/available-time-slots", getAvailableTimeSlotsController);
+
+  // ========== PROTECTED ==========
   const authorizeRoles = authjwt([
     ACCOUNT_ROLE.BACSI,
     ACCOUNT_ROLE.QUANLYNHANSU,
@@ -33,7 +36,6 @@ const workScheduleRoutes = (app: Express) => {
   router.post("/create-or-update", postCreateOrUpdateWorkSchedule);
   router.get("/weekly", getWeeklySchedules);
 
-  // Mount vào app
   app.use("/api/work-schedules", router);
 };
 

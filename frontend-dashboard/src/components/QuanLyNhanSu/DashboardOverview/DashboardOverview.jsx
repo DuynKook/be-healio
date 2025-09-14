@@ -25,10 +25,9 @@ import {
 } from "recharts";
 import { useEffect, useState } from "react";
 import dayjs from "dayjs";
-import // fetchAllPatientProfiles,
-// fetchAllUser,
-// fetchAllLichHen,
-"../../../services/admin/admin.services";
+import { fetchListUser } from "../../../services/user.api";
+import { fetchAllPatientProfiles } from "../../../services/patientProfile.api";
+import { fetchAllLichHen } from "../../../services/medicationRecord.api";
 
 const { Content } = Layout;
 const { RangePicker } = DatePicker;
@@ -49,7 +48,7 @@ const DashboardAdmin = () => {
     try {
       const [resPatients, resUsers, resAppointments] = await Promise.all([
         fetchAllPatientProfiles(),
-        fetchAllUser(), // user cần populate roleId
+        fetchListUser(), // user cần populate roleId
         fetchAllLichHen(),
       ]);
 

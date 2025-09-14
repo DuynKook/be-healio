@@ -39,8 +39,8 @@ const ModalPatientProfile = ({
     },
     {
       title: "Tiền sử bệnh",
-      dataIndex: "passMedicalHistory",
-      key: "passMedicalHistory",
+      dataIndex: "pastMedicalHistory",
+      key: "pastMedicalHistory",
     },
     {
       title: "Chẩn đoán",

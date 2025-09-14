@@ -18,20 +18,15 @@ import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import "./DoctorWorkSchedule.scss";
-import {
-  getUserById,
-  getAllTruongKhoa,
-} from "services/user/user.auth.services";
-import {
-  fetchAllTimeSlots,
-  fetchWorkScheduleByDoctor,
-  createWorkSchedule,
-  sendEmailSchedule,
-} from "services/doctor/doctors.services";
+
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
 import utc from "dayjs/plugin/utc";
+import { getAllTruongKhoa, getUserById } from "../../../services/user.api";
+import { fetchAllTimeSlots } from "../../../services/timeSlot.api";
+import { createWorkSchedule, fetchWorkScheduleByDoctor } from "../../../services/workSchedule.api";
+import { sendEmailSchedule } from "../../../services/email.api";
 
 dayjs.locale("vi");
 dayjs.extend(utc);

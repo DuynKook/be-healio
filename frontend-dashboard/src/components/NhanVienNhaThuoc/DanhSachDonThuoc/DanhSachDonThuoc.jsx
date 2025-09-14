@@ -10,7 +10,7 @@ import {
   message,
   Select,
 } from "antd";
-import { getListPrescription } from "services/nhanviennhathuoc/nvnhathuoc.services"; // gọi API backend lấy danh sách
+import { getListPrescription } from "../../../services/prescription.api";
 // import "./DanhSachDonThuoc.scss";
 
 const { Title } = Typography;

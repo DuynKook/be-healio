@@ -11,17 +11,15 @@ import {
 } from "antd";
 import { EditOutlined } from "@ant-design/icons";
 import {
+  capNhatKetQuaXetNghiem,
   fetchAllPhieuXetNghiem,
   updatePhieuXetNghiemStatus,
-  capNhatKetQuaXetNghiem,
-  fetchCoSoVatChat,
-  fetchTrangThietBi,
-} from "../../../services/ktvxetnghiem/ktvxetnghiem.services";
+} from "../../../services/laboratoryTestRecord.api";
 
 const { Option } = Select;
 
 const statusLabels = {
-  pending_RESULT: "Chờ kết quả",
+  pending_result: "Chờ kết quả",
   in_progress: "Đang xử lý",
   completed: "Hoàn thành",
   cancelled: "Hủy",

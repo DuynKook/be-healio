@@ -21,19 +21,7 @@ import { useEffect, useRef, useState } from "react";
 import { FaSave, FaTrashAlt, FaPlus, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
-import {
-  updateMedicalExaminationResult,
-  sendEmailResultAppointment,
-  fetchDanhMucXetNghiem,
-  fetchDanhMucChanDoanHinhAnh,
-  guiChiDinhCanLamSang,
-  getWorkScheduleByDoctor,
-  handleCreateAppointment,
-  sendAppointmentConfirmationEmail,
-  fetchPriceByDepartment,
-  fetchListMedication,
-  fetchMedicalExaminationById,
-} from "services/doctor/doctors.services";
+
 import { triggerReloadMedicalData } from "@redux/app/globalSlice";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
@@ -44,6 +32,11 @@ import "dayjs/locale/vi";
 import Title from "antd/es/skeleton/Title";
 import { CalendarOutlined } from "@ant-design/icons";
 import PrescriptionPrint from "../TemplatePrint/PrescriptionPrint";
+import { fetchWorkScheduleByDoctor } from "../../../services/workSchedule.api";
+import { fetchPriceByDepartment } from "../../../services/priceList.api";
+import { fetchAllImagingDiagnosticCategories } from "../../../services/imagingDiagnosticCategory.api";
+import { fetchAllLaboratoryTestItems } from "../../../services/laboratoryTestItem.api";
+import { fetchListMedication } from "../../../services/medication";
 const { TabPane } = Tabs;
 const { Option } = Select;
 
@@ -95,7 +88,7 @@ const ModalMedicalExamination = ({
   const fetchDoctorSchedule = async (doctorId) => {
     setLoading(true);
     try {
-      const res = await getWorkScheduleByDoctor(doctorId);
+      const res = await fetchWorkScheduleByDoctor(doctorId);
       console.log("API Work Schedule:", res.data); // log trực tiếp từ API
       setSchedule(res.data || []);
 
@@ -146,8 +139,8 @@ const ModalMedicalExamination = ({
   const fetchDanhMucData = async () => {
     try {
       const [xetNghiemRes, chanDoanRes] = await Promise.all([
-        fetchDanhMucXetNghiem(),
-        fetchDanhMucChanDoanHinhAnh(),
+        fetchAllLaboratoryTestItems(),
+        fetchAllImagingDiagnosticCategories(),
       ]);
       setDanhMucXetNghiem(xetNghiemRes.data);
       setDanhMucChanDoanHinhAnh(chanDoanRes.data);
@@ -217,7 +210,7 @@ const ModalMedicalExamination = ({
           drugAllergy: editingRecord?.vitalSigns?.drugAllergy || "",
         },
 
-        tienSu: editingRecord?.passMedicalHistory || "",
+        tienSu: editingRecord?.pastMedicalHistory || "",
         chuanDoan: editingRecord?.diagnosis || "",
         ketLuan: editingRecord?.conclusion || "",
         donThuoc:
@@ -281,7 +274,9 @@ const ModalMedicalExamination = ({
       form.resetFields(["deXuatXetNghiem", "deXuatChanDoanHinhAnh"]);
       message.success("Đã gửi yêu cầu cận lâm sàng!");
 
-      const updated = await fetchMedicalExaminationById(editingRecord._id);
+      const updated = await fetchMedicalExaminationById(
+        fetchMedicalExaminationById._id
+      );
       if (updated?.data) {
         setEditingRecord(updated.data);
       }
@@ -301,7 +296,7 @@ const ModalMedicalExamination = ({
 
       // 1. Cập nhật kết quả khám
       const updatePayload = {
-        passMedicalHistory: values.tienSu,
+        pastMedicalHistory: values.tienSu,
         diagnosis: values.chuanDoan,
         conclusion: values.ketLuan,
         prescriptionItems: values.donThuoc || [],

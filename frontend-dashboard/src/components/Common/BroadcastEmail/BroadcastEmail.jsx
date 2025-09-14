@@ -13,8 +13,9 @@ import {
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import { useSelector } from "react-redux";
-import { fectchListUser } from "services/user/user.auth.services";
-import { sendEmailSchedule } from "../../../services/doctor/doctors.services";
+import { fetchListUser } from "../../../services/user.api";
+import { sendEmailSchedule } from "../../../services/email.api";
+
 
 const { Title } = Typography;
 
@@ -32,7 +33,7 @@ const BroadcastEmail = () => {
 
   const fetchAllUsers = async () => {
     try {
-      const res = await fectchListUser();
+      const res = await fetchListUser();
       console.log("Danh sách người dùng:", res.data);
       if (res?.data) {
         const options = res.data.map((user) => ({

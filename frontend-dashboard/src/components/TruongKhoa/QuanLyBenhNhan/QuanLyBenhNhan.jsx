@@ -2,9 +2,9 @@ import { Col, Row, Space, Table, Tooltip } from "antd";
 import { useEffect, useState, useCallback } from "react";
 import { FaEye } from "react-icons/fa";
 import { useSelector } from "react-redux";
-import { getDanhSachBenhNhanByKhoa } from "services/truongkhoa/truongkhoa.service";
 import ModalChiTietHoSoBenhAn from "./ModalChiTietHoSoBenhAn";
-import SearchComponent from "../Search/SearchComponent";
+import SearchComponent from "components/Common/Search/SearchComponent";
+import { getDanhSachBenhNhanByKhoa } from "../../../services/medicationRecord.api";
 
 const HoSoBenhNhanByKhoa = () => {
   const [openView, setOpenView] = useState(false);

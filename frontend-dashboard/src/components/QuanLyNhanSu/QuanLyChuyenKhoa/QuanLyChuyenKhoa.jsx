@@ -20,15 +20,11 @@ import {
   DeleteOutlined,
   ExclamationCircleOutlined,
 } from "@ant-design/icons";
-import {
-  fetchAllDepartment,
-  createDepartment,
-  updateDepartment,
-  deleteDepartment,
-  callUploadImg,
-} from "../../../services/quanlynhansu/quanlynhansu.services";
+
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
+import { createDepartment, deleteDepartment, fetchAllDepartments, updateDepartment } from "../../../services/medicalSpecialty.api";
+import { uploadFile } from "../../../services/upload.api";
 
 const DepartmentManagement = () => {
   const [listChuyenKhoa, setListChuyenKhoa] = useState([]);
@@ -58,7 +54,7 @@ const DepartmentManagement = () => {
   const fetchChuyenKhoa = async () => {
     setLoading(true);
     try {
-      const res = await fetchAllDepartment();
+      const res = await fetchAllDepartments();
       if (res?.data) {
         const sortedByCreatedAt = [...res.data].sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
@@ -82,7 +78,7 @@ const DepartmentManagement = () => {
   const handleUploadFileImage = async ({ file }) => {
     setLoading(true);
     try {
-      const res = await callUploadImg(file);
+      const res = await uploadFile(file);
       const result = res.data;
 
       if (result?.status === "success") {

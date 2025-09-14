@@ -67,18 +67,29 @@ const registerUser = async (
   });
 };
 
-// Đăng nhập
 const loginUser = async (username: string, password: string) => {
-  const userRaw = await User.findOne({ username });
+  // lấy password explicitly
+  const userRaw = await User.findOne({ username }).select("+password");
   if (!userRaw) throw new Error(`User ${username} not found.`);
 
+  if (userRaw.accountType === "GOOGLE") {
+    throw new Error(
+      "Tài khoản này đăng nhập bằng Google. Vui lòng sử dụng Google login."
+    );
+  }
+
+  if (!userRaw.password) {
+    throw new Error("Tài khoản này chưa có mật khẩu.");
+  }
+
+  const isMatch = await bcrypt.compare(password, userRaw.password);
+  if (!isMatch) throw new Error("Mật khẩu không đúng.");
+
+  // populate role & department
   const user = await userRaw.populate([
     { path: "roleId", select: "roleName" },
     { path: "departmentId", select: "name image description status" },
   ]);
-
-  const isMatch = await verifyPassword(password, user.password);
-  if (!isMatch) throw new Error("Invalid password.");
 
   const payload = {
     _id: user._id,

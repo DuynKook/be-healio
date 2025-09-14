@@ -29,4 +29,4 @@ const getChatList = (user) => {
   return axios.post(URL_BACKEND, user, getAuthHeader());
 };
 
-export { getUserById, saveMessage, fetchMessages, uploadFile, getChatList };
+export { saveMessage, fetchMessages, getChatList };

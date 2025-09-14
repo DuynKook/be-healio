@@ -144,7 +144,7 @@ const updateStatusMedicalExamination = async (id: string, status: string) => {
 const updateResultMedicalExamination = async (
   id: string,
   result: {
-    passMedicalHistory: string;
+    pastMedicalHistory: string;
     diagnosis: string;
     conclusion: string;
     vitalSigns: {
@@ -169,7 +169,7 @@ const updateResultMedicalExamination = async (
   if (!medicalExam) throw new Error("Không tìm thấy phiếu khám");
 
   // Cập nhật thông tin cơ bản
-  medicalExam.passMedicalHistory = result.passMedicalHistory;
+  medicalExam.pastMedicalHistory = result.pastMedicalHistory;
   medicalExam.diagnosis = result.diagnosis;
   medicalExam.conclusion = result.conclusion;
   medicalExam.vitalSigns = {

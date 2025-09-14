@@ -5,7 +5,6 @@ const timeSlotSchema = new mongoose.Schema(
     timeRange: {
       type: String,
       required: true,
-      unique: true,
     },
     start: {
       type: Date,

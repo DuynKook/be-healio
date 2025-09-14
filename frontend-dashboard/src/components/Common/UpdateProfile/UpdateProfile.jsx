@@ -17,19 +17,15 @@ import {
 } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import {
-  getUserById,
-  updateUserInfo,
-  uploadFile,
-} from "services/user/user.auth.services";
-import {
-  fetchAllDepartments,
-  fetchAllPositons,
-} from "services/doctor/doctors.services";
+
 import { FaSave } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { doUpdateAccountAction } from "@redux/account/accountSlice";
-import "./DoctorUpdate.scss";
+import "./UpdateProfile.scss";
+import { getUserById, updateUserInfo } from "../../../services/user.api";
+import { fetchAllDepartments } from "../../../services/medicalSpecialty.api";
+import { fetchAllPositons } from "../../../services/position.api";
+import { uploadFile } from "../../../services/upload.api";
 
 const UpdateProfile = () => {
   const [form] = Form.useForm();
@@ -105,8 +101,8 @@ const UpdateProfile = () => {
 
   useEffect(() => {
     if (dataUpdateDoctor._id) {
-      const chuyenKhoaId =
-        dataUpdateDoctor.departmentId?.map((dep) => dep._id) || [];
+      const chuyenKhoaId = dataUpdateDoctor.departmentId?.[0]?._id || null;
+
       const positionId =
         dataUpdateDoctor.positionId?.map((pos) => pos._id) || [];
       const gender = convertGender(dataUpdateDoctor.gender);
@@ -370,15 +366,15 @@ const UpdateProfile = () => {
           <Row gutter={[20, 5]}>
             <Col span={12}>
               <Form.Item label="Chuyên khoa" name="chuyenKhoaId">
-                <Checkbox.Group>
+                <Radio.Group>
                   <Row>
                     {dataChuyenKhoa.map((ck) => (
                       <Col span={24} key={ck._id}>
-                        <Checkbox value={ck._id}>{ck.name}</Checkbox>
+                        <Radio value={ck._id}>{ck.name}</Radio>
                       </Col>
                     ))}
                   </Row>
-                </Checkbox.Group>
+                </Radio.Group>
               </Form.Item>
             </Col>
 

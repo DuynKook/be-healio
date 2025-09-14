@@ -29,12 +29,10 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import "./Report.css";
 
-import {
-  fetchDanhMucXetNghiem,
-  fetchDanhMucChanDoanHinhAnh,
-  guiChiDinhCanLamSang,
-} from "services/doctor/doctors.services";
 import { FaPlus, FaTrashAlt } from "react-icons/fa";
+import { fetchAllPhieuChanDoan } from "../../../services/imagingDiagnosticForm.api";
+import { fetchAllPhieuXetNghiem } from "../../../services/laboratoryTestRecord.api";
+import { guiChiDinhCanLamSang } from "../../../services/medicationRecord.api";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -114,8 +112,8 @@ const MedicalReport = () => {
   const fetchDanhMucData = async () => {
     try {
       const [xetNghiemRes, chanDoanRes] = await Promise.all([
-        fetchDanhMucXetNghiem(),
-        fetchDanhMucChanDoanHinhAnh(),
+        fetchAllPhieuXetNghiem(),
+        fetchAllPhieuChanDoan(),
       ]);
       setDanhMucXetNghiem(xetNghiemRes.data);
       setDanhMucChanDoanHinhAnh(chanDoanRes.data);
@@ -149,7 +147,7 @@ const MedicalReport = () => {
                   ten: found.ten,
                   nhom: found.nhom,
                   donVi: found.donVi,
-                  giaTriThamChieu: found.giaTriThamChieu,
+                  referenceRange: found.referenceRange,
                 }
               : null;
           })
@@ -166,11 +164,11 @@ const MedicalReport = () => {
             .filter(Boolean)
       );
 
-      // const res = await guiChiDinhCanLamSang({
-      //   appointmentId: editingRecord._id,
-      //   xetNghiem,
-      //   chanDoanHinhAnh,
-      // });
+      const res = await guiChiDinhCanLamSang({
+        appointmentId: editingRecord._id,
+        xetNghiem,
+        chanDoanHinhAnh,
+      });
 
       if (!res || res.success === false) {
         throw new Error(res?.message || "Lỗi không xác định từ server");

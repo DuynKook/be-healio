@@ -34,8 +34,8 @@ const ModalChiTietHoSoBenhAn = ({
     { title: "Lý do khám", dataIndex: "reasonForVisit", key: "reasonForVisit" },
     {
       title: "Tiền sử bệnh",
-      dataIndex: "passMedicalHistory",
-      key: "passMedicalHistory",
+      dataIndex: "pastMedicalHistory",
+      key: "pastMedicalHistory",
     },
     { title: "Chẩn đoán", dataIndex: "diagnosis", key: "diagnosis" },
     { title: "Kết luận", dataIndex: "conclusion", key: "conclusion" },

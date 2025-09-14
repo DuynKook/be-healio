@@ -1,9 +1,9 @@
 import { Router, Express } from "express";
-import { 
-    getAllFacilities, 
-    postCreateFacility,
-    putUpdateFacility,
-    deleteFacility
+import {
+  getAllFacilities,
+  postCreateFacility,
+  putUpdateFacility,
+  deleteFacility,
 } from "controllers/facility/facility.controller";
 import authjwt from "middleware/auth.jwt";
 import { ACCOUNT_ROLE } from "config/constants";

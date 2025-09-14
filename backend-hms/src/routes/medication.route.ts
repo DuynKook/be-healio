@@ -1,6 +1,9 @@
 import express, { Express } from "express";
 import authjwt from "middleware/auth.jwt";
-import { getReplacementSuggestions, getListMedication } from "controllers/medication/medication.controller";
+import {
+  getReplacementSuggestions,
+  getListMedication,
+} from "controllers/medication/medication.controller";
 
 const router = express.Router();
 
@@ -15,5 +18,5 @@ const medicationRoutes = (app: Express) => {
   router.get("/suggestions", getReplacementSuggestions);
 
   app.use("/api/medications", router);
-
+};
 export default medicationRoutes;

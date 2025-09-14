@@ -2,10 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Modal, Form, Input, Select, Button, message, Spin } from "antd";
 import dayjs from "dayjs";
 import { useWatch } from "antd/es/form/Form";
-import {
-  createUserByAdmin,
-  updateUserByAdmin,
-} from "../../../services/admin/admin.services";
+import { createUserByAdmin, updateUserAccountByAdmin } from "../../../services/user.api";
+
 
 const { Option } = Select;
 
@@ -39,7 +37,7 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedUser }) => {
       setLoading(true);
 
       if (isUpdating) {
-        await updateUserByAdmin(selectedUser._id, payload);
+        await updateUserAccountByAdmin(selectedUser._id, payload);
         message.success("Cập nhật tài khoản thành công");
       } else {
         // tạo mới hoặc tạo account cho nhân sự chưa có

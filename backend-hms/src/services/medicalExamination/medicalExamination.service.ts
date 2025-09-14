@@ -4,8 +4,17 @@ import isoWeek from "dayjs/plugin/isoWeek";
 dayjs.extend(isoWeek);
 import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
 import ImagingDiagnosticForm from "models/ImagingDiagnosticForm";
+import ImagingDiagnosticItem from "models/ImagingDiagnosticItem";
+import LaboratoryTestItem from "models/LaboratoryTestItem";
 import LaboratoryTestRecord from "models/LaboratoryTestRecord";
 import MedicalExamination from "models/MedicalExaminations";
+import Medication from "models/Medication";
+import Prescription from "models/Prescription";
+import PrescriptionItem from "models/PrescriptionItem";
+import TimeSlot from "models/TimeSlot";
+import WorkSchedules from "models/WorkSchedules";
+import WorkSlot from "models/WorkSlot";
+import mongoose from "mongoose";
 
 const findAllMedicalExaminations = async () => {
   return await MedicalExamination.find()
@@ -14,22 +23,16 @@ const findAllMedicalExaminations = async () => {
     .populate("departmentId", "name");
 };
 
-const findMedicalExaminationByPatientID = async (patientId: string) => {
-  return await MedicalExamination.find({ patientId })
-    .populate(
-      "patientProfileId",
-      "fullName email phoneNumber dateOfBirth gender address"
-    )
+const findMedicalExaminationByID = async (id: string) => {
+  return await MedicalExamination.findById(id)
+    .populate("patientProfileId")
     .populate("doctorId", "fullName email")
     .populate("departmentId", "name")
     .populate({
       path: "prescriptionId",
       populate: {
         path: "items",
-        populate: {
-          path: "medication",
-          select: "name unit usage ingredient",
-        },
+        populate: { path: "medication", select: "name unit usage ingredient" },
       },
     })
     .populate({
@@ -40,11 +43,14 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
       path: "phieuChanDoanHinhAnhIds",
       populate: { path: "imagingOrderList.imagingCategoryId" },
     })
-    .populate({
-      path: "scheduledTimeSlot",
-      select: "timeRange start end",
-    })
-    .sort({ scheduledDate: -1 })
+    .lean();
+};
+
+const findMedicalExaminationByPatientID = async (patientId: string) => {
+  return await MedicalExamination.find({ patientId })
+    .populate("patientProfileId")
+    .populate("doctorId", "fullName email")
+    .populate("departmentId", "name")
     .lean();
 };
 
@@ -53,102 +59,42 @@ const findMedicalExaminationByDoctorID = async (doctorId: string) => {
     .populate("patientProfileId")
     .populate("doctorId")
     .populate("departmentId")
-    .populate({
-      path: "prescriptionId",
-      populate: {
-        path: "items",
-        populate: {
-          path: "medication",
-          select: "name unit usage ingredient",
-        },
-      },
-    })
-    .populate({
-      path: "phieuXetNghiemIds",
-      populate: {
-        path: "testItems.laboratoryTestCategoryId",
-        model: "LabTestCategory", // quan trọng để mongoose biết model
-        select: "name group unit referenceRange price", // chọn field cần thiết
-      },
-    })
-    .populate({
-      path: "phieuChanDoanHinhAnhIds",
-      populate: {
-        path: "imagingOrderList.imagingCategoryId",
-        model: "ImagingDiagnosticCategory",
-        select: "name modality bodyPart price",
-      },
-    })
     .lean();
 };
 
-const findMedicalExaminationById = async (id: string) => {
-  return await MedicalExamination.findById(id)
+const findPatientBySpecialty = async (departmentId: string) => {
+  const records = await MedicalExamination.find({ departmentId })
     .populate("patientProfileId")
     .populate("doctorId", "fullName email")
-    .populate("departmentId", "name");
+    .populate("departmentId", "name")
+    .lean();
+
+  const grouped = records.reduce((acc, exam: any) => {
+    const patient = exam.patientProfileId;
+    if (!patient?._id) return acc;
+
+    const id = patient._id.toString();
+    if (!acc[id]) {
+      acc[id] = {
+        patientProfileId: patient._id,
+        fullName: patient.fullName,
+        phone: patient.phoneNumber,
+        email: patient.email,
+        address: patient.address,
+        soLanDaKham: 1,
+        lichKham: [exam],
+      };
+    } else {
+      acc[id].soLanDaKham += 1;
+      acc[id].lichKham.push(exam);
+    }
+    return acc;
+  }, {} as Record<string, any>);
+
+  return Object.values(grouped);
 };
 
-const findPatientBySpecialty = async (departmentId: String) => {
-  try {
-    const records = await MedicalExamination.find({
-      departmentId,
-    })
-      .populate("patientProfileId")
-      .populate("patientId", "fullName email phoneNumber")
-      .populate("doctorId", "fullName specialty")
-      .populate("departmentId", "name")
-      .populate({
-        path: "prescriptionId",
-        populate: {
-          path: "items",
-          model: "PrescriptionItem",
-          populate: {
-            path: "medication",
-            select: "name unit",
-          },
-        },
-      })
-      .populate({
-        path: "phieuXetNghiemIds",
-        populate: { path: "testItems.laboratoryTestCategoryId" },
-      })
-      .populate({
-        path: "phieuChanDoanHinhAnhIds",
-        populate: { path: "imagingOrderList.imagingCategoryId" },
-      })
-      .sort({ scheduledDate: -1 })
-      .lean();
-
-    // Gom nhóm theo patientProfileId
-    const grouped = records.reduce((acc, exam) => {
-      const patient = exam.patientProfileId as any;
-      if (!patient?._id) return acc;
-
-      const id = patient._id.toString();
-      if (!acc[id]) {
-        acc[id] = {
-          patientProfileId: patient._id,
-          fullName: patient.fullName,
-          phone: patient.phoneNumber,
-          email: patient.email,
-          address: patient.address,
-          soLanDaKham: 1,
-          lichKham: [exam],
-        };
-      } else {
-        acc[id].soLanDaKham += 1;
-        acc[id].lichKham.push(exam);
-      }
-      return acc;
-    }, {});
-
-    return Object.values(grouped);
-  } catch (err) {
-    throw new Error(err.message);
-  }
-};
-
+// ================== COMMAND ==================
 const createMedicalExamination = async (data: any) => {
   const {
     patientProfileId,
@@ -157,26 +103,26 @@ const createMedicalExamination = async (data: any) => {
     scheduledDate,
     scheduledTimeSlot,
     reasonForVisit,
-    paymentMethod,
-    paymentStatus,
-    price,
-    giaKhamSauGiamBHYT,
-    amountpaid = 0,
     consultationType,
     departmentId,
-    depositType,
   } = data;
 
-  if (!departmentId) {
-    throw new Error("Thiếu departmentId trong payload");
-  }
-
   const parsedDate = new Date(`${scheduledDate}T00:00:00.000Z`);
-  if (isNaN(parsedDate.getTime())) {
-    throw new Error("Ngày khám không hợp lệ");
-  }
 
-  // Tính số thứ tự (lấy số lớn nhất trong ngày & bác sĩ)
+  // 1. Lấy timeSlot
+  const timeSlot = await TimeSlot.findOne({ timeRange: scheduledTimeSlot });
+  if (!timeSlot) throw new Error("Khung giờ không hợp lệ");
+
+  // 2. Tìm workSlot
+  const workSlot = await WorkSlot.findOne({
+    workScheduleId: { $exists: true }, // đã có lịch
+    timeSlotId: timeSlot._id,
+    status: "available",
+  }).populate("workScheduleId");
+
+  if (!workSlot) throw new Error("Slot đã được đặt hoặc không tồn tại");
+
+  // 3. Tạo phiếu khám
   const currentMax = await MedicalExamination.findOne({
     doctorId,
     scheduledDate: parsedDate,
@@ -188,19 +134,19 @@ const createMedicalExamination = async (data: any) => {
     patientProfileId,
     patientId,
     doctorId,
+    departmentId,
     scheduledDate: parsedDate,
     scheduledTimeSlot,
     reasonForVisit,
-    paymentMethod: paymentMethod?.toLowerCase(),
-    paymentStatus: paymentStatus,
-    price,
-    giaKhamSauGiamBHYT,
-    amountpaid,
     consultationType,
-    departmentId,
+    timeSlotId: timeSlot._id,
     queueNumber: newQueueNumber,
-    depositType: depositType,
   });
+
+  // 4. Cập nhật workSlot
+  workSlot.status = "booked";
+  workSlot.examinationId = newExam._id;
+  await workSlot.save();
 
   return newExam;
 };
@@ -210,7 +156,7 @@ const updateMedicalExamination = async (
   doctorId: string,
   departmentId: string,
   scheduledDate: string,
-  scheduledTimeSlot: string, // Chuỗi giờ kiểu "09:00-09:30"
+  scheduledTimeSlot: string, // "09:00-09:30"
   reasonForVisit: string,
   consultationType: string
 ) => {
@@ -223,22 +169,19 @@ const updateMedicalExamination = async (
   try {
     session.startTransaction();
 
-    // 1. Lấy timeSlotId mới từ chuỗi giờ
+    // 1. Tìm timeSlotId mới
     const timeSlotDoc = await TimeSlot.findOne({
       timeRange: scheduledTimeSlot.trim(),
     });
-    if (!timeSlotDoc) {
+    if (!timeSlotDoc)
       throw new Error(`Khung giờ không hợp lệ: ${scheduledTimeSlot}`);
-    }
-    const timeSlotId = timeSlotDoc._id;
+    const newTimeSlotId = timeSlotDoc._id;
 
-    // 2. Lấy phiếu khám cũ
+    // 2. Tìm phiếu khám cũ
     const oldExam = await MedicalExamination.findById(examinationId).session(
       session
     );
-    if (!oldExam) {
-      throw new Error("Không tìm thấy phiếu khám");
-    }
+    if (!oldExam) throw new Error("Không tìm thấy phiếu khám");
 
     // 3. Kiểm tra hạn sửa 12 giờ
     if (oldExam.scheduledDate) {
@@ -251,58 +194,46 @@ const updateMedicalExamination = async (
       }
     }
 
-    // 4. Xác định ObjectId slot cũ
-    let oldTimeSlotId: mongoose.Types.ObjectId | null = null;
-    if (typeof oldExam.scheduledTimeSlot === "string") {
-      const oldTimeSlotDoc = await TimeSlot.findOne({
-        timeRange: oldExam.scheduledTimeSlot,
-      });
-      if (oldTimeSlotDoc) {
-        oldTimeSlotId = oldTimeSlotDoc._id;
-      }
-    } else {
-      oldTimeSlotId = oldExam.scheduledTimeSlot as mongoose.Types.ObjectId;
-    }
-
-    // 5. Giải phóng slot cũ
-    if (oldTimeSlotId) {
+    // 4. Giải phóng slot cũ (nếu có)
+    if (oldExam.timeSlotId) {
       const oldDate = new Date(oldExam.scheduledDate);
       oldDate.setHours(0, 0, 0, 0);
-      await WorkSchedule.updateOne(
+
+      await WorkSchedules.updateOne(
         {
           doctorId: oldExam.doctorId,
           date: oldDate,
-          "slots.timeSlotId": oldTimeSlotId,
+          "slots.timeSlotId": oldExam.timeSlotId,
         },
         { $set: { "slots.$.status": "available" } },
         { session }
       );
     }
 
-    // 6. Đặt slot mới
-    const res = await WorkSchedule.updateOne(
+    // 5. Đặt slot mới
+    const res = await WorkSchedules.updateOne(
       {
         doctorId,
         date: parsedDate,
-        "slots.timeSlotId": timeSlotId,
+        "slots.timeSlotId": newTimeSlotId,
         "slots.status": "available",
       },
       { $set: { "slots.$.status": "booked" } },
       { session }
     );
-
     if (res.modifiedCount === 0) {
       throw new Error("Slot mới không còn trống hoặc không hợp lệ");
     }
 
-    // 7. Cập nhật phiếu khám (lưu chuỗi giờ, không lưu ObjectId)
+    // 6. Cập nhật phiếu khám
     const updatedExam = await MedicalExamination.findByIdAndUpdate(
       examinationId,
       {
         doctorId,
         departmentId,
         scheduledDate: parsedDate,
-        scheduledTimeSlot, // lưu lại chuỗi giờ
+        timeSlotId: newTimeSlotId,
+        scheduledTimeSlot, // vẫn lưu chuỗi giờ để hiển thị
         reasonForVisit,
         consultationType,
       },
@@ -311,61 +242,44 @@ const updateMedicalExamination = async (
 
     await session.commitTransaction();
     return updatedExam;
-  } catch (error) {
+  } catch (err) {
     await session.abortTransaction();
-    throw error;
+    throw err;
   } finally {
     session.endSession();
   }
 };
 
 const cancelMedicalExamination = async (examId: string) => {
-  // 1. Kiểm tra id hợp lệ
   if (!mongoose.Types.ObjectId.isValid(examId)) {
     throw new Error("Invalid medical examination id");
   }
 
-  // 2. Tìm phiếu khám
   const exam = await MedicalExamination.findById(examId);
-  if (!exam) {
-    throw new Error("Medical examination not found");
-  }
+  if (!exam) throw new Error("Medical examination not found");
 
-  // 3. Kiểm tra hạn hủy: phải hủy trước 12 giờ so với giờ khám
+  // check hạn hủy
   if (exam.scheduledDate) {
     const deadline = new Date(exam.scheduledDate);
     deadline.setHours(deadline.getHours() - 12);
-
     if (new Date() > deadline) {
-      throw new Error(
-        "Không thể hủy phiếu khám vì đã quá hạn 12 giờ trước giờ khám"
-      );
+      throw new Error("Không thể hủy vì quá hạn 12 giờ trước giờ khám");
     }
   }
 
-  // 4. Cập nhật trạng thái phiếu khám
   exam.status = "cancelled";
   await exam.save();
 
-  // 5. Cập nhật lại trạng thái lịch làm việc của bác sĩ (mở slot ra nếu có)
-  if (exam.doctorId && exam.scheduledDate && exam.scheduledTimeSlot) {
-    const workSchedule = await WorkSchedule.findOne({
-      doctorId: exam.doctorId,
-      date: exam.scheduledDate,
+  // release workSlot
+  if (exam.timeSlotId) {
+    const workSlot = await WorkSlot.findOne({
+      timeSlotId: exam.timeSlotId,
+      examinationId: exam._id,
     });
-
-    if (workSchedule) {
-      const slot = workSchedule.slots.find(
-        (s) => s.timeSlotId?.toString() === exam.scheduledTimeSlot.toString()
-      );
-
-      if (slot && slot.status === "booked") {
-        slot.status = "available";
-        slot.examinationIds = slot.examinationIds.filter(
-          (id) => id.toString() !== examId.toString()
-        );
-        await workSchedule.save();
-      }
+    if (workSlot) {
+      workSlot.status = "available";
+      workSlot.examinationId = null;
+      await workSlot.save();
     }
   }
 
@@ -419,7 +333,7 @@ const updateStatusMedicalExamination = async (id: string, status: string) => {
 const updateResultMedicalExamination = async (
   id: string,
   result: {
-    passMedicalHistory: string;
+    pastMedicalHistory: string;
     diagnosis: string;
     conclusion: string;
     vitalSigns: {
@@ -443,8 +357,8 @@ const updateResultMedicalExamination = async (
   const medicalExam = await MedicalExamination.findById(id);
   if (!medicalExam) throw new Error("Không tìm thấy phiếu khám");
 
-  // Cập nhật thông tin cơ bản
-  medicalExam.passMedicalHistory = result.passMedicalHistory;
+  // --- cập nhật thông tin cơ bản ---
+  medicalExam.pastMedicalHistory = result.pastMedicalHistory;
   medicalExam.diagnosis = result.diagnosis;
   medicalExam.conclusion = result.conclusion;
   medicalExam.vitalSigns = {
@@ -458,14 +372,13 @@ const updateResultMedicalExamination = async (
   };
   medicalExam.status = "completed";
 
-  // Kiểm tra và xử lý đơn thuốc cũ
+  // --- xử lý đơn thuốc cũ ---
   if (medicalExam.prescriptionId) {
     const oldPrescription = await Prescription.findById(
-      medicalExam.prescriptionId
+      medicalExam.prescriptionId as unknown as mongoose.Types.ObjectId
     );
 
     if (oldPrescription) {
-      // Nếu đơn đã phát thì không cho cập nhật nữa
       if (
         ["DISPENSED", "OUT_OF_STOCK", "REPLACED"].includes(
           oldPrescription.status
@@ -476,19 +389,18 @@ const updateResultMedicalExamination = async (
         );
       }
 
-      // Nếu còn ở trạng thái chờ thì xoá đi và tạo lại
       await PrescriptionItem.deleteMany({
         _id: { $in: oldPrescription.items },
       });
       await Prescription.findByIdAndDelete(oldPrescription._id);
     }
 
-    medicalExam.prescriptionId = undefined;
+    medicalExam.prescriptionId = null;
   }
 
-  // Tạo Prescription mới nếu có item
+  // --- tạo đơn thuốc mới ---
   if (result.prescriptionItems && result.prescriptionItems.length > 0) {
-    const prescriptionItemIds = [];
+    const prescriptionItemIds: mongoose.Types.ObjectId[] = [];
     let totalPrice = 0;
 
     for (const item of result.prescriptionItems) {
@@ -497,6 +409,8 @@ const updateResultMedicalExamination = async (
         throw new Error(`Không tìm thấy thuốc ID: ${item.medicationId}`);
 
       const quantity = item.frequency * item.duration;
+      const subTotal = med.salePrice * quantity;
+
       const newItem = await PrescriptionItem.create({
         medication: med._id,
         dosage: item.dosage,
@@ -505,17 +419,17 @@ const updateResultMedicalExamination = async (
         quantity,
         instructions: item.instructions || "",
         price: med.salePrice,
-        subTotal: med.salePrice * quantity,
+        subTotal,
       });
 
-      totalPrice += newItem.subTotal;
-      prescriptionItemIds.push(newItem._id);
+      totalPrice += subTotal;
+      prescriptionItemIds.push(newItem._id as mongoose.Types.ObjectId);
     }
 
     const newPrescription = await Prescription.create({
       medicalExaminationId: medicalExam._id,
-      doctorId: medicalExam.doctorId, // Lấy từ phiếu khám
-      patientId: medicalExam.patientId, // Lấy từ phiếu khám
+      doctorId: medicalExam.doctorId,
+      patientId: medicalExam.patientId,
       items: prescriptionItemIds,
       totalPrice,
       status: "WAITING_FOR_DISPENSE",
@@ -533,61 +447,69 @@ const updateResultMedicalExamination = async (
         path: "items",
         populate: {
           path: "medication",
-          select: "name unit usage ingredient price",
+          select: "name unit usage ingredient salePrice",
         },
       },
     })
     .lean();
 };
 
-// tạo chỉ định lâm sàng
 const createClinicalOrders = async ({
   appointmentId,
   xetNghiem,
   chanDoanHinhAnh,
+}: {
+  appointmentId: string;
+  xetNghiem?: { id: string }[];
+  chanDoanHinhAnh?: { id: string }[];
 }) => {
   const medicalExam = await MedicalExamination.findById(appointmentId);
   if (!medicalExam) throw new Error("Không tìm thấy phiếu khám");
 
-  // --- Tạo phiếu xét nghiệm ---
   let phieuXetNghiemDoc = null;
+  let phieuChanDoanDoc = null;
+
+  // --- Tạo phiếu xét nghiệm ---
   if (xetNghiem?.length) {
     const count = await LaboratoryTestRecord.countDocuments();
     const nextSTT = count + 1;
 
     phieuXetNghiemDoc = await LaboratoryTestRecord.create({
       medicalExaminationId: appointmentId,
-      patientId: medicalExam.patientId,
-      orderingDoctorId: medicalExam.doctorId,
       sequenceNumber: nextSTT,
-      testItems: xetNghiem.map((x) => ({
-        laboratoryTestCategoryId: x.id,
-        name: x.name,
-        group: x.group,
-        unit: x.unit,
-        referenceValue: x.referenceValue,
-      })),
+      status: "pending",
+      paymentStatus: "pending",
     });
 
-    medicalExam.phieuXetNghiemIds.push(phieuXetNghiemDoc._id);
+    const testItems = xetNghiem.map((x) => ({
+      laboratoryTestRecordId: phieuXetNghiemDoc._id,
+      laboratoryTestCategoryId: x.id,
+      result: null,
+      note: "",
+    }));
+    await LaboratoryTestItem.insertMany(testItems);
   }
 
   // --- Tạo phiếu chẩn đoán hình ảnh ---
-  let phieuChanDoanDoc = null;
   if (chanDoanHinhAnh?.length) {
+    const count = await ImagingDiagnosticForm.countDocuments();
+    const nextSTT = count + 1;
+
     phieuChanDoanDoc = await ImagingDiagnosticForm.create({
       medicalExaminationId: appointmentId,
-      patientId: medicalExam.patientId,
-      orderingDoctorId: medicalExam.doctorId,
-      imagingOrderList: chanDoanHinhAnh.map((c) => ({
-        imagingCategoryId: c.id,
-      })),
+      sequenceNumber: nextSTT,
+      status: "pending",
+      paymentStatus: "pending",
     });
 
-    medicalExam.phieuChanDoanHinhAnhIds.push(phieuChanDoanDoc._id);
+    const imagingItems = chanDoanHinhAnh.map((c) => ({
+      imagingFormId: phieuChanDoanDoc._id,
+      imagingCategoryId: c.id,
+      result: null,
+      conclusion: "",
+    }));
+    await ImagingDiagnosticItem.insertMany(imagingItems);
   }
-
-  await medicalExam.save();
 
   return { phieuXetNghiemDoc, phieuChanDoanDoc };
 };
@@ -599,29 +521,27 @@ const updateRecordPaymentStatus = async (
   id: string,
   status: PaymentStatus
 ) => {
-  let Model;
-  let updateField: any;
+  let Model: any;
 
   if (type === "kham_benh") {
     Model = MedicalExamination;
-    updateField = { paymentStatus: status };
   } else if (type === "xet_nghiem") {
     Model = LaboratoryTestRecord;
-    updateField = { trangThaiThanhToan: status };
   } else if (type === "chan_doan_hinh_anh") {
     Model = ImagingDiagnosticForm;
-    updateField = { trangThaiThanhToan: status };
   } else {
     throw new Error("Loại phiếu không hợp lệ");
   }
 
-  const updated = await Model.findByIdAndUpdate(id, updateField, { new: true });
-  return updated;
+  return await Model.findByIdAndUpdate(
+    id,
+    { paymentStatus: status },
+    { new: true }
+  );
 };
 export {
   findAllMedicalExaminations,
   findMedicalExaminationByDoctorID,
-  findMedicalExaminationById,
   findMedicalExaminationByPatientID,
   findPatientBySpecialty,
   createMedicalExamination,
@@ -632,4 +552,5 @@ export {
   updateResultMedicalExamination,
   createClinicalOrders,
   updateRecordPaymentStatus,
+  findMedicalExaminationByID,
 };

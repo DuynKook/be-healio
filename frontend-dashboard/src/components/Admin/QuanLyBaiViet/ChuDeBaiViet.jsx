@@ -16,12 +16,8 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import {
-  fetchAllArticleTopics,
-  createArticleTopicService,
-  updateArticleTopicService,
-  deleteArticleTopicService,
-} from "../../../services/admin/admin.services";
+import { createArticleTopicService, deleteArticleTopicService, fetchAllArticleTopics, updateArticleTopicService } from "../../../services/articleTopic.api";
+
 
 const { Option } = Select;
 

@@ -14,4 +14,7 @@ const fetchAllPatientProfiles = () => {
   return axios.get(`/api/patient-profiles/`, getAuthHeader());
 };
 
-export { fetchAllPatientProfiles };
+const fetchPatientProfilesByID = (id) => {
+  return axios.get(`/api/patient/get-profile-patient/${id}`, getAuthHeader());
+};
+export { fetchAllPatientProfiles, fetchPatientProfilesByID };

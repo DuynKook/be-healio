@@ -14,14 +14,14 @@ import {
 } from "antd";
 import dayjs from "dayjs";
 import { useWatch } from "antd/es/form/Form";
+import { fetchAllPatientProfiles } from "../../../services/patientProfile.api";
+import { fetchAllDepartments } from "../../../services/medicalSpecialty.api";
+import { fetchAllPositons } from "../../../services/position.api";
 import {
   createNhanSu,
+  fetchListUser,
   updateNhanSu,
-  fetchAllDepartment,
-  fetchAllPosition,
-  fetchAllRole,
-  fetchAllUser,
-} from "../../../services/quanlynhansu/quanlynhansu.services";
+} from "../../../services/user.api";
 
 const { Option } = Select;
 
@@ -41,10 +41,10 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedStaff }) => {
     if (!open) return;
     setLoading(true);
     Promise.all([
-      fetchAllRole(),
-      fetchAllDepartment(),
-      fetchAllPosition(),
-      fetchAllUser(),
+      fetchAllPatientProfiles(),
+      fetchAllDepartments(),
+      fetchAllPositons(),
+      fetchListUser(),
     ])
       .then(([roleRes, deptRes, posRes, userRes]) => {
         setRoles(roleRes?.data || []);

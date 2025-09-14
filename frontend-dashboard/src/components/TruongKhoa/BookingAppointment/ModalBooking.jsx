@@ -29,15 +29,12 @@ import dayjs from "dayjs";
 import "dayjs/locale/vi";
 
 import "./Booking.css"; // Assuming you have a CSS file for styling
+import { fetchWorkScheduleByDoctor } from "../../../services/workSchedule.api";
+import { handleCreateAppointment } from "../../../services/medicationRecord.api";
+import { sendAppointmentConfirmationEmail } from "../../../services/email.api";
+import { fetchPriceByDepartment } from "../../../services/priceList.api";
 
 dayjs.locale("vi");
-
-import {
-  getWorkScheduleByDoctor,
-  handleCreateAppointment,
-  sendAppointmentConfirmationEmail,
-  fetchPriceByDepartment,
-} from "services/doctor/doctors.services";
 
 const { Title, Text } = Typography;
 
@@ -61,7 +58,7 @@ const ModalBooking = ({ open, onClose, record }) => {
   const fetchDoctorSchedule = async (doctorId) => {
     setLoading(true);
     try {
-      const res = await getWorkScheduleByDoctor(user._id);
+      const res = await fetchWorkScheduleByDoctor(user._id);
       setSchedule(res.data || []);
       const priceRes = await fetchPriceByDepartment(record.departmentId._id);
       console.log("Price list:", priceRes.data);

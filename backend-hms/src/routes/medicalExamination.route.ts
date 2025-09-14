@@ -11,7 +11,7 @@ import {
   putUpdateMedicalExaminationResult,
   postCreateClinicalOrders,
   getPatientBySpecialty,
-  postUpdateRecordPaymentStatus,
+  putUpdateRecordPaymentStatus,
 } from "controllers/medicalExamination/medicalExamination.controller";
 import express, { Express } from "express";
 import authjwt from "middleware/auth.jwt";
@@ -52,37 +52,37 @@ const medicalExaminationRoutes = (app: Express) => {
   // --- bác sĩ ---
   router.get(
     "/get-all-medical-examinations",
-    authjwt([ACCOUNT_ROLE.BACSI]),
+    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
     getAllMedicalExaminations
   );
   router.get(
     "/get-medical-examinations/doctor/:doctorId",
-    authjwt([ACCOUNT_ROLE.BACSI]),
+    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
     getMedicalExaminationsByDoctor
   );
   router.get(
     "/get-medical-examinations/:id",
-    authjwt([ACCOUNT_ROLE.BACSI]),
+    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
     getMedicalExaminationById
   );
   router.put(
     "/update-medical-examination-status/:id",
-    authjwt([ACCOUNT_ROLE.BACSI]),
+    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
     putUpdateMedicalExaminationStatus
   );
   router.put(
     "/update-medical-examination-result/:id",
-    authjwt([ACCOUNT_ROLE.BACSI]),
+    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
     putUpdateMedicalExaminationResult
   );
   router.post(
-    "/create-clinical-orders/:id",
-    authjwt([ACCOUNT_ROLE.BACSI]),
+    "/create-clinical-orders",
+    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
     postCreateClinicalOrders
   );
   router.get(
     "/get-patient-specialty/:departmentId",
-    authjwt([ACCOUNT_ROLE.BACSI]),
+    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
     getPatientBySpecialty
   );
 
@@ -90,7 +90,7 @@ const medicalExaminationRoutes = (app: Express) => {
   router.post(
     "/update-record-payment-status",
     authjwt([ACCOUNT_ROLE.KETOAN]),
-    postUpdateRecordPaymentStatus
+    putUpdateRecordPaymentStatus
   );
   // Gắn router vào app
   app.use("/api/medicalExamination", router);

@@ -36,12 +36,11 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
+import { fetchAllPhieuXetNghiem } from "../../../services/laboratoryTestRecord.api";
+import { fetchAllPhieuChanDoan } from "../../../services/imagingDiagnosticForm.api";
+import { fetchAllLichHen } from "../../../services/medicationRecord.api";
 
-import {
-  fetchPhieuKhamBenh,
-  fetchPhieuXetNghiem,
-  fetchPhieuChanDoan,
-} from "services/ketoan/ketoan.service";
+
 
 const { RangePicker } = DatePicker;
 const { Content } = Layout;
@@ -102,9 +101,9 @@ const DashboardKetoan = () => {
 
     try {
       const [resKham, resXetNghiem, resChanDoan] = await Promise.all([
-        fetchPhieuKhamBenh(user._id),
-        fetchPhieuXetNghiem(user._id),
-        fetchPhieuChanDoan(user._id),
+        fetchAllLichHen(),
+        fetchAllPhieuXetNghiem(),
+        fetchAllPhieuChanDoan(),
       ]);
 
       const kham = resKham?.data || [];

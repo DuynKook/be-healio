@@ -26,7 +26,6 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 
-import { getUserById, logoutUser } from "services/user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/QuanLyNhanSu/DashboardOverview/DashboardOverview";
@@ -40,6 +39,8 @@ import PatientManagement from "../../components/QuanLyNhanSu/QuanLyBenhNhan/Quan
 import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
 import "./QuanLyNhanSuDashboard.css";
+import { getUserById } from "../../services/user.api";
+import { logoutUser } from "../../services/auth.api";
 const { Sider, Content } = Layout;
 
 const QuanLyNhanSuDashboard = () => {

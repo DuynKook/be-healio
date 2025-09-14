@@ -264,7 +264,7 @@ const BookingAppointment = () => {
         address: values.address,
         dateOfBirth: values.dateBenhNhan,
         price: giaKham,
-        giaKhamSauGiamBHYT: giaKhamSauKhauTru,
+        discountedPrice: giaKhamSauKhauTru,
         amountpaid: "", // server cập nhật sau khi thanh toán xong
         consultationType: hinhThucKham,
         departmentId: deptId,

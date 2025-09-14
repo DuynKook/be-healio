@@ -28,8 +28,4 @@ const logoutUser = () => {
   );
 };
 
-
-export {
-  loginUser,
-  logoutUser,
-};
+export { loginUser, logoutUser };

@@ -21,21 +21,9 @@ import { useEffect, useRef, useState } from "react";
 import { FaSave, FaTrashAlt, FaPlus, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
-import {
-  updateMedicalExaminationResult,
-  sendEmailResultAppointment,
-  fetchDanhMucXetNghiem,
-  fetchDanhMucChanDoanHinhAnh,
-  guiChiDinhCanLamSang,
-  getWorkScheduleByDoctor,
-  handleCreateAppointment,
-  sendAppointmentConfirmationEmail,
-  fetchPriceByDepartment,
-  fetchListMedication,
-  fetchMedicalExaminationById,
-} from "services/doctor/doctors.services";
-import { triggerReloadMedicalData } from "@redux/app/globalSlice";
 import { useDispatch, useSelector } from "react-redux";
+
+import { triggerReloadMedicalData } from "@redux/app/globalSlice";
 import moment from "moment";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -44,6 +32,11 @@ import "dayjs/locale/vi";
 import Title from "antd/es/skeleton/Title";
 import { CalendarOutlined } from "@ant-design/icons";
 import PrescriptionPrint from "../TemplatePrint/PrescriptionPrint";
+import { getWorkScheduleByDoctor } from "../../../services/workSchedule.api";
+import { fetchPriceByDepartment } from "../../../services/priceList.api";
+import { fetchAllImagingDiagnosticCategories } from "../../../services/imagingDiagnosticCategory.api";
+import { fetchAllLaboratoryTestItems } from "../../../services/laboratoryTestItem.api";
+import { fetchListMedication } from "../../../services/medication";
 const { TabPane } = Tabs;
 const { Option } = Select;
 
@@ -146,8 +139,8 @@ const ModalMedicalExamination = ({
   const fetchDanhMucData = async () => {
     try {
       const [xetNghiemRes, chanDoanRes] = await Promise.all([
-        fetchDanhMucXetNghiem(),
-        fetchDanhMucChanDoanHinhAnh(),
+        fetchAllLaboratoryTestItems(),
+        fetchAllImagingDiagnosticCategories(),
       ]);
       setDanhMucXetNghiem(xetNghiemRes.data);
       setDanhMucChanDoanHinhAnh(chanDoanRes.data);
@@ -217,7 +210,7 @@ const ModalMedicalExamination = ({
           drugAllergy: editingRecord?.vitalSigns?.drugAllergy || "",
         },
 
-        tienSu: editingRecord?.passMedicalHistory || "",
+        tienSu: editingRecord?.pastMedicalHistory || "",
         chuanDoan: editingRecord?.diagnosis || "",
         ketLuan: editingRecord?.conclusion || "",
         donThuoc:
@@ -248,10 +241,10 @@ const ModalMedicalExamination = ({
             return found
               ? {
                   id: found._id,
-                  ten: found.ten,
-                  nhom: found.nhom,
-                  donVi: found.donVi,
-                  giaTriThamChieu: found.giaTriThamChieu,
+                  ten: found.name,
+                  nhom: found.group,
+                  donVi: found.unit,
+                  referenceRange: found.referenceRange,
                 }
               : null;
           })
@@ -301,7 +294,7 @@ const ModalMedicalExamination = ({
 
       // 1. Cập nhật kết quả khám
       const updatePayload = {
-        passMedicalHistory: values.tienSu,
+        pastMedicalHistory: values.tienSu,
         diagnosis: values.chuanDoan,
         conclusion: values.ketLuan,
         prescriptionItems: values.donThuoc || [],
@@ -379,9 +372,10 @@ const ModalMedicalExamination = ({
               : "Khám tại bệnh viện",
           tenBacSi: editingRecord?.doctorId?.fullName,
           khoa: editingRecord?.departmentId?.name || "Chưa rõ",
-          diaChi: newAppointment?.clinicAddress || "Chưa rõ",
+          diaChi: newAppointment?.address || "Chưa rõ",
           soThuTu: newAppointment?.queueNumber || "N/A",
           giaKham: newAppointment.price,
+          giaKhamSauGiamBHYT: newAppointment.discountedPrice,
           daThanhToan: newAppointment.amount,
           soTienConLai: newAppointment.price - newAppointment.amount,
         });
@@ -433,19 +427,17 @@ const ModalMedicalExamination = ({
             price: med.salePrice || 0,
             unit: med.unit || "",
           },
-          dosage: item.lieuLuong,
-          frequency: item.soLanDungTrongNgay,
-          duration: item.soNgayDung,
-          instructions: item.ghiChu,
-          quantity: item.soLanDungTrongNgay * item.soNgayDung,
+          dosage: item.dosage,
+          frequency: item.frequency,
+          duration: item.duration,
+          instructions: item.instructions,
+          quantity: item.frequency * item.duration,
         };
       }),
 
       totalPrice: (values.donThuoc || []).reduce((sum, item) => {
         const med = listMedication.find((m) => m._id === item.medicationId);
-        return (
-          sum + (med?.price || 0) * (item.soLanDungTrongNgay * item.soNgayDung)
-        );
+        return sum + (med?.price || 0) * (item.frequency * item.duration);
       }, 0),
     };
 
@@ -459,26 +451,26 @@ const ModalMedicalExamination = ({
   const columnsKetQuaXN = [
     {
       title: "Nhóm",
-      dataIndex: "nhom",
-      key: "nhom",
+      dataIndex: ["laboratoryTestCategoryId", "group"],
+      key: "group",
       width: 120,
     },
     {
       title: "Tên xét nghiệm",
-      dataIndex: "tenXetNghiem",
-      key: "tenXetNghiem",
+      dataIndex: ["laboratoryTestCategoryId", "name"],
+      key: "name",
       width: 180,
     },
     {
       title: "Giá trị tham chiếu",
-      dataIndex: "giaTriThamChieu",
-      key: "giaTriThamChieu",
+      dataIndex: ["laboratoryTestCategoryId", "referenceRange"],
+      key: "referenceRange",
       width: 160,
     },
     {
       title: "Kết quả",
-      dataIndex: "ketQua",
-      key: "ketQua",
+      dataIndex: "result",
+      key: "result",
       width: 120,
       render: (value) => (
         <span
@@ -492,14 +484,14 @@ const ModalMedicalExamination = ({
     },
     {
       title: "Đơn vị",
-      dataIndex: "donVi",
-      key: "donVi",
+      dataIndex: ["laboratoryTestCategoryId", "unit"],
+      key: "unit",
       width: 100,
     },
     {
       title: "Ghi chú",
-      dataIndex: "ghiChu",
-      key: "ghiChu",
+      dataIndex: "note",
+      key: "note",
       width: 220,
       render: (text) => (text ? text : "—"),
     },
@@ -508,23 +500,23 @@ const ModalMedicalExamination = ({
   const columnsKetQuaCDHA = [
     {
       title: "Tên chỉ định",
-      dataIndex: "ten",
-      key: "ten",
+      dataIndex: ["imagingCategoryId", "name"],
+      key: "name",
     },
     {
       title: "Chẩn đoán",
-      dataIndex: "chanDoan",
-      key: "chanDoan",
+      dataIndex: "clinicalDiagnosis",
+      key: "clinicalDiagnosis",
     },
     {
       title: "Kết luận",
-      dataIndex: "ketLuan",
-      key: "ketLuan",
+      dataIndex: "conclusion",
+      key: "conclusion",
     },
     {
       title: "Hình ảnh",
-      dataIndex: "hinhAnh",
-      key: "hinhAnh",
+      dataIndex: "images",
+      key: "images",
       render: (images) =>
         images && images.length > 0 ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -546,20 +538,21 @@ const ModalMedicalExamination = ({
     },
     {
       title: "Ngày thực hiện",
-      dataIndex: "ngayThucHien",
-      key: "ngayThucHien",
+      dataIndex: "performedAt",
+      key: "performedAt",
       render: (date) =>
         date ? new Date(date).toLocaleString("vi-VN") : "Chưa thực hiện",
     },
     {
       title: "Trạng thái",
-      dataIndex: "trangThai",
-      key: "trangThai",
+      dataIndex: "status",
+      key: "status",
       render: (status) => {
         const map = {
-          cho_ket_qua: "Chờ kết quả",
-          hoan_thanh: "Hoàn thành",
-          huy: "Hủy",
+          pending: "Chờ thực hiện",
+          in_progress: "Đang thực hiện",
+          completed: "Hoàn thành",
+          cancelled: "Đã hủy",
         };
         return map[status] || status;
       },

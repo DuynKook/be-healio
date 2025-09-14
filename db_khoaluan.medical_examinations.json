@@ -88,10 +88,10 @@
       "$date": "2025-09-02T18:01:50.029Z"
     },
     "__v": 5,
-    "giaKhamSauGiamBHYT": "250000",
+    "discountedPrice": "250000",
     "conclusion": "khong",
     "diagnosis": "Không",
-    "passMedicalHistory": "Không",
+    "pastMedicalHistory": "Không",
     "prescriptionId": {
       "$oid": "68b7310d2d46ef967ba2d6e5"
     }
@@ -155,7 +155,7 @@
       "$date": "2025-08-09T09:01:00.189Z"
     },
     "__v": 0,
-    "giaKhamSauGiamBHYT": "95000"
+    "discountedPrice": "95000"
   },
   {
     "_id": {
@@ -178,7 +178,7 @@
     "paymentStatus": "da_thanh_toan",
     "paymentMethod": "vnpay",
     "price": 180000,
-    "giaKhamSauGiamBHYT": 90000,
+    "discountedPrice": 90000,
     "amountpaid": 27000,
     "paymentDeadline": {
       "$date": "2025-08-09T09:09:01.257Z"
@@ -239,7 +239,7 @@
     "paymentStatus": "da_thanh_toan",
     "paymentMethod": "vnpay",
     "price": 270000,
-    "giaKhamSauGiamBHYT": 135000,
+    "discountedPrice": 135000,
     "amountpaid": 40500,
     "paymentDeadline": {
       "$date": "2025-08-09T10:24:27.377Z"
@@ -300,7 +300,7 @@
     "paymentStatus": "da_thanh_toan",
     "paymentMethod": "cod",
     "price": 230000,
-    "giaKhamSauGiamBHYT": 115000,
+    "discountedPrice": 115000,
     "amountpaid": null,
     "paymentDeadline": {
       "$date": "2025-08-09T08:14:57.078Z"
@@ -361,7 +361,7 @@
     "paymentStatus": "da_thanh_toan",
     "paymentMethod": "vnpay",
     "price": 180000,
-    "giaKhamSauGiamBHYT": 90000,
+    "discountedPrice": 90000,
     "amountpaid": null,
     "paymentDeadline": {
       "$date": "2025-08-09T09:31:13.799Z"
@@ -422,7 +422,7 @@
     "paymentStatus": "da_thanh_toan",
     "paymentMethod": "vnpay",
     "price": 180000,
-    "giaKhamSauGiamBHYT": 90000,
+    "discountedPrice": 90000,
     "amountpaid": null,
     "paymentDeadline": {
       "$date": "2025-08-09T09:36:16.442Z"
@@ -483,7 +483,7 @@
     "paymentStatus": "partial",
     "paymentMethod": "vnpay",
     "price": 180000,
-    "giaKhamSauGiamBHYT": 90000,
+    "discountedPrice": 90000,
     "amountpaid": 27000,
     "paymentDeadline": {
       "$date": "2025-08-09T10:19:57.199Z"
@@ -524,7 +524,7 @@
     "__v": 0,
     "conclusion": "a",
     "diagnosis": "aa",
-    "passMedicalHistory": "â"
+    "pastMedicalHistory": "â"
   },
   {
     "_id": {
@@ -547,7 +547,7 @@
     "paymentStatus": "da_thanh_toan",
     "paymentMethod": "vnpay",
     "price": 210000,
-    "giaKhamSauGiamBHYT": 105000,
+    "discountedPrice": 105000,
     "amountpaid": 31500,
     "paymentDeadline": {
       "$date": "2025-08-09T09:50:40.115Z"
@@ -608,7 +608,7 @@
     "paymentStatus": "paid",
     "paymentMethod": "vnpay",
     "price": 200000,
-    "giaKhamSauGiamBHYT": 100000,
+    "discountedPrice": 100000,
     "amountpaid": 100000,
     "paymentDeadline": {
       "$date": "2025-08-09T10:27:45.080Z"
@@ -669,7 +669,7 @@
     "paymentStatus": "paid",
     "paymentMethod": "vnpay",
     "price": 150000,
-    "giaKhamSauGiamBHYT": 75000,
+    "discountedPrice": 75000,
     "amountpaid": 75000,
     "paymentDeadline": {
       "$date": "2025-08-09T10:31:57.993Z"
@@ -730,7 +730,7 @@
     "paymentStatus": "paid",
     "paymentMethod": "vnpay",
     "price": 260000,
-    "giaKhamSauGiamBHYT": 130000,
+    "discountedPrice": 130000,
     "amountpaid": 130000,
     "paymentDeadline": {
       "$date": "2025-08-09T10:08:46.916Z"
@@ -789,7 +789,7 @@
     "paymentStatus": "pending",
     "paymentMethod": "vnpay",
     "price": 200000,
-    "giaKhamSauGiamBHYT": 100000,
+    "discountedPrice": 100000,
     "amountpaid": null,
     "paymentDeadline": {
       "$date": "2025-08-10T05:24:11.656Z"
@@ -850,7 +850,7 @@
     "paymentStatus": "pending",
     "paymentMethod": "vnpay",
     "price": 200000,
-    "giaKhamSauGiamBHYT": 100000,
+    "discountedPrice": 100000,
     "amountpaid": null,
     "paymentDeadline": {
       "$date": "2025-08-10T05:34:41.367Z"

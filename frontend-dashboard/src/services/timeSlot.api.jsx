@@ -11,6 +11,6 @@ const getAuthHeader = () => {
 };
 
 const fetchAllTimeSlots = () => {
-  return axios.get(`/api/time-slot/get/time-slots`, getAuthHeader());
+  return axios.get(`/api/time-slot/time-slots`, getAuthHeader());
 };
 export { fetchAllTimeSlots };

@@ -37,13 +37,30 @@ const MedicalExaminationSchema = new mongoose.Schema(
     // Kết quả & đơn thuốc
     diagnosis: { type: String },
     conclusion: { type: String },
-    prescriptionId: { type: mongoose.Types.ObjectId, ref: "Prescription" },
+    prescriptionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Prescription",
+    },
 
     // Thông tin chi phí
     price: { type: Number, default: 0 }, // giá gốc
     discountedPrice: { type: Number, default: 0 }, // sau BHYT/giảm giá
+    paymentStatus: {
+      type: String,
+      enum: ["pending", "partial", "paid", "refunded"],
+      default: "pending",
+    },
     depositAmount: { type: Number, default: 0 }, // tiền cọc
     remainingAmount: { type: Number, default: 0 }, // còn lại phải trả
+    amountPaid: { type: Number, default: 0 },
+
+    paymentMethod: { type: String, default: null }, 
+    depositType: {
+      type: String,
+      enum: ["FULL", "PARTIAL"],
+      default: "PARTIAL",
+    }, 
+    remainingPaymentDeadline: { type: Date, default: null }, 
 
     // Trạng thái khám
     status: {

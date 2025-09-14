@@ -13,13 +13,14 @@ import {
   Space,
 } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
-import {
-  fetchAllUser,
-  fetchAllRole,
-  searchUser,
-  deleteNhanSu,
-} from "../../../services/quanlynhansu/quanlynhansu.services";
+
 import ModalCreateUser from "./ModalThemNhanSu";
+import {
+  fetchListUser,
+  searchUser,
+  updateNhanSuStatus,
+} from "../../../services/user.api";
+import { fetchAllRole } from "../../../services/role.api";
 
 const QuanLyNhanSu = () => {
   const [listUsers, setListUsers] = useState([]);
@@ -69,7 +70,7 @@ const QuanLyNhanSu = () => {
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const res = await fetchAllUser();
+      const res = await fetchListUser();
       if (res?.data) {
         // Chỉ lấy user có roleId
         const usersWithRole = res.data.filter((user) => user.roleId);
@@ -145,7 +146,7 @@ const QuanLyNhanSu = () => {
   // Xác nhận xóa nhân sự
   const confirmDeleteUser = async () => {
     try {
-      const res = await deleteNhanSu(deleteId);
+      const res = await updateNhanSuStatus(deleteId);
       message.success(res.data.message || "Xóa nhân sự thành công");
       setDeleteModalVisible(false);
       setDeleteId(null);

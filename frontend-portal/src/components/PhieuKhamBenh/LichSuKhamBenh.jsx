@@ -172,8 +172,7 @@ const MedicalHistory = () => {
 
   const handlePay = async (record) => {
     try {
-      const remain =
-        (record.giaKhamSauGiamBHYT || 0) - (record.amountpaid || 0);
+      const remain = (record.discountedPrice || 0) - (record.amountpaid || 0);
       if (remain <= 0) {
         message.info("Phiếu này đã thanh toán đủ.");
         return;
@@ -197,7 +196,7 @@ const MedicalHistory = () => {
   };
 
   const filteredData = data.filter((record) => {
-    const total = record.giaKhamSauGiamBHYT || 0;
+    const total = record.discountedPrice || 0;
     const paid = record.amountpaid || 0;
 
     if (filterType === "paid")
@@ -260,7 +259,7 @@ const MedicalHistory = () => {
         const formatCurrency = (value) => `${(value || 0).toLocaleString()}đ`;
 
         const paid = record.amountpaid || 0;
-        const total = record.giaKhamSauGiamBHYT || 0;
+        const total = record.discountedPrice || 0;
         const remain = Math.max(total - paid, 0);
 
         if ((paid > 0 && paid < total) || paid === 0) {

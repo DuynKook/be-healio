@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Table,
   Button,
@@ -16,17 +16,14 @@ import {
 import dayjs from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
 dayjs.extend(isoWeek);
-import {
-  getListBacSiByKhoa,
-  getDanhSachCaLamViec,
-  phanCongLichLamViec,
-  fetchDanhSachCoSoVatChat,
-  fetchLichLamViecTuan,
-  copyLichThangSau,
-} from "services/truongkhoa/truongkhoa.service";
+
 import { useSelector } from "react-redux";
 import { CalendarOutlined, CopyOutlined } from "@ant-design/icons";
 import "./PhanCongLichLamViec.scss";
+import { fetchLichLamViecTuan, phanCongLichLamViec } from "../../../services/workSchedule.api";
+import { fetchDanhSachCoSoVatChat } from "../../../services/facility.api";
+import { getListBacSiByKhoa } from "../../../services/user.api";
+import { getDanhSachCaLamViec } from "../../../services/shift.api";
 
 const PhanCongLichLamViec = () => {
   const [danhSachCaLamViec, setDanhSachCaLamViec] = useState([]);

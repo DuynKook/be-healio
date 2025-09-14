@@ -15,9 +15,10 @@ import {
 
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
-import { getUserById, logoutUser } from "services/user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 import "./Header.Dashboard.css";
+import { getUserById } from "../../../services/user.api";
+import { logoutUser } from "../../../services/auth.api";
 
 const { Header } = Layout;
 
@@ -53,9 +54,11 @@ const HeaderDashboard = ({ collapsed, setCollapsed }) => {
   const roleLabels = {
     BacSi: "BÁC SĨ",
     Admin: "QUẢN TRỊ VIÊN",
-    LeTan: "LỄ TÂN",
+    KeToan: "KẾ TOÁN",
+    NhanVienNhaThuoc: "NHÂN VIÊN NHÀ THUỐC",
     TruongKhoa: "TRƯỞNG KHOA",
     KyThuatVienXetNghiem: "KỸ THUẬT VIÊN XÉT NGHIỆM",
+    KyThuatVienChanDoanHinhAnh: "KỸ THUẬT VIÊN CHẨN ĐOÁN HÌNH ẢNH",
     QuanLyNhanSu: "QUẢN LÝ NHÂN SỰ",
   };
   const getRoleLabel = (role) => roleLabels[role] || role;

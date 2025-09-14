@@ -10,7 +10,6 @@ import User from "models/Users";
 import LaboratoryTestRecord from "models/LaboratoryTestRecord";
 import ImagingDiagnosticForm from "models/ImagingDiagnosticForm";
 
-
 const findMedicalExaminationByPatientID = async (patientId: string) => {
   return await MedicalExamination.find({ patientId })
     .populate(
@@ -54,8 +53,6 @@ const findMedicalExaminationById = async (id: string) => {
 
 // const cancelMedicalExamination = async (id: string, status: string) => {};
 
-
-
 const createMedicalExamination = async (data: any) => {
   const {
     patientProfileId,
@@ -67,7 +64,7 @@ const createMedicalExamination = async (data: any) => {
     paymentMethod,
     paymentStatus,
     price,
-    giaKhamSauGiamBHYT,
+    discountedPrice,
     amountpaid = 0,
     consultationType,
     departmentId,
@@ -101,7 +98,7 @@ const createMedicalExamination = async (data: any) => {
     paymentMethod: paymentMethod?.toLowerCase(),
     paymentStatus: paymentStatus,
     price,
-    giaKhamSauGiamBHYT,
+    discountedPrice,
     amountpaid,
     consultationType,
     departmentId,
@@ -313,11 +310,9 @@ const fetchTestsByMedicalExamination = async (medicalExaminationId: string) => {
 
 export {
   findMedicalExaminationByPatientID,
-
   createMedicalExamination,
   updatePaymentStatus,
   findMedicalExaminationById,
-
   updateMedicalExamination,
   cancelMedicalExamination,
   fetchTestsByMedicalExamination,

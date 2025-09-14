@@ -18,6 +18,12 @@ const changeUserPassword = (id, oldPassword, newPassword, newUsername) => {
   );
 };
 
+// Quên mật khẩu (nếu có)
+const forgotPassword = (email) => {
+  return axios.post("/api/user/auth/forgot-password", { email }, getAuthHeader());
+};
+
+
 // Lấy thông tin user theo ID (public)
 const getUserById = (id) => {
   return axios.get(`/api/user/view-user/${id}`);
@@ -103,6 +109,7 @@ const deleteUserByAdmin = (id) => {
 
 export {
   changeUserPassword,
+  forgotPassword,
   getUserById,
   updateUserInfo,
   fetchListUser,

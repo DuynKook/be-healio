@@ -29,7 +29,6 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 
-import { getUserById, logoutUser } from "services/user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/TruongKhoa/DashboardOverview/DashboardOverview";
@@ -38,6 +37,7 @@ import PatientProfile from "components/TruongKhoa/PatientProfile/PatientProfile"
 import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePasswordModal";
 import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import ChatPage from "../ChatBox/ChatPage";
+import DoctorWorkSchedule from "components/TruongKhoa/DoctorWorkSchedule/DoctorWorkSchedule";
 import "./TruongKhoaDashboard.css";
 import MedicalReport from "components/TruongKhoa/MedicalReport/MedicalReport";
 import VideoCallPage from "../VideoCall/VideoCallPage";
@@ -45,9 +45,11 @@ import QuanLyNhanSu from "components/TruongKhoa/QuanLyNhanSu/QuanLyNhanSu";
 import HoSoBenhNhanByKhoa from "components/TruongKhoa/QuanLyBenhNhan/QuanLyBenhNhan";
 import TrangThietBiPage from "components/TruongKhoa/QuanLyTrangThietBi/QuanLyTrangThietBi";
 import CoSoVatChatPage from "components/TruongKhoa/QuanLyCoSoVatChat/QuanLyCoSoVatChat";
-import UpdateProfile from "components/Common/ThongTinCaNhan/ThongTinCaNhan";
+import UpdateProfile from "components/Common/UpdateProfile/UpdateProfile";
 import PhanCongLichLamViec from "../../components/TruongKhoa/PhanCongLichLamViec/PhanCongLichLamViec";
 import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
+import { getUserById } from "../../services/user.api";
+import { logoutUser } from "../../services/auth.api";
 const { Sider, Content } = Layout;
 
 const TruongKhoaDashboard = () => {

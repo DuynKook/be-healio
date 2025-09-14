@@ -13,6 +13,10 @@ import {
   Button,
 } from "antd";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
 import moment from "moment-timezone";
 import {
   ExclamationCircleOutlined,
@@ -27,21 +31,20 @@ import {
 import { BsCameraVideoFill } from "react-icons/bs";
 import { IoChatbubbleEllipsesSharp } from "react-icons/io5";
 import { FaEye } from "react-icons/fa";
-import { useSelector } from "react-redux";
-import AppoitmentDetails from "./AppointmentDetails";
 import { RiEdit2Fill, RiCalendar2Fill } from "react-icons/ri";
-import {
-  updateMedicalExaminationStatus,
-  fetchMedicalExaminationsByDoctor,
-} from "services/doctor/doctors.services";
-import SearchComponent from "../Search/SearchComponent";
+
+import AppoitmentDetails from "./AppointmentDetails";
 import ModalMedicalExamination from "../MedicalExamination/ModalMedicalExamination";
-import { useDispatch } from "react-redux";
-import { triggerReloadMedicalData } from "@redux/app/globalSlice";
-import { sendCancellationEmailToPatient } from "../../../services/doctor/doctors.services";
-import "./Appointment.css";
 import ModalBooking from "../BookingAppointment/ModalBooking";
-import { useNavigate } from "react-router-dom";
+import SearchComponent from "components/Common/Search/SearchComponent";
+
+import { triggerReloadMedicalData } from "@redux/app/globalSlice";
+import "./Appointment.css";
+import {
+  fetchMedicalExaminationsByDoctor,
+  updateMedicalExaminationStatus,
+} from "../../../services/medicationRecord.api";
+import { sendCancellationEmailToPatient } from "../../../services/email.api";
 // ---- Constants ----
 const STATUS_MAP = {
   pending: "Chờ khám",
@@ -341,7 +344,7 @@ const Appointment = () => {
     form.setFieldsValue({
       hoTen: record.patientProfileId?.fullName,
       ngayKham: moment(record.examinationTime),
-      tienSu: record.passMedicalHistory,
+      tienSu: record.pastMedicalHistory,
       chuanDoan: record.diagnosis,
       lyDoKham: record.reasonForVisit,
     });

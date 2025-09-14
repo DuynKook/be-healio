@@ -12,12 +12,9 @@ import {
   Row,
   Col,
 } from "antd";
-import {
-  getpendingPrescriptions,
-  getPrescriptionDetail,
-  confirmDispensePrescription,
-} from "services/nhanviennhathuoc/nvnhathuoc.services";
+
 import "./BanThuoc.scss";
+import { confirmDispensePrescription, getPendingPrescriptions, getPrescriptionDetail } from "../../../services/prescription.api";
 
 const { Title } = Typography;
 
@@ -32,7 +29,7 @@ const BanThuoc = () => {
   const fetchpendingPrescriptions = async () => {
     try {
       setLoading(true);
-      const res = await getpendingPrescriptions();
+      const res = await getPendingPrescriptions();
       const mapped = (res.data || []).map((p) => ({
         _id: p._id,
         tenBenhNhan: p.patientId?.fullName || "N/A",

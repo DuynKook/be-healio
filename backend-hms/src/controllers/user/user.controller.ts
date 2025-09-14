@@ -50,7 +50,6 @@ const getViewUserByID = async (req: Request, res: Response) => {
   }
 };
 
-// Cập nhật user
 const putUpdateUser = async (req: Request, res: Response) => {
   try {
     const {
@@ -61,10 +60,10 @@ const putUpdateUser = async (req: Request, res: Response) => {
       phone,
       email,
       address,
-      avatar, // file upload sẽ được xử lý riêng
+      avatar,
       price,
       positionId,
-      departmentId,
+      departmentId, // sẽ là string từ frontend
       description,
     } = req.body;
 
@@ -83,19 +82,16 @@ const putUpdateUser = async (req: Request, res: Response) => {
       avatar,
       price !== undefined && price !== null ? Number(price) : undefined,
       Array.isArray(positionId) ? positionId : positionId ? [positionId] : [],
-      Array.isArray(departmentId)
-        ? departmentId
-        : departmentId
-        ? [departmentId]
-        : [],
-      description ? description : undefined
+      departmentId || undefined,
+      description || undefined
     );
 
     res.status(200).json({ message: "Cập nhật thông tin thành công" });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error updating user:", error);
-    res.status(500).json({ message: "Lỗi cập nhật người dùng" });
-    return;
+    res
+      .status(500)
+      .json({ message: error.message || "Lỗi cập nhật người dùng" });
   }
 };
 

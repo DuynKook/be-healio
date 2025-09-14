@@ -16,12 +16,8 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import {
-  fetchAllRole,
-  createRoles,
-  updateRoles,
-  deleteRoles,
-} from "../../../services/quanlynhansu/quanlynhansu.services";
+import { createRoles, deleteRoles, fetchAllRole, updateRoles } from "../../../services/role.api";
+
 
 const { Option } = Select;
 

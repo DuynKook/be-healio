@@ -17,11 +17,8 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import {
-  fetchAllBaiViet,
-  createBaiViet,
-  updateBaiViet
-} from "../../../services/admin/admin.services";
+import { createBaiViet, fetchAllBaiViet, updateBaiViet } from "../../../services/article.api";
+
 
 const { Option } = Select;
 

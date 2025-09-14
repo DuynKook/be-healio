@@ -14,16 +14,13 @@ import {
 } from "antd";
 import { useEffect, useState } from "react";
 import "./DoctorWorkSchedule.scss";
-import { getUserById } from "services/user/user.auth.services";
-import {
-  fetchAllTimeSlots,
-  fetchWorkScheduleByDoctor,
-  createWorkSchedule,
-} from "services/doctor/doctors.services";
+
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
 import utc from "dayjs/plugin/utc";
+import { getUserById } from "../../../services/user.api";
+import { fetchAvailableTimeSlots, fetchWorkScheduleByDoctor } from "../../../services/workSchedule.api";
 
 dayjs.locale("vi");
 dayjs.extend(utc);
@@ -105,7 +102,7 @@ const DoctorWorkSchedule = () => {
   };
 
   const fetchAllTimes = async () => {
-    const res = await fetchAllTimeSlots();
+    const res = await fetchAvailableTimeSlots();
     if (res?.data) {
       const sortedTime = [...res.data].sort((a, b) => {
         const [aStart] = a.timeRange.split("-");

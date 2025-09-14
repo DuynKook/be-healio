@@ -242,7 +242,7 @@ const ListMedicalExamination = () => {
             </Form.Item>
             <Form.Item label="Tiền sử bệnh">
               <Input.TextArea
-                value={selectedRecord?.passMedicalHistory || ""}
+                value={selectedRecord?.pastMedicalHistory || ""}
                 readOnly
                 rows={2}
               />

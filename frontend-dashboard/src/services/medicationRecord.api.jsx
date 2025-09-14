@@ -54,14 +54,13 @@ const updateMedicalExaminationResult = (id, result) => {
   );
 };
 
-const guiChiDinhCanLamSang = (id, payload) => {
+const guiChiDinhCanLamSang = (payload) => {
   return axios.post(
-    `/api/medicalExamination/create-clinical-orders/${id}`,
+    `/api/medicalExamination/create-clinical-orders`,
     payload,
     getAuthHeader()
   );
 };
-
 // --- Bệnh nhân ---
 const fetchMedicalExaminationsByPatient = (patientId) => {
   return axios.get(
@@ -86,7 +85,7 @@ const xacNhanThanhToan = (id, status) => {
   );
 };
 
-handleUpdateRecordPaymentStatus = (id, status) => {
+const handleUpdateRecordPaymentStatus = (id, status) => {
   return axios.post(
     `/api/medicalExamination/update-record-payment-status`,
     { id, status },
@@ -106,4 +105,5 @@ export {
   guiChiDinhCanLamSang,
   handleCreateAppointment,
   xacNhanThanhToan,
+  handleUpdateRecordPaymentStatus,
 };

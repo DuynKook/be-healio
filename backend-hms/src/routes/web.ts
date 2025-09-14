@@ -16,8 +16,14 @@ import roleRoutes from "./role.route";
 import priceListRoutes from "./priceList.route";
 import patientProfileRoutes from "./patientProfile.route";
 import paymentRoutes from "./payment.route";
+import authRoutes from "./auth.route";
+import facilityRoutes from "./facility.route";
+import medicalEquipmentRoutes from "./medicalEquipment.route";
+import medicalExaminationRoutes from "./medicalExamination.route";
+import medicalSpecialtyRoutes from "./medicalSpecialty.route";
 
 const webRoutes = (app: Express) => {
+  authRoutes(app);
   mailRoutes(app);
   chatRoutes(app);
   chatbotRoutes(app);
@@ -33,6 +39,10 @@ const webRoutes = (app: Express) => {
   positionRoutes(app);
   priceListRoutes(app);
   patientProfileRoutes(app);
+  facilityRoutes(app);
+  medicalEquipmentRoutes(app);
+  medicalExaminationRoutes(app);
+  medicalSpecialtyRoutes(app);
   paymentRoutes(app);
 };
 

@@ -14,14 +14,15 @@ import {
   Col,
 } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
+
+import dayjs from "dayjs";
 import {
+  cancelTrangThietBi,
   fetchDanhSachThietBi,
   themTrangThietBi,
-  fetchDanhSachCoSoVatChat,
   updateThongTinTrangThietBi,
-  cancelTrangThietBi,
-} from "services/truongkhoa/truongkhoa.service";
-import dayjs from "dayjs";
+} from "../../../services/medicalEquipment.api";
+import { fetchDanhSachCoSoVatChat } from "../../../services/facility.api";
 
 const { Option } = Select;
 
@@ -69,8 +70,12 @@ const TrangThietBiPage = () => {
       form.setFieldsValue({
         ...record,
         purchaseDate: record.purchaseDate ? dayjs(record.purchaseDate) : null,
-        warrantyExpiry: record.warrantyExpiry ? dayjs(record.warrantyExpiry) : null,
-        lastMaintenance: record.lastMaintenance ? dayjs(record.lastMaintenance) : null,
+        warrantyExpiry: record.warrantyExpiry
+          ? dayjs(record.warrantyExpiry)
+          : null,
+        lastMaintenance: record.lastMaintenance
+          ? dayjs(record.lastMaintenance)
+          : null,
         facility: record.facility?._id || record.facility,
       });
     } else {
@@ -95,9 +100,15 @@ const TrangThietBiPage = () => {
 
       const payload = {
         ...values,
-        purchaseDate: values.purchaseDate ? values.purchaseDate.format("YYYY-MM-DD") : null,
-        warrantyExpiry: values.warrantyExpiry ? values.warrantyExpiry.format("YYYY-MM-DD") : null,
-        lastMaintenance: values.lastMaintenance ? values.lastMaintenance.format("YYYY-MM-DD") : null,
+        purchaseDate: values.purchaseDate
+          ? values.purchaseDate.format("YYYY-MM-DD")
+          : null,
+        warrantyExpiry: values.warrantyExpiry
+          ? values.warrantyExpiry.format("YYYY-MM-DD")
+          : null,
+        lastMaintenance: values.lastMaintenance
+          ? values.lastMaintenance.format("YYYY-MM-DD")
+          : null,
       };
 
       let res;
@@ -121,7 +132,9 @@ const TrangThietBiPage = () => {
       form.resetFields();
     } catch (error) {
       console.error("Lỗi khi lưu:", error);
-      message.error(error.message || "Thao tác thất bại, vui lòng kiểm tra lại");
+      message.error(
+        error.message || "Thao tác thất bại, vui lòng kiểm tra lại"
+      );
     }
   };
 
@@ -180,7 +193,12 @@ const TrangThietBiPage = () => {
         </Col>
       </Row>
 
-      <Table rowKey="_id" dataSource={data} columns={columns} loading={loading} />
+      <Table
+        rowKey="_id"
+        dataSource={data}
+        columns={columns}
+        loading={loading}
+      />
 
       <Modal
         open={modalVisible}
@@ -195,14 +213,18 @@ const TrangThietBiPage = () => {
               <Form.Item
                 name="equipmentCode"
                 label="Mã thiết bị"
-                rules={[{ required: true, message: "Vui lòng nhập mã thiết bị" }]}
+                rules={[
+                  { required: true, message: "Vui lòng nhập mã thiết bị" },
+                ]}
               >
                 <Input />
               </Form.Item>
               <Form.Item
                 name="name"
                 label="Tên thiết bị"
-                rules={[{ required: true, message: "Vui lòng nhập tên thiết bị" }]}
+                rules={[
+                  { required: true, message: "Vui lòng nhập tên thiết bị" },
+                ]}
               >
                 <Input />
               </Form.Item>

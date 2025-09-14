@@ -24,11 +24,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import dayjs from "dayjs";
-import {
-  fetchAllPhieuXetNghiem,
-  fetchAllLichHen,
-  fetchAllUser,
-} from "../../../services/ktvxetnghiem/ktvxetnghiem.services";
+import { fetchListUser } from "../../../services/user.api";
+import { fetchAllPhieuChanDoan } from "../../../services/imagingDiagnosticForm.api";
 
 const { Content } = Layout;
 const { RangePicker } = DatePicker;
@@ -47,8 +44,8 @@ const DashboardLab = () => {
     setLoading(true);
     try {
       const [resTests, resUsers] = await Promise.all([
-        fetchAllPhieuXetNghiem(),
-        fetchAllUser(),
+        fetchAllPhieuChanDoan(),
+        fetchListUser(),
       ]);
 
       // Mapping phiếu xét nghiệm

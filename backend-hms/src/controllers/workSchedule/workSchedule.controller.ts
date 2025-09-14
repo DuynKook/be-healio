@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import "dotenv/config";
 import {
   assignMonthlyWorkSchedules,
   copyWorkScheduleToMonth,
@@ -16,7 +15,6 @@ const postAssignMonthlyWorkSchedules = async (req: Request, res: Response) => {
   try {
     const { assignments } = req.body;
     const results = await assignMonthlyWorkSchedules(assignments);
-
     return res.status(200).json({
       success: true,
       message: "Assigned monthly work schedules successfully",
@@ -35,7 +33,6 @@ const getWeeklySchedules = async (req: Request, res: Response) => {
   try {
     const weekOffset = Number(req.query.weekOffset || 0);
     const result = await getWeeklyWorkSchedule(weekOffset);
-
     return res.status(200).json({ success: true, ...result });
   } catch (error: any) {
     return res.status(500).json({ success: false, message: error.message });
@@ -46,14 +43,12 @@ const getWeeklySchedules = async (req: Request, res: Response) => {
 const postCopyMonthlySchedules = async (req: Request, res: Response) => {
   try {
     const { sourceYear, sourceMonth, targetYear, targetMonth } = req.body;
-
     const count = await copyWorkScheduleToMonth(
       sourceYear,
       sourceMonth,
       targetYear,
       targetMonth
     );
-
     return res.status(200).json({
       success: true,
       message: `Copied ${count} schedules from ${sourceMonth}/${sourceYear} to ${targetMonth}/${targetYear}`,
@@ -69,11 +64,9 @@ const getWorkSchedulesByDoctor = async (req: Request, res: Response) => {
   try {
     const schedules = await findWorkScheduleByDoctorId(doctorId);
     res.status(200).json({ data: schedules });
-    return;
   } catch (error) {
     console.error("Error fetching work schedules:", error);
     res.status(500).json({ message: "Internal server error" });
-    return;
   }
 };
 
@@ -83,24 +76,9 @@ const getWorkScheduleByDate = async (req: Request, res: Response) => {
   try {
     const schedules = await findWorkScheduleByDate(id, new Date(date));
     res.status(200).json({ data: schedules });
-    return;
   } catch (error) {
     console.error("Error fetching work schedules by date:", error);
     res.status(500).json({ message: "Internal server error" });
-    return;
-  }
-};
-
-const getWorkScheduleByDates = async (req: Request, res: Response) => {
-  const { id, date } = req.params;
-  try {
-    const schedules = await findWorkScheduleByDate(id, new Date(date));
-    res.status(200).json({ data: schedules });
-    return;
-  } catch (error) {
-    console.error("Error fetching work schedules by date:", error);
-    res.status(500).json({ message: "Internal server error" });
-    return;
   }
 };
 
@@ -112,13 +90,12 @@ const postCreateOrUpdateWorkSchedule = async (req: Request, res: Response) => {
       message: "Work schedule created/updated successfully",
       data: schedule,
     });
-    return;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error creating schedule:", error);
-    res
-      .status(500)
-      .json({ message: "Internal server error", error: error.message });
-    return;
+    res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
   }
 };
 
@@ -126,13 +103,11 @@ const postCreateOrUpdateWorkSchedule = async (req: Request, res: Response) => {
 const getAvailableDatesController = async (req: Request, res: Response) => {
   try {
     const { doctorId, consultationType } = req.query;
-
     if (!doctorId || !consultationType) {
       return res
         .status(400)
         .json({ message: "Missing doctorId or consultationType" });
     }
-
     const dates = await findAvailableDates(
       doctorId as string,
       consultationType as string
@@ -147,13 +122,11 @@ const getAvailableDatesController = async (req: Request, res: Response) => {
 const getAvailableTimeSlotsController = async (req: Request, res: Response) => {
   try {
     const { doctorId, date, consultationType } = req.query;
-
     if (!doctorId || !date || !consultationType) {
       return res
         .status(400)
         .json({ message: "Missing doctorId, date or consultationType" });
     }
-
     const slots = await findAvailableTimeSlots(
       doctorId as string,
       new Date(date as string),

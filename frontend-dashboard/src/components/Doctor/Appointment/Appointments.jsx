@@ -13,6 +13,10 @@ import {
   Button,
 } from "antd";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
 import moment from "moment-timezone";
 import {
   ExclamationCircleOutlined,
@@ -23,26 +27,23 @@ import {
   DollarOutlined,
   UndoOutlined,
 } from "@ant-design/icons";
-
 import { BsCameraVideoFill } from "react-icons/bs";
 import { IoChatbubbleEllipsesSharp } from "react-icons/io5";
 import { FaEye } from "react-icons/fa";
-import { useSelector } from "react-redux";
-import AppoitmentDetails from "./AppointmentDetails";
 import { RiEdit2Fill, RiCalendar2Fill } from "react-icons/ri";
-import {
-  updateMedicalExaminationStatus,
-  fetchMedicalExaminationsByDoctor,
-} from "services/doctor/doctors.services";
-import SearchComponent from "../Search/SearchComponent";
-import ModalMedicalExamination from "../MedicalExamination/ModalMedicalExamination";
-import { useDispatch } from "react-redux";
-import { triggerReloadMedicalData } from "@redux/app/globalSlice";
-import { sendCancellationEmailToPatient } from "../../../services/doctor/doctors.services";
-import "./Appointment.css";
+
+import AppoitmentDetails from "./AppointmentDetails";
 import ModalBooking from "../BookingAppointment/ModalBooking";
-import { useNavigate } from "react-router-dom";
-// ---- Constants ----
+import ModalMedicalExamination from "../MedicalExamination/ModalMedicalExamination";
+import SearchComponent from "components/Common/Search/SearchComponent";
+import { triggerReloadMedicalData } from "@redux/app/globalSlice";
+import "./Appointment.css";
+import {
+  fetchMedicalExaminationsByDoctor,
+  updateMedicalExaminationStatus,
+} from "../../../services/medicationRecord.api";
+import { sendCancellationEmailToPatient } from "../../../services/email.api";
+
 const STATUS_MAP = {
   pending: "Chờ khám",
   in_progress: "Đang khám",
@@ -340,8 +341,8 @@ const Appointment = () => {
     setIsModalOpen(true);
     form.setFieldsValue({
       hoTen: record.patientProfileId?.fullName,
-      ngayKham: moment(record.examinationTime),
-      tienSu: record.passMedicalHistory,
+      ngayKham: moment(record.scheduledDate),
+      tienSu: record.pastMedicalHistory,
       chuanDoan: record.diagnosis,
       lyDoKham: record.reasonForVisit,
     });
@@ -736,7 +737,7 @@ const Appointment = () => {
         confirmLoading={isloading || updatingId === cancelModal.record?._id}
         okButtonProps={{
           style: {
-            backgroundColor: "#1677ff", // hoặc dùng token màu chính của AntD
+            backgroundColor: "#1677ff",
             borderColor: "#1677ff",
             color: "white",
             fontWeight: "600",

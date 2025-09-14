@@ -1,11 +1,11 @@
 import { Table, Button, Row, Col, Modal, Descriptions, Spin } from "antd";
 import { EyeOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import SearchComponent from "../Search/SearchComponent";
+import SearchComponent from "components/Common/Search/SearchComponent";
 import { useEffect, useState } from "react";
 
-import { getListBacSiByKhoa } from "services/truongkhoa/truongkhoa.service";
 import { useSelector } from "react-redux";
+import { getListBacSiByKhoa } from "../../../services/user.api";
 
 const QuanLyNhanSu = () => {
   const navigate = useNavigate();

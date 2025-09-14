@@ -145,7 +145,7 @@ const PrescriptionPrint = React.forwardRef(({ data }, ref) => {
           {new Date().getFullYear()}
         </p>
         <p style={{ marginBottom: "60px" }}>Bác sĩ điều trị</p>
-        <p>_________________________</p>
+        <p>__________________________________________________</p>
       </div>
     </div>
   );

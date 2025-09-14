@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Table, Button, Modal, message, Tag, Row, Col, Select } from "antd";
-import {
-  fetchPhieuKhamBenh,
-  fetchPhieuXetNghiem,
-  fetchPhieuChanDoan,
-  xacNhanThanhToan,
-} from "services/ketoan/ketoan.service";
-import SearchComponent from "../Search/SearchComponent";
+
+import SearchComponent from "components/Common/Search/SearchComponent";
 import InvoiceTemplate from "../TemplateInvoice/HoaDonThanhToan";
 import { useSelector } from "react-redux";
+import {
+  fetchAllLichHen,
+  xacNhanThanhToan,
+} from "../../../services/medicationRecord.api";
+import { fetchAllPhieuChanDoan } from "../../../services/imagingDiagnosticForm.api";
+import { fetchAllPhieuXetNghiem } from "../../../services/laboratoryTestRecord.api";
 
 const XacNhanThanhToan = () => {
   const [data, setData] = useState([]);
@@ -25,9 +26,9 @@ const XacNhanThanhToan = () => {
     try {
       setLoading(true);
       const [khamRes, xetNghiemRes, chanDoanRes] = await Promise.all([
-        fetchPhieuKhamBenh(),
-        fetchPhieuXetNghiem(),
-        fetchPhieuChanDoan(),
+        fetchAllLichHen(),
+        fetchAllPhieuXetNghiem(),
+        fetchAllPhieuChanDoan(),
       ]);
 
       // Khám bệnh (MedicalExamination) - giả sử vẫn như cũ

@@ -43,7 +43,7 @@ const handleUpdateUser = async (
   avatar?: string,
   price?: number | null,
   positionId: string[] = [],
-  departmentId: string[] = [],
+  departmentId?: string, // chỉ nhận 1 chuyên khoa
   description?: string | null
 ) => {
   const updateData: any = {
@@ -55,8 +55,8 @@ const handleUpdateUser = async (
     ...(address !== undefined && { address }),
     ...(avatar !== undefined && { avatar }),
     ...(price !== undefined && { price }),
-    ...(Array.isArray(positionId) && { positionId }),
-    ...(Array.isArray(departmentId) && { departmentId }),
+    ...(Array.isArray(positionId) && positionId.length > 0 && { positionId }),
+    ...(departmentId && { departmentId: [departmentId] }), // convert thành mảng 1 phần tử
     ...(description !== undefined && { description }),
   };
 

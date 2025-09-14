@@ -32,11 +32,10 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
-
 import {
-  getpendingPrescriptions,
   getListPrescription,
-} from "services/nhanviennhathuoc/nvnhathuoc.services";
+  getPendingPrescriptions,
+} from "../../../services/prescription.api";
 
 const { RangePicker } = DatePicker;
 const { Content } = Layout;
@@ -102,7 +101,7 @@ const DashboardOverview = () => {
     try {
       const [resAll, respending] = await Promise.all([
         getListPrescription(),
-        getpendingPrescriptions(),
+        getPendingPrescriptions(),
       ]);
 
       console.log("All prescriptions:", resAll?.data);

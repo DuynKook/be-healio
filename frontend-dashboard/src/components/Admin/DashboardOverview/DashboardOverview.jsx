@@ -25,9 +25,7 @@ import {
 } from "recharts";
 import { useEffect, useState } from "react";
 import dayjs from "dayjs";
-import // fetchAllPatientProfiles,
-// fetchAllUser,
-"../../../services/admin/admin.services";
+
 
 const { Content } = Layout;
 const { RangePicker } = DatePicker;

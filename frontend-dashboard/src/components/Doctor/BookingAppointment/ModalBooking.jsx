@@ -29,15 +29,13 @@ import dayjs from "dayjs";
 import "dayjs/locale/vi";
 
 import "./Booking.css"; // Assuming you have a CSS file for styling
+import { getWorkScheduleByDoctor } from "../../../services/workSchedule.api";
+import { fetchPriceByDepartment } from "../../../services/priceList.api";
+import { handleCreateAppointment } from "../../../services/medicationRecord.api";
+import { sendAppointmentConfirmationEmail } from "../../../services/email.api";
 
 dayjs.locale("vi");
 
-import {
-  getWorkScheduleByDoctor,
-  handleCreateAppointment,
-  sendAppointmentConfirmationEmail,
-  fetchPriceByDepartment,
-} from "services/doctor/doctors.services";
 
 const { Title, Text } = Typography;
 

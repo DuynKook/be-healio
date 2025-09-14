@@ -1,8 +1,8 @@
 import "./ChatList.css";
-import { getChatList } from "services/chatbox/api.chat";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { getChatList } from "../../../../services/chatMessage.api";
 
 const ChatList = () => {
   const [chatList, setChatList] = useState([]);

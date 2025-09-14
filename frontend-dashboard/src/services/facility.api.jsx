@@ -9,11 +9,7 @@ const getAuthHeader = () => {
   };
 };
 const themCoSoVatChat = (payload) => {
-  return axios.post(
-    `/api/facility/create-facility`,
-    payload,
-    getAuthHeader()
-  );
+  return axios.post(`/api/facility/create-facility`, payload, getAuthHeader());
 };
 
 const fetchDanhSachCoSoVatChat = () => {
@@ -22,10 +18,7 @@ const fetchDanhSachCoSoVatChat = () => {
 
 // Lấy tất cả Cơ sở vật chất
 const fetchCoSoVatChat = async () => {
-  return axios.get(
-    `/api/facility/get-all-facilities`,
-    getAuthHeader()
-  );
+  return axios.get(`/api/facility/get-all-facilities`, getAuthHeader());
 };
 
 const updateThongTinCoSoVatChat = (id, payload) => {
@@ -36,14 +29,9 @@ const updateThongTinCoSoVatChat = (id, payload) => {
   );
 };
 
-
 const cancelCoSoVatChat = (id) => {
-  return axios.delete(
-    `/api/truongkhoa/delete-facility/${id}`,
-    getAuthHeader()
-  );
+  return axios.delete(`/api/truongkhoa/delete-facility/${id}`, getAuthHeader());
 };
-
 
 export {
   themCoSoVatChat,

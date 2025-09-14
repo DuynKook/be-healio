@@ -13,13 +13,13 @@ import {
   Space,
 } from "antd";
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
-import {
-  fetchAllUser,
-  fetchAllRole,
-  searchUser,
-  deleteUser,
-} from "../../../services/admin/admin.services";
+
 import ModalCreateUser from "./ModalCreateUser";
+import {
+  deleteUserByAdmin,
+  fetchListUser,
+  searchUser,
+} from "../../../services/user.api";
 
 const UserManagement = () => {
   const [listUsers, setListUsers] = useState([]);
@@ -68,7 +68,7 @@ const UserManagement = () => {
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const res = await fetchAllUser();
+      const res = await fetchListUser();
       if (res?.data) {
         const sortedByCreatedAt = [...res.data].sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
@@ -137,7 +137,7 @@ const UserManagement = () => {
   // Xác nhận xóa tài khoản
   const confirmDeleteUser = async () => {
     try {
-      const res = await deleteUser(deleteId);
+      const res = await deleteUserByAdmin(deleteId);
       message.success(res.data.message || "Xóa tài khoản thành công");
       setDeleteModalVisible(false);
       setDeleteId(null);

@@ -1,13 +1,12 @@
 import { Col, Row, Space, Table, Tooltip } from "antd";
 import { useEffect, useState, useCallback } from "react";
-import { FaEye } from "react-icons/fa";
 import { useSelector } from "react-redux";
-import {
-  fetchMedicalExaminationsByDoctor,
-  fetchPatientProfiles,
-} from "services/doctor/doctors.services";
+import { FaEye } from "react-icons/fa";
+
 import ModalPatientProfile from "./ModalPatientProfile";
-import SearchComponent from "../Search/SearchComponent";
+import SearchComponent from "components/Common/Search/SearchComponent";
+import { fetchMedicalExaminationsByDoctor } from "../../../services/medicationRecord.api";
+import { fetchPatientProfilesByID } from "../../../services/patientProfile.api";
 
 const PatientProfile = () => {
   const [openView, setOpenView] = useState(false);
@@ -58,7 +57,7 @@ const PatientProfile = () => {
       const profiles = await Promise.all(
         patientIds.map(async (id) => {
           try {
-            const profileRes = await fetchPatientProfiles(id);
+            const profileRes = await fetchPatientProfilesByID(id);
             return profileRes?.data;
           } catch {
             return null;

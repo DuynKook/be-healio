@@ -1,11 +1,9 @@
-import { NextFunction, Request, Response } from "express";
-import mongoose from "mongoose";
-import "dotenv/config"; // sử dụng dotenv để quản lý biến môi trường
+import { Request, Response } from "express";
 import {
   findAllMedicalExaminations,
   findMedicalExaminationByDoctorID,
-  findMedicalExaminationById,
   findMedicalExaminationByPatientID,
+  findMedicalExaminationByID,
   createMedicalExamination,
   updateMedicalExamination,
   cancelMedicalExamination,
@@ -16,61 +14,78 @@ import {
   findPatientBySpecialty,
   updateRecordPaymentStatus,
 } from "services/medicalExamination/medicalExamination.service";
+import WorkSchedules from "models/WorkSchedules";
+import TimeSlot from "models/TimeSlot";
+import WorkSlot from "models/WorkSlot";
 
-const getAllMedicalExaminations = async (req: Request, res: Response) => {
+/**
+ * GET /api/medical-examinations
+ */
+const getAllMedicalExaminations = async (_req: Request, res: Response) => {
   try {
-    const examinations = await findAllMedicalExaminations();
-    res.status(200).json({ data: examinations });
-    return;
+    const data = await findAllMedicalExaminations();
+    return res.status(200).json({ success: true, data });
   } catch (error) {
-    console.error("Error fetching medical examinations:", error);
-    res.status(500).json({ message: "Internal server error" });
-    return;
+    console.error("getAllMedicalExaminations error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 };
 
+/**
+ * GET /api/medical-examinations/doctor/:id
+ */
 const getMedicalExaminationsByDoctor = async (req: Request, res: Response) => {
-  const { id } = req.params;
   try {
-    const examinations = await findMedicalExaminationByDoctorID(id);
-    res.status(200).json({ data: examinations });
-    return;
+    const data = await findMedicalExaminationByDoctorID(req.params.id);
+    return res.status(200).json({ success: true, data });
   } catch (error) {
-    console.error("Error fetching medical examinations:", error);
-    res.status(500).json({ message: "Internal server error" });
-    return;
+    console.error("getMedicalExaminationsByDoctor error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 };
 
+/**
+ * GET /api/medical-examinations/patient/:id
+ */
 const getMedicalExaminationsByPatient = async (req: Request, res: Response) => {
-  const { patientId } = req.params;
   try {
-    const examinations = await findMedicalExaminationByPatientID(patientId);
-    res.status(200).json({ data: examinations });
-    return;
+    const data = await findMedicalExaminationByPatientID(req.params.id);
+    return res.status(200).json({ success: true, data });
   } catch (error) {
-    console.error("Error fetching medical examinations:", error);
-    res.status(500).json({ message: "Internal server error" });
-    return;
+    console.error("getMedicalExaminationsByPatient error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 };
 
+/**
+ * GET /api/medical-examinations/:id
+ */
 const getMedicalExaminationById = async (req: Request, res: Response) => {
-  const { id } = req.params;
   try {
-    const examination = await findMedicalExaminationByID(id);
-    if (!examination) {
-      res.status(404).json({ message: "Medical examination not found" });
-      return;
+    const exam = await findMedicalExaminationByID(req.params.id);
+    if (!exam) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Medical examination not found" });
     }
-    res.status(200).json({ data: examination });
+    return res.status(200).json({ success: true, data: exam });
   } catch (error) {
-    console.error("Error fetching medical examination:", error);
-    res.status(500).json({ message: "Internal server error" });
-    return;
+    console.error("getMedicalExaminationById error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 };
 
+/**
+ * POST /api/medical-examinations
+ */
 const postCreateMedicalExamination = async (req: Request, res: Response) => {
   try {
     const {
@@ -83,61 +98,53 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       paymentMethod,
       paymentStatus,
       price,
-      giaKhamSauGiamBHYT,
-      amountpaid,
+      discountedPrice,
       consultationType,
       departmentId,
-      depositType,
     } = req.body;
 
     if (!patientId || !doctorId || !scheduledDate || !scheduledTimeSlot) {
-      res
+      return res
         .status(400)
         .json({ success: false, message: "Thiếu thông tin bắt buộc" });
-      return;
     }
 
+    // Tìm timeSlot
     const timeSlot = await TimeSlot.findOne({ timeRange: scheduledTimeSlot });
     if (!timeSlot) {
-      res.status(404).json({
-        success: false,
-        message: "Không tìm thấy khung giờ phù hợp",
-      });
-      return;
+      return res
+        .status(404)
+        .json({ success: false, message: "Không tìm thấy khung giờ phù hợp" });
     }
 
-    // Lấy lịch làm việc và kiểm tra số lượng hiện tại trong examinationIds
-    const workSchedule = await WorkSchedule.findOne({
+    // Tìm workSchedule trong ngày
+    const workSchedule = await WorkSchedules.findOne({
       doctorId,
       date: new Date(`${scheduledDate}T00:00:00.000Z`),
     });
-
     if (!workSchedule) {
-      res
+      return res
         .status(404)
         .json({ success: false, message: "Không tìm thấy lịch làm việc" });
-      return;
     }
 
-    const slotIndex = workSchedule.slots.findIndex((slot) =>
-      slot.timeSlotId.equals(timeSlot._id)
-    );
-
-    if (slotIndex === -1) {
-      res.status(404).json({
-        success: false,
-        message: "Không tìm thấy khung giờ trong lịch làm việc",
-      });
-      return;
+    // Tìm workSlot ứng với lịch + timeSlot
+    const workSlot = await WorkSlot.findOne({
+      workScheduleId: workSchedule._id,
+      timeSlotId: timeSlot._id,
+    });
+    if (!workSlot) {
+      return res
+        .status(404)
+        .json({
+          success: false,
+          message: "Không tìm thấy khung giờ trong lịch làm việc",
+        });
     }
-
-    const slot = workSchedule.slots[slotIndex];
-
-    if (slot.examinationIds && slot.examinationIds.length >= 3) {
-      res
+    if (workSlot.status === "booked") {
+      return res
         .status(400)
-        .json({ success: false, message: "Khung giờ này đã đủ 3 lượt đặt" });
-      return;
+        .json({ success: false, message: "Khung giờ này đã được đặt" });
     }
 
     // Tạo phiếu khám
@@ -151,192 +158,184 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       paymentMethod,
       paymentStatus,
       price,
-      giaKhamSauGiamBHYT,
-      amountpaid,
+      discountedPrice,
       consultationType,
       departmentId,
-      depositType,
+      timeSlotId: timeSlot._id,
     });
 
-    // Cập nhật mảng examinationIds trong slot tương ứng
-    const updatePath = `slots.${slotIndex}.examinationIds`;
-    const statusPath = `slots.${slotIndex}.status`;
+    // Gán phiếu khám vào workSlot
+    workSlot.examinationId = newExam._id;
+    workSlot.status = "booked";
+    await workSlot.save();
 
-    const updateData: any = {
-      $addToSet: {
-        [updatePath]: newExam._id,
-      },
-    };
-
-    // Nếu sau khi thêm là đủ 3 thì gán luôn status = 'booked'
-    if ((slot.examinationIds?.length ?? 0) + 1 >= 3) {
-      updateData.$set = {
-        [statusPath]: "booked",
-      };
-    }
-
-    await WorkSchedule.updateOne({ _id: workSchedule._id }, updateData);
-
-    res.status(201).json({ success: true, data: newExam });
-    return;
-  } catch (err: any) {
-    console.error("Create examination error:", err);
-    res.status(500).json({
-      success: false,
-      message: err.message || "Tạo phiếu khám thất bại",
-    });
-    return;
+    return res.status(201).json({ success: true, data: newExam });
+  } catch (error: any) {
+    console.error("postCreateMedicalExamination error:", error);
+    return res
+      .status(500)
+      .json({
+        success: false,
+        message: error.message || "Tạo phiếu khám thất bại",
+      });
   }
 };
 
+/**
+ * PUT /api/medical-examinations/cancel/:id
+ */
 const putCancelMedicalExamination = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  console.log("Received cancel request for id:", id);
-
   try {
-    const updatedExam = await cancelMedicalExamination(id);
-    res.status(200).json({ success: true, data: updatedExam });
-  } catch (error) {
-    console.error("Cancel error:", error);
-
+    const updatedExam = await cancelMedicalExamination(req.params.id);
+    return res.status(200).json({ success: true, data: updatedExam });
+  } catch (error: any) {
+    console.error("putCancelMedicalExamination error:", error);
     if (error.message.includes("Không thể hủy")) {
       return res.status(400).json({ success: false, message: error.message });
     }
     if (error.message.includes("Không tìm thấy")) {
       return res.status(404).json({ success: false, message: error.message });
     }
-    res.status(500).json({ success: false, message: "Internal server error" });
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 };
 
+/**
+ * PUT /api/medical-examinations/:id
+ */
 const putUpdateExamination = async (req: Request, res: Response) => {
   try {
-    const examinationId = req.params.id;
-    const {
-      doctorId,
-      departmentId,
-      scheduledDate,
-      scheduledTimeSlot,
-      reasonForVisit,
-      consultationType,
-    } = req.body;
-
     const updatedExam = await updateMedicalExamination(
-      examinationId,
-      doctorId,
-      departmentId,
-      scheduledDate,
-      scheduledTimeSlot,
-      reasonForVisit,
-      consultationType
+      req.params.id,
+      req.body.doctorId,
+      req.body.departmentId,
+      req.body.scheduledDate,
+      req.body.scheduledTimeSlot,
+      req.body.reasonForVisit,
+      req.body.consultationType
     );
-
     return res.status(200).json({ success: true, data: updatedExam });
   } catch (error: any) {
+    console.error("putUpdateExamination error:", error);
     return res.status(400).json({ success: false, message: error.message });
   }
 };
 
+/**
+ * PUT /api/medical-examinations/payment-status
+ */
 const putUpdatePaymentStatus = async (req: Request, res: Response) => {
-  const { id, status } = req.body;
   try {
-    const updatedExam = await updatePaymentStatus(id, status);
-    res.status(200).json({ data: updatedExam });
-    return;
+    const updatedExam = await updatePaymentStatus(req.body.id, req.body.status);
+    return res.status(200).json({ success: true, data: updatedExam });
   } catch (error) {
-    console.error("Error updating payment status:", error);
-    res.status(500).json({ message: "Internal server error" });
-    return;
+    console.error("putUpdatePaymentStatus error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 };
 
+/**
+ * PUT /api/medical-examinations/status
+ */
 const putUpdateMedicalExaminationStatus = async (
   req: Request,
   res: Response
 ) => {
-  const { id, status } = req.body;
   try {
-    const updatedExam = await updateStatusMedicalExamination(id, status);
-    res.status(200).json({ data: updatedExam });
-    return;
+    const updatedExam = await updateStatusMedicalExamination(
+      req.body.id,
+      req.body.status
+    );
+    return res.status(200).json({ success: true, data: updatedExam });
   } catch (error) {
-    console.error("Error updating medical examination status:", error);
-    res.status(500).json({ message: "Internal server error" });
-    return;
+    console.error("putUpdateMedicalExaminationStatus error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 };
 
+/**
+ * PUT /api/medical-examinations/result
+ */
 const putUpdateMedicalExaminationResult = async (
   req: Request,
   res: Response
 ) => {
-  const { id, result } = req.body;
   try {
-    const updatedExam = await updateResultMedicalExamination(id, result);
-    res.status(200).json({ data: updatedExam });
-    return;
+    const updatedExam = await updateResultMedicalExamination(
+      req.body.id,
+      req.body.result
+    );
+    return res.status(200).json({ success: true, data: updatedExam });
   } catch (error) {
-    console.error("Error updating medical examination result:", error);
-    res.status(500).json({ message: "Internal server error" });
-    return;
+    console.error("putUpdateMedicalExaminationResult error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 };
 
-const getPatientBySpecialty = async (req, res) => {
+/**
+ * GET /api/medical-examinations/patients/specialty/:departmentId
+ */
+const getPatientBySpecialty = async (req: Request, res: Response) => {
   try {
-    const { departmentId } = req.params;
-    if (!departmentId) {
+    if (!req.params.departmentId) {
       return res
         .status(400)
         .json({ success: false, message: "Thiếu departmentId" });
     }
-
-    const data = await findPatientBySpecialty(departmentId);
-    res.status(200).json({
-      success: true,
-      data,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    const data = await findPatientBySpecialty(req.params.departmentId);
+    return res.status(200).json({ success: true, data });
+  } catch (error: any) {
+    console.error("getPatientBySpecialty error:", error);
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 
+/**
+ * POST /api/medical-examinations/clinical-orders
+ */
 const postCreateClinicalOrders = async (req: Request, res: Response) => {
   try {
-    const { appointmentId, xetNghiem, chanDoanHinhAnh } = req.body;
-    const result = await createClinicalOrders({
-      appointmentId,
-      xetNghiem,
-      chanDoanHinhAnh,
-    });
-
-    return res.json({
+    const result = await createClinicalOrders(req.body);
+    return res.status(201).json({
       success: true,
       message: "Tạo chỉ định cận lâm sàng thành công",
       data: result,
     });
-  } catch (error) {
+  } catch (error: any) {
+    console.error("postCreateClinicalOrders error:", error);
     return res.status(400).json({ success: false, message: error.message });
   }
 };
 
-const postUpdateRecordPaymentStatus = async (req: Request, res: Response) => {
+/**
+ * PUT /api/medical-examinations/record-payment
+ */
+const putUpdateRecordPaymentStatus = async (req: Request, res: Response) => {
   try {
     const { type, id, status } = req.body;
     if (!type || !id || !status) {
-      return res.status(400).json({ message: "Thiếu dữ liệu" });
+      return res.status(400).json({ success: false, message: "Thiếu dữ liệu" });
     }
-
     const updated = await updateRecordPaymentStatus(type, id, status);
-    res.status(200).json({ message: "Cập nhật thành công", data: updated });
+    return res
+      .status(200)
+      .json({ success: true, message: "Cập nhật thành công", data: updated });
   } catch (error) {
-    console.error("Error updating payment status:", error);
-    res.status(500).json({ message: "Internal server error" });
+    console.error("putUpdateRecordPaymentStatus error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 };
+
 export {
   getAllMedicalExaminations,
   getMedicalExaminationsByDoctor,
@@ -350,5 +349,6 @@ export {
   putUpdateMedicalExaminationResult,
   postCreateClinicalOrders,
   getPatientBySpecialty,
-  postUpdateRecordPaymentStatus,
+  putUpdateRecordPaymentStatus,
+  
 };

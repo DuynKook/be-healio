@@ -21,7 +21,7 @@ const phanCongLichLamViec = (payload) => {
 };
 
 // Copy lịch tháng
-const copyLichThangSau = async ({
+const copyLichThangSau = ({
   sourceYear,
   sourceMonth,
   targetYear,
@@ -64,9 +64,23 @@ const fetchWorkScheduleByDoctorAndDate = (doctorId, date) => {
   return axios.get(`/api/work-schedules/doctor/${doctorId}/date/${date}`);
 };
 
-// Lấy lịch làm việc của bác sĩ (public API trước đây)
+// (Giữ lại alias cũ nếu FE có dùng)
 const getWorkScheduleByDoctor = (id) => {
   return axios.get(`/api/work-schedules/doctor/${id}`);
+};
+
+// Lấy ngày còn trống của bác sĩ (theo loại khám)
+const fetchAvailableDates = (doctorId, consultationType) => {
+  return axios.get(`/api/work-schedules/available-dates`, {
+    params: { doctorId, consultationType },
+  });
+};
+
+// Lấy các khung giờ còn trống
+const fetchAvailableTimeSlots = (doctorId, date, consultationType) => {
+  return axios.get(`/api/work-schedules/available-time-slots`, {
+    params: { doctorId, date, consultationType },
+  });
 };
 
 export {
@@ -77,4 +91,6 @@ export {
   fetchWorkScheduleByDoctorAndDate,
   createWorkSchedule,
   getWorkScheduleByDoctor,
+  fetchAvailableDates,
+  fetchAvailableTimeSlots,
 };

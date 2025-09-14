@@ -1,15 +1,20 @@
 import cron from "node-cron";
 import MedicalExamination from "models/MedicalExaminations";
 import WorkSchedule from "models/WorkSchedules";
+import WorkSlot from "models/WorkSlot";
+import type { InferSchemaType } from "mongoose";
+
+// Lấy type từ schema WorkSlot
+type WorkSlotType = InferSchemaType<typeof WorkSlot.schema>;
 
 /**
  * Cron cập nhật trạng thái slot lịch làm việc mỗi 5 phút
  */
 const updateWorkScheduleStatus = () => {
   // Chạy mỗi 5 phút
-  cron.schedule("* * * * *", async () => {
+  cron.schedule("*/5 * * * *", async () => {
     console.log(
-      "[Cron] Cập nhật trạng thái WorkSchedule lúc",
+      "[Cron] Cập nhật trạng thái WorkSlot lúc",
       new Date().toISOString()
     );
 
@@ -17,41 +22,29 @@ const updateWorkScheduleStatus = () => {
       const workSchedules = await WorkSchedule.find();
 
       for (const schedule of workSchedules) {
-        let isModified = false;
+        const slots = await WorkSlot.find({ workScheduleId: schedule._id });
 
-        for (let i = 0; i < schedule.slots.length; i++) {
-          const slot = schedule.slots[i];
+        for (const slot of slots) {
+          let newStatus: WorkSlotType["status"] = "available";
 
-          if (!slot.examinationIds || slot.examinationIds.length === 0) {
-            // Nếu không có phiếu khám thì set về available
-            if (slot.status !== "available") {
-              schedule.slots[i].status = "available";
-              isModified = true;
+          if (slot.examinationId) {
+            const exam = await MedicalExamination.findById(slot.examinationId);
+
+            if (exam && exam.status !== "cancelled") {
+              // Nếu có phiếu khám active → slot coi như booked
+              newStatus = "booked";
             }
-            continue;
           }
 
-          // Đếm số phiếu khám có trạng thái KHÁC cancelled
-          const activeCount = await MedicalExamination.countDocuments({
-            _id: { $in: slot.examinationIds },
-            status: { $ne: "cancelled" },
-          });
-
-          // Nếu activeCount >= 3 → booked, ngược lại available
-          const newStatus = activeCount >= 3 ? "booked" : "available";
           if (slot.status !== newStatus) {
-            schedule.slots[i].status = newStatus;
-            isModified = true;
+            slot.status = newStatus;
+            await slot.save();
+            console.log(`[Cron] Updated WorkSlot ${slot._id} => ${newStatus}`);
           }
-        }
-
-        if (isModified) {
-          await schedule.save();
-          console.log(`[Cron] Updated WorkSchedule ${schedule._id}`);
         }
       }
     } catch (err) {
-      console.error("Lỗi cron cập nhật WorkSchedule:", err);
+      console.error("Lỗi cron cập nhật WorkSlot:", err);
     }
   });
 };

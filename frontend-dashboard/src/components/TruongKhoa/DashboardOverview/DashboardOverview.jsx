@@ -43,18 +43,14 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
-
-// Services cho trưởng khoa
+import { getListBacSiByKhoa } from "../../../services/user.api";
 import {
-  getListBacSiByKhoa,
+  fetchMedicalExaminationsByDoctor,
   getDanhSachBenhNhanByKhoa,
-  fetchDanhSachThietBi,
-  fetchDanhSachCoSoVatChat,
-  getDanhSachCaLamViec,
-  fetchLichLamViecTuan,
-} from "services/truongkhoa/truongkhoa.service";
-
-import { fetchMedicalExaminationsByDoctor } from "services/doctor/doctors.services";
+} from "../../../services/medicationRecord.api";
+import { getDanhSachCaLamViec } from "../../../services/shift.api";
+import { fetchDanhSachThietBi } from "../../../services/medicalEquipment.api";
+import { fetchDanhSachCoSoVatChat } from "../../../services/facility.api";
 
 const { RangePicker } = DatePicker;
 const { Content } = Layout;

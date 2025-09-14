@@ -13,11 +13,9 @@ import { useEffect, useState } from "react";
 import { FaSave, FaLock } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import {
-  getUserById,
-  changeUserPassword,
-} from "services/user/user.auth.services";
+
 import { doLogoutAction } from "@redux/account/accountSlice";
+import { changeUserPassword, getUserById } from "../../../services/user.api";
 
 const { Title } = Typography;
 
