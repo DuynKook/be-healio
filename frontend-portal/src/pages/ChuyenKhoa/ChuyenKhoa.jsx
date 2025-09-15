@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Card, Row, Col, Divider } from "antd";
 import { useNavigate } from "react-router-dom";
 import { AppstoreOutlined, MedicineBoxOutlined } from "@ant-design/icons";
-import { fetchAllDepartments } from "services/patient/patient.services";
+import { fetchAllDepartments } from "../../services/medicalSpecialty.api";
 import BreadcrumbCustom from "components/Breadcum/BreadcrumbCustom";
 import SpecialtyCard from "components/Shapes/SpecialtyCard";
 import CardSkeleton from "components/Skeletons/CardSkeleton";

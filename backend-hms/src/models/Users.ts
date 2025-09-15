@@ -26,7 +26,7 @@ const userSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["active", "inactive"],
+      enum: ["not_created", "active", "inactive"],
       default: "active", // Trạng thái hoạt động
     },
 

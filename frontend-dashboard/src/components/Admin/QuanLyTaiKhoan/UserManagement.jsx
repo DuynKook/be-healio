@@ -52,19 +52,6 @@ const UserManagement = () => {
     not_created: { color: "blue", text: "Chưa tạo tài khoản" },
     inactive: { color: "red", text: "Ngưng hoạt động" },
   };
-  // const roleNameMap = {
-  //   Admin: "Quản trị viên",
-  //   KhachHang: "Khách hàng",
-  //   BacSi: "Bác sĩ",
-  //   TruongKhoa: "Trưởng khoa",
-  //   QuanLyNhanSu: "Quản lý nhân sự",
-  //   KeToan: "Kế toán",
-  //   NhanVienNhaThuoc: "Nhân viên nhà thuốc",
-  //   DieuDuong: "Điều dưỡng",
-  //   KyThuatVienXetNghiem: "Kỹ thuật viên xét nghiệm",
-  //   KyThuatVienChanDoanHinhAnh: "Kỹ thuật viên chẩn đoán hình ảnh",
-  // };
-
   const fetchUsers = async () => {
     setLoading(true);
     try {
@@ -232,15 +219,17 @@ const UserManagement = () => {
         </span>
       </div>
 
-      <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
-        <Col>
+    <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
+      <Col>
+        <Space size={12}>
           <Input
             placeholder="Tìm kiếm tài khoản người dùng ...."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             allowClear
-            style={{ width: 250, marginRight: 12, height: 40 }}
+            style={{ width: 250, height: 40 }}
           />
+
           <Select
             value={selectedRole}
             onChange={(value) => setSelectedRole(value)}
@@ -248,13 +237,22 @@ const UserManagement = () => {
           >
             <Select.Option value="ALL">Tất cả trạng thái</Select.Option>
             <Select.Option value="active">Đang hoạt động</Select.Option>
-            <Select.Option value="not_created">
-              Chưa tạo tài khoản
-            </Select.Option>
+            <Select.Option value="not_created">Chưa tạo tài khoản</Select.Option>
             <Select.Option value="inactive">Ngưng hoạt động</Select.Option>
           </Select>
-        </Col>
-      </Row>
+        </Space>
+      </Col>
+      <Col>
+        <Button
+          type="primary"
+          style={{ height: 40 }}
+          icon={<PlusOutlined />}
+          // onClick={handleCreate}
+        >
+          Tạo tài khoản
+        </Button>
+      </Col>
+    </Row>
 
       <Table
         rowKey="_id"

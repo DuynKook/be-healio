@@ -18,7 +18,7 @@ import {
   TagsOutlined,
   HomeOutlined,
 } from "@ant-design/icons";
-import { fetchAllArticles } from "services/patient/patient.services";
+import { fetchAllArticles } from "../../services/article.api";
 import dayjs from "dayjs";
 import vi from "dayjs/locale/vi";
 import BreadcrumbCustom from "../../components/Breadcum/BreadcrumbCustom";

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Card, Col, Row, Typography, Table, Tabs, Image, Divider } from "antd";
-import { fetchPriceList } from "services/patient/patient.services";
+import { fetchPriceList } from "../../services/priceList.api";
 import BreadcrumbCustom from "../../components/Breadcum/BreadcrumbCustom";
 import { FileTextOutlined } from "@ant-design/icons";
 const { Title, Text } = Typography;

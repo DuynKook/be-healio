@@ -35,7 +35,7 @@ const ArticleDetailPage = () => {
   useEffect(() => {
     const fetchArticleDetail = async () => {
       try {
-        const res = await axios.get(`/api/public/get-list-articles`);
+        const res = await axios.get(`/api/article/get-all-articles`);
         const allArticles = res.data.data || [];
 
         const found = allArticles.find((a) => a.slug === slug);

@@ -16,8 +16,8 @@ import {
 import { FiUser } from "react-icons/fi";
 import { Menu, message, Avatar, Dropdown } from "antd";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchAllDepartments } from "services/patient/patient.services";
-import { logoutUser } from "services/auth.user/user.auth.services";
+import { fetchAllDepartments } from "../../services/medicalSpecialty.api";
+import { logoutUser } from "../../services/auth.api";
 import { doLogoutAction } from "@redux/account/accountSlice";
 import AuthPage from "../../pages/Login/Login";
 import ModalChangePassword from "components/ModalChangePassword/ModalChangePassword";

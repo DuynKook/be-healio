@@ -26,12 +26,15 @@ import moment from "moment";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import "./DoctorDetail.scss";
-import {
-  getWorkScheduleByDoctor,
-  fetchPriceByDepartment,
-  fetchPatientProfiles,
-} from "services/patient/patient.services";
-import { getUserById } from "services/auth.user/user.auth.services";
+// import {
+//   getWorkScheduleByDoctor,
+//   fetchPriceByDepartment,
+//   fetchPatientProfiles,
+// } from "services/patient/patient.services";
+// import { getUserById } from "services/auth.user/user.auth.services";
+import { getUserById } from "../../services/user.api";
+import { fetchPriceByDepartment } from "../../services/priceList.api";
+import { findPatientProfilesByUserID } from "../../services/patientProfile.api";
 import BreadcrumbCustom from "../../components/Breadcum/BreadcrumbCustom";
 import { Stethoscope } from "lucide-react";
 import { useSelector } from "react-redux";
@@ -94,7 +97,7 @@ const DoctorDetail = () => {
     const fetchProfiles = async () => {
       if (!user?._id) return;
       try {
-        const res = await fetchPatientProfiles(user._id);
+        const res = await findPatientProfilesByUserID(user._id);
         setProfiles(res.data);
       } catch (err) {
         console.error("Error fetching profiles:", err);

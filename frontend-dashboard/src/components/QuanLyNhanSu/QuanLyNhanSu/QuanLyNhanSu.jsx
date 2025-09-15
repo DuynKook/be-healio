@@ -72,8 +72,10 @@ const QuanLyNhanSu = () => {
     try {
       const res = await fetchListUser();
       if (res?.data) {
-        // Chỉ lấy user có roleId
-        const usersWithRole = res.data.filter((user) => user.roleId);
+        // Bỏ user KHÁCH HÀNG, chỉ lấy user có role khác
+        const usersWithRole = res.data.filter(
+          (user) => user.roleId && user.roleId.roleName !== "KHACHHANG"
+        );
 
         const sortedByCreatedAt = [...usersWithRole].sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
@@ -88,6 +90,7 @@ const QuanLyNhanSu = () => {
       setLoading(false);
     }
   };
+
 
   const fetchRoles = async () => {
     try {
@@ -244,12 +247,13 @@ const QuanLyNhanSu = () => {
 
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Col>
+        <Space size={12}>
           <Input
             placeholder="Tìm kiếm nhân sự ...."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             allowClear
-            style={{ width: 250, marginRight: 12, height: 40 }}
+            style={{ width: 250, height: 40 }}
           />
           <Select
             value={selectedRole}
@@ -261,12 +265,12 @@ const QuanLyNhanSu = () => {
                 value: label,
               })),
             ]}
-            style={{ width: 200, height: 40 }}
+            style={{ width: 250, height: 40 }}
           />
-        </Col>
-
-        <Col>
-          <Button
+        </Space>
+      </Col>
+      <Col>
+        <Button
             type="primary"
             icon={<PlusOutlined />}
             onClick={() => {

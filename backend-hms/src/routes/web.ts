@@ -21,6 +21,15 @@ import facilityRoutes from "./facility.route";
 import medicalEquipmentRoutes from "./medicalEquipment.route";
 import medicalExaminationRoutes from "./medicalExamination.route";
 import medicalSpecialtyRoutes from "./medicalSpecialty.route";
+import articleRoutes from "./article.route";
+import articleTopicRoutes from "./articleTopic.route";
+import imagingDiagnosticCategoryRoutes from "./imagingDiagnosticCategory.route";
+import imagingDiagnosticFormRoutes from "./imagingDiagnosticForm.route";
+import imagingDiagnosticItemRoutes from "./imagingDiagnosticItem.route";
+import labTestCategoryRoutes from "./labTestCategory.route";
+import laboratoryTestItemRoutes from "./laboratoryTestItem.route";
+import laboratoryTestRecordRoutes from "./laboratoryTestRecord.route";
+
 
 const webRoutes = (app: Express) => {
   authRoutes(app);
@@ -44,6 +53,14 @@ const webRoutes = (app: Express) => {
   medicalExaminationRoutes(app);
   medicalSpecialtyRoutes(app);
   paymentRoutes(app);
+  articleRoutes(app);
+  articleTopicRoutes(app);
+  imagingDiagnosticCategoryRoutes(app);
+  imagingDiagnosticFormRoutes(app);
+  imagingDiagnosticItemRoutes(app);
+  labTestCategoryRoutes(app);
+  laboratoryTestItemRoutes(app);
+  laboratoryTestRecordRoutes(app);
 };
 
 export default webRoutes;

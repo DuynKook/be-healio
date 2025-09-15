@@ -30,7 +30,7 @@ const updateItemResult = async (itemId: string, dto: any, userId: string) => {
     item.images = dto.images; // danh sách URL ảnh
   }
 
-  item.resultEnteredBy = userId;
+  // item.resultEnteredBy = userId;
   item.performedAt = new Date();
 
   await item.save();

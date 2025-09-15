@@ -24,12 +24,15 @@ const router = express.Router();
 
 const userRoutes = (app: Express) => {
   router.get("/view-user/:id", getViewUserByID);
+  router.get("/all-doctors", getAllDoctors);
+  router.get("/doctors-by-department/:id", getDoctorsByDepartmentId);
 
   const authorizeUser = authjwt([
     ACCOUNT_ROLE.ADMIN,
     ACCOUNT_ROLE.BACSI,
     ACCOUNT_ROLE.KHACHHANG,
     ACCOUNT_ROLE.TRUONGKHOA,
+    ACCOUNT_ROLE.QUANLYNHANSU,
   ]);
   router.use(authorizeUser);
 
@@ -38,8 +41,6 @@ const userRoutes = (app: Express) => {
   router.put("/update-account", putUpdatePassword);
   router.get("/all", getAllUsers);
   router.get("/search", getSearchUser);
-  router.get("/all-doctors", getAllDoctors);
-  router.get("/doctors-by-department/:id", getDoctorsByDepartmentId);
   router.get("/department-heads", getDepartmentHeads);
 
   // Admin - Quản lý tài khoản

@@ -32,7 +32,7 @@ const updateLaboratoryTestItemResult = async (itemId: string, dto: any, userId: 
 
   item.result = dto.result || item.result;
   item.note = dto.note || item.note;
-  item.resultEnteredBy = userId;
+  // item.resultEnteredBy = userId;
   item.resultEntryDate = new Date();
 
   await item.save();

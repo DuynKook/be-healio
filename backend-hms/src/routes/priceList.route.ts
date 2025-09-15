@@ -9,7 +9,7 @@ import {
 const router = express.Router();
 
 const priceListRoutes = (app: Express) => {
-  router.use(authjwt());
+  // router.use(authjwt());
 
   // Lấy tất cả bảng giá
   router.get("/", getAllPriceLists);

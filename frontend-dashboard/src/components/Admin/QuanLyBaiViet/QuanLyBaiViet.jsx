@@ -190,7 +190,17 @@ const PostManagement = () => {
         </span>
       </div>
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
-        <Col />
+        <Col>
+          <Space size={12}>
+            <Input
+              placeholder="Tìm kiếm bài viết ...."
+              // value={searchText}
+              // onChange={(e) => setSearchText(e.target.value)}
+              allowClear
+              style={{ width: 250, height: 40 }}
+            />
+          </Space>
+        </Col>
         <Col>
           <Button
             type="primary"

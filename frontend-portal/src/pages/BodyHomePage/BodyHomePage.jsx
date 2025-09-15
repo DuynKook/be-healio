@@ -21,13 +21,15 @@ import { FaSearch, FaCalendarAlt, FaRegComments } from "react-icons/fa";
 import { GiFruitBowl } from "react-icons/gi";
 import { MdEventAvailable } from "react-icons/md";
 
-import {
-  fetchAllDepartments,
-  fetchAllDoctor,
-  fetchAllArticles,
-  handleSearchOption,
-} from "services/patient/patient.services";
-
+// import {
+//   fetchAllDepartments,
+//   fetchAllDoctor,
+//   fetchAllArticles,
+//   handleSearchOption,
+// } from "services/patient/patient.services";
+import { fetchAllDepartments } from "../../services/medicalSpecialty.api";
+import { fetchAllDoctor } from "../../services/user.api";
+import { fetchAllArticles } from "../../services/article.api";
 import { useNavigate } from "react-router-dom";
 import SpecialtyCard from "components/Shapes/SpecialtyCard";
 import ServiceCard from "components/Shapes/ServiceCard";

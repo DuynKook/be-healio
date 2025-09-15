@@ -153,7 +153,7 @@ const RoleManagement = () => {
         const isactive = status === "active" || status === 1;
         return (
           <Tag color={isactive ? "green" : "red"}>
-            {isactive ? "Đang hoạt động" : "Ẩn"}
+            {isactive ? "Đang hoạt động" : "Ngưng hoạt động"}
           </Tag>
         );
       },
@@ -197,7 +197,17 @@ const RoleManagement = () => {
         </span>
       </div>
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
-        <Col />
+        <Col>
+          <Space size={12}>
+            <Input
+              placeholder="Tìm kiếm vai trò ...."
+              // value={searchText}
+              // onChange={(e) => setSearchText(e.target.value)}
+              allowClear
+              style={{ width: 250, height: 40 }}
+            />
+          </Space>
+        </Col>
         <Col>
           <Button
             type="primary"

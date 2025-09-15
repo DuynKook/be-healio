@@ -53,7 +53,7 @@ const getMedicalExaminationsByDoctor = async (req: Request, res: Response) => {
  */
 const getMedicalExaminationsByPatient = async (req: Request, res: Response) => {
   try {
-    const data = await findMedicalExaminationByPatientID(req.params.id);
+    const data = await findMedicalExaminationByPatientID(req.params.patientId);
     return res.status(200).json({ success: true, data });
   } catch (error) {
     console.error("getMedicalExaminationsByPatient error:", error);

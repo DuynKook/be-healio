@@ -17,10 +17,8 @@ import {
 } from "antd";
 import { EyeOutlined } from "@ant-design/icons";
 import { useSelector } from "react-redux";
-import {
-  getMedicalExaminationsByPatientId,
-  fetchTestsByMedicalExamination,
-} from "../../services/patient/patient.services";
+import { getMedicalExaminationsByPatientId } from "../../services/medicalRecord.api";
+import { fetchTestsByMedicalExamination } from "../../services/laboratoryTestRecord.api";
 
 const STATUS_MAP = {
   completed: "Đã khám",

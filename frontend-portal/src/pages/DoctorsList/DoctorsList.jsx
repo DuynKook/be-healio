@@ -22,12 +22,15 @@ import {
 import DatePicker from "react-datepicker";
 import moment from "moment";
 import "react-datepicker/dist/react-datepicker.css";
-import {
-  fetchAllDoctor,
-  getWorkScheduleByDoctor,
-  fetchPriceByDepartment,
-  fetchPatientProfiles,
-} from "services/patient/patient.services";
+// import {
+//   fetchAllDoctor,
+//   getWorkScheduleByDoctor,
+//   fetchPriceByDepartment,
+//   fetchPatientProfiles,
+// } from "services/patient/patient.services";
+import { fetchAllDoctor } from "../../services/user.api";
+import { fetchPriceByDepartment } from "../../services/priceList.api";
+import { findPatientProfilesByUserID } from "../../services/patientProfile.api";
 import { Content } from "antd/es/layout/layout";
 import LoginPage from "../Login/Login";
 import { useSelector } from "react-redux";
@@ -98,7 +101,7 @@ const DoctorsList = () => {
     const fetchProfiles = async () => {
       if (!user?._id) return;
       try {
-        const res = await fetchPatientProfiles(user._id);
+        const res = await findPatientProfilesByUserID(user._id);
         setProfiles(res.data);
       } catch (err) {
         console.error("Error fetching profiles:", err);
