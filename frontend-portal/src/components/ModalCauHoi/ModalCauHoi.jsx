@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import { FaRegCircleQuestion } from "react-icons/fa6"
 import { useDispatch } from "react-redux"
 import { useNavigate } from "react-router-dom"
-import { fetchAllDepartments } from "services/patient/patient.services"
+import { fetchAllDepartments } from "../../services/medicalSpecialty.api"
 
 const ModalCauHoi = (props) => {
 

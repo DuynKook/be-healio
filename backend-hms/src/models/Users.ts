@@ -20,13 +20,14 @@ const userSchema = new mongoose.Schema(
       required: true, // Quyền (Role bắt buộc)
     },
     positionId: [{ type: mongoose.Schema.Types.ObjectId, ref: "Position" }], // Vị trí công việc/Chức vụ (nếu có)
-    departmentId: [
-      { type: mongoose.Schema.Types.ObjectId, ref: "MedicalSpecialty" },
-    ], // Phòng ban
+    departmentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "MedicalSpecialty",
+    },
 
     status: {
       type: String,
-      enum: ["active", "inactive"],
+      enum: ["not_created", "active", "inactive"],
       default: "active", // Trạng thái hoạt động
     },
 

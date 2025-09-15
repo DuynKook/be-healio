@@ -5,7 +5,7 @@ import {
   KeyOutlined,
   LogoutOutlined,
   MessageOutlined,
-  ProfileOutlined  ,
+  ProfileOutlined,
 } from "@ant-design/icons";
 
 import {
@@ -18,7 +18,6 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 
-import { getUserById, logoutUser } from "services/auth.user/user.auth.services";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import ProfilePatient from "components/ProfilePatient/ProfilePatient";
@@ -33,6 +32,8 @@ import ProfileUpdateFormPage from "pages/Profiles/ProfileUpdateFormPage";
 import "./Dashboard.scss";
 import ChatPage from "../ChatBox/ChatPage";
 import VideoCallPage from "../VideoCall/VideoCallPage";
+import { getUserById } from "../../services/user.api";
+import { logoutUser } from "../../services/auth.api";
 
 const { Sider, Content } = Layout;
 
@@ -86,7 +87,7 @@ const Dashboard = () => {
         {
           label: "Lịch sử khám bệnh",
           key: "medical-history",
-          icon: <ProfileOutlined   />,
+          icon: <ProfileOutlined />,
         },
       ],
     },
@@ -161,7 +162,10 @@ const Dashboard = () => {
             <Route path="messages" element={<ChatPage />} />
             <Route path="profile" element={<ProfilePatient />} />
             <Route path="medical-history" element={<MedicalHistory />} />
-            <Route path="list-examination" element={<ListMedicalExamination />} />
+            <Route
+              path="list-examination"
+              element={<ListMedicalExamination />}
+            />
             <Route path="userinfo" element={<PatientUpdate />} />
             <Route path="changepassword" element={<ChangePasswordForm />} />
             <Route path="video-call" element={<VideoCallPage />} />

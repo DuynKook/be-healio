@@ -1,5 +1,3 @@
-""; // DoctorDetail.tsx (rút gọn & gộp 2 card thành 1 - trình bày theo chiều dọc)
-
 import React, { useEffect, useState } from "react";
 import {
   Avatar,
@@ -26,16 +24,15 @@ import moment from "moment";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import "./DoctorDetail.scss";
-import {
-  getWorkScheduleByDoctor,
-  fetchPriceByDepartment,
-  fetchPatientProfiles,
-} from "services/patient/patient.services";
-import { getUserById } from "services/auth.user/user.auth.services";
+
+import { getUserById } from "../../services/user.api";
+import { fetchPriceByDepartment } from "../../services/priceList.api";
+import { findPatientProfilesByUserID } from "../../services/patientProfile.api";
 import BreadcrumbCustom from "../../components/Breadcum/BreadcrumbCustom";
 import { Stethoscope } from "lucide-react";
 import { useSelector } from "react-redux";
 import LoginPage from "../Login/Login";
+import { getWorkScheduleByDoctor } from "../../services/workSchedule.api";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -76,10 +73,10 @@ const DoctorDetail = () => {
         const doctorData = res.data;
         setDoctor(doctorData);
 
-        if (doctorData?.departmentId?.length > 0) {
-          const defaultDept = doctorData.departmentId[0];
-          setSelectedDepartment(defaultDept._id);
-          fetchAndSetPrice(defaultDept._id, HINH_THUC[0].value);
+        if (doctorData?.departmentId?._id) {
+          const defaultDeptId = doctorData.departmentId._id;
+          setSelectedDepartment(defaultDeptId);
+          fetchAndSetPrice(defaultDeptId, HINH_THUC[0].value);
         }
       } catch (err) {
         console.error("Error fetching doctor:", err);
@@ -94,7 +91,7 @@ const DoctorDetail = () => {
     const fetchProfiles = async () => {
       if (!user?._id) return;
       try {
-        const res = await fetchPatientProfiles(user._id);
+        const res = await findPatientProfilesByUserID(user._id);
         setProfiles(res.data);
       } catch (err) {
         console.error("Error fetching profiles:", err);
@@ -231,9 +228,7 @@ const DoctorDetail = () => {
   const buildBookingQuery = (doctor, selected) => {
     const hinhThuc = selected.hinhThuc;
     const khoaId = selectedDepartment;
-    const khoa =
-      doctor.departmentId?.find((dep) => String(dep._id) === String(khoaId))
-        ?.name || "";
+    const khoa = doctor.departmentId?.name || "";
 
     return new URLSearchParams({
       doctorId: doctor._id,
@@ -311,10 +306,8 @@ const DoctorDetail = () => {
       <Divider style={{ margin: "16px 100px" }} />
 
       <Row justify="center" className="doctor-detail">
-        {/* Card LEFT: Thông tin + đặt lịch */}
         <Col xs={24} md={12}>
           <Card className="doctor-card-info">
-            {/* Header: Avatar + tên + chức danh */}
             <div className="doctor-header">
               <Avatar
                 size={100}
@@ -329,7 +322,7 @@ const DoctorDetail = () => {
                 </Title>
                 <Text type="secondary">
                   {positionId?.[0]?.name || ""} -{" "}
-                  {departmentId?.[0]?.name || ""}
+                  {departmentId?.name || ""}
                 </Text>
               </div>
             </div>
@@ -362,16 +355,20 @@ const DoctorDetail = () => {
                   <Text strong>Chuyên khoa</Text>
                   <Select
                     value={selectedDepartment}
-                    onChange={handleDepartmentChange}
+                    onChange={(val) => handleDepartmentChange(val)}
                     style={{ width: "100%" }}
                   >
-                    {departmentId?.map((dept) => (
-                      <Option key={dept._id} value={dept._id}>
-                        {dept.name}
+                    {doctor?.departmentId && (
+                      <Option
+                        key={doctor.departmentId._id}
+                        value={doctor.departmentId._id}
+                      >
+                        {doctor.departmentId?.name || "Chưa có khoa"}
                       </Option>
-                    ))}
+                    )}
                   </Select>
                 </Col>
+
                 <Col xs={24} md={8}>
                   <Text strong>Ngày khám</Text>
                   <DatePicker

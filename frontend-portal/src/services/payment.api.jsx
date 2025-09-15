@@ -10,7 +10,6 @@ const getAuthHeader = () => {
   };
 };
 
-
 const createVnpayPaymentUrl = (maLichKham, amount, tenNguoiDung) => {
   return axios.post("/api/payment/create-url", {
     maLichKham,
@@ -26,9 +25,9 @@ const handleCreatePayment = (data) => {
 //   return axios.post(`/api/payment.php?action=notify`, data);
 // };
 
-const handleCheckPaymentExist = (maLichKham) => {
+const handleCheckPaymentExist = (txnRef) => {
   return axios.get(
-    `/api/payment/check-payment-exist/${maLichKham}`,
+    `/api/payment/check-payment-exist/${txnRef}`,
     getAuthHeader()
   );
 };

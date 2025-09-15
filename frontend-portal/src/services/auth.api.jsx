@@ -49,7 +49,12 @@ const logoutUser = () => {
 };
 
 const googleLogin = async (token) => {
-  return await axios.post("/api/auth/google-login", { token });
+  return await axios.post("/api/auth/google-login", {token});
 };
 
-export { loginUser, logoutUser, createUser, googleLogin };
+export {
+  loginUser,
+  logoutUser,
+  createUser,
+  googleLogin,
+};

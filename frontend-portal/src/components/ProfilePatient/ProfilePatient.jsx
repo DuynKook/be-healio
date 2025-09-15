@@ -19,11 +19,11 @@ import {
 } from "antd";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import {
-  updatePatientProfile,
+import { 
+  findPatientProfilesByUserID,
   createPatientProfile,
-  fetchPatientProfiles,
-} from "../../services/patient/patient.services";
+  updatePatientProfile
+} from "../../services/patientProfile.api";
 import "./ProfilePatient.css";
 
 const { Option } = Select;
@@ -46,7 +46,7 @@ const ProfilePatient = () => {
 
     setLoading(true);
     try {
-      const res = await fetchPatientProfiles(acc._id);
+      const res = await findPatientProfilesByUserID(acc._id);
       console.log("Full API response:", res);
 
       // Nếu backend trả trực tiếp mảng:

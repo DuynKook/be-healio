@@ -21,7 +21,7 @@ const QuanLyNhanSu = () => {
   const [loading, setLoading] = useState(false);
   const [danhSachBacSi, setDanhSachBacSi] = useState([]);
   const user = useSelector((state) => state.account?.user);
-  const khoaId = user.khoa?.[0]?._id;
+  const khoaId = user.khoa?._id;
 
   const handleViewDetail = (record) => {
     setSelectedDoctor(record.raw);

@@ -18,7 +18,7 @@ const paymentSchema = new mongoose.Schema(
       type: String,
       enum: ["vnpay", "momo", "qrcode", "cash"],
       required: true,
-      uppercase: true, // luôn lưu dạng in hoa
+      // uppercase: true, // luôn lưu dạng in hoa
     },
 
     amount: {

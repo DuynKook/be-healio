@@ -53,7 +53,7 @@ const getMedicalExaminationsByDoctor = async (req: Request, res: Response) => {
  */
 const getMedicalExaminationsByPatient = async (req: Request, res: Response) => {
   try {
-    const data = await findMedicalExaminationByPatientID(req.params.id);
+    const data = await findMedicalExaminationByPatientID(req.params.patientId);
     return res.status(200).json({ success: true, data });
   } catch (error) {
     console.error("getMedicalExaminationsByPatient error:", error);
@@ -83,9 +83,6 @@ const getMedicalExaminationById = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * POST /api/medical-examinations
- */
 const postCreateMedicalExamination = async (req: Request, res: Response) => {
   try {
     const {
@@ -96,7 +93,6 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       scheduledTimeSlot,
       reasonForVisit,
       paymentMethod,
-      paymentStatus,
       price,
       discountedPrice,
       consultationType,
@@ -109,15 +105,15 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
         .json({ success: false, message: "Thiếu thông tin bắt buộc" });
     }
 
-    // Tìm timeSlot
+    // 1. Check timeSlot
     const timeSlot = await TimeSlot.findOne({ timeRange: scheduledTimeSlot });
     if (!timeSlot) {
       return res
         .status(404)
-        .json({ success: false, message: "Không tìm thấy khung giờ phù hợp" });
+        .json({ success: false, message: "Khung giờ không hợp lệ" });
     }
 
-    // Tìm workSchedule trong ngày
+    // 2. Tìm lịch làm việc
     const workSchedule = await WorkSchedules.findOne({
       doctorId,
       date: new Date(`${scheduledDate}T00:00:00.000Z`),
@@ -125,10 +121,13 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
     if (!workSchedule) {
       return res
         .status(404)
-        .json({ success: false, message: "Không tìm thấy lịch làm việc" });
+        .json({
+          success: false,
+          message: "Không có lịch làm việc cho ngày này",
+        });
     }
 
-    // Tìm workSlot ứng với lịch + timeSlot
+    // 3. Tìm workSlot
     const workSlot = await WorkSlot.findOne({
       workScheduleId: workSchedule._id,
       timeSlotId: timeSlot._id,
@@ -138,7 +137,7 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
         .status(404)
         .json({
           success: false,
-          message: "Không tìm thấy khung giờ trong lịch làm việc",
+          message: "Không tìm thấy khung giờ trong lịch",
         });
     }
     if (workSlot.status === "booked") {
@@ -147,7 +146,7 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
         .json({ success: false, message: "Khung giờ này đã được đặt" });
     }
 
-    // Tạo phiếu khám
+    // 4. Tạo phiếu khám
     const newExam = await createMedicalExamination({
       patientProfileId,
       patientId,
@@ -156,7 +155,6 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       scheduledTimeSlot,
       reasonForVisit,
       paymentMethod,
-      paymentStatus,
       price,
       discountedPrice,
       consultationType,
@@ -164,26 +162,23 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       timeSlotId: timeSlot._id,
     });
 
-    // Gán phiếu khám vào workSlot
+    // 5. Lock slot
     workSlot.examinationId = newExam._id;
     workSlot.status = "booked";
     await workSlot.save();
 
     return res.status(201).json({ success: true, data: newExam });
-  } catch (error: any) {
-    console.error("postCreateMedicalExamination error:", error);
+  } catch (err: any) {
+    console.error("postCreateMedicalExamination error:", err);
     return res
       .status(500)
       .json({
         success: false,
-        message: error.message || "Tạo phiếu khám thất bại",
+        message: err.message || "Tạo phiếu khám thất bại",
       });
   }
 };
 
-/**
- * PUT /api/medical-examinations/cancel/:id
- */
 const putCancelMedicalExamination = async (req: Request, res: Response) => {
   try {
     const updatedExam = await cancelMedicalExamination(req.params.id);
@@ -350,5 +345,4 @@ export {
   postCreateClinicalOrders,
   getPatientBySpecialty,
   putUpdateRecordPaymentStatus,
-  
 };

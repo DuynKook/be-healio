@@ -36,9 +36,9 @@ const createPayment = async (paymentData: {
 
   const newPayment = new Payment({
     medicalExaminationId,
-    method: method.toUpperCase(),
+    method: method,
     amount,
-    status: status?.toUpperCase() || "SUCCESS",
+    status: status || "success",
     payDate: payDate || new Date(),
     gatewayResponse: gatewayResponse || {},
     txnRef,
@@ -202,7 +202,7 @@ const getPaymentStatus = async (medicalExaminationId: string) => {
     {
       $match: {
         medicalExaminationId: new mongoose.Types.ObjectId(medicalExaminationId),
-        status: "SUCCESS",
+        status: "success",
       },
     },
     { $group: { _id: null, total: { $sum: "$amount" } } },
@@ -210,7 +210,7 @@ const getPaymentStatus = async (medicalExaminationId: string) => {
 
   const amountPaid = payments[0]?.total || 0;
 
-  let paymentStatus: "pending" | "partial" | "paid" | "refunded"
+  let paymentStatus: "pending" | "partial" | "paid" | "refunded";
   if (amountPaid >= appointment.price) {
     paymentStatus = "paid";
   } else if (amountPaid >= appointment.price * 0.3) {
@@ -221,15 +221,36 @@ const getPaymentStatus = async (medicalExaminationId: string) => {
 };
 
 const checkPaymentExist = async (txnRef: string) => {
+  // 1. Tìm payment theo txnRef
   const payment = await Payment.findOne({ txnRef });
 
+  // 2. Lấy appointmentId từ txnRef (txnRef format: {maLichKham}-{timestamp})
   const medicalExaminationId = txnRef?.split("-")[0];
 
   const appointment = await MedicalExamination.findById(medicalExaminationId)
     .populate("doctorId", "fullName positionId departmentId")
     .lean();
 
-  return { exists: !!payment, appointment };
+  if (!appointment) {
+    return {
+      exists: false,
+      appointment: null,
+      amountPaid: 0,
+      paymentStatus: "pending",
+    };
+  }
+
+  // 3. Tính toán lại tổng tiền đã trả và trạng thái
+  const { amountPaid, paymentStatus } = await getPaymentStatus(
+    medicalExaminationId
+  );
+
+  return {
+    exists: !!payment,
+    appointment,
+    amountPaid,
+    paymentStatus,
+  };
 };
 
 export {

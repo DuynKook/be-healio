@@ -134,7 +134,7 @@ const checkPaymentExists = async (req: Request, res: Response) => {
     const result = await checkPaymentExist(txnRef);
     return res.status(200).json({
       success: true,
-      data: result, // { exists, appointment, amountPaid, paymentStatus }
+      data: result,
     });
   } catch (error) {
     console.error("Lỗi khi kiểm tra thanh toán:", error);

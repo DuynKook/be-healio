@@ -15,7 +15,6 @@ import {
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { findPatientProfilesByUserID } from "services/patient/patient.services";
 import {
   ArrowRightOutlined,
   DeleteOutlined,
@@ -23,6 +22,7 @@ import {
   PlusOutlined,
 } from "@ant-design/icons";
 import "./ProfileList.scss"; // Assuming you have a CSS file for styles
+import { findPatientProfilesByUserID } from "../../services/patientProfile.api";
 
 const { Text } = Typography;
 

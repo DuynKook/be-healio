@@ -5,17 +5,17 @@ import QRCode from "react-qr-code";
 
 import Header from "components/Header/Header";
 import Footer from "components/Footer/Footer";
-import {
-  handleCreatePayment,
-  sendAppointmentConfirmationEmail,
-  updatePaymentStatus,
-  fectchMedicalExaminationById,
-  handleCheckPaymentExist,
-} from "services/patient/patient.services";
+
 import { Card, Button, Spin, notification, Row, Col, Descriptions } from "antd";
 import dayjs from "dayjs";
 
 import "./ThongBao.css";
+import {
+  handleCheckPaymentExist,
+  handleCreatePayment,
+} from "../../services/payment.api";
+import { sendAppointmentConfirmationEmail } from "../../services/email.api";
+import { fetchMedicalExaminationById } from "../../services/medicalRecord.api";
 
 const parseVNPayDate = (raw) => {
   const year = parseInt(raw.slice(0, 4));
@@ -83,13 +83,13 @@ const PaymentNotificationPage = () => {
           const amount = Number(vnp_Amount) / 100;
 
           const payload = {
-            maLichKham: actualMaLichKham,
-            txnRef: vnpTxnRef,
+            medicalExaminationId: actualMaLichKham,
             method: "vnpay",
             amount,
-            status: "SUCCESS",
+            status: "success",
             payDate: parseVNPayDate(vnp_PayDate),
             gatewayResponse,
+            txnRef: vnpTxnRef,
           };
 
           const res = await handleCreatePayment(payload);
@@ -179,7 +179,7 @@ const PaymentNotificationPage = () => {
 
   const fetchLatestAppointment = async () => {
     try {
-      const res = await fectchMedicalExaminationById(appointmentInfo._id);
+      const res = await fetchMedicalExaminationById(appointmentInfo._id);
       if (res?.data) {
         setAppointmentInfo(res.data);
       }

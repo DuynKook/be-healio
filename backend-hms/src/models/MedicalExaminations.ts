@@ -57,8 +57,8 @@ const MedicalExaminationSchema = new mongoose.Schema(
     paymentMethod: { type: String, default: null },
     depositType: {
       type: String,
-      enum: ["FULL", "PARTIAL"],
-      default: "PARTIAL",
+      enum: ["full", "partial"],
+      default: "partial",
     },
     remainingPaymentDeadline: { type: Date, default: null },
 

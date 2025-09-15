@@ -16,14 +16,13 @@ import {
 import { FiUser } from "react-icons/fi";
 import { Menu, message, Avatar, Dropdown } from "antd";
 import { useSelector, useDispatch } from "react-redux";
+import { fetchAllDepartments } from "../../services/medicalSpecialty.api";
+import { logoutUser } from "../../services/auth.api";
 import { doLogoutAction } from "@redux/account/accountSlice";
-import AuthPage from "../../pages/Login/Login";
-import ModalChangePassword from "components/ModalChangePassword/ModalChangePassword";
 
 import logo from "../../../public/assets/images/healio_logo-removebg-preview.png";
 import "./Header.scss";
-import { fetchAllDepartments } from "../../services/medicalSpecialty.api";
-import { logoutUser } from "../../services/auth.api";
+
 
 const Header = () => {
   const [current, setCurrent] = useState("home");

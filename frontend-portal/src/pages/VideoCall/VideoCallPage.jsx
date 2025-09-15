@@ -7,10 +7,10 @@ import {
   FaVideo,
   FaVideoSlash,
 } from "react-icons/fa";
-import { getUserById } from "services/auth.user/user.auth.services";
 import { useSearchParams } from "react-router-dom";
 import io from "socket.io-client";
 import "./VideoCall.css";
+import { getUserById } from "../../services/user.api";
 
 const VideoCallPage = () => {
   const [searchParams] = useSearchParams();

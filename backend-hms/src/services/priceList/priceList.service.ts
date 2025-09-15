@@ -7,7 +7,6 @@ import PriceList from "models/PriceList";
 const findAllPriceLists = async () => {
   const priceList = await PriceList.find()
     .populate("departmentId")
-    .populate("doctorId")
     .lean();
 
   return priceList;

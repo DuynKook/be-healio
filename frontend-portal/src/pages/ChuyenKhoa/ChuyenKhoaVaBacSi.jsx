@@ -29,14 +29,11 @@ import { registerLocale } from "react-datepicker";
 import vi from "date-fns/locale/vi";
 registerLocale("vi", vi);
 import moment from "moment";
-import {
-  fetchDoctorByDepartment,
-  fetchDepartmentByID,
-  getWorkScheduleByDoctor,
-  fetchPriceByDepartment,
-  fetchPatientProfiles,
-} from "services/patient/patient.services";
 
+import { fetchDoctorByDepartment } from "../../services/user.api";
+import { fetchDepartmentByID } from "../../services/medicalSpecialty.api";
+import { findPatientProfilesByUserID } from "../../services/patientProfile.api";
+import { fetchPriceByDepartment } from "../../services/priceList.api";
 import "./ChuyenKhoaBacSi.css";
 import { Layout } from "antd";
 import SearchComponent from "components/SearchComponent/SearchComponent";
@@ -109,7 +106,7 @@ const ChuyenKhoaVaBacSi = () => {
     const fetchProfiles = async () => {
       if (!user?._id) return;
       try {
-        const res = await fetchPatientProfiles(user._id);
+        const res = await findPatientProfilesByUserID(user._id);
         setProfiles(res.data);
       } catch (err) {
         console.error("Error fetching profiles:", err);
@@ -310,9 +307,7 @@ const ChuyenKhoaVaBacSi = () => {
   const buildBookingQuery = (doctor, selected) => {
     const hinhThuc = selected.hinhThuc;
     const khoaId = id;
-    const khoa =
-      doctor.departmentId?.find((dep) => String(dep._id) === String(khoaId))
-        ?.name || "";
+const khoa = doctor.departmentId?.name || "";
 
     const matchedPrice = priceList.find(
       (p) =>

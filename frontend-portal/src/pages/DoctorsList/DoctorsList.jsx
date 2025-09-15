@@ -22,12 +22,15 @@ import {
 import DatePicker from "react-datepicker";
 import moment from "moment";
 import "react-datepicker/dist/react-datepicker.css";
-import {
-  fetchAllDoctor,
-  getWorkScheduleByDoctor,
-  fetchPriceByDepartment,
-  fetchPatientProfiles,
-} from "services/patient/patient.services";
+// import {
+//   fetchAllDoctor,
+//   getWorkScheduleByDoctor,
+//   fetchPriceByDepartment,
+//   fetchPatientProfiles,
+// } from "services/patient/patient.services";
+import { fetchAllDoctor } from "../../services/user.api";
+import { fetchPriceByDepartment } from "../../services/priceList.api";
+import { findPatientProfilesByUserID } from "../../services/patientProfile.api";
 import { Content } from "antd/es/layout/layout";
 import LoginPage from "../Login/Login";
 import { useSelector } from "react-redux";
@@ -36,6 +39,7 @@ import "./DoctorsList.scss";
 import BreadcrumbCustom from "../../components/Breadcum/BreadcrumbCustom";
 import { Stethoscope } from "lucide-react";
 import { AiOutlineDownCircle } from "react-icons/ai";
+import { getWorkScheduleByDoctor } from "../../services/workSchedule.api";
 const HINH_THUC = [
   { value: "offline", label: "Trực tiếp" },
   { value: "online", label: "Trực tuyến" },
@@ -59,6 +63,7 @@ const DoctorsList = () => {
   const getPriceList = async (doctorId, departmentId) => {
     try {
       const res = await fetchPriceByDepartment(departmentId);
+      console.log("Price list response:", res);
       setPriceList((prev) => ({
         ...prev,
         [doctorId]: res?.data || [],
@@ -71,20 +76,21 @@ const DoctorsList = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        // Lấy danh sách bác sĩ
         const doctorRes = await fetchAllDoctor();
         console.log("Doctor data:", doctorRes);
         const doctorList = doctorRes?.data || [];
         setDoctors(doctorList);
 
         await Promise.all(
-          doctorList.map((doc) => {
-            const departmentId = doc.departmentId?.[0]?._id;
-            if (departmentId) {
-              return getPriceList(doc._id, departmentId);
+          doctorList.map(async (doc) => {
+            const department = doc.departmentId;
+            if (department?._id) {
+              await getPriceList(doc._id, department._id);
             }
-            return null;
           })
         );
+        setDoctors(doctorList);
       } catch (error) {
         console.error("Error fetching doctor or price data:", error);
       }
@@ -98,7 +104,7 @@ const DoctorsList = () => {
     const fetchProfiles = async () => {
       if (!user?._id) return;
       try {
-        const res = await fetchPatientProfiles(user._id);
+        const res = await findPatientProfilesByUserID(user._id);
         setProfiles(res.data);
       } catch (err) {
         console.error("Error fetching profiles:", err);
@@ -112,9 +118,7 @@ const DoctorsList = () => {
       moment(s.date).isSame(date, "day")
     );
     return (
-      schedule?.slots?.filter(
-        (slot) => slot.examinationType === hinhThuc //&& slot.status === "available"
-      ) || []
+      schedule?.slots?.filter((slot) => slot.examinationType === hinhThuc) || []
     );
   };
 
@@ -126,12 +130,13 @@ const DoctorsList = () => {
     setExpandedId(doctorId);
 
     const scheduleRes = await getWorkScheduleByDoctor(doctorId);
+    console.log("Work schedule response:", scheduleRes);
     const workSchedules = scheduleRes?.data || [];
     const minDate = moment().add(3, "days").startOf("day");
     const hinhThuc = HINH_THUC[0].value;
 
     const defaultDepartment = doctors.find((d) => d._id === doctorId)
-      ?.departmentId?.[0]?._id;
+      ?.departmentId?._id;
 
     // Lấy tất cả ngày có lịch (không lọc theo hình thức)
     const allDates = workSchedules
@@ -213,7 +218,6 @@ const DoctorsList = () => {
 
     const queryString = buildBookingQuery(doctor, dataBooking.selected);
 
-    // Chưa login → lưu query & chuyển login
     if (!user?._id) {
       localStorage.setItem(
         "redirectBooking",
@@ -244,17 +248,14 @@ const DoctorsList = () => {
 
   const buildBookingQuery = (doctor, selected) => {
     const hinhThuc = selected.hinhThuc;
-    const khoa =
-      doctor.departmentId?.find(
-        (dep) => String(dep._id) === String(selected.department)
-      )?.name || "";
+    const khoa = doctor.departmentId?.name || "";
 
     const matchedPrice = priceList[doctor._id]?.find(
       (p) =>
-        p.examinationType === hinhThuc &&
-        String(p.departmentId?._id) === String(selected.department)
+        p.examinationType?.toLowerCase() === hinhThuc?.toLowerCase() &&
+        String(p.departmentId?._id || p.departmentId) ===
+          String(selected.department)
     );
-
     return new URLSearchParams({
       doctorId: doctor._id,
       fullName: doctor.fullName,
@@ -346,7 +347,7 @@ const DoctorsList = () => {
             const matchedPrice = priceList[doc._id]?.find(
               (p) =>
                 p.examinationType === selected.hinhThuc &&
-                p.departmentId?._id === selected.department
+                String(p.departmentId?._id) === String(selected.department)
             );
 
             return (
@@ -368,7 +369,7 @@ const DoctorsList = () => {
                     }
                     title={doc.fullName}
                     description={`${doc.positionId?.[0]?.name || ""} - ${
-                      doc.departmentId?.[0]?.name || ""
+                      doc.departmentId?.name || ""
                     }`}
                   />
                   <Divider style={{ margin: "16px 0" }} />
@@ -393,7 +394,9 @@ const DoctorsList = () => {
                   <Divider style={{ margin: "16px 0" }} />
                   <Paragraph>
                     Giá khám:{" "}
-                    {matchedPrice?.price?.toLocaleString() || "Chưa có giá"} VND
+                    {matchedPrice?.price
+                      ? `${matchedPrice.price.toLocaleString()} VND`
+                      : "Chưa có giá"}
                   </Paragraph>
                   {expandedId !== doc._id && (
                     <div className="select-schedule-icon">
@@ -412,8 +415,7 @@ const DoctorsList = () => {
                         <Row gutter={[8, 8]} style={{ marginBottom: 8 }}>
                           <Col xs={24} md={8}>
                             <Select
-                              className="select-custom"
-                              value={selected.department}
+                              value={data.selected?.department}
                               onChange={(val) =>
                                 handleSelectionChange(
                                   doc._id,
@@ -423,11 +425,12 @@ const DoctorsList = () => {
                               }
                               style={{ width: "100%" }}
                             >
-                              {doc.departmentId?.map((dept) => (
-                                <Option key={dept._id} value={dept._id}>
-                                  {dept.name}
-                                </Option>
-                              ))}
+                              <Option
+                                key={doc.departmentId?._id}
+                                value={doc.departmentId?._id}
+                              >
+                                {doc.departmentId?.name || "Chưa có khoa"}
+                              </Option>
                             </Select>
                           </Col>
 

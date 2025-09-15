@@ -28,14 +28,13 @@ import {
 } from "@ant-design/icons";
 import { HiOutlineMailOpen } from "react-icons/hi";
 import { IoLocationSharp } from "react-icons/io5";
-
+import { getUserById } from "../../services/user.api";
+import { handleCreateAppointment } from "../../services/medicalRecord.api";
 import {
-  createVnpayPaymentUrl,
-  handleCreateAppointment,
-  fetchPatientProfiles,
   createMomoPaymentUrl,
-} from "services/patient/patient.services";
-import { getUserById } from "services/auth.user/user.auth.services";
+  createVnpayPaymentUrl,
+} from "../../services/payment.api";
+import { findPatientProfilesByUserID } from "../../services/patientProfile.api";
 
 const { TextArea } = Input;
 const englishToVietnameseDays = {
@@ -117,7 +116,7 @@ const BookingAppointment = () => {
     console.log("Saved Profile:", savedProfile);
 
     if (!savedProfile) {
-      fetchPatientProfiles(acc._id).then((res) => {
+      findPatientProfilesByUserID(acc._id).then((res) => {
         if (!Array.isArray(res.data) || res.data.length === 0) {
           navigate(`/tao-ho-so${location.search}`);
         }
@@ -236,11 +235,11 @@ const BookingAppointment = () => {
       // Tính loại đặt cọc
       const soTienTT = values.soTienThanhToan || "30";
       const isFullPayment = soTienTT === "100";
-      const depositType = isFullPayment ? "FULL" : "partial";
+      const depositType = isFullPayment ? "full" : "partial";
 
       // Nếu là COD thì cần phương thức đặt cọc
       let actualPaymentMethod = values.hinhThucTT;
-      if (values.hinhThucTT === "COD") {
+      if (values.hinhThucTT === "cod") {
         if (!values.phuongThucDatCoc) {
           message.warning("Vui lòng chọn phương thức thanh toán cọc");
           return;
@@ -281,7 +280,7 @@ const BookingAppointment = () => {
       }
 
       // Điều hướng đến thanh toán dựa trên actualPaymentMethod
-      if (actualPaymentMethod === "VNPAY") {
+      if (actualPaymentMethod === "vnpay") {
         const res = await createVnpayPaymentUrl(
           maPhieuKham,
           tongThanhToan,
@@ -297,7 +296,7 @@ const BookingAppointment = () => {
         }
       }
 
-      if (actualPaymentMethod === "MOMO") {
+      if (actualPaymentMethod === "momo") {
         try {
           const res = await createMomoPaymentUrl(
             maPhieuKham,
@@ -582,14 +581,14 @@ const BookingAppointment = () => {
                         onChange={(e) => {
                           const value = e.target.value;
                           setSelectedPaymentMethod(value);
-                          setIsCOD(value === "COD");
-                          if (hinhThucKham === "offline" && value === "COD") {
+                          setIsCOD(value === "cod");
+                          if (hinhThucKham === "offline" && value === "cod") {
                             setSelectedSoTienTT("30"); // COD thì chỉ cọc 30%
                           }
                         }}
                       >
                         {hinhThucKham === "offline" && (
-                          <Radio value="COD" style={radioStyle}>
+                          <Radio value="cod" style={radioStyle}>
                             <div style={optionStyle}>
                               <DollarOutlined
                                 style={{
@@ -602,7 +601,7 @@ const BookingAppointment = () => {
                             </div>
                           </Radio>
                         )}
-                        <Radio value="VNPAY" style={radioStyle}>
+                        <Radio value="vnpay" style={radioStyle}>
                           <div style={optionStyle}>
                             <img
                               src="/assets/images/IconVNPAY-QR.png"
@@ -612,7 +611,7 @@ const BookingAppointment = () => {
                             Thanh toán qua VNPay
                           </div>
                         </Radio>
-                        <Radio value="MOMO" style={radioStyle}>
+                        <Radio value="momo" style={radioStyle}>
                           <div style={optionStyle}>
                             <img
                               src="/assets/images/MoMo_Logo.png"
@@ -629,7 +628,7 @@ const BookingAppointment = () => {
                     {(hinhThucKham === "online" ||
                       (hinhThucKham === "offline" &&
                         selectedPaymentMethod &&
-                        selectedPaymentMethod !== "COD")) && (
+                        selectedPaymentMethod !== "cod")) && (
                       <Form.Item
                         label="Số tiền thanh toán"
                         name="soTienThanhToan"
@@ -653,7 +652,7 @@ const BookingAppointment = () => {
                         </Radio.Group>
                       </Form.Item>
                     )}
-                    {selectedPaymentMethod === "COD" && (
+                    {selectedPaymentMethod === "cod" && (
                       <Form.Item
                         name="soTienThanhToan"
                         initialValue="30"
@@ -664,7 +663,7 @@ const BookingAppointment = () => {
                     )}
 
                     {hinhThucKham === "offline" &&
-                      selectedPaymentMethod === "COD" && (
+                      selectedPaymentMethod === "cod" && (
                         <>
                           <Form.Item
                             label="Chọn phương thức thanh toán đặt cọc"
@@ -687,7 +686,7 @@ const BookingAppointment = () => {
                                 gap: 12,
                               }}
                             >
-                              <Radio value="VNPAY" style={radioStyle}>
+                              <Radio value="vnpay" style={radioStyle}>
                                 <div style={optionStyle}>
                                   <img
                                     src="/assets/images/IconVNPAY-QR.png"
@@ -697,7 +696,7 @@ const BookingAppointment = () => {
                                   Thanh toán qua VNPay
                                 </div>
                               </Radio>
-                              <Radio value="MOMO" style={radioStyle}>
+                              <Radio value="momo" style={radioStyle}>
                                 <div style={optionStyle}>
                                   <img
                                     src="/assets/images/MoMo_Logo.png"

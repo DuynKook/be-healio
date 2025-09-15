@@ -16,16 +16,17 @@ import { BsCameraVideoFill } from "react-icons/bs";
 import { IoChatbubbleEllipsesSharp } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+
+import { fetchAllDepartments } from "../../services/medicalSpecialty.api";
+import { fetchAllDoctor } from "../../services/user.api";
 import {
-  fetchAllDepartments,
-  fetchAllDoctor,
   getMedicalExaminationsByPatientId,
-  createVnpayPaymentUrl,
   updateMedicalExamination,
   cancelMedicalExamination,
-} from "../../services/patient/patient.services";
+} from "../../services/medicalRecord.api";
 import dayjs from "dayjs";
 import EditMedicalExaminationModal from "./CapNhatPhieuKham";
+import { createVnpayPaymentUrl } from "../../services/payment.api";
 
 const STATUS_MAP = {
   pending: "Chờ khám",
@@ -39,8 +40,6 @@ const PAYMENT_STATUS_MAP = {
   partial: "Đã thanh toán cọc",
   paid: "Đã thanh toán đủ",
   refunded: "Hoàn tiền",
-  failed: "Thanh toán thất bại",
-  cancelled: "Thanh toán hủy bỏ",
 };
 
 const STATUS_COLOR_MAP = {
@@ -55,8 +54,6 @@ const PAYMENT_COLOR_MAP = {
   partial: "gold",
   paid: "green",
   refunded: "blue",
-  failed: "red",
-  cancelled: "gray",
 };
 
 const FILTER_OPTIONS = [
@@ -196,20 +193,40 @@ const MedicalHistory = () => {
   };
 
   const filteredData = data.filter((record) => {
-    const total = record.discountedPrice || 0;
-    const paid = record.amountpaid || 0;
+    if (filterType === "completed") {
+      return (
+        record.status === "completed" &&
+        record.paymentStatus === "paid" &&
+        record.status !== "cancelled"
+      );
+    }
 
-    if (filterType === "paid")
-      return record.paymentStatus === "paid" && record.status !== "cancelled";
-    if (filterType === "partial")
-      return record.paymentStatus === "paid" && record.status !== "cancelled";
-    if (filterType === "pending")
+    if (filterType === "paid") {
+      return (
+        record.status === "pending" &&
+        record.paymentStatus === "paid" &&
+        record.status !== "cancelled"
+      );
+    }
+
+    if (filterType === "partial") {
+      return (
+        record.status === "pending" &&
+        record.paymentStatus === "partial" &&
+        record.status !== "cancelled"
+      );
+    }
+
+    if (filterType === "pending") {
       return (
         record.paymentStatus === "pending" && record.status !== "cancelled"
       );
-    if (filterType === "completed")
-      return record.status === "completed" && record.status !== "cancelled";
-    if (filterType === "cancelled") return record.status === "cancelled";
+    }
+
+    if (filterType === "cancelled") {
+      return record.status === "cancelled";
+    }
+
     return true;
   });
 

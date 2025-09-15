@@ -94,35 +94,26 @@ const findPatientBySpecialty = async (departmentId: string) => {
   return Object.values(grouped);
 };
 
-// ================== COMMAND ==================
 const createMedicalExamination = async (data: any) => {
   const {
     patientProfileId,
     patientId,
     doctorId,
+    departmentId,
     scheduledDate,
     scheduledTimeSlot,
     reasonForVisit,
     consultationType,
-    departmentId,
+    timeSlotId,
+    paymentMethod,
+    paymentStatus,
+    price,
+    discountedPrice,
   } = data;
 
   const parsedDate = new Date(`${scheduledDate}T00:00:00.000Z`);
 
-  // 1. Lấy timeSlot
-  const timeSlot = await TimeSlot.findOne({ timeRange: scheduledTimeSlot });
-  if (!timeSlot) throw new Error("Khung giờ không hợp lệ");
-
-  // 2. Tìm workSlot
-  const workSlot = await WorkSlot.findOne({
-    workScheduleId: { $exists: true }, // đã có lịch
-    timeSlotId: timeSlot._id,
-    status: "available",
-  }).populate("workScheduleId");
-
-  if (!workSlot) throw new Error("Slot đã được đặt hoặc không tồn tại");
-
-  // 3. Tạo phiếu khám
+  // Lấy số thứ tự (queueNumber) trong ngày
   const currentMax = await MedicalExamination.findOne({
     doctorId,
     scheduledDate: parsedDate,
@@ -139,14 +130,13 @@ const createMedicalExamination = async (data: any) => {
     scheduledTimeSlot,
     reasonForVisit,
     consultationType,
-    timeSlotId: timeSlot._id,
+    timeSlotId,
+    paymentMethod,
+    paymentStatus: paymentStatus || "pending",
+    price,
+    discountedPrice,
     queueNumber: newQueueNumber,
   });
-
-  // 4. Cập nhật workSlot
-  workSlot.status = "booked";
-  workSlot.examinationId = newExam._id;
-  await workSlot.save();
 
   return newExam;
 };
