@@ -85,6 +85,10 @@ const getWorkScheduleByDate = async (req: Request, res: Response) => {
 // Create or update work schedule
 const postCreateOrUpdateWorkSchedule = async (req: Request, res: Response) => {
   try {
+    if (!req.body.shiftId) {
+      return res.status(400).json({ message: "Missing shiftId" });
+    }
+
     const schedule = await createOrUpdateWorkSchedule(req.body);
     res.status(201).json({
       message: "Work schedule created/updated successfully",
@@ -121,16 +125,19 @@ const getAvailableDatesController = async (req: Request, res: Response) => {
 // Get available time slots
 const getAvailableTimeSlotsController = async (req: Request, res: Response) => {
   try {
-    const { doctorId, date, consultationType } = req.query;
-    if (!doctorId || !date || !consultationType) {
+    const { doctorId, date, consultationType, shiftId } = req.query;
+    if (!doctorId || !date || !consultationType || !shiftId) {
       return res
         .status(400)
-        .json({ message: "Missing doctorId, date or consultationType" });
+        .json({
+          message: "Missing doctorId, date, consultationType or shiftId",
+        });
     }
     const slots = await findAvailableTimeSlots(
       doctorId as string,
       new Date(date as string),
-      consultationType as string
+      consultationType as string,
+      shiftId as string
     );
     res.json({ data: slots });
   } catch (err) {

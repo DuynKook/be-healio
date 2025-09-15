@@ -14,11 +14,11 @@ const router = Router();
 const laboratoryTestRecordRoutes = (app: Express) => {
   router.get(
     "/get-laboratoryTestRecord/:medicalExaminationId",
-    authjwt([ACCOUNT_ROLE.KHACHHANG, ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM, ACCOUNT_ROLE.BACSI]),
+    authjwt([ACCOUNT_ROLE.KHACHHANG, ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM, ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.KETOAN]),
     getLaboratoryTestRecordByMedicalExamination
   );
 
-  router.use(authjwt([ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM]));
+  router.use(authjwt([ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM, ACCOUNT_ROLE.KETOAN]));
 
   router.get("/get-all-laboratoryTestRecord", getAllRecords);
   router.post("/create-laboratoryTestRecord", postCreateRecord);

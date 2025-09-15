@@ -11,7 +11,7 @@ import {
 const router = express.Router();
 
 const positionRoutes = (app: Express) => {
-  router.use(authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.QUANLYNHANSU, ACCOUNT_ROLE.TRUONGKHOA])); 
+  router.use(authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.QUANLYNHANSU, ACCOUNT_ROLE.TRUONGKHOA, ACCOUNT_ROLE.KETOAN])); 
   // CRUD Position
   router.get("/", getAllPositions); // Lấy danh sách chức vụ
   router.post("/", createPosition); // Tạo mới chức vụ

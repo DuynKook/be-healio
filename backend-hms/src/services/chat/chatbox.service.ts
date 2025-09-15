@@ -1,95 +1,95 @@
-import getConnection from "config/connect.mongo";
-import "dotenv/config";
 import ChatMessage from "models/ChatMessage";
-import MedicalExamination from "models/MedicalExaminations";
+import Conversation from "models/Conversation";
 import User from "models/Users";
 
-const createMessageService = async (data) => {
-  return await ChatMessage.create(data);
+// Tạo hoặc gửi tin nhắn
+const createMessageService = async ({
+  conversationId,
+  senderId,
+  content,
+  file_url,
+  message_type = "text",
+}: {
+  conversationId: string;
+  senderId: string;
+  content?: string;
+  file_url?: string;
+  message_type?: "text" | "image" | "file";
+}) => {
+  const message = await ChatMessage.create({
+    conversation_id: conversationId,
+    sender_id: senderId,
+    content,
+    file_url,
+    message_type,
+  });
+
+  await Conversation.findByIdAndUpdate(conversationId, {
+    lastMessage: message._id,
+  });
+
+  return message;
 };
 
-const getMessagesByDoctorPatientService = async (doctorId, patientId) => {
-  // Lấy tất cả appointment giữa doctor–patient
-  const appointments = await MedicalExamination.find({
-    doctorId,
-    patientId,
-  }).select("_id");
+// Lấy tin nhắn theo conversation
+const getMessagesByConversationService = async (conversationId: string) => {
+  return ChatMessage.find({ conversation_id: conversationId })
+    .populate("sender_id", "fullName avatar")
+    .sort({ timestamp: 1 });
+};
 
-  const appointmentIds = appointments.map((a) => a._id);
+// Lấy danh sách chat của user
+const getChatListService = async (userId: string) => {
+  const conversations = await Conversation.find({ members: userId })
+    .populate("members", "fullName avatar roleId")
+    .populate({
+      path: "lastMessage",
+      populate: { path: "sender_id", select: "fullName avatar" },
+    })
+    .lean();
 
-  return await ChatMessage.find({ appointment_id: { $in: appointmentIds } }).sort({
-    timestamp: 1,
+  return conversations.map((conv) => {
+    const targetUser = conv.members.find(
+      (m: any) => m._id.toString() !== userId.toString()
+    );
+
+    const lastMessage =
+      conv.lastMessage &&
+      typeof conv.lastMessage === "object" &&
+      "content" in conv.lastMessage
+        ? {
+            text: (conv.lastMessage as any).content,
+            fileUrl: (conv.lastMessage as any).file_url,
+            type: (conv.lastMessage as any).message_type,
+            time: (conv.lastMessage as any).timestamp,
+            sender: (conv.lastMessage as any).sender_id,
+          }
+        : null;
+
+    return {
+      conversationId: conv._id,
+      targetUser,
+      lastMessage,
+    };
   });
 };
 
-const getChatListService = async (currentUser) => {
-  const userId = currentUser._id;
-  const currentRole = currentUser.role;
+// Tạo conversation mới nếu chat lần đầu
+const createConversationService = async (userId1: string, userId2: string) => {
+  let conversation = await Conversation.findOne({
+    members: { $all: [userId1, userId2], $size: 2 },
+  });
 
-  // Lấy tất cả appointment theo role
-  const filter =
-    currentRole === "BacSi" ? { doctorId: userId } : { patientId: userId };
-
-  const appointments = await MedicalExamination.find(filter)
-    .select("_id doctorId patientId scheduledDate")
-    .lean();
-
-  if (!appointments.length) return [];
-
-  // Gom nhóm appointment theo cặp doctor–patient
-  const grouped = {};
-  for (const app of appointments) {
-    const key =
-      currentRole === "BacSi"
-        ? `${app.doctorId}-${app.patientId}`
-        : `${app.patientId}-${app.doctorId}`;
-    if (!grouped[key]) grouped[key] = [];
-    grouped[key].push(app._id);
+  if (!conversation) {
+    conversation = await Conversation.create({ members: [userId1, userId2] });
   }
 
-  const chatList = [];
-
-  // Với mỗi cặp doctor–patient, lấy tin nhắn cuối cùng
-  for (const [key, appIds] of Object.entries(grouped)) {
-    const lastMessage = await ChatMessage.find({ appointment_id: { $in: appIds } })
-      .sort({ timestamp: -1 })
-      .limit(1);
-
-    if (!lastMessage.length) continue;
-
-    const firstApp = await MedicalExamination.findById(appIds[0]);
-
-    const targetUserId =
-      currentRole === "BacSi" ? firstApp.patientId : firstApp.doctorId;
-
-    const targetUser = await User.findById(targetUserId)
-      .populate("roleId", "roleName")
-      .select("fullName avatar roleId")
-      .lean();
-
-    chatList.push({
-      appointmentId: firstApp._id,
-      doctorId: firstApp.doctorId,
-      patientId: firstApp.patientId,
-      targetUser: {
-        _id: targetUser._id,
-        fullName: targetUser.fullName,
-        avatar: targetUser.avatar,
-      },
-      lastMessage: {
-        text: lastMessage[0].content,
-        fileUrl: lastMessage[0].file_url,
-        type: lastMessage[0].message_type,
-        time: lastMessage[0].timestamp,
-      },
-    });
-  }
-
-  return chatList;
+  return conversation;
 };
 
 export {
   createMessageService,
-  getMessagesByDoctorPatientService,
+  getMessagesByConversationService,
   getChatListService,
+  createConversationService,
 };

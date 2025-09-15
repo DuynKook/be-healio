@@ -54,13 +54,13 @@ const MedicalExaminationSchema = new mongoose.Schema(
     remainingAmount: { type: Number, default: 0 }, // còn lại phải trả
     amountPaid: { type: Number, default: 0 },
 
-    paymentMethod: { type: String, default: null }, 
+    paymentMethod: { type: String, default: null },
     depositType: {
       type: String,
       enum: ["FULL", "PARTIAL"],
       default: "PARTIAL",
-    }, 
-    remainingPaymentDeadline: { type: Date, default: null }, 
+    },
+    remainingPaymentDeadline: { type: Date, default: null },
 
     // Trạng thái khám
     status: {
@@ -78,7 +78,10 @@ const MedicalExaminationSchema = new mongoose.Schema(
 
     // Tái khám
     isFollowUp: { type: Boolean, default: false },
-    followUpFor: { type: mongoose.Types.ObjectId, ref: "MedicalExamination" },
+    followUpFor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "MedicalExamination",
+    },
     followUpNote: { type: String },
     nextFollowUpDate: { type: Date },
   },

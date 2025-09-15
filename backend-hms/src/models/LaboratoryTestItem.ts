@@ -3,12 +3,12 @@ import mongoose from "mongoose";
 const LaboratoryTestItemSchema = new mongoose.Schema(
   {
     laboratoryTestRecordId: {
-      type: mongoose.Types.ObjectId,
+      type: mongoose.Schema.Types.ObjectId,
       ref: "LaboratoryTestRecord",
       required: true,
     },
     laboratoryTestCategoryId: {
-      type: mongoose.Types.ObjectId,
+      type: mongoose.Schema.Types.ObjectId,
       ref: "LabTestCategory",
       required: true,
     },
@@ -16,7 +16,7 @@ const LaboratoryTestItemSchema = new mongoose.Schema(
     note: { type: String },
 
     resultEnteredBy: {
-      type: mongoose.Types.ObjectId,
+      type: mongoose.Schema.Types.ObjectId,
       ref: "User", // kỹ thuật viên nhập kết quả
     },
     resultEntryDate: { type: Date },

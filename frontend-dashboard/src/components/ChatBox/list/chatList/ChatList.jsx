@@ -13,14 +13,13 @@ const ChatList = () => {
   useEffect(() => {
     const fetchChatList = async () => {
       try {
-        const res = await getChatList(user);
+        const res = await getChatList();
         console.log("Chat list response:", res.data);
 
-        // API trả { success: true, data: [...] }
-        if (Array.isArray(res.data)) {
-          setChatList(res.data);
+        if (res.data?.success && Array.isArray(res.data.data)) {
+          setChatList(res.data.data); // lấy từ `data.data`
         } else {
-          setChatList([]); // fallback
+          setChatList([]);
         }
       } catch (error) {
         console.error("Lỗi khi lấy chat list:", error);

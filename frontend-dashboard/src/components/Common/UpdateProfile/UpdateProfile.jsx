@@ -257,6 +257,13 @@ const UpdateProfile = () => {
     }
   };
 
+  const allowShowDeptAndPosition = [
+    "BacSi",
+    "TruongKhoa",
+    "KyThuatVienXetNghiem",
+    "KyThuatVienChanDoanHinhAnh",
+  ].includes(user?.role);
+
   return (
     <Row>
       <Col
@@ -363,35 +370,37 @@ const UpdateProfile = () => {
             </Col>
           </Row> */}
 
-          <Row gutter={[20, 5]}>
-            <Col span={12}>
-              <Form.Item label="Chuyên khoa" name="chuyenKhoaId">
-                <Radio.Group>
-                  <Row>
-                    {dataChuyenKhoa.map((ck) => (
-                      <Col span={24} key={ck._id}>
-                        <Radio value={ck._id}>{ck.name}</Radio>
-                      </Col>
-                    ))}
-                  </Row>
-                </Radio.Group>
-              </Form.Item>
-            </Col>
+          {allowShowDeptAndPosition && (
+            <Row gutter={[20, 5]}>
+              <Col span={12}>
+                <Form.Item label="Chuyên khoa" name="chuyenKhoaId">
+                  <Radio.Group>
+                    <Row>
+                      {dataChuyenKhoa.map((ck) => (
+                        <Col span={24} key={ck._id}>
+                          <Radio value={ck._id}>{ck.name}</Radio>
+                        </Col>
+                      ))}
+                    </Row>
+                  </Radio.Group>
+                </Form.Item>
+              </Col>
 
-            <Col span={12}>
-              <Form.Item label="Chức vụ" name="positionId">
-                <Checkbox.Group>
-                  <Row>
-                    {dataPositions.map((pos) => (
-                      <Col span={24} key={pos._id}>
-                        <Checkbox value={pos._id}>{pos.name}</Checkbox>
-                      </Col>
-                    ))}
-                  </Row>
-                </Checkbox.Group>
-              </Form.Item>
-            </Col>
-          </Row>
+              <Col span={12}>
+                <Form.Item label="Chức vụ" name="positionId">
+                  <Checkbox.Group>
+                    <Row>
+                      {dataPositions.map((pos) => (
+                        <Col span={24} key={pos._id}>
+                          <Checkbox value={pos._id}>{pos.name}</Checkbox>
+                        </Col>
+                      ))}
+                    </Row>
+                  </Checkbox.Group>
+                </Form.Item>
+              </Col>
+            </Row>
+          )}
 
           <Row>
             <Col span={24}>

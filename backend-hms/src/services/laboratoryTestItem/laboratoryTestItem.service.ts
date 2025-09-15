@@ -1,8 +1,12 @@
 import LaboratoryTestItem from "models/LaboratoryTestItem";
+import mongoose from "mongoose";
 
 const populateOptions = [
   { path: "laboratoryTestRecordId" },
-  { path: "laboratoryTestCategoryId", select: "group name unit referenceRange price" },
+  {
+    path: "laboratoryTestCategoryId",
+    select: "group name unit referenceRange price",
+  },
   { path: "resultEnteredBy", select: "fullName email" },
 ];
 
@@ -26,13 +30,19 @@ const createLaboratoryTestItem = async (dto: any) => {
 };
 
 // Cập nhật kết quả
-const updateLaboratoryTestItemResult = async (itemId: string, dto: any, userId: string) => {
+const updateLaboratoryTestItemResult = async (
+  itemId: string,
+  dto: any,
+  userId: string
+) => {
   const item = await LaboratoryTestItem.findById(itemId);
   if (!item) throw new Error("Không tìm thấy hạng mục xét nghiệm");
 
   item.result = dto.result || item.result;
   item.note = dto.note || item.note;
-  item.resultEnteredBy = userId;
+  if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+    item.resultEnteredBy = new mongoose.Types.ObjectId(userId);
+  }
   item.resultEntryDate = new Date();
 
   await item.save();

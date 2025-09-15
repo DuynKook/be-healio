@@ -11,6 +11,11 @@ const workScheduleSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    shiftId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Shift",
+      required: true,
+    },
   },
   {
     timestamps: true,
@@ -18,14 +23,15 @@ const workScheduleSchema = new mongoose.Schema(
   }
 );
 
-// Virtual populate để FE có thể lấy slots trực tiếp (không bắt buộc)
+workScheduleSchema.index(
+  { doctorId: 1, date: 1, shiftId: 1 },
+  { unique: true }
+);
+
 workScheduleSchema.virtual("slots", {
   ref: "WorkSlot",
   localField: "_id",
   foreignField: "workScheduleId",
 });
-
-// Đảm bảo mỗi bác sĩ chỉ có 1 lịch/ngày
-// workScheduleSchema.index({ doctorId: 1, date: 1 }, { unique: true });
 
 export default mongoose.model("WorkSchedule", workScheduleSchema);

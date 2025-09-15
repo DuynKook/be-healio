@@ -15,7 +15,7 @@ import {
 } from "controllers/medicalExamination/medicalExamination.controller";
 import express, { Express } from "express";
 import authjwt from "middleware/auth.jwt";
-import { ACCOUNT_ROLE } from "config/constants";
+import { ACCOUNT_ROLE, ACCOUNT_TYPE } from "config/constants";
 
 const router = express.Router();
 
@@ -23,14 +23,22 @@ const medicalExaminationRoutes = (app: Express) => {
   // --- bệnh nhân & bác sĩ đều được lấy phiếu theo bệnh nhân ---
   router.get(
     "/get-medical-examinations/patient/:patientId",
-    authjwt([ACCOUNT_ROLE.KHACHHANG, ACCOUNT_ROLE.BACSI]),
+    authjwt([
+      ACCOUNT_ROLE.KHACHHANG,
+      ACCOUNT_ROLE.BACSI,
+      ACCOUNT_ROLE.TRUONGKHOA,
+      ACCOUNT_ROLE.KETOAN,
+      ACCOUNT_ROLE.QUANLYNHANSU,
+      ACCOUNT_ROLE.KYTHUATVIENCHANDOANHINHANH,
+      ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM,
+    ]),
     getMedicalExaminationsByPatient
   );
 
   // --- bệnh nhân ---
   router.post(
     "/create-medical-examinations",
-    authjwt([ACCOUNT_ROLE.KHACHHANG]),
+    authjwt([ACCOUNT_ROLE.KHACHHANG, ACCOUNT_ROLE.BACSI]),
     postCreateMedicalExamination
   );
   router.put(
@@ -52,12 +60,12 @@ const medicalExaminationRoutes = (app: Express) => {
   // --- bác sĩ ---
   router.get(
     "/get-all-medical-examinations",
-    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
+    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA, ACCOUNT_ROLE.KETOAN]),
     getAllMedicalExaminations
   );
   router.get(
     "/get-medical-examinations/doctor/:doctorId",
-    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
+    authjwt([ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA, ACCOUNT_ROLE.KETOAN]),
     getMedicalExaminationsByDoctor
   );
   router.get(

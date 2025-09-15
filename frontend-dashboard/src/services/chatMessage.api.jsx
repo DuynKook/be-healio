@@ -16,17 +16,16 @@ const saveMessage = (message) => {
 
 //Lấy tin nhắn từ database
 const fetchMessages = async (userId1, userId2) => {
-  const res = await axios.get(
+  return axios.get(
     `/api/chatbox/messages/${userId1}/${userId2}`,
     getAuthHeader()
   );
-  return res.data;
 };
 
 //Lấy thông danh sách người dùng chat
-const getChatList = (user) => {
+const getChatList = () => {
   const URL_BACKEND = `/api/chatbox/chat-list`;
-  return axios.post(URL_BACKEND, user, getAuthHeader());
+  return axios.get(URL_BACKEND, getAuthHeader());
 };
 
 export { saveMessage, fetchMessages, getChatList };

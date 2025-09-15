@@ -11,14 +11,11 @@ import {
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import {
-  loginUser,
-  createUser,
-  googleLogin,
-} from "services/auth.user/user.auth.services";
+
 import { doLoginAction } from "@redux/account/accountSlice";
 import { GoogleLogin } from "@react-oauth/google";
 import dayjs from "dayjs";
+import { createUser, loginUser } from "../../services/auth.api";
 
 const AuthPage = () => {
   const dispatch = useDispatch();
