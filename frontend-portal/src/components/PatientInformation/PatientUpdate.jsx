@@ -16,16 +16,14 @@ import {
 } from "antd";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  getUserById,
-  updateUserInfo,
-  uploadFile,
-} from "services/auth.user/user.auth.services";
+
 import { useNavigate } from "react-router-dom";
 import { FaSave } from "react-icons/fa";
 import { doUpdateAccountAction } from "@redux/account/accountSlice";
 // import "./style.css";
 import dayjs from "dayjs";
+import { getUserById, updateUserInfo } from "../../services/user.api";
+import { uploadFile } from "../../services/chatbox/api.chat";
 
 const { Title } = Typography;
 

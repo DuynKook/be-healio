@@ -12,14 +12,12 @@ import {
 } from "antd";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  getUserById,
-  changeUserPassword,
-} from "services/auth.user/user.auth.services";
+
 import { useNavigate } from "react-router-dom";
 import { doLogoutAction } from "@redux/account/accountSlice";
 import bcrypt from "bcryptjs-react";
 import { FaSave } from "react-icons/fa";
+import { changeUserPassword, getUserById } from "../../services/user.api";
 
 const { Title } = Typography;
 
@@ -51,9 +49,14 @@ const ChangePasswordForm = () => {
     return () => form.resetFields();
   }, [dataAccKH]);
 
-
   const onFinishDoiMK = async (values) => {
-    const { idUser, oldPassword, newPassword, confirmNewPassword, newUsername } = values;
+    const {
+      idUser,
+      oldPassword,
+      newPassword,
+      confirmNewPassword,
+      newUsername,
+    } = values;
     console.log("Form values:", values);
     if (newPassword !== confirmNewPassword) {
       return notification.error({
@@ -76,7 +79,12 @@ const ChangePasswordForm = () => {
     //   });
     // }
     try {
-      const res = await changeUserPassword(idUser, oldPassword, newPassword, newUsername);
+      const res = await changeUserPassword(
+        idUser,
+        oldPassword,
+        newPassword,
+        newUsername
+      );
       if (res?.success || res.status === 200) {
         message.success("Đổi mật khẩu thành công!");
         dispatch(doLogoutAction());
@@ -109,23 +117,25 @@ const ChangePasswordForm = () => {
 
           <Col span={12}>
             <Form.Item
-                  label="Tên đăng nhập mới"
-                  name="newUsername"
-                  rules={[
-                    { required: true, message: "Vui lòng nhập tên đăng nhập!" },
-                    { min: 6, message: "Tối thiểu 6 ký tự." },
-                  ]}
-                  hasFeedback
-                >
-                  <Input placeholder="Tên đăng nhập mới" />
-                </Form.Item>
+              label="Tên đăng nhập mới"
+              name="newUsername"
+              rules={[
+                { required: true, message: "Vui lòng nhập tên đăng nhập!" },
+                { min: 6, message: "Tối thiểu 6 ký tự." },
+              ]}
+              hasFeedback
+            >
+              <Input placeholder="Tên đăng nhập mới" />
+            </Form.Item>
           </Col>
 
           <Col span={12}>
             <Form.Item
               label="Mật khẩu cũ"
               name="oldPassword"
-              rules={[{ required: true, message: "Vui lòng nhập mật khẩu cũ!" }]}
+              rules={[
+                { required: true, message: "Vui lòng nhập mật khẩu cũ!" },
+              ]}
               hasFeedback
             >
               <Input.Password placeholder="Nhập mật khẩu cũ" />
@@ -134,38 +144,38 @@ const ChangePasswordForm = () => {
 
           <Col span={12}>
             <Form.Item
-                  label="Mật khẩu mới"
-                  name="newPassword"
-                  rules={[
-                    { required: true, message: "Vui lòng nhập mật khẩu mới!" },
-                    { min: 6, message: "Tối thiểu 6 ký tự." },
-                  ]}
-                  hasFeedback
-                >
-                  <Input.Password placeholder="Mật khẩu mới" />
-                </Form.Item>
+              label="Mật khẩu mới"
+              name="newPassword"
+              rules={[
+                { required: true, message: "Vui lòng nhập mật khẩu mới!" },
+                { min: 6, message: "Tối thiểu 6 ký tự." },
+              ]}
+              hasFeedback
+            >
+              <Input.Password placeholder="Mật khẩu mới" />
+            </Form.Item>
           </Col>
 
           <Col span={12}>
-                <Form.Item
-                  label="Xác nhận mật khẩu mới"
-                  name="confirmNewPassword"
-                  dependencies={["newPassword"]}
-                  hasFeedback
-                  rules={[
-                    { required: true, message: "Vui lòng xác nhận mật khẩu!" },
-                    ({ getFieldValue }) => ({
-                      validator(_, value) {
-                        if (!value || getFieldValue("newPassword") === value) {
-                          return Promise.resolve();
-                        }
-                        return Promise.reject("Mật khẩu xác nhận không khớp!");
-                      },
-                    }),
-                  ]}
-                >
-                  <Input.Password placeholder="Xác nhận mật khẩu mới" />
-                </Form.Item>
+            <Form.Item
+              label="Xác nhận mật khẩu mới"
+              name="confirmNewPassword"
+              dependencies={["newPassword"]}
+              hasFeedback
+              rules={[
+                { required: true, message: "Vui lòng xác nhận mật khẩu!" },
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!value || getFieldValue("newPassword") === value) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject("Mật khẩu xác nhận không khớp!");
+                  },
+                }),
+              ]}
+            >
+              <Input.Password placeholder="Xác nhận mật khẩu mới" />
+            </Form.Item>
           </Col>
 
           <Col span={24} style={{ textAlign: "center" }}>

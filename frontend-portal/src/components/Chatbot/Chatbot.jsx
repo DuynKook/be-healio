@@ -15,7 +15,7 @@ const ChatBotWidget = () => {
   };
   useEffect(scrollToBottom, [messages]);
 
-  // 📌 Tạo hoặc lấy guestId
+  // Tạo hoặc lấy guestId
   const guestId = (() => {
     let id = localStorage.getItem("guestId");
     if (!id) {
@@ -26,15 +26,14 @@ const ChatBotWidget = () => {
   })();
 
   const quickReplies = [
-  "Cách đặt lịch khám bệnh",
-  "Tìm bác sĩ theo chuyên khoa",
-  "Hướng dẫn thanh toán khám trực tuyến",
-  "Quy trình khám bệnh trực tuyến",
-  "Thông tin về bác sĩ và lịch làm việc",
-];
+    "Cách đặt lịch khám bệnh",
+    "Tìm bác sĩ theo chuyên khoa",
+    "Hướng dẫn thanh toán khám trực tuyến",
+    "Quy trình khám bệnh trực tuyến",
+    "Thông tin về bác sĩ và lịch làm việc",
+  ];
 
-
-  // 📌 Lấy lịch sử chat khi mở widget
+  // Lấy lịch sử chat khi mở widget
   useEffect(() => {
     if (isOpen) {
       axios
@@ -141,11 +140,23 @@ const ChatBotWidget = () => {
             }}
           >
             {/* Bên trái */}
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", whiteSpace: "nowrap" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                whiteSpace: "nowrap",
+              }}
+            >
               <img
                 src={logo}
                 alt="Bot"
-                style={{ width: "28px", height: "28px", borderRadius: "50%", backgroundColor: "#fff", }}
+                style={{
+                  width: "28px",
+                  height: "28px",
+                  borderRadius: "50%",
+                  backgroundColor: "#fff",
+                }}
               />
               <span>Hệ thống Healio!</span>
             </div>
@@ -169,61 +180,63 @@ const ChatBotWidget = () => {
           </div>
 
           {/* Nội dung chat */}
-<div style={{ flex: 1, padding: "12px", overflowY: "auto" }}>
-  {messages.map((m, i) => (
-    <div
-      key={i}
-      style={{
-        display: "flex",
-        justifyContent: m.role === "user" ? "flex-end" : "flex-start",
-        margin: "8px 0",
-        gap: "8px",
-      }}
-    >
-      {/* Avatar hệ thống */}
-      {m.role === "bot" && (
-        <div
-          style={{
-            width: "28px",
-            height: "28px",
-            borderRadius: "50%",
-            backgroundColor: "#fff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
-          <img
-            src={logo}
-            alt="Logo hệ thống"
-            style={{
-              width: "20px",
-              height: "20px",
-              objectFit: "cover",
-              borderRadius: "50%",
-            }}
-          />
-        </div>
-      )}
+          <div style={{ flex: 1, padding: "12px", overflowY: "auto" }}>
+            {messages.map((m, i) => (
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  justifyContent: m.role === "user" ? "flex-end" : "flex-start",
+                  margin: "8px 0",
+                  gap: "8px",
+                }}
+              >
+                {/* Avatar hệ thống */}
+                {m.role === "bot" && (
+                  <div
+                    style={{
+                      width: "28px",
+                      height: "28px",
+                      borderRadius: "50%",
+                      backgroundColor: "#fff",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <img
+                      src={logo}
+                      alt="Logo hệ thống"
+                      style={{
+                        width: "20px",
+                        height: "20px",
+                        objectFit: "cover",
+                        borderRadius: "50%",
+                      }}
+                    />
+                  </div>
+                )}
 
-      {/* Tin nhắn */}
-      <span
-        style={{
-          display: "inline-block",
-          background: m.role === "user" ? "#e6f7ff" : "#f5f5f5",
-          padding: "8px 12px",
-          borderRadius: "15px",
-          maxWidth: "80%",
-          wordWrap: "break-word",
-        }}
-      >
-        {m.message}
-      </span>
+                {/* Tin nhắn */}
+                <span
+                  style={{
+                    display: "inline-block",
+                    background: m.role === "user" ? "#e6f7ff" : "#f5f5f5",
+                    padding: "8px 12px",
+                    borderRadius: "15px",
+                    maxWidth: "80%",
+                    wordWrap: "break-word",
+                  }}
+                >
+                  {m.message}
+                </span>
 
-          {/* Avatar người dùng (nếu muốn, hiện tại bỏ trống) */}
-          {m.role === "user" && <div style={{ width: "28px", height: "28px" }} />}
-        </div>
+                {/* Avatar người dùng (nếu muốn, hiện tại bỏ trống) */}
+                {m.role === "user" && (
+                  <div style={{ width: "28px", height: "28px" }} />
+                )}
+              </div>
             ))}
 
             <div ref={chatEndRef} />

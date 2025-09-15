@@ -16,10 +16,8 @@ import {
   Spin,
 } from "antd";
 import dayjs from "dayjs";
-import {
-  getAvailableDates,
-  getAvailableTimeSlots,
-} from "../../services/patient/patient.services";
+import { getAvailableDates, getAvailableTimeSlots } from "../../services/workSchedule.api";
+
 
 const EditMedicalExaminationModal = ({
   open,

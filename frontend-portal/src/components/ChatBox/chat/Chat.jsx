@@ -8,12 +8,12 @@ import { format } from "timeago.js";
 import {
   saveMessage,
   fetchMessages,
-  uploadFile,
 } from "services/chatbox/api.chat";
-import { getUserById } from "services/auth.user/user.auth.services";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import "./Chat.css";
+import { getUserById } from "../../../services/user.api";
+import { uploadFile } from "../../../services/upload.api";
 
 const Chat = () => {
   const [searchParams] = useSearchParams();
