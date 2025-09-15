@@ -1,15 +1,25 @@
 import axios from "utils/axios-customize";
-
+const getAuthHeader = () => {
+  const token = localStorage.getItem("access_token");
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
 
 //Lưu tin nhắn vào database
 const saveMessage = (message) => {
   const URL_BACKEND = `/api/chatbox/save-message`;
-  return axios.post(URL_BACKEND, message);
+  return axios.post(URL_BACKEND, message, getAuthHeader());
 };
 
 //Lấy tin nhắn từ database
-const fetchMessages = async (doctorId, patientId) => {
-  return axios.get(`/api/chatbox/messages/${doctorId}/${patientId}`);
+const fetchMessages = async (userId1, userId2) => {
+  return axios.get(
+    `/api/chatbox/messages/${userId1}/${userId2}`,
+    getAuthHeader()
+  );
 };
 const uploadFile = (file) => {
   const formData = new FormData();
@@ -23,9 +33,10 @@ const uploadFile = (file) => {
   });
 };
 
-const getChatList = (user) => {
+//Lấy thông danh sách người dùng chat
+const getChatList = () => {
   const URL_BACKEND = `/api/chatbox/chat-list`;
-  return axios.post(URL_BACKEND, user); // truyền user object qua body
+  return axios.get(URL_BACKEND, getAuthHeader());
 };
 
 export { saveMessage, fetchMessages, uploadFile, getChatList };

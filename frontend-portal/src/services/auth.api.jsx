@@ -1,7 +1,22 @@
-import axios from "utils/axios-customize"
+import axios from "utils/axios-customize";
+const getAuthHeader = () => {
+  const token = localStorage.getItem("access_token");
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
 
-
-const createUser = ({ fullName, username, password, email, phone, address, dateOfBirth}) => {
+const createUser = ({
+  fullName,
+  username,
+  password,
+  email,
+  phone,
+  address,
+  dateOfBirth,
+}) => {
   return axios.post("/api/auth/register", {
     fullname: fullName,
     username,
@@ -9,7 +24,7 @@ const createUser = ({ fullName, username, password, email, phone, address, dateO
     email,
     phone,
     address,
-    dateOfBirth
+    dateOfBirth,
   });
 };
 
@@ -26,13 +41,12 @@ const logoutUser = () => {
     "/api/auth/logout",
     {},
     {
-       headers: {
+      headers: {
         Authorization: `Bearer ${localStorage.getItem("access_token")}`,
       },
     }
   );
 };
-
 
 const googleLogin = async (token) => {
   return await axios.post("/api/auth/google-login", {token});
@@ -44,4 +58,3 @@ export {
   createUser,
   googleLogin,
 };
-

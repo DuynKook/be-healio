@@ -30,8 +30,8 @@ const ImagingDiagnosticFormSchema = new mongoose.Schema(
       default: "pending",
     },
 
-    equipmentId: { type: mongoose.Types.ObjectId, ref: "Equipment" }, // máy chụp, máy siêu âm...
-    facilityId: { type: mongoose.Types.ObjectId, ref: "Facility" }, // phòng thực hiện
+    equipmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Equipment" }, // máy chụp, máy siêu âm...
+    facilityId: { type: mongoose.Schema.Types.ObjectId, ref: "Facility" }, // phòng thực hiện
   },
   {
     timestamps: true,

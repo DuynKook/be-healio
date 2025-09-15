@@ -20,7 +20,11 @@ dayjs.extend(isoWeek);
 import { useSelector } from "react-redux";
 import { CalendarOutlined, CopyOutlined } from "@ant-design/icons";
 import "./PhanCongLichLamViec.scss";
-import { fetchLichLamViecTuan, phanCongLichLamViec } from "../../../services/workSchedule.api";
+import {
+  copyLichThangSau,
+  fetchLichLamViecTuan,
+  phanCongLichLamViec,
+} from "../../../services/workSchedule.api";
 import { fetchDanhSachCoSoVatChat } from "../../../services/facility.api";
 import { getListBacSiByKhoa } from "../../../services/user.api";
 import { getDanhSachCaLamViec } from "../../../services/shift.api";
@@ -87,6 +91,7 @@ const PhanCongLichLamViec = () => {
   const fetchDanhSachCaLamViec = async () => {
     try {
       const response = await getDanhSachCaLamViec();
+      console.log(response);
       setDanhSachCaLamViec(response.data || []);
     } catch (error) {
       console.error("Lỗi lấy danh sách ca làm việc:", error);
@@ -180,17 +185,27 @@ const PhanCongLichLamViec = () => {
         d.isBefore(monthEnd) || d.isSame(monthEnd);
         d = d.add(1, "day")
       ) {
-        const weekday = d.day(); // 0 = Chủ nhật, 1 = Thứ 2...
+        const weekday = d.day(); // 0-6
         danhSachCaLamViec.forEach((ca) => {
           const obj = assignedDoctors[`pattern_${ca._id}_${weekday}`];
           if (obj?.doctorId) {
+            const type = (obj.type || "offline").toLowerCase();
+
+            // nếu user chưa chọn riêng thì mặc định lấy toàn bộ slots của ca
+            const timeSlotIds =
+              obj.timeSlotIds && obj.timeSlotIds.length > 0
+                ? obj.timeSlotIds
+                : ca.timeSlots?.map((ts) => ts._id);
+
+            if (!timeSlotIds?.length) return; // bỏ qua ca không có slot
+
             payloads.push({
               doctorId: obj.doctorId,
               date: d.format("YYYY-MM-DD"),
               shiftId: ca._id,
-              examinationType: obj.type || "offline",
-              roomId: obj.roomId,
-              timeRange: obj.timeRange || ca.timeRange,
+              examinationType: type,
+              roomId: type === "offline" ? obj.roomId : undefined, // chỉ gửi khi offline
+              timeSlotIds,
             });
           }
         });
@@ -288,27 +303,38 @@ const PhanCongLichLamViec = () => {
     weeks.forEach((day) => {
       const dateKey = day.format("YYYY-MM-DD");
 
+      // lọc tất cả schedule của NV theo ngày
       const workSchedules = data.filter(
         (sch) =>
           sch.doctorId?._id === nv._id &&
           dayjs(sch.date).format("YYYY-MM-DD") === dateKey
       );
 
-      // gom slot theo ca
+      // nhóm slot theo ca (shift)
       const slotsByShift = {};
       workSchedules.forEach((sch) => {
+        const shiftName = sch.shiftId?.name || "Ca khác";
+        if (!slotsByShift[shiftName]) slotsByShift[shiftName] = [];
+
         (sch.slots || []).forEach((slot) => {
-          const shiftName = slot.shift?.name || "Ca khác";
-          if (!slotsByShift[shiftName]) slotsByShift[shiftName] = [];
           slotsByShift[shiftName].push({
             ...slot,
+            shiftId: sch.shiftId,
             doctorId: sch.doctorId,
             date: sch.date,
           });
         });
       });
 
-      row[dateKey] = slotsByShift; // lưu theo ca
+      const orderedShifts = {};
+      ["Ca sáng", "Ca chiều"].forEach((key) => {
+        if (slotsByShift[key]) orderedShifts[key] = slotsByShift[key];
+      });
+      Object.keys(slotsByShift).forEach((key) => {
+        if (!orderedShifts[key]) orderedShifts[key] = slotsByShift[key];
+      });
+
+      row[dateKey] = orderedShifts;
     });
 
     return row;

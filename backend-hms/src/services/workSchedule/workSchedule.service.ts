@@ -6,11 +6,10 @@ import Shift from "models/Shift";
 import WorkSchedule from "models/WorkSchedules";
 import WorkSlot from "models/WorkSlot";
 
-// ================== ASSIGN ==================
-
-// Assign work slots for a single day
+// Assign work for one day (1 ca cụ thể)
 const assignWorkForOneDay = async (data: any) => {
-  const { doctorId, date, shiftId, examinationType, roomId, timeRanges } = data;
+  const { doctorId, date, shiftId, examinationType, roomId, timeSlotIds } =
+    data;
 
   const normalizedType =
     typeof examinationType === "string"
@@ -24,23 +23,22 @@ const assignWorkForOneDay = async (data: any) => {
   const shift = await Shift.findById(shiftId).populate("timeSlots").lean();
   if (!shift) throw new Error("Ca làm việc không tồn tại");
 
-  // Tìm hoặc tạo workSchedule
-  let workSchedule = await WorkSchedule.findOne({ doctorId, date });
+  let workSchedule = await WorkSchedule.findOne({ doctorId, date, shiftId });
   if (!workSchedule) {
-    workSchedule = await WorkSchedule.create({ doctorId, date });
+    workSchedule = await WorkSchedule.create({ doctorId, date, shiftId });
   }
 
   // Lọc time slots cần assign
-  const slotsToAssign = timeRanges?.length
-    ? shift.timeSlots.filter((ts: any) => timeRanges.includes(ts.timeRange))
+  const slotsToAssign = timeSlotIds?.length
+    ? shift.timeSlots.filter((ts: any) =>
+        timeSlotIds.includes(ts._id.toString())
+      )
     : shift.timeSlots;
 
   for (const ts of slotsToAssign) {
     const exists = await WorkSlot.findOne({
       workScheduleId: workSchedule._id,
       timeSlotId: ts._id,
-      examinationType: normalizedType,
-      ...(normalizedType === "offline" ? { roomId } : {}),
     });
 
     if (!exists) {
@@ -49,7 +47,7 @@ const assignWorkForOneDay = async (data: any) => {
         timeSlotId: ts._id,
         status: "available",
         examinationType: normalizedType,
-        ...(normalizedType === "offline" ? { roomId } : {}),
+        roomId: normalizedType === "offline" ? roomId : undefined,
       });
     }
   }
@@ -68,9 +66,6 @@ const assignMonthlyWorkSchedules = async (assignments: any[]) => {
   return results;
 };
 
-// ================== QUERY ==================
-
-// Get employee work schedule by week
 const getWeeklyWorkSchedule = async (weekOffset: number) => {
   const startOfWeek = dayjs()
     .add(weekOffset, "week")
@@ -82,13 +77,14 @@ const getWeeklyWorkSchedule = async (weekOffset: number) => {
     date: { $gte: startOfWeek, $lte: endOfWeek },
   })
     .populate("doctorId", "fullName specialty")
+    .populate("shiftId", "name")
     .lean();
 
   const results = [];
   for (const ws of schedules) {
     const slots = await WorkSlot.find({ workScheduleId: ws._id })
-      .populate("timeSlotId")
-      .populate("roomId")
+      .populate("timeSlotId", "timeRange start end")
+      .populate("roomId", "name")
       .lean();
     results.push({ ...ws, slots });
   }
@@ -96,7 +92,6 @@ const getWeeklyWorkSchedule = async (weekOffset: number) => {
   return { startOfWeek, endOfWeek, data: results };
 };
 
-// Copy work schedule from one month to another
 const copyWorkScheduleToMonth = async (
   sourceYear: number,
   sourceMonth: number,
@@ -126,22 +121,26 @@ const copyWorkScheduleToMonth = async (
         $gte: targetDate.startOf("day").toDate(),
         $lte: targetDate.endOf("day").toDate(),
       },
+      shiftId: schedule.shiftId,
     });
 
     if (!targetSchedule) {
       targetSchedule = await WorkSchedule.create({
         doctorId: schedule.doctorId,
         date: targetDate.toDate(),
+        shiftId: schedule.shiftId,
       });
 
       const oldSlots = await WorkSlot.find({ workScheduleId: schedule._id });
-      const newSlots = oldSlots.map((s: any) => ({
-        workScheduleId: targetSchedule._id,
-        timeSlotId: s.timeSlotId,
-        status: "available",
-        examinationType: s.examinationType,
-        roomId: s.roomId,
-      }));
+      const newSlots = oldSlots
+        .filter((s) => s.timeSlotId)
+        .map((s: any) => ({
+          workScheduleId: targetSchedule._id,
+          timeSlotId: s.timeSlotId,
+          status: "available",
+          examinationType: s.examinationType,
+          roomId: s.roomId,
+        }));
       await WorkSlot.insertMany(newSlots);
       copiedCount++;
     }
@@ -150,9 +149,11 @@ const copyWorkScheduleToMonth = async (
   return copiedCount;
 };
 
-// Find work schedule by doctor ID
 const findWorkScheduleByDoctorId = async (doctorId: string) => {
-  const schedules = await WorkSchedule.find({ doctorId }).lean();
+  const schedules = await WorkSchedule.find({ doctorId })
+    .populate("shiftId", "name")
+    .lean();
+
   return Promise.all(
     schedules.map(async (ws) => {
       const slots = await WorkSlot.find({ workScheduleId: ws._id })
@@ -172,47 +173,54 @@ const findWorkScheduleByDoctorId = async (doctorId: string) => {
   );
 };
 
-// Find work schedule by doctor ID and date
 const findWorkScheduleByDate = async (doctorId: string, date: Date) => {
-  const startOfDay = new Date(date);
-  startOfDay.setHours(0, 0, 0, 0);
-  const endOfDay = new Date(date);
-  endOfDay.setHours(23, 59, 59, 999);
+  const startOfDay = dayjs(date).startOf("day").toDate();
+  const endOfDay = dayjs(date).endOf("day").toDate();
 
-  const schedule = await WorkSchedule.findOne({
+  const schedules = await WorkSchedule.find({
     doctorId,
     date: { $gte: startOfDay, $lte: endOfDay },
-  }).lean();
-
-  if (!schedule) return null;
-
-  const slots = await WorkSlot.find({ workScheduleId: schedule._id })
-    .populate("timeSlotId", "timeRange start end")
+  })
+    .populate("shiftId", "name")
     .lean();
 
-  return { ...schedule, slots };
+  return Promise.all(
+    schedules.map(async (ws) => {
+      const slots = await WorkSlot.find({ workScheduleId: ws._id })
+        .populate("timeSlotId", "timeRange start end")
+        .lean();
+      return { ...ws, slots };
+    })
+  );
 };
 
-// Create or update a work schedule
 const createOrUpdateWorkSchedule = async (workScheduleData: any) => {
-  const { doctorId, date, slots } = workScheduleData;
-  const normalizedDate = new Date(date);
+  const { doctorId, date, shiftId, slots } = workScheduleData;
+  const normalizedDate = dayjs(date).startOf("day").toDate();
 
-  let schedule = await WorkSchedule.findOne({ doctorId, date: normalizedDate });
+  let schedule = await WorkSchedule.findOne({
+    doctorId,
+    date: normalizedDate,
+    shiftId,
+  });
   if (!schedule) {
-    schedule = await WorkSchedule.create({ doctorId, date: normalizedDate });
+    schedule = await WorkSchedule.create({
+      doctorId,
+      date: normalizedDate,
+      shiftId,
+    });
   }
 
   for (const slot of slots) {
     const exists = await WorkSlot.findOne({
       workScheduleId: schedule._id,
       timeSlotId: slot.timeSlotId,
-      examinationType: slot.examinationType,
     });
 
     if (!exists) {
       await WorkSlot.create({
         workScheduleId: schedule._id,
+        shiftId,
         ...slot,
         status: "available",
       });
@@ -243,13 +251,19 @@ const findAvailableDates = async (
   return result;
 };
 
-// Find available time slots
 const findAvailableTimeSlots = async (
   doctorId: string,
   date: Date,
-  consultationType: string
+  consultationType: string,
+  shiftId?: string
 ) => {
-  const schedule = await WorkSchedule.findOne({ doctorId, date }).lean();
+  const normalizedDate = dayjs(date).startOf("day").toDate();
+
+  const schedule = await WorkSchedule.findOne({
+    doctorId,
+    date: normalizedDate,
+    shiftId,
+  }).lean();
   if (!schedule) return [];
 
   const slots = await WorkSlot.find({

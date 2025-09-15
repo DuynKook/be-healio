@@ -14,11 +14,6 @@ const workSlotSchema = new mongoose.Schema(
       required: true,
     },
 
-    shiftId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Shift",
-    },
-
     status: {
       type: String,
       enum: ["available", "booked"],
@@ -50,10 +45,6 @@ const workSlotSchema = new mongoose.Schema(
   }
 );
 
-// // Đảm bảo 1 khung giờ chỉ được gán 1 lần cho 1 lịch bác sĩ
-// workSlotSchema.index(
-//   { workScheduleId: 1, timeSlotId: 1 },
-//   { unique: true, sparse: true }
-// );
+workSlotSchema.index({ workScheduleId: 1, timeSlotId: 1 }, { unique: true });
 
 export default mongoose.model("WorkSlot", workSlotSchema);

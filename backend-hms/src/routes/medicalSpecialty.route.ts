@@ -12,7 +12,6 @@ import { ACCOUNT_ROLE } from "config/constants";
 const router = express.Router();
 
 const medicalSpecialtyRoutes = (app: Express) => {
-  //public
   router.get("/get-all-specialty", getAllSpecialty);
   router.get("/get-specialty-by-id/:id", getSpecialtyById);
 

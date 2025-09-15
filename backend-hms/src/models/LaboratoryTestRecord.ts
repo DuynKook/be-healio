@@ -34,8 +34,8 @@ const LaboratoryTestRecordSchema = new mongoose.Schema(
       default: "pending",
     },
 
-    equipmentId: { type: mongoose.Types.ObjectId, ref: "Equipment" }, // máy xét nghiệm
-    facilityId: { type: mongoose.Types.ObjectId, ref: "Facility" }, // phòng xét nghiệm
+    equipmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Equipment" }, // máy xét nghiệm
+    facilityId: { type: mongoose.Schema.Types.ObjectId, ref: "Facility" }, // phòng xét nghiệm
   },
   { timestamps: true, collection: "laboratory_test_records" }
 );

@@ -1,4 +1,5 @@
 import ImagingDiagnosticItem from "models/ImagingDiagnosticItem";
+import mongoose from "mongoose";
 
 const populateOptions = [
   { path: "imagingFormId" },
@@ -30,15 +31,13 @@ const updateItemResult = async (itemId: string, dto: any, userId: string) => {
     item.images = dto.images; // danh sách URL ảnh
   }
 
-  // item.resultEnteredBy = userId;
+  if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+    item.resultEnteredBy = new mongoose.Types.ObjectId(userId);
+  }
   item.performedAt = new Date();
 
   await item.save();
   return item.populate(populateOptions);
 };
 
-export {
-  findAllItems,
-  createItem,
-  updateItemResult,
-};
+export { findAllItems, createItem, updateItemResult };

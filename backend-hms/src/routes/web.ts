@@ -30,7 +30,6 @@ import labTestCategoryRoutes from "./labTestCategory.route";
 import laboratoryTestItemRoutes from "./laboratoryTestItem.route";
 import laboratoryTestRecordRoutes from "./laboratoryTestRecord.route";
 
-
 const webRoutes = (app: Express) => {
   authRoutes(app);
   mailRoutes(app);
@@ -52,6 +51,12 @@ const webRoutes = (app: Express) => {
   medicalEquipmentRoutes(app);
   medicalExaminationRoutes(app);
   medicalSpecialtyRoutes(app);
+  imagingDiagnosticCategoryRoutes(app);
+  imagingDiagnosticFormRoutes(app);
+  imagingDiagnosticItemRoutes(app);
+  labTestCategoryRoutes(app);
+  laboratoryTestItemRoutes(app);
+  laboratoryTestRecordRoutes(app);
   paymentRoutes(app);
   articleRoutes(app);
   articleTopicRoutes(app);
