@@ -33,6 +33,8 @@ import { FaPlus, FaTrashAlt } from "react-icons/fa";
 import { fetchAllPhieuChanDoan } from "../../../services/imagingDiagnosticForm.api";
 import { fetchAllPhieuXetNghiem } from "../../../services/laboratoryTestRecord.api";
 import { guiChiDinhCanLamSang } from "../../../services/medicationRecord.api";
+import { fetchLabTestCategory } from "../../../services/labTestCategory.api";
+import { fetchAllImagingDiagnosticCategories } from "../../../services/imagingDiagnosticCategory.api";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -112,8 +114,8 @@ const MedicalReport = () => {
   const fetchDanhMucData = async () => {
     try {
       const [xetNghiemRes, chanDoanRes] = await Promise.all([
-        fetchAllPhieuXetNghiem(),
-        fetchAllPhieuChanDoan(),
+        fetchLabTestCategory(),
+        fetchAllImagingDiagnosticCategories(),
       ]);
       setDanhMucXetNghiem(xetNghiemRes.data);
       setDanhMucChanDoanHinhAnh(chanDoanRes.data);

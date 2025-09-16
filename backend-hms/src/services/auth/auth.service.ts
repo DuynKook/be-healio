@@ -101,15 +101,7 @@ const loginUser = async (username: string, password: string) => {
     phone: user.phone,
     avatar: user.avatar,
     role: (user.roleId as any)?.roleName || "unknown",
-    khoa: user.departmentId?.[0]
-      ? {
-          _id: user.departmentId[0]._id,
-          name: user.departmentId[0].name,
-          image: user.departmentId[0].image,
-          description: user.departmentId[0].description,
-          status: user.departmentId[0].status,
-        }
-      : null,
+    khoa: user.departmentId,
   };
 
   const accessToken = jwt.sign(payload, process.env.JWT_SECRET as string, {

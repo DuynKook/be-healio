@@ -1,6 +1,6 @@
 import axios from "utils/axios-customize";
 
-// Hàm lấy token
+// Get token
 const getAuthHeader = () => {
   const token = localStorage.getItem("access_token");
   return {
@@ -10,20 +10,16 @@ const getAuthHeader = () => {
   };
 };
 
-const fetchDanhMucXetNghiem = () => {
+const fetchLabTestCategory = () => {
   return axios.get(`/api/labTestCategory/`, getAuthHeader());
 };
 
-const createDanhMucXetNghiem = (payload) => {
+const createLabTestCategory = (payload) => {
   return axios.post(`/api/labTestCategory/`, payload, getAuthHeader());
 };
 
-const updateDanhMucXetNghiem = (id, payload) => {
+const updateLabTestCategory = (id, payload) => {
   return axios.put(`/api/labTestCategory/${id}`, payload, getAuthHeader());
 };
 
-export {
-  fetchDanhMucXetNghiem,
-  createDanhMucXetNghiem,
-  updateDanhMucXetNghiem,
-};
+export { fetchLabTestCategory, createLabTestCategory, updateLabTestCategory };

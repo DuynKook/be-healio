@@ -37,6 +37,7 @@ const MedicalExaminationSchema = new mongoose.Schema(
     // Kết quả & đơn thuốc
     diagnosis: { type: String },
     conclusion: { type: String },
+    doctorInstructions: { type: String },
     prescriptionId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Prescription",
@@ -85,8 +86,25 @@ const MedicalExaminationSchema = new mongoose.Schema(
     followUpNote: { type: String },
     nextFollowUpDate: { type: Date },
   },
-  { timestamps: true, collection: "medical_examinations" }
+  {
+    timestamps: true,
+    collection: "medical_examinations",
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
 );
+
+MedicalExaminationSchema.virtual("phieuXetNghiemIds", {
+  ref: "LaboratoryTestRecord",
+  localField: "_id",
+  foreignField: "medicalExaminationId",
+});
+
+MedicalExaminationSchema.virtual("phieuChanDoanHinhAnhIds", {
+  ref: "ImagingDiagnosticForm",
+  localField: "_id",
+  foreignField: "medicalExaminationId",
+});
 
 const MedicalExamination = mongoose.model(
   "MedicalExamination",

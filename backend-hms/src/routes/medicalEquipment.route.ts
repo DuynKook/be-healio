@@ -11,7 +11,7 @@ import {
 const router = express.Router();
 
 const medicalEquipmentRoutes = (app: Express) => {
-  router.use(authjwt([ACCOUNT_ROLE.TRUONGKHOA]));
+  router.use(authjwt([ACCOUNT_ROLE.TRUONGKHOA, ACCOUNT_ROLE.KYTHUATVIENCHANDOANHINHANH, ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM]));
 
   router.get("/get-all-equipments", getAllEquipments);
   router.post("/create-equipment", postCreateEquipment);

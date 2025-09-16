@@ -17,7 +17,7 @@ const imagingDiagnosticCategoryRoutes = (app: Express) => {
   router.get("/search", search);
 
   //
-  router.use(authjwt([ACCOUNT_ROLE.KYTHUATVIENCHANDOANHINHANH]));
+  router.use(authjwt([ACCOUNT_ROLE.KYTHUATVIENCHANDOANHINHANH, ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]));
 
   router.post("/create", postCreateCategory);
   router.put("/update/:id", putUpdateCategory);

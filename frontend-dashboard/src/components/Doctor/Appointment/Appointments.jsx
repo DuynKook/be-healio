@@ -134,6 +134,7 @@ const Appointment = () => {
     setLoading(true);
     try {
       const res = await fetchMedicalExaminationsByDoctor(user._id);
+      console.log("Fetched appointments:", res.data);
       if (res?.data) {
         // Sắp xếp dữ liệu: Ưu tiên pending -> theo createdAt mới nhất
         const sorted = [...res.data].sort((a, b) => {

@@ -37,6 +37,16 @@ import { fetchPriceByDepartment } from "../../../services/priceList.api";
 import { fetchAllImagingDiagnosticCategories } from "../../../services/imagingDiagnosticCategory.api";
 import { fetchAllLaboratoryTestItems } from "../../../services/laboratoryTestItem.api";
 import { fetchListMedication } from "../../../services/medication";
+import { fetchLabTestCategory } from "../../../services/labTestCategory.api";
+import {
+  guiChiDinhCanLamSang,
+  handleCreateAppointment,
+  updateMedicalExaminationResult,
+} from "../../../services/medicationRecord.api";
+import {
+  sendAppointmentConfirmationEmail,
+  sendEmailResultAppointment,
+} from "../../../services/email.api";
 const { TabPane } = Tabs;
 const { Option } = Select;
 
@@ -89,7 +99,7 @@ const ModalMedicalExamination = ({
     setLoading(true);
     try {
       const res = await fetchWorkScheduleByDoctor(doctorId);
-      console.log("API Work Schedule:", res.data); // log trực tiếp từ API
+      // console.log("API Work Schedule:", res.data); // log trực tiếp từ API
       setSchedule(res.data || []);
 
       const priceRes = await fetchPriceByDepartment(
@@ -139,11 +149,12 @@ const ModalMedicalExamination = ({
   const fetchDanhMucData = async () => {
     try {
       const [xetNghiemRes, chanDoanRes] = await Promise.all([
-        fetchAllLaboratoryTestItems(),
+        fetchLabTestCategory(),
         fetchAllImagingDiagnosticCategories(),
       ]);
       setDanhMucXetNghiem(xetNghiemRes.data);
       setDanhMucChanDoanHinhAnh(chanDoanRes.data);
+      console.log("Fetched Lab Test Categories:", xetNghiemRes);
     } catch (error) {
       notification.error({
         message: "Lỗi tải danh mục",
@@ -213,6 +224,7 @@ const ModalMedicalExamination = ({
         tienSu: editingRecord?.pastMedicalHistory || "",
         chuanDoan: editingRecord?.diagnosis || "",
         ketLuan: editingRecord?.conclusion || "",
+        doctorInstructions: editingRecord?.doctorInstructions || "",
         donThuoc:
           editingRecord?.prescriptionId?.items?.map((item) => ({
             medicationId: item.medication?._id || "",
@@ -299,12 +311,13 @@ const ModalMedicalExamination = ({
         pastMedicalHistory: values.tienSu,
         diagnosis: values.chuanDoan,
         conclusion: values.ketLuan,
+        doctorInstructions: values.doctorInstructions,
         prescriptionItems: values.donThuoc || [],
         vitalSigns: values.vitalSigns || {},
       };
 
       const resUpdate = await updateMedicalExaminationResult(
-        editingRecord._id,
+        editingRecord?._id,
         updatePayload
       );
 
@@ -328,6 +341,7 @@ const ModalMedicalExamination = ({
         tienSu: values.tienSu || "Chưa xác định",
         chuanDoan: values.chuanDoan || "Chưa xác định",
         ketLuan: values.ketLuan || "Chưa xác định",
+        huongDan: values.doctorInstructions || "Chưa xác định",
         donThuoc: values.donThuoc || [],
       });
 
@@ -946,12 +960,12 @@ const ModalMedicalExamination = ({
               columns={[
                 {
                   title: "Nhóm",
-                  dataIndex: "group",
+                  dataIndex: ["laboratoryTestCategoryId", "group"],
                   key: "group",
                 },
                 {
                   title: "Tên xét nghiệm",
-                  dataIndex: "name",
+                  dataIndex: ["laboratoryTestCategoryId", "name"],
                   key: "name",
                 },
                 {
@@ -991,9 +1005,10 @@ const ModalMedicalExamination = ({
               ]}
               dataSource={
                 editingRecord?.phieuChanDoanHinhAnhIds?.flatMap((phieu) =>
-                  phieu?.imagingOrderList?.map((item) => ({
+                  phieu?.imagingItems?.map((item) => ({
                     ...item,
                     key: item._id,
+                    status: phieu.status,
                   }))
                 ) || []
               }
@@ -1025,10 +1040,10 @@ const ModalMedicalExamination = ({
               dataSource={(
                 editingRecord?.phieuChanDoanHinhAnhIds ?? []
               ).flatMap((phieu) =>
-                (phieu?.imagingOrderList ?? []).map((item) => ({
+                (phieu?.imagingItems ?? []).map((item) => ({
                   ...item,
                   key: item._id,
-                  name: item.imagingCategoryId?.name || "", // phòng khi category rỗng
+                  status: phieu.status,
                 }))
               )}
               pagination={false}
@@ -1039,7 +1054,7 @@ const ModalMedicalExamination = ({
 
           <TabPane tab="Kết luận & Hướng điều trị" key="3">
             <Row gutter={16}>
-              <Col span={12}>
+              <Col span={24}>
                 <Form.Item
                   label="Kết luận"
                   name="ketLuan"
@@ -1050,14 +1065,14 @@ const ModalMedicalExamination = ({
                   <Input.TextArea rows={3} />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              {/* <Col span={12}>
                 <Form.Item
                   label="Khuyến nghị theo dõi / tái khám"
                   name="theoDoi"
                 >
                   <Input.TextArea rows={3} />
                 </Form.Item>
-              </Col>
+              </Col> */}
 
               <Divider orientation="left" style={{ marginTop: 20 }}>
                 Đơn thuốc

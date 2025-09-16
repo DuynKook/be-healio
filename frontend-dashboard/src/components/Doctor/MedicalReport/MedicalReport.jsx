@@ -31,7 +31,7 @@ import "./Report.css";
 
 import { FaPlus, FaTrashAlt } from "react-icons/fa";
 import { fetchAllImagingDiagnosticCategories } from "../../../services/imagingDiagnosticCategory.api";
-import { fetchDanhMucXetNghiem } from "../../../services/labTestCategory.api";
+import { fetchLabTestCategory } from "../../../services/labTestCategory.api";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -111,7 +111,7 @@ const MedicalReport = () => {
   const fetchDanhMucData = async () => {
     try {
       const [xetNghiemRes, chanDoanRes] = await Promise.all([
-        fetchDanhMucXetNghiem(),
+        fetchLabTestCategory(),
         fetchAllImagingDiagnosticCategories(),
       ]);
       setDanhMucXetNghiem(xetNghiemRes.data);

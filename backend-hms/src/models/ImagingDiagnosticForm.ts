@@ -39,6 +39,12 @@ const ImagingDiagnosticFormSchema = new mongoose.Schema(
   }
 );
 
+ImagingDiagnosticFormSchema.virtual("imagingItems", {
+  ref: "ImagingDiagnosticItem",
+  localField: "_id",
+  foreignField: "imagingFormId",
+});
+
 export default mongoose.model(
   "ImagingDiagnosticForm",
   ImagingDiagnosticFormSchema

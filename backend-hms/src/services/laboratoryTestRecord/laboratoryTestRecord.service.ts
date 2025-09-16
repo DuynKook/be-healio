@@ -31,7 +31,10 @@ const updateLaboratoryTestRecord = async (id: string, dto: any) => {
   }).populate(populateOptions);
 };
 
-const updateLaboratoryTestRecordStatus = async (id: string, newStatus: string) => {
+const updateLaboratoryTestRecordStatus = async (
+  id: string,
+  newStatus: string
+) => {
   const validStatus = ["pending", "in_progress", "completed", "cancelled"];
 
   return await LaboratoryTestRecord.findByIdAndUpdate(
@@ -44,13 +47,24 @@ const updateLaboratoryTestRecordStatus = async (id: string, newStatus: string) =
   ).populate(populateOptions);
 };
 
-const findLaboratoryTestRecordByMedicalExamination = async (medicalExaminationId: string) => {
+const findLaboratoryTestRecordByMedicalExamination = async (
+  medicalExaminationId: string
+) => {
   if (!medicalExaminationId) throw new Error("medicalExaminationId bắt buộc");
 
   return LaboratoryTestRecord.find({ medicalExaminationId })
-    .populate("patientId", "fullName dateOfBirth address")
-    .populate("orderingDoctorId", "fullName")
-    .populate("testItems.laboratoryTestCategoryId", "name")
+    .populate({
+      path: "medicalExaminationId",
+      select: "patientId doctorId",
+      populate: [
+        { path: "patientId", select: "fullName dateOfBirth address" },
+        { path: "doctorId", select: "fullName" },
+      ],
+    })
+    .populate({
+      path: "testItems", 
+      populate: { path: "laboratoryTestCategoryId", select: "name unit" },
+    })
     .sort({ orderDate: -1 });
 };
 

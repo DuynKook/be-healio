@@ -24,11 +24,12 @@ const HoSoBenhNhanByKhoa = () => {
   );
 
   const fetchPatientData = useCallback(async () => {
-    if (!user?.khoa?.length) return;
+    if (!user?.khoa) return;
     setLoading(true);
 
     try {
-      const res = await getDanhSachBenhNhanByKhoa(user.khoa[0]._id);
+      const res = await getDanhSachBenhNhanByKhoa(user.khoa._id);
+      console.log("Patient data response:", res);
       const patients = res?.data || [];
 
       setDataOrder(patients);
@@ -99,10 +100,16 @@ const HoSoBenhNhanByKhoa = () => {
     },
     {
       title: "Số lần đã khám",
-      dataIndex: "soLanDaKham",
       width: 200,
-      render: (text) => <strong>{text} lần</strong>,
+      render: (_, record) => {
+        const completedCount = (record.lichKham || []).filter(
+          (item) => item.status === "completed"
+        ).length;
+
+        return <strong>{completedCount} lần</strong>;
+      },
     },
+
     {
       title: "Chức năng",
       key: "action",
@@ -141,7 +148,6 @@ const HoSoBenhNhanByKhoa = () => {
         </Col>
       </Row>
       <Row gutter={[20, 10]}>
-        
         <Col xs={24} sm={12} md={24}>
           <Table
             pagination={{

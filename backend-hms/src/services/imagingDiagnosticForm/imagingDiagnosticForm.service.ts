@@ -24,11 +24,15 @@ const findImagingDiagnosticFormById = async (id: string) => {
   return await ImagingDiagnosticForm.findById(id).populate(populateOptions);
 };
 
-const findImagingDiagnosticFormsByMedicalExaminationId = async (medicalExaminationId: string) => {
-  return await ImagingDiagnosticForm.find({ medicalExaminationId })
+const findImagingDiagnosticFormsByMedicalExaminationId = async (
+  medicalExaminationId: string
+) => {
+  return ImagingDiagnosticForm.find({ medicalExaminationId })
     .populate(populateOptions)
-    .sort({ createdAt: -1 })
-    .lean();
+    .populate({
+      path: "imagingItems",
+      populate: { path: "imagingCategoryId", select: "name modality bodyPart" },
+    });
 };
 
 const createImagingDiagnosticForm = async (dto: any) => {
@@ -49,7 +53,10 @@ const deleteImagingDiagnosticForm = async (id: string) => {
   return await form.save();
 };
 
-const updateImagingDiagnosticFormStatus = async (id: string, newStatus: string) => {
+const updateImagingDiagnosticFormStatus = async (
+  id: string,
+  newStatus: string
+) => {
   const validStatus = ["pending", "in_progress", "completed", "cancelled"];
   return await ImagingDiagnosticForm.findByIdAndUpdate(
     id,

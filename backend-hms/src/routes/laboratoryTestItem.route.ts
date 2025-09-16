@@ -11,7 +11,7 @@ import { ACCOUNT_ROLE } from "config/constants";
 const router = Router();
 
 const laboratoryTestItemRoutes = (app: Express) => {
-  router.use(authjwt([ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM, ACCOUNT_ROLE.KETOAN, ACCOUNT_ROLE.TRUONGKHOA]));
+  router.use(authjwt([ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM, ACCOUNT_ROLE.KETOAN, ACCOUNT_ROLE.TRUONGKHOA, ACCOUNT_ROLE.BACSI]));
 
   router.get("/", getAllItems);
   router.get("/:id", getItemById);

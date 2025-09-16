@@ -20,7 +20,21 @@ const findAllMedicalExaminations = async () => {
   return await MedicalExamination.find()
     .populate("patientProfileId")
     .populate("doctorId", "fullName email")
-    .populate("departmentId", "name");
+    .populate("departmentId", "name")
+    .populate({
+      path: "phieuXetNghiemIds",
+      populate: {
+        path: "testItems",
+        populate: { path: "laboratoryTestCategoryId" },
+      },
+    })
+    .populate({
+      path: "phieuChanDoanHinhAnhIds",
+      populate: {
+        path: "imagingItems",
+        populate: { path: "imagingCategoryId" },
+      },
+    });
 };
 
 const findMedicalExaminationByID = async (id: string) => {
@@ -37,12 +51,19 @@ const findMedicalExaminationByID = async (id: string) => {
     })
     .populate({
       path: "phieuXetNghiemIds",
-      populate: { path: "testItems.laboratoryTestCategoryId" },
+      populate: {
+        path: "testItems",
+        populate: { path: "laboratoryTestCategoryId" },
+      },
     })
     .populate({
       path: "phieuChanDoanHinhAnhIds",
-      populate: { path: "imagingOrderList.imagingCategoryId" },
+      populate: {
+        path: "imagingItems",
+        populate: { path: "imagingCategoryId" },
+      },
     })
+
     .lean();
 };
 
@@ -51,6 +72,30 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
     .populate("patientProfileId")
     .populate("doctorId", "fullName email")
     .populate("departmentId", "name")
+    .populate({
+      path: "phieuXetNghiemIds",
+      populate: {
+        path: "testItems",
+        populate: { path: "laboratoryTestCategoryId" },
+      },
+    })
+    .populate({
+      path: "phieuChanDoanHinhAnhIds",
+      populate: {
+        path: "imagingItems",
+        populate: { path: "imagingCategoryId" },
+      },
+    })
+    .populate({
+      path: "prescriptionId",
+      populate: {
+        path: "items",
+        populate: {
+          path: "medication",
+          select: "name unit usage ingredient salePrice",
+        },
+      },
+    })
     .lean();
 };
 
@@ -59,6 +104,31 @@ const findMedicalExaminationByDoctorID = async (doctorId: string) => {
     .populate("patientProfileId")
     .populate("doctorId")
     .populate("departmentId")
+    .populate({
+      path: "phieuXetNghiemIds",
+      populate: {
+        path: "testItems",
+        populate: { path: "laboratoryTestCategoryId" },
+      },
+    })
+    .populate({
+      path: "phieuChanDoanHinhAnhIds",
+      populate: {
+        path: "imagingItems",
+        populate: { path: "imagingCategoryId" },
+      },
+    })
+    .populate({
+      path: "prescriptionId",
+      populate: {
+        path: "items",
+        populate: {
+          path: "medication",
+          select: "name unit usage ingredient salePrice",
+        },
+      },
+    })
+
     .lean();
 };
 
@@ -67,6 +137,31 @@ const findPatientBySpecialty = async (departmentId: string) => {
     .populate("patientProfileId")
     .populate("doctorId", "fullName email")
     .populate("departmentId", "name")
+    .populate({
+      path: "phieuXetNghiemIds",
+      populate: {
+        path: "testItems",
+        populate: { path: "laboratoryTestCategoryId" },
+      },
+    })
+    .populate({
+      path: "phieuChanDoanHinhAnhIds",
+      populate: {
+        path: "imagingItems",
+        populate: { path: "imagingCategoryId" },
+      },
+    })
+    .populate({
+      path: "prescriptionId",
+      populate: {
+        path: "items",
+        populate: {
+          path: "medication",
+          select: "name unit usage ingredient salePrice",
+        },
+      },
+    })
+
     .lean();
 
   const grouped = records.reduce((acc, exam: any) => {
@@ -326,6 +421,7 @@ const updateResultMedicalExamination = async (
     pastMedicalHistory: string;
     diagnosis: string;
     conclusion: string;
+    doctorInstructions: string;
     vitalSigns: {
       temperature?: number;
       bloodPressure?: string;
@@ -351,6 +447,7 @@ const updateResultMedicalExamination = async (
   medicalExam.pastMedicalHistory = result.pastMedicalHistory;
   medicalExam.diagnosis = result.diagnosis;
   medicalExam.conclusion = result.conclusion;
+  medicalExam.doctorInstructions = result.doctorInstructions;
   medicalExam.vitalSigns = {
     heartRate: result.vitalSigns?.heartRate ?? null,
     bloodPressure: result.vitalSigns?.bloodPressure ?? "",
@@ -370,7 +467,7 @@ const updateResultMedicalExamination = async (
 
     if (oldPrescription) {
       if (
-        ["DISPENSED", "OUT_OF_STOCK", "REPLACED"].includes(
+        ["dispensed", "out_of_stock", "replaced"].includes(
           oldPrescription.status
         )
       ) {
@@ -422,7 +519,7 @@ const updateResultMedicalExamination = async (
       patientId: medicalExam.patientId,
       items: prescriptionItemIds,
       totalPrice,
-      status: "WAITING_FOR_DISPENSE",
+      status: "waiting_for_dispense",
     });
 
     medicalExam.prescriptionId = newPrescription._id;
@@ -461,9 +558,10 @@ const createClinicalOrders = async ({
 
   // --- Tạo phiếu xét nghiệm ---
   if (xetNghiem?.length) {
-    const count = await LaboratoryTestRecord.countDocuments();
+    const count = await LaboratoryTestRecord.countDocuments({
+      medicalExaminationId: appointmentId,
+    });
     const nextSTT = count + 1;
-
     phieuXetNghiemDoc = await LaboratoryTestRecord.create({
       medicalExaminationId: appointmentId,
       sequenceNumber: nextSTT,
@@ -482,7 +580,9 @@ const createClinicalOrders = async ({
 
   // --- Tạo phiếu chẩn đoán hình ảnh ---
   if (chanDoanHinhAnh?.length) {
-    const count = await ImagingDiagnosticForm.countDocuments();
+    const count = await ImagingDiagnosticForm.countDocuments({
+      medicalExaminationId: appointmentId,
+    });
     const nextSTT = count + 1;
 
     phieuChanDoanDoc = await ImagingDiagnosticForm.create({

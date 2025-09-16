@@ -101,8 +101,7 @@ const UpdateProfile = () => {
 
   useEffect(() => {
     if (dataUpdateDoctor._id) {
-      const chuyenKhoaId = dataUpdateDoctor.departmentId?.[0]?._id || null;
-
+      const chuyenKhoaId = dataUpdateDoctor.departmentId?._id || null;
       const positionId =
         dataUpdateDoctor.positionId?.map((pos) => pos._id) || [];
       const gender = convertGender(dataUpdateDoctor.gender);

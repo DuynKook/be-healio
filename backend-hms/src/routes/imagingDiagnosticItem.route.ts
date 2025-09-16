@@ -10,7 +10,7 @@ import { ACCOUNT_ROLE } from "config/constants";
 const router = Router();
 
 const imagingDiagnosticItemRoutes = (app: Express) => {
-  router.use(authjwt([ACCOUNT_ROLE.KYTHUATVIENCHANDOANHINHANH,]));
+  router.use(authjwt([ACCOUNT_ROLE.KYTHUATVIENCHANDOANHINHANH, ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]));
   router.get("/get-all-item", getAllItems);
   router.post("/create", postCreateItem);
   router.put("/update/:id", putUpdateItem);

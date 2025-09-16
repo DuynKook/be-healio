@@ -81,7 +81,7 @@ const PhanCongLichLamViec = () => {
 
   const fetchDanhSachNhanVien = async () => {
     try {
-      const response = await getListBacSiByKhoa(user.khoa[0]._id);
+      const response = await getListBacSiByKhoa(user.khoa._id);
       setDanhSachNhanVien(response.data || []);
     } catch (error) {
       console.error("Lỗi lấy danh sách nhân viên:", error);
@@ -302,11 +302,9 @@ const PhanCongLichLamViec = () => {
 
     weeks.forEach((day) => {
       const dateKey = day.format("YYYY-MM-DD");
-
-      // lọc tất cả schedule của NV theo ngày
       const workSchedules = data.filter(
         (sch) =>
-          sch.doctorId?._id === nv._id &&
+          sch.doctorId?._id.toString() === nv._id.toString() &&
           dayjs(sch.date).format("YYYY-MM-DD") === dateKey
       );
 

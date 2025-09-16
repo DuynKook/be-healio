@@ -35,8 +35,9 @@ import PrescriptionPrint from "../TemplatePrint/PrescriptionPrint";
 import { getWorkScheduleByDoctor } from "../../../services/workSchedule.api";
 import { fetchPriceByDepartment } from "../../../services/priceList.api";
 import { fetchAllImagingDiagnosticCategories } from "../../../services/imagingDiagnosticCategory.api";
-import { fetchAllLaboratoryTestItems } from "../../../services/laboratoryTestItem.api";
 import { fetchListMedication } from "../../../services/medication";
+import { fetchLabTestCategory } from "../../../services/labTestCategory.api";
+import { guiChiDinhCanLamSang } from "../../../services/medicationRecord.api";
 const { TabPane } = Tabs;
 const { Option } = Select;
 
@@ -139,7 +140,7 @@ const ModalMedicalExamination = ({
   const fetchDanhMucData = async () => {
     try {
       const [xetNghiemRes, chanDoanRes] = await Promise.all([
-        fetchAllLaboratoryTestItems(),
+        fetchLabTestCategory(),
         fetchAllImagingDiagnosticCategories(),
       ]);
       setDanhMucXetNghiem(xetNghiemRes.data);

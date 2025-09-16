@@ -154,7 +154,7 @@ const findWorkScheduleByDoctorId = async (doctorId: string) => {
     .populate("shiftId", "name")
     .lean();
 
-  return Promise.all(
+  const schedulesWithSlots = await Promise.all(
     schedules.map(async (ws) => {
       const slots = await WorkSlot.find({ workScheduleId: ws._id })
         .populate("timeSlotId", "timeRange start end")
@@ -164,13 +164,15 @@ const findWorkScheduleByDoctorId = async (doctorId: string) => {
           populate: {
             path: "patientProfileId",
             select: "fullName",
-            model: "PatientProfile",
           },
         })
         .lean();
+
       return { ...ws, slots };
     })
   );
+
+  return schedulesWithSlots;
 };
 
 const findWorkScheduleByDate = async (doctorId: string, date: Date) => {

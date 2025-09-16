@@ -38,7 +38,7 @@ const getAllMedicalExaminations = async (_req: Request, res: Response) => {
  */
 const getMedicalExaminationsByDoctor = async (req: Request, res: Response) => {
   try {
-    const data = await findMedicalExaminationByDoctorID(req.params.id);
+    const data = await findMedicalExaminationByDoctorID(req.params.doctorId);
     return res.status(200).json({ success: true, data });
   } catch (error) {
     console.error("getMedicalExaminationsByDoctor error:", error);
@@ -119,12 +119,10 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       date: new Date(`${scheduledDate}T00:00:00.000Z`),
     });
     if (!workSchedule) {
-      return res
-        .status(404)
-        .json({
-          success: false,
-          message: "Không có lịch làm việc cho ngày này",
-        });
+      return res.status(404).json({
+        success: false,
+        message: "Không có lịch làm việc cho ngày này",
+      });
     }
 
     // 3. Tìm workSlot
@@ -133,12 +131,10 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
       timeSlotId: timeSlot._id,
     });
     if (!workSlot) {
-      return res
-        .status(404)
-        .json({
-          success: false,
-          message: "Không tìm thấy khung giờ trong lịch",
-        });
+      return res.status(404).json({
+        success: false,
+        message: "Không tìm thấy khung giờ trong lịch",
+      });
     }
     if (workSlot.status === "booked") {
       return res
@@ -170,12 +166,10 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
     return res.status(201).json({ success: true, data: newExam });
   } catch (err: any) {
     console.error("postCreateMedicalExamination error:", err);
-    return res
-      .status(500)
-      .json({
-        success: false,
-        message: err.message || "Tạo phiếu khám thất bại",
-      });
+    return res.status(500).json({
+      success: false,
+      message: err.message || "Tạo phiếu khám thất bại",
+    });
   }
 };
 
@@ -242,7 +236,7 @@ const putUpdateMedicalExaminationStatus = async (
 ) => {
   try {
     const updatedExam = await updateStatusMedicalExamination(
-      req.body.id,
+      req.params.id,
       req.body.status
     );
     return res.status(200).json({ success: true, data: updatedExam });
@@ -263,7 +257,7 @@ const putUpdateMedicalExaminationResult = async (
 ) => {
   try {
     const updatedExam = await updateResultMedicalExamination(
-      req.body.id,
+      req.params.id,
       req.body.result
     );
     return res.status(200).json({ success: true, data: updatedExam });

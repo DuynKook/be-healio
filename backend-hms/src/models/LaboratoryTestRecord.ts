@@ -40,6 +40,12 @@ const LaboratoryTestRecordSchema = new mongoose.Schema(
   { timestamps: true, collection: "laboratory_test_records" }
 );
 
+LaboratoryTestRecordSchema.virtual("testItems", {
+  ref: "LaboratoryTestItem",
+  localField: "_id",
+  foreignField: "laboratoryTestRecordId",
+});
+
 export default mongoose.model(
   "LaboratoryTestRecord",
   LaboratoryTestRecordSchema

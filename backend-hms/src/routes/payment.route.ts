@@ -10,7 +10,7 @@ import {
 const router = express.Router();
 
 const paymentRoutes = (app: Express) => {
-  router.use(authjwt([ACCOUNT_ROLE.KHACHHANG]));
+  router.use(authjwt([ACCOUNT_ROLE.KHACHHANG, ACCOUNT_ROLE.KETOAN]));
 
   router.post("/create-payment", handleCreatePayment);
   router.post("/create-url", handleCreateVnPayUrl);

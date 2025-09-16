@@ -11,7 +11,13 @@ import { ACCOUNT_ROLE } from "config/constants";
 const router = Router();
 
 const facilityRoutes = (app: Express) => {
-  router.use(authjwt([ACCOUNT_ROLE.TRUONGKHOA]));
+  router.use(
+    authjwt([
+      ACCOUNT_ROLE.TRUONGKHOA,
+      ACCOUNT_ROLE.KYTHUATVIENCHANDOANHINHANH,
+      ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM,
+    ])
+  );
 
   router.get("/get-all-facilities", getAllFacilities);
   router.post("/create-facility", postCreateFacility);

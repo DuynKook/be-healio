@@ -58,9 +58,7 @@ const QuanLyNhanSu = () => {
           position: Array.isArray(item.positionId)
             ? item.positionId.map((pos) => pos.name).join(", ")
             : "",
-          department: Array.isArray(item.departmentId)
-            ? item.departmentId.map((dep) => dep.name).join(", ")
-            : "",
+          department: item.departmentId.name,
           phone: item.phone,
           email: item.email,
           raw: item,
@@ -208,8 +206,7 @@ const QuanLyNhanSu = () => {
                 "N/A"}
             </Descriptions.Item>
             <Descriptions.Item label="Khoa" span={2}>
-              {selectedDoctor.departmentId?.map((dep) => dep.name).join(", ") ||
-                "N/A"}
+              {selectedDoctor.departmentId?.name || "N/A"}
             </Descriptions.Item>
             <Descriptions.Item label="Giá khám">
               {selectedDoctor.price?.toLocaleString()} VNĐ
