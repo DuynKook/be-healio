@@ -48,7 +48,14 @@ const MedicalExaminationSchema = new mongoose.Schema(
     discountedPrice: { type: Number, default: 0 }, // sau BHYT/giảm giá
     paymentStatus: {
       type: String,
-      enum: ["pending", "partial", "paid", "refunded"],
+      enum: [
+        "pending",
+        "partial",
+        "paid",
+        "refunded",
+        "cancelled", 
+        "refunded",
+      ],
       default: "pending",
     },
     depositAmount: { type: Number, default: 0 }, // tiền cọc

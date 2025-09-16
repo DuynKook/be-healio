@@ -32,21 +32,22 @@ import "dayjs/locale/vi";
 import Title from "antd/es/skeleton/Title";
 import { CalendarOutlined } from "@ant-design/icons";
 import PrescriptionPrint from "../TemplatePrint/PrescriptionPrint";
-import { fetchWorkScheduleByDoctor } from "../../../services/workSchedule.api";
-import { fetchPriceByDepartment } from "../../../services/priceList.api";
-import { fetchAllImagingDiagnosticCategories } from "../../../services/imagingDiagnosticCategory.api";
-import { fetchAllLaboratoryTestItems } from "../../../services/laboratoryTestItem.api";
-import { fetchListMedication } from "../../../services/medication";
-import { fetchLabTestCategory } from "../../../services/labTestCategory.api";
+import { fetchWorkScheduleByDoctor } from "services/workSchedule.api";
+import { fetchPriceByDepartment } from "services/priceList.api";
+import { fetchAllImagingDiagnosticCategories } from "services/imagingDiagnosticCategory.api";
+import { fetchAllLaboratoryTestItems } from "services/laboratoryTestItem.api";
+import { fetchListMedication } from "services/medication";
+import { fetchLabTestCategory } from "services/labTestCategory.api";
 import {
   guiChiDinhCanLamSang,
   handleCreateAppointment,
   updateMedicalExaminationResult,
-} from "../../../services/medicationRecord.api";
+} from "services/medicationRecord.api";
 import {
   sendAppointmentConfirmationEmail,
   sendEmailResultAppointment,
-} from "../../../services/email.api";
+} from "services/email.api";
+import { fetchMedicalExaminationById } from "../../../services/medicationRecord.api";
 const { TabPane } = Tabs;
 const { Option } = Select;
 

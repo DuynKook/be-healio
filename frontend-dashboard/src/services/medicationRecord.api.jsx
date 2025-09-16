@@ -77,18 +77,10 @@ const handleCreateAppointment = (payload) => {
   );
 };
 
-const xacNhanThanhToan = (id, status) => {
+const xacNhanThanhToan = ({ type, id, status }) => {
   return axios.put(
-    `/api/medicalExamination/update-payment-status/${id}`,
-    { status },
-    getAuthHeader()
-  );
-};
-
-const handleUpdateRecordPaymentStatus = (id, status) => {
-  return axios.post(
     `/api/medicalExamination/update-record-payment-status`,
-    { id, status },
+    { type, id, status },
     getAuthHeader()
   );
 };
@@ -105,5 +97,4 @@ export {
   guiChiDinhCanLamSang,
   handleCreateAppointment,
   xacNhanThanhToan,
-  handleUpdateRecordPaymentStatus,
 };

@@ -20,12 +20,11 @@ const ImagingDiagnosticFormSchema = new mongoose.Schema(
       type: String,
       enum: [
         "pending", // chưa thanh toán
-        "partial", // thanh toán 1 phần (cọc)
+        "partial",
         "paid", // đã thanh toán
         "refunded", // hoàn tiền
-        "failed", // thất bại
         "cancelled", // hủy
-        "unpaid", // nợ
+        "refunded",
       ],
       default: "pending",
     },

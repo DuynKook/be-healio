@@ -31,7 +31,7 @@ import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
 import { fetchMedicalExaminationsByDoctor } from "../../../services/medicationRecord.api";
-
+import "./DashboardOverview.css";
 const { RangePicker } = DatePicker;
 const { Header, Content } = Layout;
 const COLORS = ["#1890ff", "#ffc53d", "#73d13d"];

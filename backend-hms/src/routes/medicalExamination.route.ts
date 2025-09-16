@@ -94,10 +94,9 @@ const medicalExaminationRoutes = (app: Express) => {
     getPatientBySpecialty
   );
 
-  //kế toán cập nhật thanh toán
-  router.post(
+  router.put(
     "/update-record-payment-status",
-    authjwt([ACCOUNT_ROLE.KETOAN]),
+    authjwt([ACCOUNT_ROLE.KETOAN, ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
     putUpdateRecordPaymentStatus
   );
   // Gắn router vào app

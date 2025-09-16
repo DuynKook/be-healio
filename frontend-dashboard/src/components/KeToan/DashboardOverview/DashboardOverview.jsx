@@ -40,8 +40,6 @@ import { fetchAllPhieuXetNghiem } from "../../../services/laboratoryTestRecord.a
 import { fetchAllPhieuChanDoan } from "../../../services/imagingDiagnosticForm.api";
 import { fetchAllLichHen } from "../../../services/medicationRecord.api";
 
-
-
 const { RangePicker } = DatePicker;
 const { Content } = Layout;
 const COLORS = ["#1890ff", "#ffc53d", "#73d13d"];
@@ -204,6 +202,29 @@ const DashboardKetoan = () => {
         </Text>
       ),
     },
+
+    {
+      title: "Trạng thái khám",
+      dataIndex: "status",
+      key: "status",
+      render: (text) => {
+        const statusMap = {
+          pending: { label: "Chờ khám", color: "orange" },
+          in_progress: { label: "Đang khám", color: "blue" },
+          completed: { label: "Hoàn thành", color: "green" },
+          cancelled: { label: "Đã hủy", color: "red" },
+        };
+        const current = statusMap[text] || { label: text, color: "gray" };
+        return <Text type={current.color}>{current.label}</Text>;
+      },
+    },
+
+    // {
+    //   title: "Bác sĩ phụ trách",
+    //   dataIndex: ["doctorId", "fullName"],
+    //   key: "doctor",
+    //   render: (text) => text || "N/A",
+    // },
     {
       title: "Thao tác",
       key: "action",

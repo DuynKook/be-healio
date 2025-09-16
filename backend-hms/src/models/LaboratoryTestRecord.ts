@@ -23,13 +23,12 @@ const LaboratoryTestRecordSchema = new mongoose.Schema(
     paymentStatus: {
       type: String,
       enum: [
-        "pending",
+        "pending", // chưa thanh toán
         "partial",
-        "paid",
+        "paid", // đã thanh toán
+        "refunded", // hoàn tiền
+        "cancelled", // hủy
         "refunded",
-        "failed",
-        "cancelled",
-        "unpaid",
       ],
       default: "pending",
     },
