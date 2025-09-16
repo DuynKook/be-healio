@@ -1,12 +1,14 @@
 import {
   Button,
   Calendar,
+  Card,
   Col,
   DatePicker,
   Divider,
   Form,
   Input,
   Modal,
+  Popover,
   Row,
   Select,
   Space,
@@ -18,15 +20,18 @@ import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import "./DoctorWorkSchedule.scss";
-
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
 import utc from "dayjs/plugin/utc";
-import { getAllTruongKhoa, getUserById } from "../../../services/user.api";
-import { fetchAllTimeSlots } from "../../../services/timeSlot.api";
-import { createWorkSchedule, fetchWorkScheduleByDoctor } from "../../../services/workSchedule.api";
-import { sendEmailSchedule } from "../../../services/email.api";
+import { getUserById } from "services/user.api";
+import { getAllTruongKhoa } from "services/user.api";
+import { fetchAllTimeSlots } from "services/timeSlot.api";
+import {
+  createWorkSchedule,
+  fetchWorkScheduleByDoctor,
+} from "services/workSchedule.api";
+import { sendEmailSchedule } from "services/email.api";
 
 dayjs.locale("vi");
 dayjs.extend(utc);
@@ -125,6 +130,7 @@ const DoctorWorkSchedule = () => {
     (async () => {
       try {
         const res = await fetchWorkScheduleByDoctor(doctor._id);
+        console.log("Fetched work schedules:", res);
         setWorkSchedules(res?.data || []);
       } catch (error) {
         console.error("Error fetching work schedule:", error);
@@ -156,7 +162,6 @@ const DoctorWorkSchedule = () => {
     setDisabledSlots(disabled || []);
   }, [selectedDate, selectedType, workSchedules]);
 
-  // Columns and data for schedule table memoized for performance
   const { columns, data } = useMemo(() => {
     const startOfWeek = selectedWeek.startOf("week");
     const days = Array.from({ length: 7 }, (_, i) => startOfWeek.add(i, "day"));
@@ -190,10 +195,21 @@ const DoctorWorkSchedule = () => {
         const schedule = workSchedules.find(
           (w) => dayjs(w.date).local().format("YYYY-MM-DD") === dateStr
         );
-        row[dateStr] =
-          schedule?.slots?.filter(
-            (s) => s.timeSlotId?.timeRange === slot.timeRange
-          ) || [];
+
+        const uniqueSlots =
+          schedule?.slots?.filter((s) => s.timeSlotId?._id === slot._id) || [];
+
+        const deduped = [];
+        const seen = new Set();
+        uniqueSlots.forEach((s) => {
+          const key = `${s.timeSlotId?._id}-${s.examinationType}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            deduped.push(s);
+          }
+        });
+
+        row[dateStr] = deduped;
       });
       return row;
     });
@@ -290,31 +306,53 @@ const DoctorWorkSchedule = () => {
 
   const SlotCell = ({ slot }) => {
     const typeInfo = TYPE_MAP[slot.examinationType] || {};
-    const exams = slot.examinationIds || [];
+    const exams = Array.isArray(slot.examinationIds)
+      ? slot.examinationIds
+      : slot.examinationId
+      ? [slot.examinationId]
+      : [];
+
+    // Nền nhạt nhạt kiểu Guardian
+    let bgColor = "#f0f9f0"; // offline xanh lá nhạt
+    if (slot.examinationType === "online") bgColor = "#f0f5ff"; // online xanh dương nhạt
+    if (slot.status === "booked") bgColor = "#fff1f0"; // đã đặt nền đỏ nhạt
+
+    const textColor = slot.status === "booked" ? "red" : "inherit";
 
     return (
       <div
         style={{
-          background: "#f0f9ff",
-          border: "1px solid #91d5ff",
+          marginBottom: 4,
+          borderRadius: 8,
+          border: `1px solid ${typeInfo.color}`,
+          background: bgColor,
           padding: 6,
-          borderRadius: 6,
+          minWidth: 120,
+          color: textColor,
+          boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
         }}
       >
-        <Tag color={typeInfo.color}>
-          {typeInfo.label} - {STATUS_LABELS[slot.status] || slot.status}
-        </Tag>
-        {exams.length ? (
-          exams.map((exam, idx) => (
-            <div key={idx} style={{ marginTop: 4 }}>
-              <Tag color={EXAM_STATUS_COLOR[exam.status] || "orange"}>
+        <div style={{ fontWeight: 600, marginBottom: 4 }}>
+          {typeInfo.label} - {STATUS_LABELS[slot.status]}
+        </div>
+
+        {exams.length > 0 ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            {exams.map((exam, idx) => (
+              <Tag
+                key={idx}
+                color={EXAM_STATUS_COLOR[exam.status] || "orange"}
+                style={{ fontSize: 12 }}
+              >
                 {exam.patientProfileId?.fullName || "Chưa có bệnh nhân"} -{" "}
                 {EXAM_STATUS_LABELS[exam.status] || exam.status}
               </Tag>
-            </div>
-          ))
+            ))}
+          </div>
         ) : (
-          <Tag color="default">Chưa có bệnh nhân</Tag>
+          <Tag color="default" style={{ marginTop: 4 }}>
+            Chưa có bệnh nhân
+          </Tag>
         )}
       </div>
     );

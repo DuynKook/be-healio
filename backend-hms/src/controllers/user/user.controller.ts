@@ -356,17 +356,14 @@ const putUpdateStaffStatus = async (req: Request, res: Response) => {
   }
 };
 
-//chung
 const getDoctorsByDepartmentId = async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     const doctors = await findDoctorsByDepartmentID(id);
     res.status(200).json({ data: doctors });
-    return;
   } catch (error) {
-    console.error("Error fetching work schedules:", error);
+    console.error("Error fetching doctors:", error);
     res.status(500).json({ message: "Internal server error" });
-    return;
   }
 };
 

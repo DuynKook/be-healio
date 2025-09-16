@@ -30,11 +30,8 @@ import jsPDF from "jspdf";
 import "./Report.css";
 
 import { FaPlus, FaTrashAlt } from "react-icons/fa";
-import { fetchAllPhieuChanDoan } from "../../../services/imagingDiagnosticForm.api";
-import { fetchAllPhieuXetNghiem } from "../../../services/laboratoryTestRecord.api";
-import { guiChiDinhCanLamSang } from "../../../services/medicationRecord.api";
-import { fetchLabTestCategory } from "../../../services/labTestCategory.api";
 import { fetchAllImagingDiagnosticCategories } from "../../../services/imagingDiagnosticCategory.api";
+import { fetchLabTestCategory } from "../../../services/labTestCategory.api";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -140,16 +137,16 @@ const MedicalReport = () => {
       ]);
 
       const xetNghiem = (values.deXuatXetNghiem || []).flatMap((item) =>
-        (item.ten || [])
+        (item.name || [])
           .map((id) => {
             const found = danhMucXetNghiem.find((x) => x._id === id);
             return found
               ? {
                   id: found._id,
-                  ten: found.ten,
-                  nhom: found.nhom,
-                  donVi: found.donVi,
-                  referenceRange: found.referenceRange,
+                  ten: found.name,
+                  nhom: found.group,
+                  donVi: found.unit,
+                  referenceRange: found.referenceValue,
                 }
               : null;
           })
@@ -166,11 +163,11 @@ const MedicalReport = () => {
             .filter(Boolean)
       );
 
-      const res = await guiChiDinhCanLamSang({
-        appointmentId: editingRecord._id,
-        xetNghiem,
-        chanDoanHinhAnh,
-      });
+      // const res = await guiChiDinhCanLamSang({
+      //   appointmentId: editingRecord._id,
+      //   xetNghiem,
+      //   chanDoanHinhAnh,
+      // });
 
       if (!res || res.success === false) {
         throw new Error(res?.message || "Lỗi không xác định từ server");
@@ -218,35 +215,39 @@ const MedicalReport = () => {
           {/* 1. Thông tin bệnh nhân */}
           <Panel header="1. Thông tin bệnh nhân" key="1">
             <Form.Item
-              name="fullName"
+              name={["patientProfileId", "fullName"]}
               label="Họ tên bệnh nhân"
-              rules={[{ required: true }]}
+            />
+            <Form.Item
+              name={["patientProfileId", "dateOfBirth"]}
+              label="Ngày sinh"
             >
-              <Input />
-            </Form.Item>
-            <Form.Item name="dateOfBirth" label="Ngày sinh">
               <DatePicker />
             </Form.Item>
-            <Form.Item name="gender" label="Giới tính">
-              <Select placeholder="Chọn giới tính">
+            <Form.Item name={["patientProfileId", "gender"]} label="Giới tính">
+              <Select>
                 <Option value="male">Nam</Option>
                 <Option value="female">Nữ</Option>
               </Select>
             </Form.Item>
-            <Form.Item name="doctorName" label="Bác sĩ khám">
-              <Input />
-            </Form.Item>
-            <Form.Item name="examDate" label="Ngày khám">
+            <Form.Item name={["doctorId", "fullName"]} label="Bác sĩ khám" />
+            <Form.Item name="scheduledDate" label="Ngày khám">
               <DatePicker />
+            </Form.Item>
+            <Form.Item name="scheduledTimeSlot" label="Khung giờ khám">
+              <Input disabled />
             </Form.Item>
           </Panel>
 
           {/* 2. Lý do khám & tiền sử */}
           <Panel header="2. Lý do khám & Tiền sử bệnh" key="2">
-            <Form.Item name="reason" label="Lý do đến khám">
+            <Form.Item name="reasonForVisit" label="Lý do đến khám">
               <TextArea rows={2} />
             </Form.Item>
-            <Form.Item name="medicalHistory" label="Tiền sử bệnh (bản thân)">
+            <Form.Item
+              name="pastMedicalHistory"
+              label="Tiền sử bệnh (bản thân)"
+            >
               <TextArea rows={2} />
             </Form.Item>
             <Form.Item name="familyHistory" label="Tiền sử bệnh (gia đình)">
@@ -258,18 +259,30 @@ const MedicalReport = () => {
           <Panel header="3. Khám lâm sàng" key="3">
             <h4>Dấu hiệu sinh tồn:</h4>
             <Space direction="vertical" style={{ width: "100%" }}>
-              <Form.Item name="pulse" label="Mạch (lần/phút)">
-                <InputNumber min={0} style={{ width: "100%" }} />
+              <Form.Item
+                name={["vitalSigns", "heartRate"]}
+                label="Mạch (lần/phút)"
+              >
+                <InputNumber />
               </Form.Item>
-              <Form.Item name="temperature" label="Nhiệt độ (°C)">
-                <InputNumber min={0} step={0.1} style={{ width: "100%" }} />
+              <Form.Item
+                name={["vitalSigns", "temperature"]}
+                label="Nhiệt độ (°C)"
+              >
+                <InputNumber step={0.1} />
               </Form.Item>
-              <Form.Item name="bloodPressure" label="Huyết áp (mmHg)">
-                <Input placeholder="VD: 120/80" />
-              </Form.Item>
-              <Form.Item name="respiratoryRate" label="Nhịp thở (lần/phút)">
-                <InputNumber min={0} style={{ width: "100%" }} />
-              </Form.Item>
+              <Form.Item
+                name={["vitalSigns", "bloodPressure"]}
+                label="Huyết áp (mmHg)"
+              />
+              <Form.Item
+                name={["vitalSigns", "respiratoryRate"]}
+                label="Nhịp thở (lần/phút)"
+              />
+              <Form.Item
+                name={["vitalSigns", "drugAllergy"]}
+                label="Dị ứng thuốc"
+              />
               <Form.Item name="otherVitalSigns" label="Khác (nếu có)">
                 <TextArea rows={2} />
               </Form.Item>
@@ -325,13 +338,15 @@ const MedicalReport = () => {
                                   deXuatXetNghiem: form
                                     .getFieldValue("deXuatXetNghiem")
                                     .map((item, idx) =>
-                                      idx === name ? { nhom: item.nhom } : item
+                                      idx === name ? { nhom: item.group } : item
                                     ),
                                 })
                               }
                             >
                               {[
-                                ...new Set(danhMucXetNghiem.map((x) => x.nhom)),
+                                ...new Set(
+                                  danhMucXetNghiem.map((x) => x.group)
+                                ),
                               ].map((nhom) => (
                                 <Select.Option key={nhom} value={nhom}>
                                   {nhom}

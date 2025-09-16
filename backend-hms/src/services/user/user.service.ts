@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import { hashPassword, verifyPassword } from "../auth/auth.service";
 import { sendWelcomeEmail } from "services/email/email.service";
+import Position from "models/Position";
 
 // Lấy tất cả user
 const findAllUsers = async () => {
@@ -392,12 +393,20 @@ const findDoctorsByDepartmentID = async (departmentId: string) => {
     throw new Error("Invalid department ID");
   }
 
-  const doctorRole = await Role.findOne({ roleName: "BacSi" });
-  if (!doctorRole) throw new Error("Role 'doctor' not found");
+  const roles = await Role.find({
+    roleName: { $in: ["BacSi", "TruongKhoa"] },
+  });
+  const roleIds = roles.map((r) => r._id);
+
+  const positions = await Position.find({
+    name: { $in: ["Trưởng khoa", "Bác sĩ điều trị"] },
+  });
+  const positionIds = positions.map((p) => p._id);
 
   return await User.find({
-    departmentId: { $in: [new mongoose.Types.ObjectId(departmentId)] },
-    roleId: doctorRole._id,
+    departmentId: new mongoose.Types.ObjectId(departmentId),
+    roleId: { $in: roleIds },
+    positionId: { $in: positionIds },
   })
     .populate("departmentId")
     .populate("roleId")

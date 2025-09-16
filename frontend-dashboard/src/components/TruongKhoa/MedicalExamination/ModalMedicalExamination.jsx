@@ -21,9 +21,9 @@ import { useEffect, useRef, useState } from "react";
 import { FaSave, FaTrashAlt, FaPlus, FaPrint } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
-import { useDispatch, useSelector } from "react-redux";
 
 import { triggerReloadMedicalData } from "@redux/app/globalSlice";
+import { useDispatch, useSelector } from "react-redux";
 import moment from "moment";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -32,12 +32,21 @@ import "dayjs/locale/vi";
 import Title from "antd/es/skeleton/Title";
 import { CalendarOutlined } from "@ant-design/icons";
 import PrescriptionPrint from "../TemplatePrint/PrescriptionPrint";
-import { getWorkScheduleByDoctor } from "../../../services/workSchedule.api";
+import { fetchWorkScheduleByDoctor } from "../../../services/workSchedule.api";
 import { fetchPriceByDepartment } from "../../../services/priceList.api";
 import { fetchAllImagingDiagnosticCategories } from "../../../services/imagingDiagnosticCategory.api";
+import { fetchAllLaboratoryTestItems } from "../../../services/laboratoryTestItem.api";
 import { fetchListMedication } from "../../../services/medication";
 import { fetchLabTestCategory } from "../../../services/labTestCategory.api";
-import { guiChiDinhCanLamSang } from "../../../services/medicationRecord.api";
+import {
+  guiChiDinhCanLamSang,
+  handleCreateAppointment,
+  updateMedicalExaminationResult,
+} from "../../../services/medicationRecord.api";
+import {
+  sendAppointmentConfirmationEmail,
+  sendEmailResultAppointment,
+} from "../../../services/email.api";
 const { TabPane } = Tabs;
 const { Option } = Select;
 
@@ -68,7 +77,7 @@ const ModalMedicalExamination = ({
   const [listMedication, setListMedication] = useState([]);
   const [selected, setSelected] = useState({
     date: null,
-    hinhThuc: "offline", // ← mặc định là khám tại bệnh viện
+    hinhThuc: "offline",
     timeSlot: "",
   });
 
@@ -89,8 +98,8 @@ const ModalMedicalExamination = ({
   const fetchDoctorSchedule = async (doctorId) => {
     setLoading(true);
     try {
-      const res = await getWorkScheduleByDoctor(doctorId);
-      console.log("API Work Schedule:", res.data); // log trực tiếp từ API
+      const res = await fetchWorkScheduleByDoctor(doctorId);
+      // console.log("API Work Schedule:", res.data); // log trực tiếp từ API
       setSchedule(res.data || []);
 
       const priceRes = await fetchPriceByDepartment(
@@ -145,6 +154,7 @@ const ModalMedicalExamination = ({
       ]);
       setDanhMucXetNghiem(xetNghiemRes.data);
       setDanhMucChanDoanHinhAnh(chanDoanRes.data);
+      console.log("Fetched Lab Test Categories:", xetNghiemRes);
     } catch (error) {
       notification.error({
         message: "Lỗi tải danh mục",
@@ -214,13 +224,14 @@ const ModalMedicalExamination = ({
         tienSu: editingRecord?.pastMedicalHistory || "",
         chuanDoan: editingRecord?.diagnosis || "",
         ketLuan: editingRecord?.conclusion || "",
+        doctorInstructions: editingRecord?.doctorInstructions || "",
         donThuoc:
           editingRecord?.prescriptionId?.items?.map((item) => ({
             medicationId: item.medication?._id || "",
-            lieuLuong: item.dosage,
-            soLanDungTrongNgay: item.frequency, // nếu đổi sang number
-            soNgayDung: item.duration, // nếu đổi sang number
-            ghiChu: item.instructions,
+            dosage: item.dosage,
+            frequency: item.frequency,
+            duration: item.duration,
+            instructions: item.instructions,
           })) || [],
       };
       form.setFieldsValue(initValues);
@@ -236,16 +247,16 @@ const ModalMedicalExamination = ({
       ]);
 
       const xetNghiem = (values.deXuatXetNghiem || []).flatMap((item) =>
-        (item.ten || [])
+        (item.name || [])
           .map((id) => {
             const found = danhMucXetNghiem.find((x) => x._id === id);
             return found
               ? {
                   id: found._id,
-                  ten: found.name,
-                  nhom: found.group,
-                  donVi: found.unit,
-                  referenceRange: found.referenceRange,
+                  name: found.name,
+                  group: found.group,
+                  unit: found.unit,
+                  referenceValue: found.referenceValue,
                 }
               : null;
           })
@@ -254,7 +265,7 @@ const ModalMedicalExamination = ({
 
       const chanDoanHinhAnh = (values.deXuatChanDoanHinhAnh || []).flatMap(
         (item) =>
-          (item.ten || [])
+          (item.name || [])
             .map((id) => {
               const found = danhMucChanDoanHinhAnh.find((x) => x._id === id);
               return found ? { id: found._id } : null;
@@ -275,7 +286,9 @@ const ModalMedicalExamination = ({
       form.resetFields(["deXuatXetNghiem", "deXuatChanDoanHinhAnh"]);
       message.success("Đã gửi yêu cầu cận lâm sàng!");
 
-      const updated = await fetchMedicalExaminationById(editingRecord._id);
+      const updated = await fetchMedicalExaminationById(
+        fetchMedicalExaminationById._id
+      );
       if (updated?.data) {
         setEditingRecord(updated.data);
       }
@@ -298,12 +311,13 @@ const ModalMedicalExamination = ({
         pastMedicalHistory: values.tienSu,
         diagnosis: values.chuanDoan,
         conclusion: values.ketLuan,
+        doctorInstructions: values.doctorInstructions,
         prescriptionItems: values.donThuoc || [],
         vitalSigns: values.vitalSigns || {},
       };
 
       const resUpdate = await updateMedicalExaminationResult(
-        editingRecord._id,
+        editingRecord?._id,
         updatePayload
       );
 
@@ -327,6 +341,7 @@ const ModalMedicalExamination = ({
         tienSu: values.tienSu || "Chưa xác định",
         chuanDoan: values.chuanDoan || "Chưa xác định",
         ketLuan: values.ketLuan || "Chưa xác định",
+        huongDan: values.doctorInstructions || "Chưa xác định",
         donThuoc: values.donThuoc || [],
       });
 
@@ -373,10 +388,9 @@ const ModalMedicalExamination = ({
               : "Khám tại bệnh viện",
           tenBacSi: editingRecord?.doctorId?.fullName,
           khoa: editingRecord?.departmentId?.name || "Chưa rõ",
-          diaChi: newAppointment?.address || "Chưa rõ",
+          diaChi: newAppointment?.clinicAddress || "Chưa rõ",
           soThuTu: newAppointment?.queueNumber || "N/A",
           giaKham: newAppointment.price,
-          giaKhamSauGiamBHYT: newAppointment.discountedPrice,
           daThanhToan: newAppointment.amount,
           soTienConLai: newAppointment.price - newAppointment.amount,
         });
@@ -451,22 +465,20 @@ const ModalMedicalExamination = ({
 
   const columnsKetQuaXN = [
     {
-      title: "Nhóm",
-      dataIndex: ["laboratoryTestCategoryId", "group"],
-      key: "group",
-      width: 120,
-    },
-    {
       title: "Tên xét nghiệm",
       dataIndex: ["laboratoryTestCategoryId", "name"],
-      key: "name",
-      width: 180,
+    },
+    {
+      title: "Nhóm",
+      dataIndex: ["laboratoryTestCategoryId", "group"],
     },
     {
       title: "Giá trị tham chiếu",
       dataIndex: ["laboratoryTestCategoryId", "referenceRange"],
-      key: "referenceRange",
-      width: 160,
+    },
+    {
+      title: "Đơn vị",
+      dataIndex: ["laboratoryTestCategoryId", "unit"],
     },
     {
       title: "Kết quả",
@@ -483,12 +495,7 @@ const ModalMedicalExamination = ({
         </span>
       ),
     },
-    {
-      title: "Đơn vị",
-      dataIndex: ["laboratoryTestCategoryId", "unit"],
-      key: "unit",
-      width: 100,
-    },
+
     {
       title: "Ghi chú",
       dataIndex: "note",
@@ -505,9 +512,19 @@ const ModalMedicalExamination = ({
       key: "name",
     },
     {
+      title: "Phương pháp",
+      dataIndex: ["imagingCategoryId", "modality"],
+      key: "modality",
+    },
+    {
+      title: "Vùng cơ thể",
+      dataIndex: ["imagingCategoryId", "bodyPart"],
+      key: "bodyPart",
+    },
+    {
       title: "Chẩn đoán",
-      dataIndex: "clinicalDiagnosis",
-      key: "clinicalDiagnosis",
+      dataIndex: "diagnosis",
+      key: "diagnosis",
     },
     {
       title: "Kết luận",
@@ -550,10 +567,9 @@ const ModalMedicalExamination = ({
       key: "status",
       render: (status) => {
         const map = {
-          pending: "Chờ thực hiện",
-          in_progress: "Đang thực hiện",
+          pending_RESULT: "Chờ kết quả",
           completed: "Hoàn thành",
-          cancelled: "Đã hủy",
+          canceled: "Hủy",
         };
         return map[status] || status;
       },
@@ -787,7 +803,7 @@ const ModalMedicalExamination = ({
                           <Col span={8}>
                             <Form.Item
                               {...restField}
-                              name={[name, "nhom"]}
+                              name={[name, "group"]}
                               label="Nhóm xét nghiệm"
                               rules={[{ required: true }]}
                             >
@@ -799,7 +815,7 @@ const ModalMedicalExamination = ({
                                       .getFieldValue("deXuatXetNghiem")
                                       .map((item, idx) =>
                                         idx === name
-                                          ? { nhom: item.nhom }
+                                          ? { group: item.group }
                                           : item
                                       ),
                                   })
@@ -807,11 +823,11 @@ const ModalMedicalExamination = ({
                               >
                                 {[
                                   ...new Set(
-                                    danhMucXetNghiem.map((x) => x.nhom)
+                                    danhMucXetNghiem.map((x) => x.group)
                                   ),
-                                ].map((nhom) => (
-                                  <Select.Option key={nhom} value={nhom}>
-                                    {nhom}
+                                ].map((group) => (
+                                  <Select.Option key={group} value={group}>
+                                    {group}
                                   </Select.Option>
                                 ))}
                               </Select>
@@ -822,7 +838,7 @@ const ModalMedicalExamination = ({
                           <Col span={10}>
                             <Form.Item
                               {...restField}
-                              name={[name, "ten"]}
+                              name={[name, "name"]}
                               label="Tên xét nghiệm"
                               // rules={[{ required: true }]}
                             >
@@ -833,11 +849,11 @@ const ModalMedicalExamination = ({
                                 {danhMucXetNghiem
                                   .filter(
                                     (item) =>
-                                      item.nhom ===
+                                      item.group ===
                                       form.getFieldValue([
                                         "deXuatXetNghiem",
                                         name,
-                                        "nhom",
+                                        "group",
                                       ])
                                   )
                                   .map((item) => (
@@ -845,7 +861,7 @@ const ModalMedicalExamination = ({
                                       key={item._id}
                                       value={item._id}
                                     >
-                                      {item.ten}
+                                      {item.name}
                                     </Select.Option>
                                   ))}
                               </Select>
@@ -891,7 +907,7 @@ const ModalMedicalExamination = ({
                           <Col span={20}>
                             <Form.Item
                               {...restField}
-                              name={[name, "ten"]}
+                              name={[name, "name"]}
                               label="Tên chẩn đoán hình ảnh"
                             >
                               <Select
@@ -903,7 +919,7 @@ const ModalMedicalExamination = ({
                                     key={item._id}
                                     value={item._id}
                                   >
-                                    {item.ten}
+                                    {item.name}
                                   </Select.Option>
                                 ))}
                               </Select>
@@ -940,30 +956,30 @@ const ModalMedicalExamination = ({
 
             <Divider orientation="left">Đề xuất đã chỉ định</Divider>
 
-            {/* Bảng xét nghiệm cũ */}
             <Table
               columns={[
                 {
                   title: "Nhóm",
-                  dataIndex: ["danhMucXetNghiemId", "nhom"],
-                  key: "nhom",
+                  dataIndex: ["laboratoryTestCategoryId", "group"],
+                  key: "group",
                 },
                 {
                   title: "Tên xét nghiệm",
-                  dataIndex: ["danhMucXetNghiemId", "ten"],
-                  key: "ten",
+                  dataIndex: ["laboratoryTestCategoryId", "name"],
+                  key: "name",
                 },
                 {
                   title: "Trạng thái",
-                  dataIndex: "trangThai",
-                  key: "trangThai",
+                  dataIndex: "status",
+                  key: "status",
                 },
               ]}
               dataSource={
                 editingRecord?.phieuXetNghiemIds?.flatMap((phieu) =>
-                  phieu.danhSachXetNghiem.map((item) => ({
+                  phieu?.testItems?.map((item) => ({
                     ...item,
                     key: item._id,
+                    status: phieu.status,
                   }))
                 ) || []
               }
@@ -978,20 +994,21 @@ const ModalMedicalExamination = ({
               columns={[
                 {
                   title: "Tên CĐHA",
-                  dataIndex: ["danhMucChanDoanHinhAnhId", "ten"],
-                  key: "ten",
+                  dataIndex: ["imagingCategoryId", "name"],
+                  key: "name",
                 },
                 {
                   title: "Trạng thái",
-                  dataIndex: "trangThai",
-                  key: "trangThai",
+                  dataIndex: "status",
+                  key: "status",
                 },
               ]}
               dataSource={
                 editingRecord?.phieuChanDoanHinhAnhIds?.flatMap((phieu) =>
-                  phieu.danhSachChiDinh.map((item) => ({
+                  phieu?.imagingItems?.map((item) => ({
                     ...item,
                     key: item._id,
+                    status: phieu.status,
                   }))
                 ) || []
               }
@@ -1003,16 +1020,16 @@ const ModalMedicalExamination = ({
             <Divider orientation="left" style={{ marginTop: 20 }}>
               Kết quả cận lâm sàng
             </Divider>
+
             <Table
               columns={columnsKetQuaXN}
-              dataSource={
-                editingRecord?.phieuXetNghiemIds?.flatMap((phieu) =>
-                  phieu.danhSachXetNghiem.map((item) => ({
+              dataSource={(editingRecord?.phieuXetNghiemIds ?? []).flatMap(
+                (phieu) =>
+                  (phieu?.testItems ?? []).map((item) => ({
                     ...item,
                     key: item._id,
                   }))
-                ) || []
-              }
+              )}
               pagination={false}
               size="small"
               bordered
@@ -1020,15 +1037,15 @@ const ModalMedicalExamination = ({
 
             <Table
               columns={columnsKetQuaCDHA}
-              dataSource={
-                editingRecord?.phieuChanDoanHinhAnhIds?.flatMap((phieu) =>
-                  phieu.danhSachChiDinh.map((item) => ({
-                    ...item,
-                    key: item._id,
-                    ten: item.danhMucChanDoanHinhAnhId?.ten, // populate từ danh mục
-                  }))
-                ) || []
-              }
+              dataSource={(
+                editingRecord?.phieuChanDoanHinhAnhIds ?? []
+              ).flatMap((phieu) =>
+                (phieu?.imagingItems ?? []).map((item) => ({
+                  ...item,
+                  key: item._id,
+                  status: phieu.status,
+                }))
+              )}
               pagination={false}
               size="small"
               bordered
@@ -1037,7 +1054,7 @@ const ModalMedicalExamination = ({
 
           <TabPane tab="Kết luận & Hướng điều trị" key="3">
             <Row gutter={16}>
-              <Col span={12}>
+              <Col span={24}>
                 <Form.Item
                   label="Kết luận"
                   name="ketLuan"
@@ -1048,14 +1065,14 @@ const ModalMedicalExamination = ({
                   <Input.TextArea rows={3} />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              {/* <Col span={12}>
                 <Form.Item
                   label="Khuyến nghị theo dõi / tái khám"
                   name="theoDoi"
                 >
                   <Input.TextArea rows={3} />
                 </Form.Item>
-              </Col>
+              </Col> */}
 
               <Divider orientation="left" style={{ marginTop: 20 }}>
                 Đơn thuốc
@@ -1143,7 +1160,7 @@ const ModalMedicalExamination = ({
                             <Col span={4}>
                               <Form.Item
                                 {...restField}
-                                name={[name, "lieuLuong"]}
+                                name={[name, "dosage"]}
                                 label="Liều lượng"
                                 rules={[{ required: true }]}
                               >
@@ -1155,7 +1172,7 @@ const ModalMedicalExamination = ({
                             <Col span={4}>
                               <Form.Item
                                 {...restField}
-                                name={[name, "soLanDungTrongNgay"]}
+                                name={[name, "frequency"]}
                                 label="Lần/ngày"
                                 rules={[{ required: true }]}
                               >
@@ -1167,7 +1184,7 @@ const ModalMedicalExamination = ({
                             <Col span={4}>
                               <Form.Item
                                 {...restField}
-                                name={[name, "soNgayDung"]}
+                                name={[name, "duration"]}
                                 label="Số ngày"
                                 rules={[{ required: true }]}
                               >
@@ -1179,7 +1196,7 @@ const ModalMedicalExamination = ({
                             <Col span={5}>
                               <Form.Item
                                 {...restField}
-                                name={[name, "ghiChu"]}
+                                name={[name, "instructions"]}
                                 label="Ghi chú"
                               >
                                 <Input />

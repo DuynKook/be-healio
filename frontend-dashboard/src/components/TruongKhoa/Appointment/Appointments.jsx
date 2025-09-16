@@ -27,17 +27,15 @@ import {
   DollarOutlined,
   UndoOutlined,
 } from "@ant-design/icons";
-
 import { BsCameraVideoFill } from "react-icons/bs";
 import { IoChatbubbleEllipsesSharp } from "react-icons/io5";
 import { FaEye } from "react-icons/fa";
 import { RiEdit2Fill, RiCalendar2Fill } from "react-icons/ri";
 
 import AppoitmentDetails from "./AppointmentDetails";
-import ModalMedicalExamination from "../MedicalExamination/ModalMedicalExamination";
 import ModalBooking from "../BookingAppointment/ModalBooking";
+import ModalMedicalExamination from "../MedicalExamination/ModalMedicalExamination";
 import SearchComponent from "components/Common/Search/SearchComponent";
-
 import { triggerReloadMedicalData } from "@redux/app/globalSlice";
 import "./Appointment.css";
 import {
@@ -45,7 +43,7 @@ import {
   updateMedicalExaminationStatus,
 } from "../../../services/medicationRecord.api";
 import { sendCancellationEmailToPatient } from "../../../services/email.api";
-// ---- Constants ----
+
 const STATUS_MAP = {
   pending: "Chờ khám",
   in_progress: "Đang khám",
@@ -136,6 +134,7 @@ const Appointment = () => {
     setLoading(true);
     try {
       const res = await fetchMedicalExaminationsByDoctor(user._id);
+      console.log("Fetched appointments:", res.data);
       if (res?.data) {
         // Sắp xếp dữ liệu: Ưu tiên pending -> theo createdAt mới nhất
         const sorted = [...res.data].sort((a, b) => {
@@ -343,7 +342,7 @@ const Appointment = () => {
     setIsModalOpen(true);
     form.setFieldsValue({
       hoTen: record.patientProfileId?.fullName,
-      ngayKham: moment(record.examinationTime),
+      ngayKham: moment(record.scheduledDate),
       tienSu: record.pastMedicalHistory,
       chuanDoan: record.diagnosis,
       lyDoKham: record.reasonForVisit,
@@ -739,7 +738,7 @@ const Appointment = () => {
         confirmLoading={isloading || updatingId === cancelModal.record?._id}
         okButtonProps={{
           style: {
-            backgroundColor: "#1677ff", // hoặc dùng token màu chính của AntD
+            backgroundColor: "#1677ff",
             borderColor: "#1677ff",
             color: "white",
             fontWeight: "600",

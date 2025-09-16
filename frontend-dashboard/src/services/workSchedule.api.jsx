@@ -9,7 +9,6 @@ const getAuthHeader = () => {
   };
 };
 
-// =================== AUTH ===================
 
 // Phân công lịch làm việc tháng
 const phanCongLichLamViec = (payload) => {
