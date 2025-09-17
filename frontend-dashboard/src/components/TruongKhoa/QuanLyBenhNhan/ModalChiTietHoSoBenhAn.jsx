@@ -61,23 +61,74 @@ const ModalChiTietHoSoBenhAn = ({
       title: "Tên xét nghiệm",
       render: (_, r) => r.laboratoryTestCategoryId?.name || "Không xác định",
     },
-    { title: "Kết quả", dataIndex: "result", key: "result" },
     {
-      title: "Chỉ số tham chiếu",
-      dataIndex: "referenceRange",
-      key: "referenceRange",
+      title: "Nhóm",
+      render: (_, r) => r.laboratoryTestCategoryId?.group || "-",
     },
-    { title: "Đơn vị", dataIndex: "unit", key: "unit" },
+    {
+      title: "Giá trị tham chiếu",
+      render: (_, r) => r.laboratoryTestCategoryId?.referenceRange || "-",
+    },
+    {
+      title: "Đơn vị",
+      render: (_, r) => r.laboratoryTestCategoryId?.unit || "-",
+    },
+    {
+      title: "Kết quả",
+      render: (_, r) => r.laboratoryTestCategoryId?.result || "-",
+    },
+    {
+      title: "Ghi chú",
+      render: (_, r) => r.note || "-",
+    },
+    {
+      title: "Ngày thực hiện",
+      render: (_, r) => (r.performedAt ? moment(r.performedAt).format("DD/MM/YYYY") : "-"),
+    },
+    
   ];
 
   // Columns cho chẩn đoán hình ảnh
   const columnsChanDoanHinhAnh = [
     {
-      title: "Loại chẩn đoán",
+      title: "Tên chỉ định",
       render: (_, r) => r.imagingCategoryId?.name || "Không xác định",
     },
-    { title: "Mô tả", dataIndex: "description", key: "description" },
-    { title: "Kết quả", dataIndex: "result", key: "result" },
+    {
+      title: "Phương pháp",
+      render: (_, r) => r.imagingCategoryId?.modality || "-",
+    },
+    {
+      title: "Vùng cơ thể",
+      render: (_, r) => r.imagingCategoryId?.bodyPart || "-",
+    },
+    {
+      title: "Chẩn đoán",
+      dataIndex: "clinicalDiagnosis",
+      key: "clinicalDiagnosis",
+    },
+    { title: "Kết luận", dataIndex: "conclusion", key: "conclusion" },
+    {
+      title: "Hình ảnh",
+      render: (_, r) =>
+        r.images?.length > 0
+          ? r.images.map((img, i) => (
+              <img
+                key={i}
+                src={img}
+                alt="imaging"
+                style={{ width: 50, marginRight: 5 }}
+              />
+            ))
+          : "Không có",
+    },
+    {
+      title: "Ngày thực hiện",
+      dataIndex: "performedAt",
+      key: "performedAt",
+      render: (text) => (text ? moment(text).format("DD/MM/YYYY") : "-"),
+    },
+    
   ];
 
   // Tải PDF
@@ -189,7 +240,7 @@ const ModalChiTietHoSoBenhAn = ({
 
                 {/* Phiếu xét nghiệm */}
                 <h4 style={{ marginTop: 20 }}>🧪 Phiếu xét nghiệm</h4>
-                {item.phieuXetNghiemIds?.map((pxn, i) => (
+                {item.labTestOrders?.map((pxn, i) => (
                   <div
                     key={`${item._id}_xetnghiem_${i}`}
                     style={{ marginBottom: 20 }}
@@ -207,7 +258,7 @@ const ModalChiTietHoSoBenhAn = ({
 
                 {/* Phiếu chẩn đoán hình ảnh */}
                 <h4 style={{ marginTop: 20 }}>🖼️ Phiếu chẩn đoán hình ảnh</h4>
-                {item.phieuChanDoanHinhAnhIds?.map((pcdha, i) => (
+                {item.imagingOrders?.map((pcdha, i) => (
                   <div
                     key={`${item._id}_cdha_${i}`}
                     style={{ marginBottom: 20 }}
@@ -215,7 +266,7 @@ const ModalChiTietHoSoBenhAn = ({
                     <h5>Phiếu #{i + 1}</h5>
                     <Table
                       columns={columnsChanDoanHinhAnh}
-                      dataSource={pcdha.imagingOrderList || []}
+                      dataSource={pcdha.imagingItems || []} // <-- sửa ở đây
                       pagination={false}
                       rowKey={(_, j) => `${item._id}_cdha_${i}_${j}`}
                       locale={{ emptyText: "Không có dữ liệu hình ảnh" }}

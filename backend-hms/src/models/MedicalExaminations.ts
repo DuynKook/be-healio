@@ -42,20 +42,19 @@ const MedicalExaminationSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Prescription",
     },
+    labTestOrders: [
+      { type: mongoose.Schema.Types.ObjectId, ref: "LaboratoryTestRecord" },
+    ],
+    imagingOrders: [
+      { type: mongoose.Schema.Types.ObjectId, ref: "ImagingDiagnosticForm" },
+    ],
 
     // Thông tin chi phí
     price: { type: Number, default: 0 }, // giá gốc
     discountedPrice: { type: Number, default: 0 }, // sau BHYT/giảm giá
     paymentStatus: {
       type: String,
-      enum: [
-        "pending",
-        "partial",
-        "paid",
-        "refunded",
-        "cancelled", 
-        "refunded",
-      ],
+      enum: ["pending", "partial", "paid", "refunded", "cancelled", "refunded"],
       default: "pending",
     },
     depositAmount: { type: Number, default: 0 }, // tiền cọc
@@ -100,18 +99,6 @@ const MedicalExaminationSchema = new mongoose.Schema(
     toObject: { virtuals: true },
   }
 );
-
-MedicalExaminationSchema.virtual("phieuXetNghiemIds", {
-  ref: "LaboratoryTestRecord",
-  localField: "_id",
-  foreignField: "medicalExaminationId",
-});
-
-MedicalExaminationSchema.virtual("phieuChanDoanHinhAnhIds", {
-  ref: "ImagingDiagnosticForm",
-  localField: "_id",
-  foreignField: "medicalExaminationId",
-});
 
 const MedicalExamination = mongoose.model(
   "MedicalExamination",

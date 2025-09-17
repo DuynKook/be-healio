@@ -19,7 +19,6 @@ const PrescriptionSchema = new mongoose.Schema(
         "dispensed",
         "cancelled",
         "out_of_stock",
-        "partially_dispensed",
       ],
       default: "new",
     },
@@ -42,6 +41,14 @@ const PrescriptionSchema = new mongoose.Schema(
   },
   { timestamps: true, collection: "prescriptions" }
 );
+PrescriptionSchema.virtual("medicalExamination", {
+  ref: "MedicalExamination",
+  localField: "_id", // Prescription._id
+  foreignField: "prescriptionId", // MedicalExamination.prescriptionId
+  justOne: true,
+});
 
+PrescriptionSchema.set("toObject", { virtuals: true });
+PrescriptionSchema.set("toJSON", { virtuals: true });
 const Prescription = mongoose.model("Prescription", PrescriptionSchema);
 export default Prescription;

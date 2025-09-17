@@ -18,23 +18,34 @@ import mongoose from "mongoose";
 
 const findAllMedicalExaminations = async () => {
   return await MedicalExamination.find()
-    .populate("patientProfileId")
-    .populate("doctorId", "fullName email")
-    .populate("departmentId", "name")
+    .populate("patientProfileId") // thông tin bệnh nhân
+    .populate("doctorId", "fullName email") // thông tin bác sĩ
+    .populate("departmentId", "name") // chuyên khoa
+    // --- phiếu xét nghiệm ---
     .populate({
-      path: "phieuXetNghiemIds",
-      populate: {
-        path: "testItems",
-        populate: { path: "laboratoryTestCategoryId" },
-      },
+      path: "labTestOrders",
+      populate: [
+        {
+          path: "testItems",
+          populate: { path: "laboratoryTestCategoryId" },
+        },
+        { path: "equipmentId", select: "name type" },
+        { path: "facilityId", select: "name type location" },
+      ],
     })
+    // --- phiếu chẩn đoán hình ảnh ---
     .populate({
-      path: "phieuChanDoanHinhAnhIds",
-      populate: {
-        path: "imagingItems",
-        populate: { path: "imagingCategoryId" },
-      },
-    });
+      path: "imagingOrders",
+      populate: [
+        {
+          path: "imagingItems", // virtual
+          populate: { path: "imagingCategoryId" }, // thông tin loại hình ảnh
+        },
+        { path: "equipmentId", select: "name type" },
+        { path: "facilityId", select: "name type location" },
+      ],
+    })
+    .lean();
 };
 
 const findMedicalExaminationByID = async (id: string) => {
@@ -50,14 +61,14 @@ const findMedicalExaminationByID = async (id: string) => {
       },
     })
     .populate({
-      path: "phieuXetNghiemIds",
+      path: "labTestOrders",
       populate: {
         path: "testItems",
         populate: { path: "laboratoryTestCategoryId" },
       },
     })
     .populate({
-      path: "phieuChanDoanHinhAnhIds",
+      path: "imagingOrders",
       populate: {
         path: "imagingItems",
         populate: { path: "imagingCategoryId" },
@@ -73,14 +84,14 @@ const findMedicalExaminationByPatientID = async (patientId: string) => {
     .populate("doctorId", "fullName email")
     .populate("departmentId", "name")
     .populate({
-      path: "phieuXetNghiemIds",
+      path: "labTestOrders",
       populate: {
         path: "testItems",
         populate: { path: "laboratoryTestCategoryId" },
       },
     })
     .populate({
-      path: "phieuChanDoanHinhAnhIds",
+      path: "imagingOrders",
       populate: {
         path: "imagingItems",
         populate: { path: "imagingCategoryId" },
@@ -105,14 +116,14 @@ const findMedicalExaminationByDoctorID = async (doctorId: string) => {
     .populate("doctorId")
     .populate("departmentId")
     .populate({
-      path: "phieuXetNghiemIds",
+      path: "labTestOrders",
       populate: {
         path: "testItems",
         populate: { path: "laboratoryTestCategoryId" },
       },
     })
     .populate({
-      path: "phieuChanDoanHinhAnhIds",
+      path: "imagingOrders",
       populate: {
         path: "imagingItems",
         populate: { path: "imagingCategoryId" },
@@ -138,14 +149,14 @@ const findPatientBySpecialty = async (departmentId: string) => {
     .populate("doctorId", "fullName email")
     .populate("departmentId", "name")
     .populate({
-      path: "phieuXetNghiemIds",
+      path: "labTestOrders",
       populate: {
         path: "testItems",
         populate: { path: "laboratoryTestCategoryId" },
       },
     })
     .populate({
-      path: "phieuChanDoanHinhAnhIds",
+      path: "imagingOrders",
       populate: {
         path: "imagingItems",
         populate: { path: "imagingCategoryId" },
@@ -562,6 +573,7 @@ const createClinicalOrders = async ({
       medicalExaminationId: appointmentId,
     });
     const nextSTT = count + 1;
+
     phieuXetNghiemDoc = await LaboratoryTestRecord.create({
       medicalExaminationId: appointmentId,
       sequenceNumber: nextSTT,
@@ -576,6 +588,9 @@ const createClinicalOrders = async ({
       note: "",
     }));
     await LaboratoryTestItem.insertMany(testItems);
+
+    // liên kết ngược về phiếu khám
+    medicalExam.labTestOrders.push(phieuXetNghiemDoc._id);
   }
 
   // --- Tạo phiếu chẩn đoán hình ảnh ---
@@ -599,7 +614,12 @@ const createClinicalOrders = async ({
       conclusion: "",
     }));
     await ImagingDiagnosticItem.insertMany(imagingItems);
+
+    // liên kết ngược về phiếu khám
+    medicalExam.imagingOrders.push(phieuChanDoanDoc._id);
   }
+
+  await medicalExam.save();
 
   return { phieuXetNghiemDoc, phieuChanDoanDoc };
 };

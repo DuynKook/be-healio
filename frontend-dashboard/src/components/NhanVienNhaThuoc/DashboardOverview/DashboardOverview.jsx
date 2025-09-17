@@ -35,7 +35,7 @@ import "dayjs/locale/vi";
 import {
   getListPrescription,
   getPendingPrescriptions,
-} from "../../../services/prescription.api";
+} from "services/prescription.api";
 
 const { RangePicker } = DatePicker;
 const { Content } = Layout;
@@ -50,13 +50,22 @@ const cardBaseStyle = {
 };
 
 const STATUS_LABELS = {
-  NEW: "Mới",
-  WAITING_FOR_DISPENSE: "Chờ phát thuốc",
-  DISPENSED: "Đã phát thuốc",
-  partialLY_DISPENSED: "Phát một phần",
-  OUT_OF_STOCK: "Hết thuốc",
+  new: "Mới",
+  waiting_for_dispense: "Chờ phát thuốc",
+  dispensed: "Đã phát thuốc",
+  out_of_stock: "Hết thuốc",
   cancelled: "Đã hủy",
 };
+
+const calculatePrescriptionTotal = (prescription) => {
+  return (
+    prescription.items?.reduce(
+      (sum, item) => sum + (item.medication?.price || 0) * (item.quantity || 0),
+      0
+    ) || 0
+  );
+};
+
 const DashboardOverview = () => {
   const user = useSelector((state) => state.account.user);
   const [loading, setLoading] = useState(false);
@@ -72,6 +81,7 @@ const DashboardOverview = () => {
   const [summaryData, setSummaryData] = useState([]);
   const [topMedicines, setTopMedicines] = useState([]);
 
+  // Tính tổng doanh thu theo filter
   const calculateRevenue = (list, filter) => {
     const now = dayjs();
     let filtered = list;
@@ -93,7 +103,7 @@ const DashboardOverview = () => {
       );
     }
 
-    return filtered.reduce((sum, f) => sum + (f.totalPrice || 0), 0);
+    return filtered.reduce((sum, f) => sum + calculatePrescriptionTotal(f), 0);
   };
 
   const fetchData = async () => {
@@ -104,16 +114,13 @@ const DashboardOverview = () => {
         getPendingPrescriptions(),
       ]);
 
-      console.log("All prescriptions:", resAll?.data);
-      console.log("pending prescriptions:", respending?.data);
-
       const allPres = resAll?.data || [];
       const pending = respending?.data || [];
 
       setPrescriptions(allPres);
       setpendingPrescriptions(pending);
 
-      // Doanh thu
+      // Doanh thu tổng
       setTotalRevenue(calculateRevenue(allPres, revenueFilter));
 
       // Doanh thu LineChart
@@ -134,7 +141,8 @@ const DashboardOverview = () => {
             return;
         }
 
-        groupedData[key] = (groupedData[key] || 0) + (f.totalPrice || 0);
+        groupedData[key] =
+          (groupedData[key] || 0) + calculatePrescriptionTotal(f);
       });
 
       const chartData = Object.keys(groupedData).map((key) => ({
@@ -162,8 +170,7 @@ const DashboardOverview = () => {
         }))
       );
 
-      // Top thuốc bán chạy
-      // Top thuốc bán chạy
+      // Top thuốc bán chạy theo quantity
       const medicineCounts = {};
       allPres.forEach((pres) => {
         pres.items?.forEach((item) => {
@@ -205,9 +212,8 @@ const DashboardOverview = () => {
     },
     {
       title: "Giá trị",
-      dataIndex: "totalPrice",
       key: "totalPrice",
-      render: (text) => `${text} VND`,
+      render: (_, record) => `${calculatePrescriptionTotal(record)} VND`,
     },
     {
       title: "Trạng thái",
@@ -218,19 +224,16 @@ const DashboardOverview = () => {
         let color = "default";
 
         switch (text) {
-          case "DISPENSED":
+          case "dispensed":
             color = "green";
             break;
-          case "WAITING_FOR_DISPENSE":
+          case "waiting_for_dispense":
             color = "orange";
             break;
           case "cancelled":
             color = "red";
             break;
-          case "partialLY_DISPENSED":
-            color = "blue";
-            break;
-          case "OUT_OF_STOCK":
+          case "out_of_stock":
             color = "volcano";
             break;
           default:
@@ -240,7 +243,6 @@ const DashboardOverview = () => {
         return <Text type={color}>{label}</Text>;
       },
     },
-
     {
       title: "Thao tác",
       key: "action",

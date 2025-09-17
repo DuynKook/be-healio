@@ -10,7 +10,7 @@ import {
   message,
   Select,
 } from "antd";
-import { getListPrescription } from "../../../services/prescription.api";
+import { getListPrescription } from "services/prescription.api";
 // import "./DanhSachDonThuoc.scss";
 
 const { Title } = Typography;
@@ -23,15 +23,16 @@ const DanhSachDonThuoc = () => {
   const [donThuocList, setDonThuocList] = useState([]); // dữ liệu hiển thị
   const [searchValue, setSearchValue] = useState("");
   const [filterStatus, setFilterStatus] = useState("ALL");
-
-  // Lấy danh sách toàn bộ đơn thuốc
   const fetchPrescriptions = async () => {
     try {
       setLoading(true);
       const res = await getListPrescription();
       const mapped = (res.data || []).map((p) => ({
         _id: p._id,
-        tenBenhNhan: p.patientId?.fullName || "N/A",
+        tenBenhNhan:
+          p.medicalExamination?.patientProfileId?.fullName ||
+          p.patientId?.fullName ||
+          "N/A",
         ngayKe: new Date(p.createdAt).toLocaleDateString("vi-VN"),
         status: mapStatus(p.status),
         paymentStatus: mapPaymentStatus(p.paymentStatus),
@@ -53,18 +54,16 @@ const DanhSachDonThuoc = () => {
   // Map trạng thái
   const mapStatus = (status) => {
     switch (status) {
-      case "NEW":
+      case "new":
         return "Mới tạo";
-      case "WAITING_FOR_DISPENSE":
+      case "waiting_for_dispense":
         return "Chờ phát";
-      case "DISPENSED":
+      case "dispensed":
         return "Đã phát";
       case "cancelled":
         return "Đã hủy";
-      case "OUT_OF_STOCK":
+      case "out_of_stock":
         return "Hết hàng";
-      case "partialLY_DISPENSED":
-        return "Phát một phần";
       default:
         return "Khác";
     }
@@ -76,8 +75,6 @@ const DanhSachDonThuoc = () => {
         return "Chưa thanh toán";
       case "paid":
         return "Đã thanh toán";
-      case "partialLY_paid":
-        return "Thanh toán một phần";
       default:
         return "Khác";
     }
@@ -130,7 +127,12 @@ const DanhSachDonThuoc = () => {
   // Cột bảng
   const columns = [
     { title: "Mã đơn", dataIndex: "_id", key: "_id" },
-    { title: "Tên bệnh nhân", dataIndex: "tenBenhNhan", key: "tenBenhNhan" },
+    {
+      title: "Bệnh nhân",
+      key: "patient",
+      dataIndex: "tenBenhNhan",
+      render: (text) => text || "N/A",
+    },
     { title: "Ngày kê", dataIndex: "ngayKe", key: "ngayKe" },
     {
       title: "Trạng thái đơn",
@@ -175,16 +177,11 @@ const DanhSachDonThuoc = () => {
       </Row>
 
       <Row
-        justify="space-between"
-        align="middle"
+        gutter={16}
         style={{ marginBottom: 24, padding: "0 20px" }}
+        align="middle"
       >
         <Col>
-          <Title level={4} style={{ margin: 0, color: "#555" }}>
-            DANH SÁCH ĐƠN THUỐC
-          </Title>
-        </Col>
-        <Col style={{ display: "flex", gap: 12 }}>
           <Select
             value={filterStatus}
             onChange={handleFilterChange}
@@ -196,9 +193,10 @@ const DanhSachDonThuoc = () => {
             <Option value="Đã phát">Đã phát</Option>
             <Option value="Đã hủy">Đã hủy</Option>
             <Option value="Hết hàng">Hết hàng</Option>
-            <Option value="Phát một phần">Phát một phần</Option>
           </Select>
+        </Col>
 
+        <Col flex="auto">
           <Search
             placeholder="Nhập mã đơn hoặc tên bệnh nhân..."
             allowClear
@@ -206,7 +204,7 @@ const DanhSachDonThuoc = () => {
             size="large"
             onSearch={handleSearch}
             style={{
-              width: 400,
+              width: "100%",
               borderRadius: 8,
               boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
             }}

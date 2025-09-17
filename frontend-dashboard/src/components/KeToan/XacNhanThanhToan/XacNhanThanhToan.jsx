@@ -42,11 +42,14 @@ const XacNhanThanhToan = () => {
       return record.patientProfileId || {};
     }
     if (record.type === "xet_nghiem" || record.type === "chan_doan_hinh_anh") {
-      return record.medicalExaminationId?.patientId || {};
+      return (
+        record.medicalExamination?.patientProfileId ||
+        record.medicalExamination?.patientId ||
+        {}
+      );
     }
     return {};
   };
-
   const fetchData = async () => {
     try {
       setLoading(true);

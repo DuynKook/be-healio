@@ -14,7 +14,11 @@ import {
 } from "antd";
 
 import "./BanThuoc.scss";
-import { confirmDispensePrescription, getPendingPrescriptions, getPrescriptionDetail } from "../../../services/prescription.api";
+import {
+  confirmDispensePrescription,
+  getPendingPrescriptions,
+  getPrescriptionDetail,
+} from "services/prescription.api";
 
 const { Title } = Typography;
 
@@ -25,16 +29,19 @@ const BanThuoc = () => {
   const [selectedDonThuoc, setSelectedDonThuoc] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // Lấy danh sách đơn thuốc chờ phát
   const fetchpendingPrescriptions = async () => {
     try {
       setLoading(true);
       const res = await getPendingPrescriptions();
+      console.log("Pending prescriptions:", res.data);
       const mapped = (res.data || []).map((p) => ({
         _id: p._id,
-        tenBenhNhan: p.patientId?.fullName || "N/A",
+        tenBenhNhan:
+          p.medicalExamination?.patientProfileId?.fullName ||
+          p.patientId?.fullName ||
+          "N/A",
         ngayKe: new Date(p.createdAt).toLocaleDateString("vi-VN"),
-        status: p.status === "WAITING_FOR_DISPENSE" ? "Chờ phát" : "Đã phát",
+        status: p.status === "waiting_for_dispense" ? "Chờ phát" : "Đã phát",
         chiTiet: (p.items || []).map((i) => ({
           _id: i._id,
           tenThuoc: i.medication?.name || "N/A",
@@ -58,7 +65,6 @@ const BanThuoc = () => {
     fetchpendingPrescriptions();
   }, []);
 
-  // Xem chi tiết đơn thuốc
   const handleSelectDonThuoc = async (record) => {
     try {
       setLoading(true);
@@ -67,8 +73,11 @@ const BanThuoc = () => {
 
       const mapped = {
         _id: p._id,
-        tenBenhNhan: p.patientId?.fullName || "N/A",
-        status: p.status === "WAITING_FOR_DISPENSE" ? "Chờ phát" : "Đã phát",
+        tenBenhNhan:
+          p.medicalExamination?.patientProfileId?.fullName ||
+          p.patientId?.fullName ||
+          "N/A",
+        status: p.status === "waiting_for_dispense" ? "Chờ phát" : "Đã phát",
         chiTiet: (p.items || []).map((i) => ({
           _id: i._id,
           tenThuoc: i.medication?.name || "N/A",
@@ -132,7 +141,12 @@ const BanThuoc = () => {
   // Cột danh sách đơn
   const columnsDonThuoc = [
     { title: "Mã đơn", dataIndex: "_id", key: "_id" },
-    { title: "Tên bệnh nhân", dataIndex: "tenBenhNhan", key: "tenBenhNhan" },
+    {
+      title: "Bệnh nhân",
+      key: "patient",
+      dataIndex: "tenBenhNhan",
+      render: (text) => text || "N/A",
+    },
     { title: "Ngày kê", dataIndex: "ngayKe", key: "ngayKe" },
     {
       title: "Trạng thái",
@@ -251,7 +265,7 @@ const BanThuoc = () => {
 
       <Spin spinning={loading}>
         <Row justify="center">
-          <Col span={20}>
+          <Col span={22}>
             <Table
               columns={columnsDonThuoc}
               dataSource={donThuocList}

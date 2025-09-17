@@ -1,16 +1,24 @@
 import ImagingDiagnosticForm from "models/ImagingDiagnosticForm";
+import MedicalExamination from "models/MedicalExaminations";
 
 const populateOptions = [
   {
-    path: "medicalExaminationId",
-    select: "patientId doctorId diagnosis scheduledDate",
+    path: "medicalExamination",
+    select: "examinationCode patientId doctorId diagnosis scheduledDate",
     populate: [
-      { path: "patientId", select: "fullName dateOfBirth gender address" },
-      { path: "doctorId", select: "fullName" },
+      {
+        path: "patientProfileId",
+        select: "fullName dateOfBirth gender address phoneNumber",
+      },
+      { path: "doctorId", select: "fullName specialty" },
     ],
   },
   { path: "equipmentId", select: "name type" },
   { path: "facilityId", select: "name type location" },
+  {
+    path: "imagingItems",
+    populate: { path: "imagingCategoryId", select: "name modality bodyPart" },
+  },
 ];
 
 const findAllImagingDiagnosticForms = async () => {
@@ -21,23 +29,36 @@ const findAllImagingDiagnosticForms = async () => {
 };
 
 const findImagingDiagnosticFormById = async (id: string) => {
-  return await ImagingDiagnosticForm.findById(id).populate(populateOptions);
+  return await ImagingDiagnosticForm.findById(id)
+    .populate(populateOptions)
+    .lean();
 };
 
 const findImagingDiagnosticFormsByMedicalExaminationId = async (
   medicalExaminationId: string
 ) => {
-  return ImagingDiagnosticForm.find({ medicalExaminationId })
+  const imagingIds =
+    (
+      await MedicalExamination.findById(medicalExaminationId)
+        .select("imagingOrders")
+        .lean()
+    )?.imagingOrders || [];
+
+  return ImagingDiagnosticForm.find()
+    .where("_id")
+    .in(imagingIds)
     .populate(populateOptions)
-    .populate({
-      path: "imagingItems",
-      populate: { path: "imagingCategoryId", select: "name modality bodyPart" },
-    });
+    .lean();
 };
 
 const createImagingDiagnosticForm = async (dto: any) => {
-  const form = new ImagingDiagnosticForm(dto);
-  return await form.save();
+  const form = await ImagingDiagnosticForm.create(dto);
+
+  await MedicalExamination.findByIdAndUpdate(dto.medicalExaminationId, {
+    $push: { imagingOrders: form._id },
+  });
+
+  return form;
 };
 
 const updateImagingDiagnosticForm = async (id: string, dto: any) => {

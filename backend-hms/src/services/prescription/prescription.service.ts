@@ -3,31 +3,52 @@ import Prescription from "models/Prescription";
 import PrescriptionItem from "models/PrescriptionItem";
 import "dotenv/config";
 
-// Lấy tất cả đơn thuốc đang chờ phát
 const findPendingPrescriptions = async () => {
-  return await Prescription.find({ status: "WAITING_FOR_DISPENSE" })
+  return await Prescription.find({ status: "waiting_for_dispense" })
     .populate({
       path: "items",
-      populate: { path: "medication", model: "Medication" },
+      populate: {
+        path: "medication",
+        model: "Medication",
+        select: "name stock price",
+      },
     })
-    .populate("patientId", "fullName")
     .populate("doctorId", "fullName")
+    .populate({
+      path: "medicalExamination",
+      select: "examinationCode diagnosis createdAt patientProfileId",
+      populate: {
+        path: "patientProfileId",
+        model: "PatientProfile",
+        select: "fullName birthDate gender phone address",
+      },
+    })
     .lean();
 };
 
-/** Lấy chi tiết đơn thuốc theo ID */
 const findPrescriptionById = async (prescriptionId: string) => {
   return await Prescription.findById(prescriptionId)
     .populate({
       path: "items",
-      populate: { path: "medication", model: "Medication" },
+      populate: {
+        path: "medication",
+        model: "Medication",
+        select: "name stock price",
+      },
     })
-    .populate("patientId", "fullName")
-    .populate("doctorId", "fullName")
+    .populate("doctorId", "fullName specialty")
+    .populate({
+      path: "medicalExamination",
+      select: "examinationCode diagnosis createdAt patientProfileId",
+      populate: {
+        path: "patientProfileId",
+        model: "PatientProfile",
+        select: "fullName birthDate gender phone address",
+      },
+    })
     .lean();
 };
 
-/** Phát thuốc cho một đơn */
 const dispensePrescriptionById = async (
   prescriptionId: string,
   pharmacistId: string,
@@ -48,13 +69,11 @@ const dispensePrescriptionById = async (
     if (!item) continue;
 
     const medication = await Medication.findById(item.medication._id);
-
     if (!medication) continue;
 
     if (medication.stock < item.quantity) {
-      // Không đủ thuốc
       outOfStock = true;
-      await item.updateOne({ status: "OUT_OF_STOCK" });
+      await item.updateOne({ status: "out_of_stock" });
     } else {
       // Trừ kho
       medication.stock -= item.quantity;
@@ -62,16 +81,15 @@ const dispensePrescriptionById = async (
 
       await item.updateOne({
         dispensedQuantity: item.quantity,
-        status: "DISPENSED",
+        status: "dispensed",
         batchNumberAtDispense: medication.batchNumber,
         expiryDateAtDispense: medication.expiryDate,
       });
     }
   }
 
-  // Cập nhật trạng thái đơn
   await prescription.updateOne({
-    status: outOfStock ? "partialLY_DISPENSED" : "DISPENSED",
+    status: outOfStock ? "partially_dispensed" : "dispensed",
     dispensedAt: new Date(),
     dispensedBy: pharmacistId,
   });
@@ -79,16 +97,28 @@ const dispensePrescriptionById = async (
   return prescription;
 };
 
-// Lấy tất cả đơn thuốc (chi tiết đầy đủ)
 const findAllPrescriptions = async () => {
   return await Prescription.find()
     .populate({
       path: "items",
-      populate: { path: "medication", model: "Medication", select: "name" },
+      populate: {
+        path: "medication",
+        model: "Medication",
+        select: "name stock price",
+      },
     })
-    .populate("medicalExaminationId", "examinationCode diagnosis createdAt")
-    .populate("patientId", "fullName dateOfBirth gender")
-    .populate("doctorId", "fullName specialty");
+    .populate("doctorId", "fullName specialty")
+    .populate("dispensedBy", "fullName")
+    .populate({
+      path: "medicalExamination",
+      select: "examinationCode diagnosis createdAt patientProfileId",
+      populate: {
+        path: "patientProfileId",
+        model: "PatientProfile",
+        select: "fullName birthDate gender phone address",
+      },
+    })
+    .lean();
 };
 
 export {

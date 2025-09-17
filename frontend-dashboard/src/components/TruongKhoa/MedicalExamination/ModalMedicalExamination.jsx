@@ -976,7 +976,7 @@ const ModalMedicalExamination = ({
                 },
               ]}
               dataSource={
-                editingRecord?.phieuXetNghiemIds?.flatMap((phieu) =>
+                editingRecord?.labTestOrders?.flatMap((phieu) =>
                   phieu?.testItems?.map((item) => ({
                     ...item,
                     key: item._id,
@@ -1005,7 +1005,7 @@ const ModalMedicalExamination = ({
                 },
               ]}
               dataSource={
-                editingRecord?.phieuChanDoanHinhAnhIds?.flatMap((phieu) =>
+                editingRecord?.imagingOrders?.flatMap((phieu) =>
                   phieu?.imagingItems?.map((item) => ({
                     ...item,
                     key: item._id,
@@ -1024,7 +1024,7 @@ const ModalMedicalExamination = ({
 
             <Table
               columns={columnsKetQuaXN}
-              dataSource={(editingRecord?.phieuXetNghiemIds ?? []).flatMap(
+              dataSource={(editingRecord?.labTestOrders ?? []).flatMap(
                 (phieu) =>
                   (phieu?.testItems ?? []).map((item) => ({
                     ...item,
@@ -1038,14 +1038,13 @@ const ModalMedicalExamination = ({
 
             <Table
               columns={columnsKetQuaCDHA}
-              dataSource={(
-                editingRecord?.phieuChanDoanHinhAnhIds ?? []
-              ).flatMap((phieu) =>
-                (phieu?.imagingItems ?? []).map((item) => ({
-                  ...item,
-                  key: item._id,
-                  status: phieu.status,
-                }))
+              dataSource={(editingRecord?.imagingOrders ?? []).flatMap(
+                (phieu) =>
+                  (phieu?.imagingItems ?? []).map((item) => ({
+                    ...item,
+                    key: item._id,
+                    status: phieu.status,
+                  }))
               )}
               pagination={false}
               size="small"
