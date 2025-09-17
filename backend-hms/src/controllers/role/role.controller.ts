@@ -4,6 +4,7 @@ import {
   findAllRoles,
   updateRoleById,
   updateRoleStatus,
+  searchRoles
 } from "services/role/role.service";
 
 // Lấy danh sách vai trò
@@ -56,4 +57,21 @@ const deleteRole = async (req: Request, res: Response) => {
   }
 };
 
-export { getAllRoles, postCreateRole, putUpdateRole, deleteRole };
+const getSearchRole = async (req: Request, res: Response) => {
+  try {
+    const { keyword } = req.query;
+    if (!keyword || typeof keyword !== "string") {
+      return res
+        .status(400)
+        .json({ message: "Thiếu hoặc sai từ khóa tìm kiếm" });
+    }
+
+    const roles = await searchRoles(keyword);
+    res.status(200).json({ data: roles });
+  } catch (error: any) {
+    console.error("Lỗi tìm role:", error);
+    res.status(500).json({ message: error.message || "Lỗi server" });
+  }
+};
+
+export { getAllRoles, postCreateRole, putUpdateRole, deleteRole, getSearchRole };

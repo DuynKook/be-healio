@@ -11,6 +11,13 @@ const populateOptions = [
   },
   { path: "equipmentId", select: "name type" },
   { path: "facilityId", select: "name type location" },
+  {
+    path: "testItems",
+    populate: {
+      path: "laboratoryTestCategoryId",
+      select: "group name unit referenceRange price",
+    },
+  },
 ];
 
 const findAllLaboratoryTestRecords = async () => {
@@ -35,8 +42,6 @@ const updateLaboratoryTestRecordStatus = async (
   id: string,
   newStatus: string
 ) => {
-  const validStatus = ["pending", "in_progress", "completed", "cancelled"];
-
   return await LaboratoryTestRecord.findByIdAndUpdate(
     id,
     {

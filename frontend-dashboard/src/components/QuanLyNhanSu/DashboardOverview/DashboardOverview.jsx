@@ -158,13 +158,21 @@ const DashboardAdmin = () => {
       dataIndex: "email",
       key: "email",
     },
-    {
-      title: "Phòng ban",
-      dataIndex: "departmentId",
-      key: "departmentId",
-      render: (departments) =>
-        departments?.map((d) => d.name).join(", ") || "-",
-    },
+{
+  title: "Phòng ban",
+  dataIndex: "departmentId",
+  key: "departmentId",
+  render: (department) => {
+    if (Array.isArray(department)) {
+      return department.map((d) => d?.name).join(", ") || "-";
+    }
+    if (department && typeof department === "object") {
+      return department.name || "-";
+    }
+    return "-";
+  },
+},
+
     {
       title: "Trạng thái",
       dataIndex: "status",

@@ -21,6 +21,7 @@ import {
   deleteRoles,
   fetchAllRole,
   updateRoles,
+  searchRoles,
 } from "../../../services/role.api";
 
 const { Option } = Select;
@@ -33,13 +34,22 @@ const RoleManagement = () => {
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [form] = Form.useForm();
+  const [searchText, setSearchText] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
 
   const loadRoles = async () => {
     setLoading(true);
     try {
       const res = await fetchAllRole();
       if (res?.data) {
-        const sorted = [...res.data].sort((a, b) => {
+        let data = [...res.data];
+
+        // nếu có filter trạng thái thì lọc
+        if (statusFilter && statusFilter !== "ALL") {
+          data = data.filter((r) => r.status === statusFilter);
+        }
+
+        const sorted = data.sort((a, b) => {
           if (a.status !== b.status) return a.status === "active" ? -1 : 1;
           return a.roleName.localeCompare(b.roleName);
         });
@@ -54,7 +64,8 @@ const RoleManagement = () => {
 
   useEffect(() => {
     loadRoles();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter]);
 
   useEffect(() => {
     if (selected) {
@@ -65,6 +76,44 @@ const RoleManagement = () => {
       });
     }
   }, [selected, form]);
+
+  useEffect(() => {
+    const delayDebounce = setTimeout(() => {
+      const fetchData = async () => {
+        try {
+          if (!searchText) {
+            await loadRoles();
+            return;
+          }
+
+          const res = await searchRoles(searchText);
+          if (res?.data && Array.isArray(res.data)) {
+            let filtered = [...res.data];
+
+            if (statusFilter && statusFilter !== "ALL") {
+              filtered = filtered.filter((r) => r.status === statusFilter);
+            }
+
+            const sorted = filtered.sort((a, b) => {
+              if (a.status !== b.status) return a.status === "active" ? -1 : 1;
+              return a.roleName.localeCompare(b.roleName);
+            });
+
+            setRoles(sorted);
+          } else {
+            setRoles([]);
+          }
+        } catch (err) {
+          console.error(err);
+          message.error("Lỗi khi tìm kiếm vai trò");
+        }
+      };
+      fetchData();
+    }, 500);
+
+    return () => clearTimeout(delayDebounce);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchText, statusFilter]);
 
   const handleFinish = async (values) => {
     try {
@@ -77,15 +126,21 @@ const RoleManagement = () => {
       if (selected) {
         await updateRoles(selected._id, payload);
         message.success("Cập nhật vai trò thành công");
+        loadRoles(); // vẫn load lại toàn bộ để đồng bộ
       } else {
-        await createRoles(payload);
-        message.success("Thêm vai trò thành công");
+        const res = await createRoles(payload);
+        if (res?.data) {
+          message.success("Thêm vai trò thành công");
+          // Chèn role mới vào đầu danh sách hiện tại
+          setRoles((prev) => [res.data, ...prev]);
+        } else {
+          message.warning("Thêm vai trò không thành công!");
+        }
       }
 
       setModalVisible(false);
       form.resetFields();
       setSelected(null);
-      loadRoles();
     } catch (err) {
       console.error(err);
       message.error("Có lỗi xảy ra!");
@@ -201,11 +256,22 @@ const RoleManagement = () => {
           <Space size={12}>
             <Input
               placeholder="Tìm kiếm vai trò ...."
-              // value={searchText}
-              // onChange={(e) => setSearchText(e.target.value)}
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
               allowClear
               style={{ width: 250, height: 40 }}
             />
+            <Select
+              placeholder="Lọc theo trạng thái"
+              value={statusFilter}
+              onChange={(value) => setStatusFilter(value || "ALL")}
+              allowClear
+              style={{ width: 180, height: 40 }}
+            >
+              <Select.Option value="ALL">Tất cả trạng thái</Select.Option>
+              <Select.Option value="active">Đang hoạt động</Select.Option>
+              <Select.Option value="inactive">Ngưng hoạt động</Select.Option>
+            </Select>
           </Space>
         </Col>
         <Col>
@@ -280,7 +346,7 @@ const RoleManagement = () => {
             >
               <Select>
                 <Option value="active">Đang hoạt động</Option>
-                <Option value="inactive">Ẩn</Option>
+                <Option value="inactive">Ngưng hoạt động</Option>
               </Select>
             </Form.Item>
           )}

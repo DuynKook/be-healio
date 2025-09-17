@@ -5,7 +5,6 @@ import {
   Modal,
   Form,
   Input,
-  Popconfirm,
   message,
   Space,
   Row,
@@ -17,13 +16,19 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import { createPosition, deletePosition, fetchAllPositons, updatePosition } from "../../../services/position.api";
-
+import {
+  createPosition,
+  deletePosition,
+  fetchAllPositons,
+  updatePosition,
+} from "../../../services/position.api";
 
 const { Option } = Select;
+const { Search } = Input;
 
 const PositionManagement = () => {
   const [position, setPosition] = useState([]);
+  const [filteredData, setFilteredData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [selected, setSelected] = useState(null);
@@ -31,10 +36,13 @@ const PositionManagement = () => {
   const [deleteId, setDeleteId] = useState(null);
   const [form] = Form.useForm();
 
+  const [searchText, setSearchText] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
   const sortByStatus = (users) => {
     return [...users].sort((a, b) => {
       if (a.status === b.status) return 0;
-      if (a.status === "inactive") return 1; // inactive xuống cuối
+      if (a.status === "inactive") return 1;
       if (b.status === "inactive") return -1;
       return 0;
     });
@@ -50,6 +58,7 @@ const PositionManagement = () => {
         );
         const sorted = sortByStatus(sortedByCreatedAt);
         setPosition(sorted);
+        setFilteredData(sorted);
       }
     } catch {
       message.error("Lỗi tải danh sách chức vụ");
@@ -62,16 +71,19 @@ const PositionManagement = () => {
     loadPosition();
   }, []);
 
-  // Khi mở modal để sửa, set giá trị form
+  // Lọc dữ liệu theo search + status
   useEffect(() => {
-    if (selected) {
-      form.setFieldsValue({
-        name: selected.name,
-        description: selected.description,
-        status: selected.status,
-      });
+    let data = [...position];
+    if (searchText) {
+      data = data.filter((item) =>
+        item.name.toLowerCase().includes(searchText.toLowerCase())
+      );
     }
-  }, [selected, form]);
+    if (statusFilter !== "all") {
+      data = data.filter((item) => item.status === statusFilter);
+    }
+    setFilteredData(data);
+  }, [searchText, statusFilter, position]);
 
   const handleFinish = async (values) => {
     try {
@@ -114,10 +126,8 @@ const PositionManagement = () => {
     setDeleteModalVisible(true);
   };
 
-  // Xác nhận xóa
   const confirmDelete = async () => {
     try {
-      // Gọi API xóa
       const res = await deletePosition(deleteId);
       if (res?.message) {
         message.success("Xóa chức vụ thành công");
@@ -132,6 +142,7 @@ const PositionManagement = () => {
       message.error(err.response?.data?.message || "Xóa thất bại!");
     }
   };
+
   const columns = [
     { title: "STT", render: (_, __, index) => index + 1, width: 60 },
     { title: "Tên chức vụ", dataIndex: "name" },
@@ -161,7 +172,7 @@ const PositionManagement = () => {
         const isactive = status === "active" || status === 1;
         return (
           <Tag color={isactive ? "green" : "red"}>
-            {isactive ? "Đang hoạt động" : "Ẩn"}
+            {isactive ? "Đang hoạt động" : "Ngưng hoạt động"}
           </Tag>
         );
       },
@@ -205,7 +216,26 @@ const PositionManagement = () => {
         </span>
       </div>
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
-        <Col />
+        <Col>
+          <Space size={12}>
+            <Input
+              placeholder="Tìm theo tên chức vụ..."
+              allowClear
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              style={{ width: 250, height: 40 }}
+            />
+            <Select
+              value={statusFilter}
+              onChange={(value) => setStatusFilter(value)}
+              style={{ width: 200, height: 40 }}
+            >
+              <Option value="all">Tất cả trạng thái</Option>
+              <Option value="active">Đang hoạt động</Option>
+              <Option value="inactive">Ngưng hoạt động</Option>
+            </Select>
+          </Space>
+        </Col>
         <Col>
           <Button
             type="primary"
@@ -222,13 +252,18 @@ const PositionManagement = () => {
       </Row>
 
       <Table
-        dataSource={position}
+        dataSource={filteredData}
         columns={columns}
         loading={loading}
         rowKey="_id"
-        pagination={{ pageSize: 5 }}
+        pagination={{
+          pageSize: 5,
+          showSizeChanger: true,
+          pageSizeOptions: ["5", "10", "20", "50"],
+          showTotal: (total, range) =>
+            `${range[0]} - ${range[1]} trong ${total} chức vụ`,
+        }}
       />
-
       <Modal
         title={
           <div style={{ textAlign: "center", fontSize: 20, fontWeight: 600 }}>
@@ -278,7 +313,7 @@ const PositionManagement = () => {
             >
               <Select>
                 <Option value="active">Đang hoạt động</Option>
-                <Option value="inactive">Ẩn</Option>
+                <Option value="inactive">Ngưng hoạt động</Option>
               </Select>
             </Form.Item>
           )}

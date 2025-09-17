@@ -14,7 +14,7 @@ import {
 } from "antd";
 import dayjs from "dayjs";
 import { useWatch } from "antd/es/form/Form";
-import { fetchAllPatientProfiles } from "../../../services/patientProfile.api";
+import { fetchAllRole } from "../../../services/role.api";
 import { fetchAllDepartments } from "../../../services/medicalSpecialty.api";
 import { fetchAllPositons } from "../../../services/position.api";
 import {
@@ -41,7 +41,7 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedStaff }) => {
     if (!open) return;
     setLoading(true);
     Promise.all([
-      fetchAllPatientProfiles(),
+      fetchAllRole(),
       fetchAllDepartments(),
       fetchAllPositons(),
       fetchListUser(),
@@ -84,8 +84,20 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedStaff }) => {
           : null,
         address: selectedStaff.address || "",
         roleId: selectedStaff.roleId?._id || null,
-        departmentId: selectedStaff.departmentId?.map((d) => d._id) || [],
-        positionId: selectedStaff.positionId?.map((p) => p._id) || [],
+        departmentId: Array.isArray(selectedStaff?.departmentId)
+          ? selectedStaff.departmentId.map(d => d?._id ?? d)
+          : selectedStaff?.departmentId?._id
+          ? [selectedStaff.departmentId._id]
+          : typeof selectedStaff?.departmentId === "string"
+          ? [selectedStaff.departmentId]
+          : [],
+        positionId: Array.isArray(selectedStaff?.positionId)
+          ? selectedStaff.positionId.map(p => p?._id ?? p)
+          : selectedStaff?.positionId?._id
+          ? [selectedStaff.positionId._id]
+          : typeof selectedStaff?.positionId === "string"
+          ? [selectedStaff.positionId]
+          : [],
         description: selectedStaff.description || "",
         status: selectedStaff.status || "active",
       });
@@ -281,7 +293,8 @@ const ModalCreateUser = ({ open, onCancel, onSuccess, selectedStaff }) => {
             <Form.Item label="Trạng thái" name="status">
               <Select>
                 <Option value="active">Đang hoạt động</Option>
-                <Option value="inactive">Ẩn</Option>
+                <Option value="not_created">Chưa tạo tài khoản</Option>
+                <Option value="inactive">Ngưng hoạt động</Option>
               </Select>
             </Form.Item>
           )}
