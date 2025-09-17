@@ -26,11 +26,17 @@ const deleteRoles = (id) => {
   return axios.delete(`/api/roles/${id}`, getAuthHeader());
 };
 
+const searchRoles = (keyword) => {
+  return axios.get(
+    `/api/roles/search?keyword=${encodeURIComponent(keyword)}`,
+    getAuthHeader()
+  );
+};
 
 export {
   createRoles,
   updateRoles, 
   deleteRoles,
   fetchAllRole,
-
+  searchRoles
 };

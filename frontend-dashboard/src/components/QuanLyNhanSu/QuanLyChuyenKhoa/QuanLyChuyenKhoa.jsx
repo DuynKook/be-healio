@@ -12,19 +12,26 @@ import {
   Col,
   Tooltip,
   Tag,
+  Space
 } from "antd";
 import {
   PlusOutlined,
   UploadOutlined,
   EditOutlined,
   DeleteOutlined,
-  ExclamationCircleOutlined,
 } from "@ant-design/icons";
 
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import { createDepartment, deleteDepartment, fetchAllDepartments, updateDepartment } from "../../../services/medicalSpecialty.api";
+import {
+  createDepartment,
+  deleteDepartment,
+  fetchAllDepartments,
+  updateDepartment,
+} from "../../../services/medicalSpecialty.api";
 import { uploadFile } from "../../../services/upload.api";
+
+const { Option } = Select;
 
 const DepartmentManagement = () => {
   const [listChuyenKhoa, setListChuyenKhoa] = useState([]);
@@ -36,7 +43,9 @@ const DepartmentManagement = () => {
   const [deleteId, setDeleteId] = useState(null);
   const [fileList, setFileList] = useState([]);
   const [imageUrl, setImageUrl] = useState("");
-  const [fileName, setFileName] = useState(""); // ✅ Bổ sung
+  const [fileName, setFileName] = useState("");
+  const [searchText, setSearchText] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
 
   useEffect(() => {
     fetchChuyenKhoa();
@@ -45,7 +54,7 @@ const DepartmentManagement = () => {
   const sortByStatus = (users) => {
     return [...users].sort((a, b) => {
       if (a.status === b.status) return 0;
-      if (a.status === "inactive") return 1; // inactive xuống cuối
+      if (a.status === "inactive") return 1;
       if (b.status === "inactive") return -1;
       return 0;
     });
@@ -68,6 +77,16 @@ const DepartmentManagement = () => {
       setLoading(false);
     }
   };
+
+  //Lọc dữ liệu trước khi render Table
+  const filteredDepartments = listChuyenKhoa.filter((item) => {
+    const matchSearch = item.name
+      .toLowerCase()
+      .includes(searchText.toLowerCase());
+    const matchStatus =
+      filterStatus === "all" ? true : item.status === filterStatus;
+    return matchSearch && matchStatus;
+  });
 
   const beforeUpload = (file) => {
     const isJpgOrPng = file.type === "image/jpeg" || file.type === "image/png";
@@ -128,14 +147,19 @@ const DepartmentManagement = () => {
       if (selectedChuyenKhoa) {
         await updateDepartment(selectedChuyenKhoa._id, payload);
         message.success("Cập nhật chuyên khoa thành công!");
+        fetchChuyenKhoa(); 
       } else {
-        await createDepartment(payload);
+        const res = await createDepartment(payload);
         message.success("Thêm chuyên khoa thành công!");
+        if (res?.data) {
+          setListChuyenKhoa((prev) => [res.data, ...prev]);
+        } else {
+          fetchChuyenKhoa(); 
+        }
       }
 
       setModalVisible(false);
       resetForm();
-      fetchChuyenKhoa();
     } catch (err) {
       console.error(err);
       message.error("Có lỗi xảy ra!");
@@ -173,7 +197,6 @@ const DepartmentManagement = () => {
   const confirmDelete = async () => {
     try {
       const res = await deleteDepartment(deleteId);
-      console.log(res);
       if (res?.message) {
         message.success(res.message);
         fetchChuyenKhoa();
@@ -248,7 +271,7 @@ const DepartmentManagement = () => {
         const isactive = status === "active" || status === 1;
         return (
           <Tag color={isactive ? "green" : "red"}>
-            {isactive ? "Đang hoạt động" : "Ẩn"}
+            {isactive ? "Đang hoạt động" : "Ngưng hoạt động"}
           </Tag>
         );
       },
@@ -293,7 +316,26 @@ const DepartmentManagement = () => {
       </div>
 
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
-        <Col></Col>
+        <Col>
+          <Space size={12}>
+            <Input
+              placeholder="Tìm kiếm chuyên khoa..."
+              allowClear
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              style={{ width: 250, height: 40 }}
+            />
+            <Select
+              value={filterStatus}
+              style={{ width: 200, height: 40 }}
+              onChange={(value) => setFilterStatus(value)}
+            >
+              <Option value="all">Tất cả trạng thái</Option>
+              <Option value="active">Đang hoạt động</Option>
+              <Option value="inactive">Ngưng hoạt động</Option>
+            </Select>
+          </Space>
+        </Col>
         <Col>
           <Button
             type="primary"
@@ -310,13 +352,13 @@ const DepartmentManagement = () => {
 
       <Table
         rowKey="_id"
-        dataSource={listChuyenKhoa}
+        dataSource={filteredDepartments}
         columns={columns}
         loading={loading}
         pagination={{
-          pageSize: 5, // số dòng mỗi trang
-          showSizeChanger: true, // cho phép đổi số dòng/trang
-          pageSizeOptions: ["5", "10", "20", "50"], // các lựa chọn
+          pageSize: 5,
+          showSizeChanger: true,
+          pageSizeOptions: ["5", "10", "20", "50"],
           showTotal: (total, range) =>
             `${range[0]} - ${range[1]} trong ${total} chuyên khoa`,
         }}
@@ -394,7 +436,7 @@ const DepartmentManagement = () => {
             >
               <Select>
                 <Option value="active">Đang hoạt động</Option>
-                <Option value="inactive">Ẩn</Option>
+                <Option value="inactive">Ngưng hoạt động</Option>
               </Select>
             </Form.Item>
           )}

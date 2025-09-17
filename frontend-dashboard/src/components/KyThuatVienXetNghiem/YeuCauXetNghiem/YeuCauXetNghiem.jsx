@@ -19,7 +19,7 @@ import {
 const { Option } = Select;
 
 const statusLabels = {
-  pending_result: "Chờ kết quả",
+  pending: "Chờ kết quả",
   in_progress: "Đang xử lý",
   completed: "Hoàn thành",
   cancelled: "Hủy",
@@ -44,13 +44,15 @@ const TestList = () => {
         const formatted = res.data.map((item, index) => ({
           ...item,
           soThuTu: index + 1,
-          patientName: item.patientId?.fullName,
-          yearOfBirth: item.patientId?.dateOfBirth
-            ? new Date(item.patientId?.dateOfBirth).getFullYear()
+          patientName: item.medicalExaminationId?.patientId?.fullName,
+          yearOfBirth: item.medicalExaminationId?.patientId?.dateOfBirth
+            ? new Date(item.medicalExaminationId?.patientId?.dateOfBirth).getFullYear()
             : "",
-          address: item.patientId?.address,
-          doctorName: item.orderingDoctorId?.fullName,
-          testDate: new Date(item.orderDate).toLocaleDateString("vi-VN"),
+          address: item.medicalExaminationId?.patientId?.address,
+          doctorName: item.medicalExaminationId?.doctorId?.fullName,
+          testDate: item.medicalExaminationId?.scheduledDate
+            ? new Date(item.medicalExaminationId?.scheduledDate).toLocaleDateString("vi-VN")
+            : "",
           status: item.status,
         }));
         setData(formatted);
@@ -85,8 +87,6 @@ const TestList = () => {
   // }, []);
 
   const handleEdit = (record) => {
-    setSelectedPhieu(record);
-
     const items = record.testItems || [];
 
     setDanhSachXetNghiem(
@@ -94,12 +94,16 @@ const TestList = () => {
         _id: item._id,
         key: index,
         stt: index + 1,
-        testName: item.name,
+        testName: item.laboratoryTestCategoryId?.name || "",
+        group: item.laboratoryTestCategoryId?.group || "",
+        referenceRange: item.laboratoryTestCategoryId?.referenceRange || "",
+        unit: item.laboratoryTestCategoryId?.unit || "",
         result: item.result || "",
         note: item.note || "",
       }))
     );
 
+    setSelectedPhieu(record);
     setModalVisible(true);
   };
 
@@ -191,12 +195,10 @@ const TestList = () => {
 
   const columnsDetail = [
     { title: "STT", dataIndex: "stt", key: "stt", width: 60, align: "center" },
-    {
-      title: "Tên xét nghiệm",
-      dataIndex: "testName",
-      key: "testName",
-      align: "center",
-    },
+    { title: "Tên xét nghiệm", dataIndex: "testName", key: "testName", align: "center" },
+    { title: "Nhóm", dataIndex: "group", key: "group", align: "center" },
+    { title: "Giá trị tham chiếu", dataIndex: "referenceRange", key: "referenceRange", align: "center" },
+    { title: "Đơn vị", dataIndex: "unit", key: "unit", align: "center" },
     {
       title: "Kết quả",
       dataIndex: "result",
@@ -205,9 +207,7 @@ const TestList = () => {
       render: (text, record) => (
         <Input
           value={text}
-          onChange={(e) =>
-            handleInputChange(record.key, "result", e.target.value)
-          }
+          onChange={(e) => handleInputChange(record.key, "result", e.target.value)}
         />
       ),
     },
@@ -219,9 +219,7 @@ const TestList = () => {
       render: (text, record) => (
         <Input
           value={text}
-          onChange={(e) =>
-            handleInputChange(record.key, "note", e.target.value)
-          }
+          onChange={(e) => handleInputChange(record.key, "note", e.target.value)}
         />
       ),
     },

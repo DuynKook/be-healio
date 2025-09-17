@@ -33,6 +33,7 @@ const QuanLyNhanSu = () => {
   const [roles, setRoles] = useState([]);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
+  const [selectedStatus, setSelectedStatus] = useState("ALL");
 
   useEffect(() => {
     fetchUsers();
@@ -114,6 +115,23 @@ const QuanLyNhanSu = () => {
     }
     setFilteredUsers(sortByStatus(filtered));
   };
+
+  const filterUsers = (role, status) => {
+  let filtered = listUsers;
+
+  if (role !== "ALL") {
+    filtered = filtered.filter(
+      (user) => roleNameMap[user?.roleId?.roleName] === role
+    );
+  }
+
+  if (status !== "ALL") {
+    filtered = filtered.filter((user) => user.status === status);
+  }
+
+  setFilteredUsers(sortByStatus(filtered));
+};
+
 
   useEffect(() => {
     const delayDebounce = setTimeout(async () => {
@@ -259,13 +277,27 @@ const QuanLyNhanSu = () => {
             value={selectedRole}
             onChange={handleRoleChange}
             options={[
-              { label: "Tất cả", value: "ALL" },
+              { label: "Tất cả vai trò", value: "ALL" },
               ...Object.entries(roleNameMap).map(([key, label]) => ({
                 label,
                 value: label,
               })),
             ]}
-            style={{ width: 250, height: 40 }}
+            style={{ width: 200, height: 40 }}
+          />
+          <Select
+            value={selectedStatus}
+            onChange={(value) => {
+              setSelectedStatus(value);
+              filterUsers(selectedRole, value);
+            }}
+            options={[
+              { label: "Tất cả trạng thái", value: "ALL" },
+              { label: "Đang hoạt động", value: "active" },
+              { label: "Chưa tạo tài khoản", value: "not_created" },
+              { label: "Ngưng hoạt động", value: "inactive" },
+            ]}
+            style={{ width: 200, height: 40 }}
           />
         </Space>
       </Col>

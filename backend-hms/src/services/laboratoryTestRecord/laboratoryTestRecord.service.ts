@@ -20,7 +20,7 @@ const populateOptions = [
     path: "testItems",
     populate: {
       path: "laboratoryTestCategoryId",
-      select: "name unit referenceRange",
+      select: "group name unit referenceRange price",
     },
   },
 ];

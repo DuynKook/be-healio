@@ -46,4 +46,14 @@ const updateRoleStatus = async (id: string) => {
   );
 };
 
-export { findAllRoles, createRole, updateRoleById, updateRoleStatus };
+// Tìm kiếm vai trò theo tên hoặc mô tả
+const searchRoles = async (keyword: string) => {
+  return await Role.find({
+    $or: [
+      { roleName: { $regex: keyword, $options: "i" } },
+      { description: { $regex: keyword, $options: "i" } },
+    ],
+  }).lean();
+};
+
+export { findAllRoles, createRole, updateRoleById, updateRoleStatus, searchRoles };
