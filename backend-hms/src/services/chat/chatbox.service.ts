@@ -75,13 +75,18 @@ const getChatListService = async (userId: string) => {
 };
 
 // Tạo conversation mới nếu chat lần đầu
-const createConversationService = async (userId1: string, userId2: string) => {
+const createConversationService = async (
+  senderId: string,
+  receiverId: string
+) => {
   let conversation = await Conversation.findOne({
-    members: { $all: [userId1, userId2], $size: 2 },
+    members: { $all: [senderId, receiverId], $size: 2 },
   });
 
   if (!conversation) {
-    conversation = await Conversation.create({ members: [userId1, userId2] });
+    conversation = await Conversation.create({
+      members: [senderId, receiverId],
+    });
   }
 
   return conversation;

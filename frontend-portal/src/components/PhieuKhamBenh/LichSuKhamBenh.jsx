@@ -369,7 +369,7 @@ const MedicalHistory = () => {
               style={commonProps("#52c41a")}
               onClick={() => {
                 navigate(
-                  `/user/dashboard/messages?appointmentId=${record._id}&doctorId=${record.doctorId._id}&patientId=${record.patientId}&currentUserID=${user?._id}&currentRole=${user?.role}`
+                  `/user/dashboard/messages?senderID=${user?._id}&receiverID=${record.doctorId._id}`
                 );
               }}
             />
