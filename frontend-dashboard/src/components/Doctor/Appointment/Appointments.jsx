@@ -137,11 +137,28 @@ const Appointment = () => {
       console.log("Fetched appointments:", res.data);
       if (res?.data) {
         const sorted = [...res.data].sort((a, b) => {
-          // 1. Ưu tiên pending
-          if (a.status === "pending" && b.status !== "pending") return -1;
-          if (a.status !== "pending" && b.status === "pending") return 1;
-          // 2. Nếu cùng trạng thái thì so sánh createdAt (mới nhất lên đầu)
-          return new Date(b.createdAt) - new Date(a.createdAt);
+          const today = moment().startOf("day");
+          const aDate = moment(a.scheduledDate).startOf("day");
+          const bDate = moment(b.scheduledDate).startOf("day");
+
+          const aIsToday = aDate.isSame(today, "day");
+          const bIsToday = bDate.isSame(today, "day");
+
+          // 1. Ưu tiên lịch khám hôm nay
+          if (aIsToday && !bIsToday) return -1;
+          if (!aIsToday && bIsToday) return 1;
+
+          // 2. Nếu cùng ngày -> pending trước
+          if (aDate.isSame(bDate, "day")) {
+            if (a.status === "pending" && b.status !== "pending") return -1;
+            if (a.status !== "pending" && b.status === "pending") return 1;
+
+            // 2.1 Nếu cùng trạng thái thì sắp theo createdAt mới nhất
+            return new Date(b.createdAt) - new Date(a.createdAt);
+          }
+
+          // 3. Nếu khác ngày -> ngày gần nhất trước
+          return aDate - bDate;
         });
 
         setOriginalData(sorted);
