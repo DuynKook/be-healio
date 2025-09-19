@@ -5,8 +5,7 @@ import { useSelector } from "react-redux";
 
 const Userinfor = () => {
   const [searchParams] = useSearchParams();
-  const currentUserID = searchParams.get("currentUserID");
-  const currentUserRole = searchParams.get("currentRole");
+  const senderID = searchParams.get("senderID");
   const user = useSelector((state) => state.account?.user);
 
   const [userData, setUserData] = useState(null);

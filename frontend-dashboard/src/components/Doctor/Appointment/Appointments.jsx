@@ -136,7 +136,6 @@ const Appointment = () => {
       const res = await fetchMedicalExaminationsByDoctor(user._id);
       console.log("Fetched appointments:", res.data);
       if (res?.data) {
-        // Sắp xếp dữ liệu: Ưu tiên pending -> theo createdAt mới nhất
         const sorted = [...res.data].sort((a, b) => {
           // 1. Ưu tiên pending
           if (a.status === "pending" && b.status !== "pending") return -1;
@@ -468,7 +467,7 @@ const Appointment = () => {
             );
           }}
         >
-          Gọi
+          Gọi video
         </ActionButton>
 
         <ActionButton
@@ -477,11 +476,11 @@ const Appointment = () => {
           disabled={isDisabled}
           onClick={() =>
             navigate(
-              `/doctor/messages?appointmentId=${record._id}&patientId=${record.patientId}&doctorId=${record.doctorId._id}&currentUserID=${user?._id}&currentRole=${user?.role}`
+              `/doctor/messages?senderID=${user?._id}&receiverID=${record.patientId}`
             )
           }
         >
-          Nhắn
+          Nhắn tin
         </ActionButton>
 
         {/* Nút này chiếm cả hàng */}

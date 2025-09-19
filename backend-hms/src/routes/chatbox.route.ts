@@ -4,6 +4,7 @@ import {
   saveMessageController,
   getMessagesController,
   getChatListController,
+  createConversationController,
 } from "controllers/chat/chatbox.controller";
 import { ACCOUNT_ROLE } from "config/constants";
 
@@ -23,13 +24,19 @@ const chatRoutes = (app: Express) => {
       ACCOUNT_ROLE.NHANVIENNHATHUOC,
     ])
   );
-  router.get("/get-messages/:doctorId/:patientId", getMessagesController);
+
+  // Lấy hoặc tạo conversation
+  router.post("/conversation", createConversationController);
+
+  // Lấy tin nhắn theo conversationId
+  router.get("/messages/:conversationId", getMessagesController);
 
   // Lưu tin nhắn
-  router.post("/save-message", saveMessageController);
+  router.post("/message", saveMessageController);
+
+  // Lấy danh sách chat
   router.get("/chat-list", getChatListController);
 
-  // Mount vào app
   app.use("/api/chatbox", router);
 };
 

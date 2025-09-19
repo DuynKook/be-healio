@@ -114,6 +114,8 @@ const DashboardOverview = () => {
         getPendingPrescriptions(),
       ]);
 
+      console.log(resAll, respending);
+
       const allPres = resAll?.data || [];
       const pending = respending?.data || [];
 
@@ -201,9 +203,11 @@ const DashboardOverview = () => {
     { title: "Mã đơn", dataIndex: "_id", key: "_id" },
     {
       title: "Bệnh nhân",
-      dataIndex: ["patientId", "fullName"],
-      key: "patient",
+      render: (_, record) =>
+        record.medicalExamination?.patientProfileId?.fullName ||
+        "N/A",
     },
+
     {
       title: "Ngày tạo",
       dataIndex: "createdAt",

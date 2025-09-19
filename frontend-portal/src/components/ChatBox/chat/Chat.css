@@ -71,22 +71,43 @@
     flex-direction: column;
 
     .message {
-      width: auto;
       display: flex;
       margin-bottom: 20px;
       color: rgb(43, 42, 42);
 
       &.own {
         align-self: flex-end;
+
+        .texts {
+          align-items: flex-end;
+
+          .text-message {
+            max-width: 80%;
+            display: inline-block;
+            padding: 8px 12px;
+            margin: 0;
+            color: #000;
+            word-break: break-word;
+            font-size: 15px;
+            line-height: 1.4;
+          }
+        }
       }
 
       &.other {
         align-self: flex-start;
-        width: auto;
 
         .texts {
-          p {
-            background-color: #e3e3e3;
+          align-items: flex-start;
+          .text-message {
+            max-width: 80%;
+            display: inline-block;
+            padding: 8px 12px;
+            margin: 0;
+            color: #000;
+            word-break: break-word;
+            font-size: 15px;
+            line-height: 1.4;
           }
         }
       }
@@ -111,8 +132,13 @@
         }
 
         p {
-          padding: 3px;
-          border-radius: 10px;
+          display: inline-block;
+          padding: 8px 12px;
+          margin: 0;
+          color: #000;
+          word-break: break-word;
+          font-size: 15px;
+          line-height: 1.4;
         }
 
         span {
