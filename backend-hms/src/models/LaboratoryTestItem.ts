@@ -12,6 +12,7 @@ const LaboratoryTestItemSchema = new mongoose.Schema(
       ref: "LabTestCategory",
       required: true,
     },
+    attachments: [String], //file tài liệu
     result: { type: String },
     note: { type: String },
 

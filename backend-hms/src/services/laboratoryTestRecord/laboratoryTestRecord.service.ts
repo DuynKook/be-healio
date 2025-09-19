@@ -10,7 +10,7 @@ const populateOptions = [
     populate: [
       {
         path: "patientProfileId",
-        select: "fullName dateOfBirth gender address phoneNumber",
+        select: "fullName dateOfBirth gender address phoneNumber identityNumber occupation email insuranceNumber",
       },
       { path: "doctorId", select: "fullName specialty" },
     ],
@@ -86,7 +86,15 @@ const updateLaboratoryTestRecord = async (
 ) => {
   //Cập nhật từng kết quả item
   const updates = testItemsResults.map(item =>
-    updateLaboratoryTestItemResult(item._id, { result: item.result, note: item.note }, userId)
+    updateLaboratoryTestItemResult(
+      item._id, 
+      { 
+        result: item.result, 
+        note: item.note,
+        attachments: item.attachments
+      }, 
+      userId
+    )
   );
   await Promise.all(updates);
 

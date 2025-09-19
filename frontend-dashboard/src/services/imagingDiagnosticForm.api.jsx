@@ -19,22 +19,22 @@ const fetchAllPhieuChanDoan = async () => {
 };
 
 //Cập nhật trạng thái phiếu chẩn đoán
-const updatePhieuChanDoanStatus = async (id, trangThai) => {
+const updatePhieuChanDoanStatus = async (id, status) => {
   return axios.put(
-    `/api/imaging-form/update-imagingDiagnosticForm-status/${id}/trang-thai`,
-    { trangThai },
+    `/api/imaging-form/update-imagingDiagnosticForm-status/${id}/status`,
+    { status },
     getAuthHeader()
   );
 };
 
 // // Cập nhật kết quả chẩn đoán (kèm phòng + thiết bị)
-const capNhatKetQuaChanDoan = async (id, danhSachChanDoan) => {
+const capNhatKetQuaChanDoan = async (id, formItemsResults, facilityId, equipmentId) => {
   return axios.put(
-    `/api/imaging-form/update-imagingDiagnosticForm/${id}/ket-qua`,
+    `/api/imaging-form/update-imagingDiagnosticForm/${id}`,
     {
-      danhSachChanDoan,
-      // coSoVatChatId,
-      // trangThietBiId
+      formItemsResults,
+      facilityId,
+      equipmentId,
     },
     getAuthHeader()
   );

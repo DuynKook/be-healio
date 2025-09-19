@@ -33,7 +33,6 @@ const capNhatKetQuaXetNghiem = async (id, testItemsResults, facilityId, equipmen
     `/api/laboratoryTestRecord/update-laboratoryTestRecord/${id}`,
     {
       testItemsResults,
-      userId: localStorage.getItem("userId"), 
       facilityId,
       equipmentId,
     },

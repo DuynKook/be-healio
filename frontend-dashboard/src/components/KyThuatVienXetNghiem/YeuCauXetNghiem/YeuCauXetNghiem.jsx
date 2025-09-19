@@ -8,6 +8,7 @@ import {
   Modal,
   Input,
   Descriptions,
+  Upload,
   Tag,
 } from "antd";
 import {
@@ -18,6 +19,7 @@ import {
   CloseCircleOutlined,
   DollarOutlined,
   UndoOutlined,
+  PlusOutlined,
 } from "@ant-design/icons";
 import {
   capNhatKetQuaXetNghiem,
@@ -26,6 +28,7 @@ import {
 } from "../../../services/laboratoryTestRecord.api";
 import { fetchDanhSachThietBi } from "../../../services/medicalEquipment.api";
 import { fetchCoSoVatChat } from "../../../services/facility.api";
+import { uploadFile } from "../../../services/upload.api";
 const { Option } = Select;
 
 const STATUS_MAP = {
@@ -147,6 +150,12 @@ const TestList = () => {
         unit: item.laboratoryTestCategoryId?.unit || "",
         result: item.result || "",
         note: item.note || "",
+        taiLieu: (item.attachments || []).map((fileName, idx) => ({
+          uid: `${item._id}-doc-${idx}`,
+          name: fileName,
+          status: "done",
+          url: `${import.meta.env.VITE_BACKEND_URL}/public/docs/upload/${fileName}`,
+        })),
       }))
     );
 
@@ -156,7 +165,7 @@ const TestList = () => {
     loadFacilitiesAndEquipments();
     setModalVisible(true);
   };
-
+  // Khi nhập kết quả hoặc kết luận
   const handleInputChange = (key, field, value) => {
     const newData = danhSachXetNghiem.map((item) =>
       item.key === key ? { ...item, [field]: value } : item
@@ -164,12 +173,22 @@ const TestList = () => {
     setDanhSachXetNghiem(newData);
   };
 
+  // Khi thay đổi file upload
+  const handleUploadChange = (key, field, fileList) => {
+    const newData = danhSachXetNghiem.map((item) =>
+      item.key === key ? { ...item, [field]: fileList } : item
+    );
+    setDanhSachXetNghiem(newData);
+  };
+
+  // Lưu kết quả xét nghiệm
   const handleSaveResults = async () => {
     try {
       const testItemsResults = danhSachXetNghiem.map(item => ({
         _id: item._id,
         result: item.result,
         note: item.note,
+        attachments: (item.taiLieu || []).map((f) => f.name),
       }));
       await capNhatKetQuaXetNghiem(
         selectedPhieu._id, 
@@ -258,6 +277,46 @@ const TestList = () => {
     { title: "Giá trị tham chiếu", dataIndex: "referenceRange", key: "referenceRange", align: "center" },
     { title: "Đơn vị", dataIndex: "unit", key: "unit", align: "center" },
     {
+      title: "Tài liệu",
+      dataIndex: "taiLieu",
+      key: "taiLieu",
+      align: "center",
+      render: (_, record) => (
+        <Upload
+          multiple
+          fileList={record.taiLieu || []}
+          accept=".pdf,.doc,.docx"
+          customRequest={async ({ file, onSuccess, onError }) => {
+            try {
+              const res = await uploadFile(file);
+              const result = res.data;
+              if (result?.status === "success") {
+                const fileName = result.path;
+                handleUploadChange(record.key, "taiLieu", [
+                  ...(record.taiLieu || []),
+                  { uid: file.uid, name: fileName, status: "done", url: fileName },
+                ]);
+                onSuccess(result, file);
+              } else {
+                throw new Error(result?.error || "Upload file thất bại!");
+              }
+            } catch (err) {
+              onError(err);
+            }
+          }}
+          onRemove={(file) =>
+            handleUploadChange(
+              record.key,
+              "taiLieu",
+              (record.taiLieu || []).filter((f) => f.uid !== file.uid)
+            )
+          }
+        >
+          <Button icon={<PlusOutlined />}>Thêm file</Button>
+        </Upload>
+      ),
+    },
+    {
       title: "Kết quả",
       dataIndex: "result",
       key: "result",
@@ -342,7 +401,7 @@ const TestList = () => {
               </Descriptions.Item>
             </Descriptions>
 
-<div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
+        <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
           <div style={{ flex: 1 }}>
             <label>Cơ sở vật chất</label>
             <Select

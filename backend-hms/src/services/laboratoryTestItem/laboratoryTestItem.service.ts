@@ -40,6 +40,11 @@ const updateLaboratoryTestItemResult = async (
 
   item.result = data.result || item.result;
   item.note = data.note || item.note;
+
+  if (data.attachments && data.attachments.length > 0) {
+    item.attachments = data.attachments; // danh sách file tài liệu
+  }
+
   if (userId && mongoose.Types.ObjectId.isValid(userId)) {
     item.resultEnteredBy = new mongoose.Types.ObjectId(userId);
   }

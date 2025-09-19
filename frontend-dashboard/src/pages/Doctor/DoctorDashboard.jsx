@@ -42,6 +42,7 @@ import ChatPage from "../ChatBox/ChatPage";
 import "./DoctorDashboard.css";
 import MedicalReport from "components/Doctor/MedicalReport/MedicalReport";
 import VideoCallPage from "../VideoCall/VideoCallPage";
+import DoctorCreatePost from "../../components/Doctor/Article/Article";
 const { Sider, Content } = Layout;
 
 const DoctorDashboard = () => {
@@ -133,6 +134,11 @@ const DoctorDashboard = () => {
           ],
         },
         { label: "Hồ sơ bệnh nhân", key: "patient", icon: <IdcardOutlined /> },
+        {
+          label: "Bài viết",
+          key: "article",
+          icon: <FileTextOutlined />,
+        },
         { label: "Tin nhắn", key: "messages", icon: <MessageOutlined /> },
         { label: "Gửi Email", key: "send-email", icon: <MailOutlined /> },
       ],
@@ -226,6 +232,7 @@ const DoctorDashboard = () => {
               <Route path="doctorinfo" element={<UpdateProfile />} />
               <Route path="changepassword" element={<ChangePasswordModal />} />
               <Route path="video-call" element={<VideoCallPage />} />
+              <Route path="article" element={<DoctorCreatePost />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />
             </Routes>
           </div>

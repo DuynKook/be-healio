@@ -1,5 +1,6 @@
 import ImagingDiagnosticForm from "models/ImagingDiagnosticForm";
 import MedicalExamination from "models/MedicalExaminations";
+import { updateItemResult } from "services/imagingDiagnosticItem/imagingDiagnosticItem.service";
 
 const populateOptions = [
   {
@@ -8,7 +9,7 @@ const populateOptions = [
     populate: [
       {
         path: "patientProfileId",
-        select: "fullName dateOfBirth gender address phoneNumber",
+        select: "fullName dateOfBirth gender address phoneNumber identityNumber occupation email insuranceNumber",
       },
       { path: "doctorId", select: "fullName specialty" },
     ],
@@ -17,7 +18,7 @@ const populateOptions = [
   { path: "facilityId", select: "name type location" },
   {
     path: "imagingItems",
-    populate: { path: "imagingCategoryId", select: "name modality bodyPart" },
+    populate: { path: "imagingCategoryId", select: "name modality bodyPart price" },
   },
 ];
 
@@ -61,10 +62,37 @@ const createImagingDiagnosticForm = async (dto: any) => {
   return form;
 };
 
-const updateImagingDiagnosticForm = async (id: string, dto: any) => {
-  return await ImagingDiagnosticForm.findByIdAndUpdate(id, dto, {
-    new: true,
-  }).populate(populateOptions);
+const updateImagingDiagnosticForm = async (
+  formId: string, 
+  formItemsResults: Array<any>,
+  userId: string,
+  facilityId?: string,
+  equipmentId?: string
+) => {
+  const updates = formItemsResults.map(item =>
+      updateItemResult(
+        item._id,
+        {
+          result: item.result,
+          conclusion: item.conclusion,
+          clinicalDiagnosis: item.clinicalDiagnosis,
+          images: item.images,
+          attachments: item.attachments
+        },
+        userId
+      )
+    );
+    await Promise.all(updates);
+  return await ImagingDiagnosticForm.findByIdAndUpdate(
+    formId, 
+    { 
+      status: "completed", 
+      resultDate: new Date(),
+      facilityId,
+      equipmentId,
+    },
+    { new: true }
+  ).populate(populateOptions);
 };
 
 const deleteImagingDiagnosticForm = async (id: string) => {
@@ -79,6 +107,9 @@ const updateImagingDiagnosticFormStatus = async (
   newStatus: string
 ) => {
   const validStatus = ["pending", "in_progress", "completed", "cancelled"];
+  if (!validStatus.includes(newStatus)) {
+    throw new Error("Trạng thái không hợp lệ");
+  }
   return await ImagingDiagnosticForm.findByIdAndUpdate(
     id,
     { status: newStatus },
