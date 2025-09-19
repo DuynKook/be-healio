@@ -13,8 +13,8 @@ const PrescriptionItemSchema = new mongoose.Schema(
     quantity: { type: Number, required: true }, // Tổng số viên
     instructions: { type: String }, // Ghi chú thêm
 
-    // Giá và tiền
-    price: { type: Number, default: 0 }, // giá tại thời điểm kê
+    // // Giá và tiền
+    // price: { type: Number, default: 0 }, // giá tại thời điểm kê
   },
   { _id: true, collection: "prescription_items", timestamps: true }
 );

@@ -7,6 +7,7 @@ const MedicationSchema = new mongoose.Schema(
     ingredient: { type: String }, // Thành phần hoạt chất
     unit: { type: String, required: true }, // Viên, ống, chai...
     usage: { type: String }, // Công dụng / chỉ định
+    purchasePrice: { type: Number, default: 0 },
     salePrice: { type: Number, default: 0 },
     stock: { type: Number, default: 0 }, // Số lượng tồn kho
     stockAlertQuantity: { type: Number, default: 0 },

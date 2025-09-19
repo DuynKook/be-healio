@@ -259,8 +259,6 @@ const UpdateProfile = () => {
   const allowShowDeptAndPosition = [
     "BacSi",
     "TruongKhoa",
-    "KyThuatVienXetNghiem",
-    "KyThuatVienChanDoanHinhAnh",
   ].includes(user?.role);
 
   return (
@@ -354,20 +352,6 @@ const UpdateProfile = () => {
               </Form.Item>
             </Col>
           </Row>
-
-          {/* 
-          <Row gutter={[20, 5]}>
-            <Col span={10}>
-              <Form.Item label="Giá khám" name="giaKham" rules={[{ required: true, message: "Vui lòng nhập Giá khám!" }]}> 
-                <InputNumber
-                  style={{ width: "80%" }}
-                  min={100000}
-                  formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
-                  addonAfter={"VNĐ"}
-                />
-              </Form.Item>
-            </Col>
-          </Row> */}
 
           {allowShowDeptAndPosition && (
             <Row gutter={[20, 5]}>

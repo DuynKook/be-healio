@@ -57,9 +57,9 @@ const MedicalExaminationSchema = new mongoose.Schema(
       enum: ["pending", "partial", "paid", "refunded", "cancelled", "refunded"],
       default: "pending",
     },
-    depositAmount: { type: Number, default: 0 }, // tiền cọc
-    remainingAmount: { type: Number, default: 0 }, // còn lại phải trả
-    amountPaid: { type: Number, default: 0 },
+    // depositAmount: { type: Number, default: 0 }, // tiền cọc
+    // remainingAmount: { type: Number, default: 0 }, // còn lại phải trả
+    // amountPaid: { type: Number, default: 0 },
 
     paymentMethod: { type: String, default: null },
     depositType: {

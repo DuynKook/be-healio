@@ -36,8 +36,8 @@ const PrescriptionSchema = new mongoose.Schema(
       type: String,
       enum: ["cash", "card", "insurance", "transfer"],
     },
-    insurancepaidAmount: { type: Number, default: 0 },
-    patientpaidAmount: { type: Number, default: 0 },
+    // insurancepaidAmount: { type: Number, default: 0 },
+    // patientpaidAmount: { type: Number, default: 0 },
   },
   { timestamps: true, collection: "prescriptions" }
 );
