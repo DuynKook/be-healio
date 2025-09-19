@@ -35,7 +35,10 @@ const PostManagement = () => {
     setLoading(true);
     try {
       const res = await fetchAllBaiViet();
-      if (res?.data) setPosts(res.data);
+      if (res?.data){
+        const publishedPosts = res.data.filter(post => post.status === "published");
+        setPosts(publishedPosts);
+      }
     } catch {
       message.error("Lỗi tải danh sách bài viết");
     } finally {
@@ -119,9 +122,29 @@ const PostManagement = () => {
     }
   };
 
+  const renderStatus = (status) => {
+    switch (status) {
+      case "draft":
+        return <Tag color="default">Nháp</Tag>;
+      case "pending_review":
+        return <Tag color="orange">Chờ duyệt</Tag>;
+      case "published":
+        return <Tag color="green">Đã xuất bản</Tag>;
+      case "rejected":
+        return <Tag color="red">Từ chối</Tag>;
+      default:
+        return <Tag>Không rõ</Tag>;
+    }
+  };
+
   const columns = [
   { title: "STT", render: (_, __, index) => index + 1, width: 60 },
   { title: "Tiêu đề", dataIndex: "title" },
+  {
+      title: "Tác giả",
+      dataIndex: "author",
+      render: (author) => author?.fullName || "Người dùng ẩn danh",
+    },
   {
     title: "Nội dung",
     dataIndex: "content",
@@ -141,24 +164,15 @@ const PostManagement = () => {
     ),
   },
   {
-    title: "Chuyên mục",
-    dataIndex: "category",
-    render: (cat) => cat || "Không có",
-  },
-  {
     title: "Ngày xuất bản",
     dataIndex: "publishedAt",
     render: (date) => new Date(date).toLocaleDateString(),
   },
   {
     title: "Trạng thái",
-    dataIndex: "isPublished",
+    dataIndex: "status",
     align: "center",
-    render: (isPublished) => (
-      <Tag color={isPublished ? "green" : "red"}>
-        {isPublished ? "Đã xuất bản" : "Nháp"}
-      </Tag>
-    ),
+    render: renderStatus
   },
   {
     title: "Hành động",

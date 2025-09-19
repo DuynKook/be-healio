@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import {
   Table,
   Button,
@@ -12,35 +13,40 @@ import {
   Input,
   Select,
   Tag,
-  Switch,
+  Upload,
 } from "antd";
-import { PlusOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
+import { PlusOutlined, EditOutlined, DeleteOutlined, SendOutlined } from "@ant-design/icons";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import SearchComponent from "components/Common/Search/SearchComponent";
-
-// Giả lập API
-// import { fetchAllBaiViet, createBaiViet, updateBaiViet, deletePost } from "services/article.api";
+import { fetchAllArticleTopics } from "../../../services/articleTopic.api";
+import { 
+  getArticlesByAuthor, 
+  createArticleDraft,
+  updateArticleDraft,
+  submitArticleDraft,
+} from "../../../services/article.api";
 
 const DoctorCreatePost = () => {
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [selected, setSelected] = useState(null);
-  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
-  const [deleteId, setDeleteId] = useState(null);
   const [form] = Form.useForm();
+  const [topics, setTopics] = useState([]);
+  const [editorContent, setEditorContent] = useState("");
+  const user = useSelector((state) => state.account.user);
 
-  // Tải danh sách bài viết
+  // Tải danh sách bài viết của bác sĩ
   const loadPosts = async () => {
+    if (!user._id) return;
     setLoading(true);
     try {
-      // const res = await fetchAllBaiViet();
-      // if (res?.data) setArticles(res.data);
-      setArticles([
-        { _id: "1", title: "Bài viết mẫu", summary: "Tóm tắt", isPublished: true },
-      ]);
-    } catch {
+      const res = await getArticlesByAuthor(user._id);
+      console.log("ds article", res);
+      setArticles(res);
+    } catch (err) {
+      console.error(err);
       message.error("Lỗi tải danh sách bài viết");
     } finally {
       setLoading(false);
@@ -48,8 +54,23 @@ const DoctorCreatePost = () => {
   };
 
   useEffect(() => {
-    loadPosts();
-  }, []);
+    if (user?._id) loadPosts();
+  }, [user]);
+
+  useEffect(() => {
+  const loadTopics = async () => {
+  try {
+    const res = await fetchAllArticleTopics();
+    console.log("topic", res);
+    setTopics(res.data || []);
+  } catch (err) {
+    console.error(err);
+    message.error("Không thể tải danh sách chủ đề");
+    setTopics([]);
+  }
+};
+  loadTopics();
+}, []);
 
   // Gán dữ liệu vào form khi chọn chỉnh sửa
   useEffect(() => {
@@ -61,25 +82,34 @@ const DoctorCreatePost = () => {
         content: selected.content || "",
         thumbnail: selected.thumbnail || "",
         tags: selected.tags || [],
-        category: selected.category || "",
-        relatedDoctorIds: selected.relatedDoctorIds || [],
-        relatedDepartmentId: selected.relatedDepartmentId || "",
-        topicId: selected.topicId || "",
-        isPublished: selected.isPublished || false,
+        topic: selected.topicId || null, 
+        seo: {
+          keywords: selected.seo?.keywords || [],
+          metaDescription: selected.seo?.metaDescription || "",
+        },
       });
+      setEditorContent(selected.content || "");
+    } else {
+      form.resetFields();
+      setEditorContent("");
     }
   }, [selected, form]);
 
-  // Lưu bài viết
+  // Lưu bài viết nháp
   const handleFinish = async (values) => {
     try {
-      const payload = { ...values };
+      const payload = {
+        ...values,
+        author: user._id,
+        topicId: values.topic,
+      };
+      delete payload.topic;
       if (selected) {
-        // await updateBaiViet(selected._id, payload);
-        message.success("Cập nhật bài viết thành công");
+        await updateArticleDraft(selected._id, payload);
+        message.success("Cập nhật bài viết nháp thành công");
       } else {
-        // await createBaiViet(payload);
-        message.success("Thêm bài viết thành công");
+        await createArticleDraft(payload);
+        message.success("Tạo bài viết nháp thành công");
       }
       setModalVisible(false);
       form.resetFields();
@@ -87,21 +117,19 @@ const DoctorCreatePost = () => {
       loadPosts();
     } catch (err) {
       console.error(err);
-      message.error("Có lỗi xảy ra!");
+      message.error(err?.response?.data?.message || "Có lỗi xảy ra!");
     }
   };
 
-  // Xóa bài viết
-  const confirmDelete = async () => {
+  // Gửi duyệt bài viết (draft -> pending_review)
+  const handleSendReview = async (id) => {
     try {
-      // await deletePost(deleteId);
-      message.success("Xóa bài viết thành công");
-      setDeleteModalVisible(false);
-      setDeleteId(null);
+      await submitArticleDraft(id);
+      message.success("Đã gửi bài viết chờ duyệt");
       loadPosts();
     } catch (err) {
       console.error(err);
-      message.error("Xóa thất bại!");
+      message.error(err?.response?.data?.message || "Không thể gửi duyệt");
     }
   };
 
@@ -116,17 +144,35 @@ const DoctorCreatePost = () => {
     setArticles(filtered);
   };
 
+  const renderStatus = (status) => {
+    switch (status) {
+      case "draft":
+        return <Tag color="default">Nháp</Tag>;
+      case "pending_review":
+        return <Tag color="orange">Chờ duyệt</Tag>;
+      case "published":
+        return <Tag color="green">Đã xuất bản</Tag>;
+      case "rejected":
+        return <Tag color="red">Từ chối</Tag>;
+      default:
+        return <Tag>Không rõ</Tag>;
+    }
+  };
+
   const columns = [
     { title: "STT", render: (_, __, index) => index + 1, width: 60 },
     { title: "Tiêu đề", dataIndex: "title" },
+    { 
+      title: "Chủ đề", 
+      dataIndex: "topicId", 
+      render: (id) => topics.find((t) => t._id === id)?.name || "-",
+    },
     { title: "Tóm tắt", dataIndex: "summary" },
     {
       title: "Trạng thái",
-      dataIndex: "isPublished",
+      dataIndex: "status",
       align: "center",
-      render: (val) => (
-        <Tag color={val ? "green" : "red"}>{val ? "Đã xuất bản" : "Nháp"}</Tag>
-      ),
+      render: renderStatus,
     },
     {
       title: "Hành động",
@@ -143,20 +189,17 @@ const DoctorCreatePost = () => {
               }}
             />
           </Tooltip>
-          <Tooltip title="Xóa">
+          <Tooltip title="Gửi duyệt">
             <Button
               type="link"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={() => {
-                setDeleteId(record._id);
-                setDeleteModalVisible(true);
-              }}
+              icon={<SendOutlined />}
+              onClick={() => handleSendReview(record._id)}
+              disabled={record.status === "published"} // ví dụ: disable nếu đã xuất bản
             />
           </Tooltip>
         </Space>
       ),
-    },
+    }
   ];
 
   return (
@@ -183,7 +226,7 @@ const DoctorCreatePost = () => {
               setSelected(null);
             }}
           >
-            Thêm bài viết
+            Thêm bài viết nháp
           </Button>
         </Col>
       </Row>
@@ -194,7 +237,7 @@ const DoctorCreatePost = () => {
       <Modal
         title={
           <div style={{ textAlign: "center", fontSize: 20, fontWeight: 600 }}>
-            {selected ? "CẬP NHẬT BÀI VIẾT" : "THÊM BÀI VIẾT"}
+            {selected ? "CẬP NHẬT BÀI VIẾT NHÁP" : "THÊM BÀI VIẾT NHÁP"}
           </div>
         }
         open={modalVisible}
@@ -215,11 +258,29 @@ const DoctorCreatePost = () => {
             <Input />
           </Form.Item>
 
-          <Form.Item name="slug" label="Slug">
+          <Form.Item 
+            label="Chủ đề" 
+            name="topic"
+            rules={[{ required: true, message: "Vui lòng chọn chủ đề!" }]}
+          >
+             <Select placeholder="Chọn chủ đề bài viết">
+              {topics.map((t) => (
+                <Select.Option key={t._id} value={t._id}>
+                  {t.name}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+
+          <Form.Item 
+            name="slug" 
+            label="Đường dẫn SEO của bài viết"
+            rules={[{ required: true, message: "Vui lòng nhập đường dẫn SEO bài viết!" }]}
+          >
             <Input />
           </Form.Item>
 
-          <Form.Item name="summary" label="Tóm tắt">
+          <Form.Item name="summary" label="Tóm tắt ngắn">
             <Input.TextArea rows={3} />
           </Form.Item>
 
@@ -230,56 +291,57 @@ const DoctorCreatePost = () => {
           >
             <CKEditor
               editor={ClassicEditor}
-              data={form.getFieldValue("content") || ""}
+              data={editorContent}
               onChange={(event, editor) => {
                 const data = editor.getData();
-                form.setFieldsValue({ content: data });
+                setEditorContent(data);      
+                form.setFieldsValue({ content: data }); 
               }}
             />
           </Form.Item>
 
-          <Form.Item name="thumbnail" label="Thumbnail URL">
-            <Input />
+          <Form.Item name="thumbnail" label="Ảnh đại diện">
+            <Upload
+              listType="picture-card"
+              maxCount={1}
+              beforeUpload={() => false} // không upload tự động
+              onChange={({ file }) => {
+                // tự upload file lên server của bạn, rồi set URL
+                if (file.originFileObj) {
+                  const url = URL.createObjectURL(file.originFileObj);
+                  form.setFieldsValue({ thumbnail: url });
+                }
+              }}
+            >
+              <div>Upload</div>
+            </Upload>
           </Form.Item>
 
           <Form.Item name="tags" label="Tags">
             <Select mode="tags" placeholder="Thêm tags" />
           </Form.Item>
 
-          <Form.Item name="category" label="Chuyên mục">
-            <Select>
-              <Select.Option value="Blog">Blog</Select.Option>
-              <Select.Option value="Tư vấn">Tư vấn</Select.Option>
-              <Select.Option value="Tin tức">Tin tức</Select.Option>
-            </Select>
+          <Form.Item label="Từ khoá SEO" name={["seo", "keywords"]}>
+            <Select mode="tags" placeholder="Nhập từ khoá SEO" />
+          </Form.Item>
+
+          <Form.Item
+            label="Mô tả SEO"
+            name={["seo", "metaDescription"]}
+            rules={[{ max: 160, message: "Mô tả SEO không nên dài quá 160 ký tự" }]}
+          >
+            <Input.TextArea rows={2} placeholder="Mô tả ngắn cho SEO (meta description)" />
           </Form.Item>
 
           <Form.Item>
             <div style={{ display: "flex", justifyContent: "center", gap: 20 }}>
               <Button type="primary" htmlType="submit">
-                Lưu
+                Lưu nháp
               </Button>
               <Button onClick={() => setModalVisible(false)}>Hủy</Button>
             </div>
           </Form.Item>
         </Form>
-      </Modal>
-
-      {/* Modal xóa */}
-      <Modal
-        title="Xác nhận xóa"
-        open={deleteModalVisible}
-        onCancel={() => setDeleteModalVisible(false)}
-        footer={
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-            <Button onClick={() => setDeleteModalVisible(false)}>Hủy</Button>
-            <Button danger type="primary" onClick={confirmDelete}>
-              Xóa
-            </Button>
-          </div>
-        }
-      >
-        <p>Bạn có chắc muốn xóa bài viết này?</p>
       </Modal>
     </>
   );
