@@ -22,12 +22,36 @@ const fetchAllBaiViet = async () => {
   return axios.get(`/api/article/get-all-articles`, getAuthHeader());
 };
 
-const updateArticlePublishStatus = (id, isPublished) => {
-  return axios.put(
-    `/api/article/update-status-article}/${id}/publish-status`,
-    { isPublished },
+const updateArticlePublishStatus = (id, action, rejectedReason) => {
+  return axios.patch(
+    `/api/article/update-status-article/${id}`,
+    { action, rejectedReason },
     getAuthHeader()
   );
+};
+
+const getArticlesByAuthor = async (authorId) => {
+  const res = await axios.get(`/api/article/get-article/${authorId}`, getAuthHeader());
+  return res.data;
+};
+
+//Tạo bài viết nháp
+const createArticleDraft = async (data) => {
+  const res = await axios.post(`/api/article/create-article-draft`, data,
+    getAuthHeader());
+  return res.data;
+};
+
+//Cập nhật bài viết nháp
+const updateArticleDraft = async (id, data) => {
+  const res = await axios.put(`/api/article/update-article-draft/${id}`, data, getAuthHeader());
+  return res.data;
+};
+
+//Gửi duyệt bài viết nháp
+const submitArticleDraft = async (id) => {
+  const res = await axios.post(`/api/article/update-status-article-draft/${id}`, null, getAuthHeader());
+  return res.data;
 };
 
 export {
@@ -35,4 +59,8 @@ export {
   createBaiViet,
   updateBaiViet,
   updateArticlePublishStatus,
+  getArticlesByAuthor,
+  createArticleDraft,
+  updateArticleDraft,
+  submitArticleDraft,
 };

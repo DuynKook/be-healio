@@ -176,11 +176,11 @@ const ListMedicalExamination = () => {
                 </Form.Item>
                 <Form.Item label="Giới tính">
                   <Radio.Group
-                    value={selectedRecord?.patientProfileId?.gender}
+                    value={selectedRecord?.patientProfileId?.gender ? "1" : "0"}
                     disabled
                   >
-                    <Radio value="Nam">Nam</Radio>
-                    <Radio value="Nữ">Nữ</Radio>
+                    <Radio value="1">Nam</Radio>
+                    <Radio value="0">Nữ</Radio>
                   </Radio.Group>
                 </Form.Item>
                 <Form.Item label="Số điện thoại">
