@@ -15,6 +15,8 @@ const ImagingDiagnosticItemSchema = new mongoose.Schema(
 
     images: [String], // danh sách ảnh lưu trữ
 
+    attachments: [String], //file tài liệu
+    
     // mô tả chi tiết kết quả
     result: { type: String },
 

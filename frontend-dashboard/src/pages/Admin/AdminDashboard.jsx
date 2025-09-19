@@ -37,6 +37,7 @@ import ArticleTopicManagement from "../../components/Admin/QuanLyBaiViet/ChuDeBa
 import RoleManagement from "../../components/Admin/QuanLyVaiTro/QuanLyVaiTro";
 import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
+import ApprovePostManagement from "../../components/Admin/QuanLyBaiViet/DuyetBaiViet";
 import "./AdminDashboard.css";
 import { getUserById } from "../../services/user.api";
 import { logoutUser } from "../../services/auth.api";
@@ -124,9 +125,14 @@ const AdminDashboard = () => {
           icon: <ReadOutlined />,
           children: [
             {
+              label: "Duyệt bài viết",
+              key: "duyet-bai-viet",
+              icon: <SolutionOutlined />, 
+            },
+            {
               label: "Bài viết",
               key: "bai-viet",
-              icon: <FileDoneOutlined />, // icon mới cho bài viết
+              icon: <FileDoneOutlined />,
             },
             {
               label: "Chủ đề bài viết",
@@ -217,10 +223,8 @@ const AdminDashboard = () => {
               <Route path="tai-khoan" element={<UserManagement />} />
               <Route path="vai-tro" element={<RoleManagement />} />
               <Route path="bai-viet" element={<PostManagement />} />
-              <Route
-                path="chu-de-bai-viet"
-                element={<ArticleTopicManagement />}
-              />
+              <Route path="chu-de-bai-viet" element={<ArticleTopicManagement />}/>
+              <Route path="duyet-bai-viet" element={<ApprovePostManagement />} />
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="mat-khau" element={<ChangePasswordModal />} />
               <Route path="send-email" element={<BroadcastEmail />} />

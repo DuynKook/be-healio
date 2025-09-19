@@ -19,7 +19,11 @@ const createItem = async (data: any) => {
   return await item.save();
 };
 
-const updateItemResult = async (itemId: string, dto: any, userId: string) => {
+const updateItemResult = async (
+  itemId: string, 
+  dto: any, 
+  userId: string
+) => {
   const item = await ImagingDiagnosticItem.findById(itemId);
   if (!item) throw new Error("Không tìm thấy hạng mục chẩn đoán");
 
@@ -29,6 +33,10 @@ const updateItemResult = async (itemId: string, dto: any, userId: string) => {
 
   if (dto.images && dto.images.length > 0) {
     item.images = dto.images; // danh sách URL ảnh
+  }
+
+  if (dto.attachments && dto.attachments.length > 0) {
+    item.attachments = dto.attachments; // danh sách file tài liệu
   }
 
   if (userId && mongoose.Types.ObjectId.isValid(userId)) {

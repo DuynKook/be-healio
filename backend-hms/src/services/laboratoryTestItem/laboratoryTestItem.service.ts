@@ -32,14 +32,19 @@ const createLaboratoryTestItem = async (dto: any) => {
 // Cập nhật kết quả
 const updateLaboratoryTestItemResult = async (
   itemId: string,
-  dto: any,
+  data: any,
   userId: string
 ) => {
   const item = await LaboratoryTestItem.findById(itemId);
   if (!item) throw new Error("Không tìm thấy hạng mục xét nghiệm");
 
-  item.result = dto.result || item.result;
-  item.note = dto.note || item.note;
+  item.result = data.result || item.result;
+  item.note = data.note || item.note;
+
+  if (data.attachments && data.attachments.length > 0) {
+    item.attachments = data.attachments; // danh sách file tài liệu
+  }
+
   if (userId && mongoose.Types.ObjectId.isValid(userId)) {
     item.resultEnteredBy = new mongoose.Types.ObjectId(userId);
   }

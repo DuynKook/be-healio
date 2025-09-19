@@ -1,15 +1,16 @@
 import LaboratoryTestRecord from "models/LaboratoryTestRecord";
 import LaboratoryTestItem from "models/LaboratoryTestItem";
 import MedicalExamination from "models/MedicalExaminations";
+import { updateLaboratoryTestItemResult } from "services/laboratoryTestItem/laboratoryTestItem.service";
 
 const populateOptions = [
   {
     path: "medicalExamination",
-    select: "examinationCode patientId doctorId diagnosis scheduledDate",
+    select: "examinationCode patientId patientProfileId doctorId diagnosis scheduledDate",
     populate: [
       {
         path: "patientProfileId",
-        select: "fullName dateOfBirth gender address phoneNumber",
+        select: "fullName dateOfBirth gender address phoneNumber identityNumber occupation email insuranceNumber",
       },
       { path: "doctorId", select: "fullName specialty" },
     ],
@@ -76,10 +77,38 @@ const createLaboratoryTestRecord = async (dto: any) => {
   return record;
 };
 
-const updateLaboratoryTestRecord = async (id: string, dto: any) => {
-  return await LaboratoryTestRecord.findByIdAndUpdate(id, dto, {
-    new: true,
-  }).populate(populateOptions);
+const updateLaboratoryTestRecord = async (
+  recordId: string,
+  testItemsResults: Array<any>,
+  userId: string,
+  facilityId?: string,
+  equipmentId?: string
+) => {
+  //Cập nhật từng kết quả item
+  const updates = testItemsResults.map(item =>
+    updateLaboratoryTestItemResult(
+      item._id, 
+      { 
+        result: item.result, 
+        note: item.note,
+        attachments: item.attachments
+      }, 
+      userId
+    )
+  );
+  await Promise.all(updates);
+
+  //Đánh dấu phiếu hoàn thành
+  return await LaboratoryTestRecord.findByIdAndUpdate(
+    recordId,
+    { 
+      status: "completed", 
+      resultDate: new Date(),
+      facilityId,
+      equipmentId,
+    },
+    { new: true }
+  ).populate(populateOptions);
 };
 
 const updateLaboratoryTestRecordStatus = async (
@@ -101,13 +130,6 @@ const updateLaboratoryTestRecordStatus = async (
   ).populate(populateOptions);
 };
 
-const cancelLaboratoryTestRecord = async (id: string) => {
-  const record = await LaboratoryTestRecord.findById(id);
-  if (!record) return null;
-  record.status = "cancelled";
-  return await record.save();
-};
-
 export {
   findAllLaboratoryTestRecords,
   findLaboratoryTestRecordById,
@@ -115,5 +137,4 @@ export {
   createLaboratoryTestRecord,
   updateLaboratoryTestRecord,
   updateLaboratoryTestRecordStatus,
-  cancelLaboratoryTestRecord,
 };

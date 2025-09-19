@@ -35,6 +35,7 @@ import UpdateProfile from "../../components/Common/UpdateProfile/UpdateProfile";
 import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePasswordModal";
 import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import DanhSachChanDoan from "../../components/KyThuatVienChanDoanHinhAnh/YeuCauChanDoan/YeuCauChanDoan";
+import PatientTestRecords from "../../components/KyThuatVienChanDoanHinhAnh/HoSoBenhNhan/HoSoBenhNhan";
 import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
 import "./KtvChanDoanHinhAnh.css";
 import { logoutUser } from "../../services/auth.api";
@@ -110,6 +111,11 @@ const KtvChanDoanHinhAnhDashboard = () => {
           label: "Yêu cầu chẩn đoán hình ảnh",
           key: "chan-doan-hinh-anh",
           icon: <FileTextOutlined />,
+        },
+        {
+          label: "Hồ sơ bệnh nhân",
+          key: "ho-so-benh-nhan",
+          icon: <SolutionOutlined />,
         },
         {
           label: "Lịch làm việc",
@@ -202,6 +208,7 @@ const KtvChanDoanHinhAnhDashboard = () => {
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="mat-khau" element={<ChangePasswordModal />} />
               <Route path="chan-doan-hinh-anh" element={<DanhSachChanDoan />} />
+              <Route path="ho-so-benh-nhan" element={<PatientTestRecords />} />
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />
             </Routes>

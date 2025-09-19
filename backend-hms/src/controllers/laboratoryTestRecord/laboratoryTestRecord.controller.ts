@@ -37,8 +37,20 @@ const postCreateRecord = async (req: Request, res: Response) => {
 
 const putUpdateRecord = async (req: Request, res: Response) => {
   try {
-    const rec = await updateLaboratoryTestRecord(req.params.id, req.body);
-    res.json({ success: true, data: rec });
+    const recordId = req.params.id;
+    const { testItemsResults, facilityId, equipmentId } = req.body;
+    const userId = (req as any).user._id;
+    if (!userId) {
+      return res.status(401).json({ message: "Không xác định được người nhập kết quả" });
+    }
+    const updated = await updateLaboratoryTestRecord(
+      recordId,
+      testItemsResults,
+      userId,
+      facilityId,
+      equipmentId
+    );
+    res.json({ success: true, data: updated });
   } catch (err: any) {
     res.status(400).json({ success: false, message: err.message });
   }

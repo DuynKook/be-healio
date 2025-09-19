@@ -30,11 +30,41 @@ import { fetchAllPhieuChanDoan } from "../../../services/imagingDiagnosticForm.a
 const { Content } = Layout;
 const { RangePicker } = DatePicker;
 
+const STATUS_MAP = {
+  pending: "Chờ xử lý",
+  in_progress: "Đang xử lý",
+  completed: "Hoàn thành",
+  cancelled: "Đã hủy",
+};
+
+const COLOR_MAP = {
+  pending: "orange",
+  in_progress: "blue",
+  completed: "green",
+  cancelled: "red",
+};
+
+const PAYMENT_STATUS_MAP = {
+  pending: "Chưa thanh toán",
+  partial: "Thanh toán một phần",
+  paid: "Đã thanh toán",
+  refunded: "Đã hoàn tiền",
+  cancelled: "Đã hủy",
+};
+
+const PAYMENT_COLOR_MAP = {
+  pending: "orange",
+  partial: "blue",
+  paid: "green",
+  refunded: "purple",
+  cancelled: "red",
+};
+
 const DashboardLab = () => {
   const [loading, setLoading] = useState(false);
   const [staff, setStaff] = useState([]);
   const [technicians, setTechnicians] = useState([]);
-  const [labTests, setLabTests] = useState([]);
+  const [diagnosticForms, setDiagnosticForms] = useState([]);
   const [revenueData, setRevenueData] = useState([]);
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [dateFilter, setDateFilter] = useState("day");
@@ -43,32 +73,42 @@ const DashboardLab = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [resTests, resUsers] = await Promise.all([
+      const [resForms, resUsers] = await Promise.all([
         fetchAllPhieuChanDoan(),
         fetchListUser(),
       ]);
 
-      // Mapping phiếu xét nghiệm
-      const mappedTests =
-        resTests?.data?.map((t) => ({
-          ...t,
-          patientProfile: t.benhNhanId || t.patientProfile,
+      const mappedForms =
+        resForms?.data?.map((f) => ({
+          ...f,
+          patientName: f.medicalExamination?.patientProfileId?.fullName || "N/A",
+          formName: f.imagingItems
+            ?.map((i) => i.imagingCategoryId?.name)
+            .join(", "),
+          patientProfile: f.medicalExamination?.patientProfileId,
+          danhSachChanDoan: f.imagingItems?.map((item) => ({
+            tenChanDoan: item.imagingCategoryId?.name,
+            price: item.imagingCategoryId?.price,
+          })),
+          price: f.imagingItems?.reduce(
+            (sum, i) => sum + (i.imagingCategoryId?.price || 0),
+            0
+          ),
         })) || [];
-      setLabTests(mappedTests);
+      setDiagnosticForms(mappedForms);
 
-      // Nhân sự phòng xét nghiệm
       const techList =
         resUsers?.data?.filter(
           (u) =>
-            u && u.roleId?.roleName?.toLowerCase() === "kythuatvienxetnghiem"
+            u &&
+            u.roleId?.roleName?.toLowerCase() === "kythuatvienchandoanhinhanh"
         ) || [];
 
       setStaff(techList);
       setTechnicians(techList);
 
-      // Filter theo ngày
-      const filteredTests = mappedTests.filter((t) => {
-        const date = dayjs(t.createdAt);
+      const filteredForms = mappedForms.filter((f) => {
+        const date = dayjs(f.createdAt);
         if (dateFilter === "day") return date.isSame(dayjs(), "day");
         if (dateFilter === "month") return date.isSame(dayjs(), "month");
         if (dateFilter === "year") return date.isSame(dayjs(), "year");
@@ -78,21 +118,20 @@ const DashboardLab = () => {
       });
 
       setTotalRevenue(
-        filteredTests.reduce((sum, t) => sum + (t.price || 0), 0)
+        filteredForms.reduce((sum, f) => sum + (f.price || 0), 0)
       );
 
-      // Biểu đồ doanh thu
       const grouped = {};
-      filteredTests.forEach((t) => {
+      filteredForms.forEach((f) => {
         const dateKey =
           dateFilter === "day"
-            ? dayjs(t.createdAt).format("HH:mm")
+            ? dayjs(f.createdAt).format("HH:mm")
             : dateFilter === "month"
-            ? dayjs(t.createdAt).format("DD/MM")
+            ? dayjs(f.createdAt).format("DD/MM")
             : dateFilter === "year"
-            ? dayjs(t.createdAt).format("MM/YYYY")
-            : dayjs(t.createdAt).format("DD/MM");
-        grouped[dateKey] = (grouped[dateKey] || 0) + (t.price || 0);
+            ? dayjs(f.createdAt).format("MM/YYYY")
+            : dayjs(f.createdAt).format("DD/MM");
+        grouped[dateKey] = (grouped[dateKey] || 0) + (f.price || 0);
       });
 
       setRevenueData(
@@ -115,118 +154,86 @@ const DashboardLab = () => {
     fetchData();
   }, [dateFilter, customRange]);
 
-  const todayTests = labTests.filter((t) =>
-    dayjs(t.createdAt).isSame(dayjs(), "day")
+  const todayForms = diagnosticForms.filter((f) =>
+    dayjs(f.createdAt).isSame(dayjs(), "day")
   );
   const totalPatientsToday = [
-    ...new Set(todayTests.map((t) => t.patientProfile?._id)),
+    ...new Set(todayForms.map((f) => f.patientProfile?._id)),
   ].length;
-  const pendingTests = labTests.filter(
-    (t) => t.trangThai === "cho_ket_qua" || t.trangThai === "dang_thuc_hien"
+  const pendingForms = diagnosticForms.filter(
+    (f) => f.status === "pending" || f.status === "in_progress"
   );
-  const completedTests = labTests.filter((t) => t.trangThai === "hoan_thanh");
+  const completedForms = diagnosticForms.filter((f) => f.status === "completed");
 
-  const testColumns = [
+  const formColumns = [
     {
       title: "Bệnh nhân",
-      dataIndex: "patientProfile",
-      key: "patientProfile",
-      render: (patient) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Avatar src={patient?.avatar} icon={<UserOutlined />} size="small" />
-          <span>{patient?.fullName}</span>
-        </div>
+      dataIndex: "patientName",
+      key: "patientName",
+    },
+    {
+      title: "Tên chẩn đoán",
+      dataIndex: "formName",
+      key: "formName",
+    },
+    {
+      title: "Trạng thái phiếu",
+      dataIndex: "status",
+      key: "status",
+      render: (status) => (
+        <Tag color={COLOR_MAP[status]}>{STATUS_MAP[status]}</Tag>
       ),
     },
     {
-      title: "Loại xét nghiệm",
-      dataIndex: "danhSachXetNghiem",
-      key: "danhSachXetNghiem",
-      render: (ds) => ds?.map((x) => x.tenXetNghiem).join(", "),
-    },
-    {
-      title: "Trạng thái",
-      dataIndex: "trangThai",
-      key: "trangThai",
-      render: (status) => {
-        const color =
-          status === "hoan_thanh"
-            ? "green"
-            : status === "dang_thuc_hien"
-            ? "orange"
-            : "blue";
-        const label =
-          status === "hoan_thanh"
-            ? "Hoàn thành"
-            : status === "dang_thuc_hien"
-            ? "Đang làm"
-            : "Chờ kết quả";
-        return <Tag color={color}>{label}</Tag>;
-      },
+      title: "Trạng thái thanh toán",
+      dataIndex: "paymentStatus",
+      key: "paymentStatus",
+      render: (paymentStatus) => (
+        <Tag color={PAYMENT_COLOR_MAP[paymentStatus]}>
+          {PAYMENT_STATUS_MAP[paymentStatus]}
+        </Tag>
+      ),
     },
     {
       title: "Ngày tạo",
       dataIndex: "createdAt",
       key: "createdAt",
-      render: (d) => dayjs(d).format("DD/MM/YYYY HH:mm"),
+      render: (d) => dayjs(d).format("DD/MM/YYYY"),
     },
     {
-      title: "Ngày dự kiến trả kết quả",
-      dataIndex: "ngayTraKetQua",
-      key: "ngayTraKetQua",
-      render: (d) => (d ? dayjs(d).format("DD/MM/YYYY HH:mm") : "-"),
-    },
+      title: "Ngày trả kết quả",
+      dataIndex: "updatedAt",
+      key: "updatedAt",
+      render: (d) => (d ? dayjs(d).format("DD/MM/YYYY") : "-"),
+    }
   ];
 
-  const techColumns = [
-    { title: "Tên", dataIndex: "fullName", key: "fullName" },
-    { title: "Chuyên môn", dataIndex: "specialty", key: "specialty" },
+  const pendingDiagnosticForms = diagnosticForms.filter(
+    (f) => f.status === "pending" || f.status === "in_progress"
+  );
+
+  const pendingFormColumns = [
     {
-      title: "Số phiếu đang xử lý",
-      key: "pendingCount",
-      render: (_, record) =>
-        labTests.filter(
-          (t) =>
-            t.assignedTechnicianId === record._id &&
-            t.trangThai !== "hoan_thanh"
-        ).length,
+      title: "Bệnh nhân",
+      dataIndex: "patientName",
+      key: "patientName",
     },
+    { title: "Tên chẩn đoán", dataIndex: "formName", key: "formName" },
     {
-      title: "Trạng thái",
+      title: "Trạng thái phiếu",
       dataIndex: "status",
       key: "status",
       render: (status) => (
-        <Tag color={status === "active" ? "green" : "red"}>{status}</Tag>
+        <Tag color={COLOR_MAP[status]}>{STATUS_MAP[status]}</Tag>
       ),
     },
-  ];
-
-  // Lọc các phiếu xét nghiệm chưa hoàn thành
-  const pendingLabTests = labTests.filter(
-    (t) => t.trangThai === "cho_ket_qua" || t.trangThai === "dang_thuc_hien"
-  );
-
-  // Columns giống bảng hiện tại, hoặc bạn có thể tạo riêng nếu muốn
-  const pendingTestColumns = [
     {
-      title: "Bệnh nhân",
-      dataIndex: "patientProfile",
-      key: "patientProfile",
-      render: (patient) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Avatar src={patient?.avatar} icon={<UserOutlined />} size="small" />
-          <span>{patient?.fullName}</span>
-        </div>
-      ),
-    },
-    { title: "Loại xét nghiệm", dataIndex: "testType", key: "testType" },
-    {
-      title: "Trạng thái",
-      dataIndex: "trangThai",
-      key: "trangThai",
-      render: (status) => (
-        <Tag color={status === "dang_thuc_hien" ? "orange" : "blue"}>
-          {status === "cho_ket_qua" ? "Chờ kết quả" : "Đang thực hiện"}
+      title: "Trạng thái thanh toán",
+      dataIndex: "paymentStatus",
+      key: "paymentStatus",
+      render: (paymentStatus) => (
+        <Tag color={PAYMENT_COLOR_MAP[paymentStatus]}>
+          {PAYMENT_STATUS_MAP[paymentStatus]}
         </Tag>
       ),
     },
@@ -236,11 +243,21 @@ const DashboardLab = () => {
       key: "createdAt",
       render: (date) => dayjs(date).format("DD/MM/YYYY HH:mm"),
     },
-    {
-      title: "Ngày dự kiến trả kết quả",
-      dataIndex: "ngayTraKetQua",
-      key: "ngayTraKetQua",
-      render: (date) => (date ? dayjs(date).format("DD/MM/YYYY HH:mm") : "-"),
+  ];
+
+  const techColumns = [
+    { title: "Tên", dataIndex: "fullName", key: "fullName" },
+    { title: "Chuyên môn", dataIndex: "specialty", key: "specialty" },
+    // {
+    //   title: "Số phiếu đang xử lý",
+    //   key: "pendingCount",
+    //   render: (_, record) =>
+    //     labTests.filter(
+    //       (t) => t.assignedTechnicianId === record._id && t.trangThai !== "hoan_thanh"
+    //     ).length,
+    // },
+    { title: "Trạng thái", dataIndex: "status", key: "status",
+      render: (status) => <Tag color={status === "active" ? "green" : "red"}>{status}</Tag>
     },
   ];
 
@@ -251,17 +268,17 @@ const DashboardLab = () => {
           <Row gutter={16} style={{ marginBottom: 24 }}>
             {[
               {
-                title: "Tổng số xét nghiệm hôm nay",
-                value: todayTests.length,
+                title: "Tổng số phiếu chẩn đoán hôm nay",
+                value: todayForms.length,
                 color: "#1890ff",
               },
               {
-                title: "Tổng số bệnh nhân xét nghiệm",
+                title: "Tổng số bệnh nhân chẩn đoán",
                 value: totalPatientsToday,
                 color: "#faad14",
               },
               {
-                title: "Tổng nhân sự phòng xét nghiệm",
+                title: "Tổng nhân sự phòng chẩn đoán",
                 value: staff.length,
                 color: "#52c41a",
               },
@@ -271,13 +288,13 @@ const DashboardLab = () => {
                 color: "#722ed1",
               },
               {
-                title: "Số xét nghiệm đang chờ xử lý",
-                value: pendingTests.length,
+                title: "Số phiếu chẩn đoán đang chờ xử lý",
+                value: pendingForms.length,
                 color: "#fa541c",
               },
               {
-                title: "Số xét nghiệm đã hoàn thành",
-                value: completedTests.length,
+                title: "Số phiếu chẩn đoán đã hoàn thành",
+                value: completedForms.length,
                 color: "#13c2c2",
               },
             ].map((item, idx) => (
@@ -336,10 +353,10 @@ const DashboardLab = () => {
           {/* Table phiếu xét nghiệm */}
           <Row gutter={16} style={{ marginBottom: 24 }}>
             <Col xs={24}>
-              <Card title="Phiếu xét nghiệm hôm nay" hoverable>
+              <Card title="Phiếu chẩn đoán hôm nay" hoverable>
                 <Table
-                  dataSource={todayTests}
-                  columns={testColumns}
+                  dataSource={todayForms}
+                  columns={formColumns}
                   rowKey={(r) => r._id}
                   pagination={{ pageSize: 5 }}
                 />
@@ -349,10 +366,10 @@ const DashboardLab = () => {
 
           <Row gutter={16} style={{ marginBottom: 24 }}>
             <Col xs={24}>
-              <Card title="Phiếu xét nghiệm chưa xử lý" hoverable>
+              <Card title="Phiếu chẩn đoán chưa xử lý" hoverable>
                 <Table
-                  dataSource={pendingLabTests}
-                  columns={pendingTestColumns}
+                  dataSource={pendingForms}
+                  columns={pendingFormColumns}
                   rowKey={(record) => record._id}
                   pagination={{ pageSize: 5 }}
                 />

@@ -37,8 +37,19 @@ const postCreateImagingDiagnosticForm = async (req: Request, res: Response) => {
 
 const putUpdateImagingDiagnosticForm = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const form = await updateImagingDiagnosticForm(id, req.body);
+    const formId  = req.params.id;
+    const { formItemsResults, facilityId, equipmentId } = req.body;
+    const userId = (req as any).user._id;
+    if (!userId) {
+      return res.status(401).json({ message: "Không xác định được người nhập kết quả" });
+    }
+    const form = await updateImagingDiagnosticForm(
+      formId,
+      formItemsResults,
+      userId,
+      facilityId,
+      equipmentId
+    );
     if (!form) return res.status(404).json({ success: false, message: "Không tồn tại" });
     res.json({ success: true, data: form });
   } catch (error: any) {
@@ -48,10 +59,7 @@ const putUpdateImagingDiagnosticForm = async (req: Request, res: Response) => {
 
 const putUpdateImagingDiagnosticFormStatus = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const { status } = req.body;
-    const form = await updateImagingDiagnosticFormStatus(id, status);
-    if (!form) return res.status(404).json({ success: false, message: "Không tồn tại" });
+    const form = await updateImagingDiagnosticFormStatus(req.params.id, req.body.status);
     res.json({ success: true, data: form });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });

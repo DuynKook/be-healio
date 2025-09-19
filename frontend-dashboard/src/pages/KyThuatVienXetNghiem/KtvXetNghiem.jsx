@@ -36,6 +36,7 @@ import ChangePasswordModal from "components/Common/ChangePasswordModal/ChangePas
 import HeaderDashboard from "components/Layout/Header/Header.Dashboard";
 import TestList from "../../components/KyThuatVienXetNghiem/YeuCauXetNghiem/YeuCauXetNghiem";
 import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
+import PatientTestRecords from "../../components/KyThuatVienXetNghiem/HoSoBenhNhan/HoSoBenhNhan";
 import "./KtvXetNghiem.css";
 import { logoutUser } from "../../services/auth.api";
 const { Sider, Content } = Layout;
@@ -110,6 +111,11 @@ const KtvXetNghiemDashboard = () => {
           label: "Yêu cầu xét nghiệm",
           key: "xet-nghiem",
           icon: <FileTextOutlined />,
+        },
+        {
+          label: "Hồ sơ bệnh nhân",
+          key: "ho-so-benh-nhan",
+          icon: <SolutionOutlined />,
         },
         {
           label: "Lịch làm việc",
@@ -198,6 +204,7 @@ const KtvXetNghiemDashboard = () => {
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="mat-khau" element={<ChangePasswordModal />} />
               <Route path="xet-nghiem" element={<TestList />} />
+              <Route path="ho-so-benh-nhan" element={<PatientTestRecords />} />
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />
             </Routes>

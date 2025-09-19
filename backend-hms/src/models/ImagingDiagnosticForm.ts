@@ -14,7 +14,7 @@ const ImagingDiagnosticFormSchema = new mongoose.Schema(
       enum: ["pending", "partial", "paid", "refunded", "cancelled"],
       default: "pending",
     },
-    equipmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Equipment" },
+    equipmentId: { type: mongoose.Schema.Types.ObjectId, ref: "MedicalEquipment" },
     facilityId: { type: mongoose.Schema.Types.ObjectId, ref: "Facility" },
   },
   { timestamps: true, collection: "imaging_diagnostic_forms" }
