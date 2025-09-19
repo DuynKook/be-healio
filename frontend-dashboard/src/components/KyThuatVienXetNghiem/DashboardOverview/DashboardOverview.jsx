@@ -12,7 +12,9 @@ import {
   Tabs,
   DatePicker,
 } from "antd";
-import { UserOutlined } from "@ant-design/icons";
+import { 
+  UserOutlined,
+} from "@ant-design/icons";
 import {
   LineChart,
   Line,
@@ -29,6 +31,36 @@ import { fetchAllPhieuXetNghiem } from "../../../services/laboratoryTestRecord.a
 
 const { Content } = Layout;
 const { RangePicker } = DatePicker;
+
+const STATUS_MAP = {
+  pending: "Chờ xử lý",
+  in_progress: "Đang xử lý",
+  completed: "Hoàn thành",
+  cancelled: "Đã hủy",
+};
+
+const COLOR_MAP = {
+  pending: "orange",
+  in_progress: "blue",
+  completed: "green",
+  cancelled: "red",
+};
+
+const PAYMENT_STATUS_MAP = {
+  pending: "Chưa thanh toán",
+  partial: "Thanh toán một phần",
+  paid: "Đã thanh toán",
+  refunded: "Đã hoàn tiền",
+  cancelled: "Đã hủy",
+};
+
+const PAYMENT_COLOR_MAP = {
+  pending: "orange",
+  partial: "blue",
+  paid: "green",
+  refunded: "purple",
+  cancelled: "red",
+};
 
 const DashboardLab = () => {
   const [loading, setLoading] = useState(false);
@@ -48,12 +80,24 @@ const DashboardLab = () => {
         fetchListUser(),
       ]);
 
-      // Mapping phiếu xét nghiệm
-      const mappedTests =
-        resTests?.data?.map((t) => ({
-          ...t,
-          patientProfile: t.benhNhanId || t.patientProfile,
-        })) || [];
+    // Mapping phiếu xét nghiệm
+    const mappedTests =
+      resTests?.data?.map((t) => ({
+        ...t,
+        patientName: t.medicalExamination?.patientProfileId?.fullName || "N/A",
+        testName: t.testItems
+          ?.map((i) => i.laboratoryTestCategoryId?.name)
+          .join(", "),
+        patientProfile: t.medicalExamination?.patientProfileId,
+        danhSachXetNghiem: t.testItems?.map((item) => ({
+          tenXetNghiem: item.laboratoryTestCategoryId?.name,
+          price: item.laboratoryTestCategoryId?.price,
+        })),
+        price: t.testItems?.reduce(
+          (sum, i) => sum + (i.laboratoryTestCategoryId?.price || 0),
+          0
+        ),
+      })) || [];
       setLabTests(mappedTests);
 
       // Nhân sự phòng xét nghiệm
@@ -122,59 +166,50 @@ const DashboardLab = () => {
     ...new Set(todayTests.map((t) => t.patientProfile?._id)),
   ].length;
   const pendingTests = labTests.filter(
-    (t) => t.trangThai === "cho_ket_qua" || t.trangThai === "dang_thuc_hien"
+    (t) => t.status === "pending" || t.status === "in_progress"
   );
-  const completedTests = labTests.filter((t) => t.trangThai === "hoan_thanh");
+  const completedTests = labTests.filter((t) => t.status === "completed");
 
   const testColumns = [
     {
       title: "Bệnh nhân",
-      dataIndex: "patientProfile",
-      key: "patientProfile",
-      render: (patient) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Avatar src={patient?.avatar} icon={<UserOutlined />} size="small" />
-          <span>{patient?.fullName}</span>
-        </div>
+      dataIndex: "patientName",
+      key: "patientName",
+    },
+    {
+      title: "Tên xét nghiệm",
+      dataIndex: "testName",
+      key: "testName",
+    },
+    {
+      title: "Trạng thái phiếu",
+      dataIndex: "status",
+      key: "status",
+      render: (status) => (
+        <Tag color={COLOR_MAP[status]}>{STATUS_MAP[status]}</Tag>
       ),
     },
     {
-      title: "Loại xét nghiệm",
-      dataIndex: "danhSachXetNghiem",
-      key: "danhSachXetNghiem",
-      render: (ds) => ds?.map((x) => x.tenXetNghiem).join(", "),
-    },
-    {
-      title: "Trạng thái",
-      dataIndex: "trangThai",
-      key: "trangThai",
-      render: (status) => {
-        const color =
-          status === "hoan_thanh"
-            ? "green"
-            : status === "dang_thuc_hien"
-            ? "orange"
-            : "blue";
-        const label =
-          status === "hoan_thanh"
-            ? "Hoàn thành"
-            : status === "dang_thuc_hien"
-            ? "Đang làm"
-            : "Chờ kết quả";
-        return <Tag color={color}>{label}</Tag>;
-      },
+      title: "Trạng thái thanh toán",
+      dataIndex: "paymentStatus",
+      key: "paymentStatus",
+      render: (paymentStatus) => (
+        <Tag color={PAYMENT_COLOR_MAP[paymentStatus]}>
+          {PAYMENT_STATUS_MAP[paymentStatus]}
+        </Tag>
+      ),
     },
     {
       title: "Ngày tạo",
       dataIndex: "createdAt",
       key: "createdAt",
-      render: (d) => dayjs(d).format("DD/MM/YYYY HH:mm"),
+      render: (d) => dayjs(d).format("DD/MM/YYYY"),
     },
     {
-      title: "Ngày dự kiến trả kết quả",
-      dataIndex: "ngayTraKetQua",
-      key: "ngayTraKetQua",
-      render: (d) => (d ? dayjs(d).format("DD/MM/YYYY HH:mm") : "-"),
+      title: "Ngày trả kết quả",
+      dataIndex: "resultDate",
+      key: "resultDate",
+      render: (d) => (d ? dayjs(d).format("DD/MM/YYYY") : "-"),
     },
   ];
 
@@ -188,7 +223,7 @@ const DashboardLab = () => {
         labTests.filter(
           (t) =>
             t.assignedTechnicianId === record._id &&
-            t.trangThai !== "hoan_thanh"
+            t.status !== "completed"
         ).length,
     },
     {
@@ -203,46 +238,47 @@ const DashboardLab = () => {
 
   // Lọc các phiếu xét nghiệm chưa hoàn thành
   const pendingLabTests = labTests.filter(
-    (t) => t.trangThai === "cho_ket_qua" || t.trangThai === "dang_thuc_hien"
+    (t) => t.status === "pending" || t.status === "in_progress"
   );
 
   // Columns giống bảng hiện tại, hoặc bạn có thể tạo riêng nếu muốn
   const pendingTestColumns = [
-    {
-      title: "Bệnh nhân",
-      dataIndex: "patientProfile",
-      key: "patientProfile",
-      render: (patient) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Avatar src={patient?.avatar} icon={<UserOutlined />} size="small" />
-          <span>{patient?.fullName}</span>
-        </div>
-      ),
-    },
-    { title: "Loại xét nghiệm", dataIndex: "testType", key: "testType" },
-    {
-      title: "Trạng thái",
-      dataIndex: "trangThai",
-      key: "trangThai",
-      render: (status) => (
-        <Tag color={status === "dang_thuc_hien" ? "orange" : "blue"}>
-          {status === "cho_ket_qua" ? "Chờ kết quả" : "Đang thực hiện"}
-        </Tag>
-      ),
-    },
-    {
-      title: "Ngày tạo",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: (date) => dayjs(date).format("DD/MM/YYYY HH:mm"),
-    },
-    {
-      title: "Ngày dự kiến trả kết quả",
-      dataIndex: "ngayTraKetQua",
-      key: "ngayTraKetQua",
-      render: (date) => (date ? dayjs(date).format("DD/MM/YYYY HH:mm") : "-"),
-    },
-  ];
+  {
+    title: "Bệnh nhân",
+    dataIndex: "patientName",
+    key: "patientName",
+  },
+  {
+    title: "Tên xét nghiệm",
+    dataIndex: "testName",
+    key: "testName",
+  },
+  {
+    title: "Trạng thái phiếu",
+    dataIndex: "status",
+    key: "status",
+    render: (status) => (
+      <Tag color={COLOR_MAP[status]}>{STATUS_MAP[status]}</Tag>
+    ),
+  },
+  {
+    title: "Trạng thái thanh toán",
+    dataIndex: "paymentStatus",
+    key: "paymentStatus",
+    render: (paymentStatus) => (
+      <Tag color={PAYMENT_COLOR_MAP[paymentStatus]}>
+        {PAYMENT_STATUS_MAP[paymentStatus]}
+      </Tag>
+    ),
+  },
+  {
+    title: "Ngày tạo",
+    dataIndex: "createdAt",
+    key: "createdAt",
+    render: (date) => dayjs(date).format("DD/MM/YYYY"),
+  },
+];
+
 
   return (
     <Layout style={{ minHeight: "100vh", background: "#f5f7fb" }}>

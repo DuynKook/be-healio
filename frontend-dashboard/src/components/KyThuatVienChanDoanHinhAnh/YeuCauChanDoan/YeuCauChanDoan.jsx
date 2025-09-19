@@ -9,8 +9,17 @@ import {
   Input,
   Descriptions,
   Upload,
+  Tag,
 } from "antd";
-import { EditOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  EditOutlined,
+  ClockCircleOutlined,
+  LoadingOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  DollarOutlined,
+  UndoOutlined,
+} from "@ant-design/icons";
 import {
   capNhatKetQuaChanDoan,
   fetchAllPhieuChanDoan,
@@ -19,11 +28,49 @@ import {
 
 const { Option } = Select;
 
-const statusLabels = {
-  pending_RESULT: "Chờ kết quả",
+const STATUS_MAP = {
+  pending: "Chờ kết quả", 
   in_progress: "Đang xử lý",
   completed: "Hoàn thành",
-  cancelled: "Hủy",
+  cancelled: "Hủy"
+};
+
+const PAYMENT_STATUS_MAP = {
+  pending: "Chưa thanh toán",
+  partial: "Thanh toán cọc",
+  paid: "Đã thanh toán",
+  refunded: "Hoàn tiền",
+  cancelled: "Hủy thanh toán",
+};
+
+const STATUS_COLOR_MAP = {
+  pending: "orange",
+  in_progress: "blue",
+  completed: "green",
+  cancelled: "red",
+};
+
+const PAYMENT_COLOR_MAP = {
+  pending: "red",
+  partial: "orange",
+  paid: "green",
+  refunded: "orange",
+  cancelled: "grey",
+};
+
+const STATUS_ICON_MAP = {
+  pending: <ClockCircleOutlined />,
+  in_progress: <LoadingOutlined />,
+  completed: <CheckCircleOutlined />,
+  cancelled: <CloseCircleOutlined />,
+};
+
+const PAYMENT_ICON_MAP = {
+  pending: <DollarOutlined />,
+  paid: <CheckCircleOutlined />,
+  refunded: <UndoOutlined />,
+  partial: <CheckCircleOutlined />,
+  cancelled: <CloseCircleOutlined />,
 };
 
 const DanhSachChanDoan = () => {
@@ -41,16 +88,20 @@ const DanhSachChanDoan = () => {
       if (res.data) {
         const formatted = res.data.map((item, index) => ({
           ...item,
-          soThuTu: index + 1,
-          patientName: item.patientId?.fullName,
-          yearOfBirth: item.patientId?.dateOfBirth
-            ? new Date(item.patientId.dateOfBirth).getFullYear()
+          soThuTu: item.sequenceNumber,
+          patientName: item.medicalExamination?.patientProfileId?.fullName || "",
+          yearOfBirth: item.medicalExamination?.patientProfileId?.dateOfBirth
+            ? new Date(item.medicalExamination.patientProfileId.dateOfBirth).getFullYear()
             : "",
-          address: item.patientId?.address,
-          doctorName: item.orderingDoctorId?.fullName,
-          testDate: new Date(item.orderDate).toLocaleDateString("vi-VN"),
+          address: item.medicalExamination?.patientProfileId?.address || "",
+          doctorName: item.medicalExamination?.doctorId?.fullName || "",
+          testDate: item.medicalExamination?.scheduledDate
+            ? new Date(item.medicalExamination.scheduledDate).toLocaleDateString("vi-VN")
+            : "",
           status: item.status,
-          danhSachChiDinh: item.imagingOrderList,
+          paymentStatus: item.paymentStatus,
+          // equipment: item.equipmentId?.name || "—",
+          // facility: item.facilityId?.name || "—",
         }));
         setData(formatted);
       }
@@ -149,7 +200,7 @@ const DanhSachChanDoan = () => {
     { title: "Bác sĩ chỉ định", dataIndex: "doctorName", key: "doctorName" },
     { title: "Ngày chỉ định", dataIndex: "testDate", key: "testDate" },
     {
-      title: "Trạng thái",
+      title: "Trạng thái phiếu",
       dataIndex: "status",
       key: "status",
       render: (status, record) => (
@@ -158,12 +209,25 @@ const DanhSachChanDoan = () => {
           onChange={(value) => handleStatusChange(record._id, value)}
           style={{ width: 150 }}
         >
-          {Object.keys(statusLabels).map((key) => (
+          {Object.keys(STATUS_MAP).map((key) => (
             <Option key={key} value={key}>
-              {statusLabels[key]}
+              {STATUS_MAP[key]}
             </Option>
           ))}
         </Select>
+      ),
+    },
+    {
+      title: "Trạng thái thanh toán",
+      dataIndex: "paymentStatus",
+      key: "paymentStatus",
+      render: (paymentStatus) => (
+        <Tag
+          color={PAYMENT_COLOR_MAP[paymentStatus]}
+          icon={PAYMENT_ICON_MAP[paymentStatus]}
+        >
+          {PAYMENT_STATUS_MAP[paymentStatus]}
+        </Tag>
       ),
     },
     {
@@ -184,6 +248,8 @@ const DanhSachChanDoan = () => {
   const columnsDetail = [
     { title: "STT", dataIndex: "stt", key: "stt", width: 60, align: "center" },
     { title: "Tên chẩn đoán", dataIndex: "name", key: "name", align: "center" },
+    { title: "Nhóm", dataIndex: "group", key: "group", align: "center" },
+    { title: "Giá trị tham chiếu", dataIndex: "referenceRange", key: "referenceRange", align: "center" },
     {
       title: "Hình ảnh",
       dataIndex: "hinhAnh",

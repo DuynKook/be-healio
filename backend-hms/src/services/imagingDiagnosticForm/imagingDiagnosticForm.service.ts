@@ -4,7 +4,7 @@ import MedicalExamination from "models/MedicalExaminations";
 const populateOptions = [
   {
     path: "medicalExamination",
-    select: "examinationCode patientId doctorId diagnosis scheduledDate",
+    select: "examinationCode patientId patientProfileId doctorId diagnosis scheduledDate",
     populate: [
       {
         path: "patientProfileId",
