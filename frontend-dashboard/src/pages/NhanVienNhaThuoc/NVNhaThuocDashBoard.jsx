@@ -18,7 +18,12 @@ import {
   AppstoreOutlined,
   CheckCircleOutlined,
 } from "@ant-design/icons";
-import { FaSun, FaMoon, FaClipboardList, FaFilePrescription } from "react-icons/fa";
+import {
+  FaSun,
+  FaMoon,
+  FaClipboardList,
+  FaFilePrescription,
+} from "react-icons/fa";
 
 import {
   useNavigate,
@@ -30,7 +35,8 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 
-import { getUserById, logoutUser } from "services/user/user.auth.services";
+import { getUserById } from "../../services/user.api";
+import { logoutUser } from "../../services/auth.api";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/NhanVienNhaThuoc/DashboardOverview/DashboardOverview";
@@ -121,7 +127,11 @@ const NhanVienNhaThuocDashboard = () => {
       label: "Nghiệp vụ",
       children: [
         { label: "Bán thuốc", key: "ban-thuoc", icon: <FaClipboardList /> },
-        { label: "Danh sách đơn thuốc", key: "danh-sach-don-thuoc", icon: <FaFilePrescription   /> },
+        {
+          label: "Danh sách đơn thuốc",
+          key: "danh-sach-don-thuoc",
+          icon: <FaFilePrescription />,
+        },
         { label: "Tin nhắn", key: "messages", icon: <MessageOutlined /> },
         { label: "Gửi Email", key: "send-email", icon: <MailOutlined /> },
       ],
@@ -204,7 +214,10 @@ const NhanVienNhaThuocDashboard = () => {
             <Routes>
               <Route path="dashboard" element={<DashboardOverview />} />
               <Route path="ban-thuoc" element={<BanThuoc />} />
-              <Route path="danh-sach-don-thuoc" element={<DanhSachDonThuoc />} />
+              <Route
+                path="danh-sach-don-thuoc"
+                element={<DanhSachDonThuoc />}
+              />
               <Route path="messages" element={<ChatPage />} />
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />

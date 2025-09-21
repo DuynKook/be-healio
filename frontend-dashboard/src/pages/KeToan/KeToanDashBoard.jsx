@@ -30,7 +30,8 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 
-import { getUserById, logoutUser } from "services/user/user.auth.services";
+import { getUserById } from "../../services/user.api";
+import { logoutUser } from "../../services/auth.api";
 import { doLogoutAction } from "@redux/account/accountSlice";
 
 import DashboardOverview from "components/KeToan/DashboardOverview/DashboardOverview";

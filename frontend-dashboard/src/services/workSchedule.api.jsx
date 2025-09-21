@@ -82,6 +82,21 @@ const fetchAvailableTimeSlots = (doctorId, date, consultationType) => {
   });
 };
 
+const updateWorkSchedule = (scheduleId, data) => {
+  return axios.put(
+    `/api/work-schedules/${scheduleId}`,
+    data,
+    getAuthHeader()
+  );
+}
+
+const fetchMonthlyWorkSchedules = (year, month) => {
+  return axios.get(`/api/work-schedules/monthly`, {
+    params: { year, month },
+    ...getAuthHeader(),
+  });
+};
+
 export {
   phanCongLichLamViec,
   fetchLichLamViecTuan,
@@ -92,4 +107,6 @@ export {
   getWorkScheduleByDoctor,
   fetchAvailableDates,
   fetchAvailableTimeSlots,
+  updateWorkSchedule,
+  fetchMonthlyWorkSchedules,
 };

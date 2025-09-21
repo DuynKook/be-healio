@@ -247,7 +247,7 @@ const Chat = () => {
           }}
         >
           <img
-            src="/assets/images/healio_logo.png"
+            src="/assets/images/logo/healio_logo.png"
             alt="Loading"
             style={{
               width: 120,

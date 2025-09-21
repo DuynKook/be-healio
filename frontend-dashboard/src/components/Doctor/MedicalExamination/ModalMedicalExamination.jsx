@@ -687,7 +687,7 @@ const ModalMedicalExamination = ({
                   label="Tiền sử bệnh"
                   name="tienSu"
                   rules={[
-                    { required: true, message: "Vui lòng nhập tiền sử bệnh" },
+                    { required: true, message: "Vui lòng nhập tiền sử bệnh!" },
                   ]}
                 >
                   <Input.TextArea rows={2} />
@@ -698,7 +698,7 @@ const ModalMedicalExamination = ({
                   label="Chẩn đoán ban đầu"
                   name="chuanDoan"
                   rules={[
-                    { required: true, message: "Vui lòng nhập chẩn đoán" },
+                    { required: true, message: "Vui lòng nhập chẩn đoán!" },
                   ]}
                 >
                   <Input.TextArea rows={2} />
@@ -713,22 +713,49 @@ const ModalMedicalExamination = ({
                 <Form.Item
                   label="Nhịp tim (bpm)"
                   name={["vitalSigns", "heartRate"]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập nhịp tim" },
+                    {
+                      type: "number",
+                      min: 30,
+                      max: 220,
+                      message: "Nhịp tim không hợp lệ (30–220)",
+                    },
+                  ]}
                 >
                   <InputNumber style={{ width: "100%" }} placeholder="VD: 80" />
                 </Form.Item>
               </Col>
+
               <Col span={8}>
                 <Form.Item
                   label="Huyết áp (mmHg)"
                   name={["vitalSigns", "bloodPressure"]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập huyết áp" },
+                    {
+                      pattern: /^\d{2,3}\/\d{2,3}$/,
+                      message: "Định dạng đúng: 120/80",
+                    },
+                  ]}
                 >
                   <Input placeholder="VD: 120/80" />
                 </Form.Item>
               </Col>
+
               <Col span={8}>
                 <Form.Item
                   label="Nhiệt độ (°C)"
                   name={["vitalSigns", "temperature"]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập nhiệt độ" },
+                    {
+                      type: "number",
+                      min: 30,
+                      max: 45,
+                      message: "Nhiệt độ không hợp lệ (30–45°C)",
+                    },
+                  ]}
                 >
                   <InputNumber
                     style={{ width: "100%" }}
@@ -741,22 +768,51 @@ const ModalMedicalExamination = ({
                 <Form.Item
                   label="Nhịp thở (lần/phút)"
                   name={["vitalSigns", "respiratoryRate"]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập nhịp thở" },
+                    {
+                      type: "number",
+                      min: 5,
+                      max: 60,
+                      message: "Nhịp thở không hợp lệ (5–60)",
+                    },
+                  ]}
                 >
                   <InputNumber style={{ width: "100%" }} placeholder="VD: 18" />
                 </Form.Item>
               </Col>
+
               <Col span={8}>
                 <Form.Item
                   label="Cân nặng (kg)"
                   name={["vitalSigns", "weight"]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập cân nặng" },
+                    {
+                      type: "number",
+                      min: 1,
+                      max: 300,
+                      message: "Cân nặng không hợp lệ (1–300kg)",
+                    },
+                  ]}
                 >
                   <InputNumber style={{ width: "100%" }} placeholder="VD: 60" />
                 </Form.Item>
               </Col>
+
               <Col span={8}>
                 <Form.Item
                   label="Chiều cao (cm)"
                   name={["vitalSigns", "height"]}
+                  rules={[
+                    { required: true, message: "Vui lòng nhập chiều cao" },
+                    {
+                      type: "number",
+                      min: 30,
+                      max: 250,
+                      message: "Chiều cao không hợp lệ (30–250cm)",
+                    },
+                  ]}
                 >
                   <InputNumber
                     style={{ width: "100%" }}
@@ -1038,14 +1094,13 @@ const ModalMedicalExamination = ({
 
             <Table
               columns={columnsKetQuaCDHA}
-              dataSource={(
-                editingRecord?.imagingOrders ?? []
-              ).flatMap((phieu) =>
-                (phieu?.imagingItems ?? []).map((item) => ({
-                  ...item,
-                  key: item._id,
-                  status: phieu.status,
-                }))
+              dataSource={(editingRecord?.imagingOrders ?? []).flatMap(
+                (phieu) =>
+                  (phieu?.imagingItems ?? []).map((item) => ({
+                    ...item,
+                    key: item._id,
+                    status: phieu.status,
+                  }))
               )}
               pagination={false}
               size="small"
@@ -1060,7 +1115,7 @@ const ModalMedicalExamination = ({
                   label="Kết luận"
                   name="ketLuan"
                   rules={[
-                    { required: true, message: "Vui lòng nhập kết luận khám" },
+                    { required: true, message: "Vui lòng nhập kết luận khám!" },
                   ]}
                 >
                   <Input.TextArea rows={3} />

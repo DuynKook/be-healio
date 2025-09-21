@@ -7,7 +7,7 @@ import {
   FaVideo,
   FaVideoSlash,
 } from "react-icons/fa";
-import { getUserById } from "services/user/user.auth.services";
+import { getUserById } from "../../services/user.api";
 import { useSearchParams } from "react-router-dom";
 import io from "socket.io-client";
 import "./VideoCall.css";

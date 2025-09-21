@@ -1,3 +1,4 @@
+// PhanCongLichLamViec.tsx (hoặc .jsx)
 import { useEffect, useState } from "react";
 import {
   Table,
@@ -16,6 +17,7 @@ import {
 import dayjs from "dayjs";
 import isoWeek from "dayjs/plugin/isoWeek";
 dayjs.extend(isoWeek);
+const { RangePicker } = DatePicker;
 
 import { useSelector } from "react-redux";
 import { CalendarOutlined, CopyOutlined } from "@ant-design/icons";
@@ -24,6 +26,8 @@ import {
   copyLichThangSau,
   fetchLichLamViecTuan,
   phanCongLichLamViec,
+  updateWorkSchedule,
+  fetchMonthlyWorkSchedules,
 } from "../../../services/workSchedule.api";
 import { fetchDanhSachCoSoVatChat } from "../../../services/facility.api";
 import { getListBacSiByKhoa } from "../../../services/user.api";
@@ -41,29 +45,79 @@ const PhanCongLichLamViec = () => {
   const user = useSelector((state) => state.account.user);
 
   const [weekOffset, setWeekOffset] = useState(0);
-  const [data, setData] = useState([]);
+  const [data, setData] = useState([]); // raw response from server (may contain data property)
   const [loading, setLoading] = useState(false);
   const [copyModalVisible, setCopyModalVisible] = useState(false);
-  const [selectedMonth, setSelectedMonth] = useState(dayjs().add(1, "month"));
   const [sourceMonth, setSourceMonth] = useState(null);
   const [targetMonth, setTargetMonth] = useState(null);
 
+  // NEW: calendar control + schedules map + edit modal
+  const [calendarValue, setCalendarValue] = useState(
+    dayjs().startOf("isoWeek")
+  );
+  const [schedulesMap, setSchedulesMap] = useState({}); // { "YYYY-MM-DD": { shiftId: scheduleObj } }
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editingSchedule, setEditingSchedule] = useState(null);
+  const [monthlySchedules, setMonthlySchedules] = useState([]);
+  const [customRange, setCustomRange] = useState(null);
+
+  const [editForm] = Form.useForm();
+
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const res = await fetchLichLamViecTuan(weekOffset);
-
-        setData(res || []);
-        console.log(res);
-        setWeek(generateWeek(dayjs().add(weekOffset, "week")));
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
+    loadWeeklyData(weekOffset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [weekOffset]);
+
+  useEffect(() => {
+    const loadMonthlyData = async () => {
+      const year = calendarValue.year();
+      const month = calendarValue.month() + 1; // dayjs month: 0-11
+      const data = await fetchMonthlyWorkSchedules(year, month);
+      console.log("Monthly schedules:", data);
+      const schedulesArray = data?.data ?? data ?? [];
+      setMonthlySchedules(schedulesArray);
+      buildSchedulesMap(schedulesArray);
+    };
+    loadMonthlyData();
+  }, [calendarValue]);
+
+  const loadSchedulesByRange = async (range) => {
+    if (!range || range.length !== 2) return;
+    try {
+      setLoading(true);
+      const start = range[0].format("YYYY-MM-DD");
+      const end = range[1].format("YYYY-MM-DD");
+      // gọi API (bạn cần implement backend: fetchSchedulesByRange)
+      const res = await fetchLichLamViecTuan(0, { start, end });
+      const schedulesArray = res?.data ?? res ?? [];
+      setData(schedulesArray);
+      buildSchedulesMap(schedulesArray);
+      setWeek(generateWeek(range[0])); // sync bảng
+    } catch (err) {
+      console.error("Lỗi load lịch theo khoảng:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  async function loadWeeklyData(offset = 0) {
+    setLoading(true);
+    try {
+      const res = await fetchLichLamViecTuan(offset);
+      // fetchLichLamViecTuan may return object with property `data` or array directly
+      // Normalize:
+      const schedulesArray = res?.data ?? res ?? [];
+      setData(schedulesArray);
+      buildSchedulesMap(schedulesArray);
+      // sync calendar to weekOffset (show that week)
+      setCalendarValue(dayjs().add(offset, "week").startOf("isoWeek"));
+      setWeek(generateWeek(dayjs().add(offset, "week")));
+    } catch (err) {
+      console.error("Lỗi load week data:", err);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   function generateWeek(baseDay) {
     const start = baseDay.startOf("isoWeek"); // Monday
@@ -91,7 +145,6 @@ const PhanCongLichLamViec = () => {
   const fetchDanhSachCaLamViec = async () => {
     try {
       const response = await getDanhSachCaLamViec();
-      console.log(response);
       setDanhSachCaLamViec(response.data || []);
     } catch (error) {
       console.error("Lỗi lấy danh sách ca làm việc:", error);
@@ -103,6 +156,27 @@ const PhanCongLichLamViec = () => {
     fetchDanhSachNhanVien();
     fetchDanhSachCaLamViec();
   }, []);
+
+  // Build a map for quick lookup: dateKey -> { shiftId -> schedule }
+  const buildSchedulesMap = (schedulesArray) => {
+    const map = {};
+    for (const sch of schedulesArray || []) {
+      const dateKey = dayjs(sch.date).format("YYYY-MM-DD");
+      const shiftId = sch.shiftId?._id?.toString() || sch.shiftId?.toString();
+      if (!map[dateKey]) map[dateKey] = {};
+      // derive roomId and examinationType from first slot if present
+      const firstSlot = (sch.slots && sch.slots[0]) || null;
+      const roomId = firstSlot?.roomId?._id || firstSlot?.roomId || null;
+      const examinationType =
+        firstSlot?.examinationType || sch.examinationType || "offline";
+      map[dateKey][shiftId] = {
+        ...sch,
+        roomId,
+        examinationType,
+      };
+    }
+    setSchedulesMap(map);
+  };
 
   const renderDoctorTypeAndClinic = (key, shift) => {
     const obj = assignedDoctors[key] || {};
@@ -120,7 +194,7 @@ const PhanCongLichLamViec = () => {
           }
         >
           {danhSachNhanVien.map((nv) => (
-            <Select.Option key={nv._id} value={nv._id}>
+            <Select.Option key={nv._id} value={nv._1?._id ?? nv._id}>
               {nv.fullName}
             </Select.Option>
           ))}
@@ -173,6 +247,7 @@ const PhanCongLichLamViec = () => {
     );
   };
 
+  // Save monthly assignments (existing)
   const handleSaveShift = async () => {
     try {
       const values = await form.validateFields();
@@ -216,12 +291,14 @@ const PhanCongLichLamViec = () => {
       setModalVisible(false);
       setAssignedDoctors({});
       form.resetFields();
+      loadWeeklyData(weekOffset);
     } catch (error) {
       console.error(error);
       message.error("Phân công thất bại!");
     }
   };
 
+  // ---------- Render table columns (unchanged) ----------
   const columns = [
     {
       title: "Nhân viên",
@@ -297,14 +374,15 @@ const PhanCongLichLamViec = () => {
     })),
   ];
 
+  // build dataSource (unchanged)
   const dataSource = danhSachNhanVien.map((nv) => {
     const row = { key: nv._id, name: nv.fullName };
 
     weeks.forEach((day) => {
       const dateKey = day.format("YYYY-MM-DD");
-      const workSchedules = data.filter(
+      const workSchedules = (data || []).filter(
         (sch) =>
-          sch.doctorId?._id.toString() === nv._id.toString() &&
+          sch.doctorId?._id?.toString() === nv._id.toString() &&
           dayjs(sch.date).format("YYYY-MM-DD") === dateKey
       );
 
@@ -338,26 +416,60 @@ const PhanCongLichLamViec = () => {
     return row;
   });
 
-  const handleCopyMonth = async () => {
-    try {
-      if (!sourceMonth || !targetMonth) {
-        return message.warning("Vui lòng chọn tháng nguồn và tháng đích");
-      }
+  const onCalendarPanelChange = async (value, mode) => {
+    setCalendarValue(value);
 
+    if (mode === "month") {
+      try {
+        setLoading(true);
+        const year = value.year();
+        const month = value.month() + 1;
+
+        const schedules = await fetchMonthlyWorkSchedules(year, month);
+        const schedulesArray = schedules?.data ?? schedules ?? [];
+
+        setMonthlySchedules(schedulesArray);
+        buildSchedulesMap(schedulesArray);
+      } catch (err) {
+        console.error("Lỗi load lịch tháng:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  const onEditScheduleClick = (schedule) => {
+    // prefill edit modal
+    setEditingSchedule(schedule);
+    editForm.setFieldsValue({
+      date: dayjs(schedule.date),
+      shiftId: schedule.shiftId?._id || schedule.shiftId,
+      doctorId: schedule.doctorId?._id || schedule.doctorId,
+      examinationType: schedule.examinationType || "offline",
+      roomId: schedule.roomId || undefined,
+    });
+    setEditModalVisible(true);
+  };
+
+  const handleEditSave = async () => {
+    try {
+      const values = await editForm.validateFields();
       const payload = {
-        sourceYear: sourceMonth.year(),
-        sourceMonth: sourceMonth.month() + 1,
-        targetYear: targetMonth.year(),
-        targetMonth: targetMonth.month() + 1,
+        date: values.date.format("YYYY-MM-DD"),
+        shiftId: values.shiftId,
+        roomId:
+          values.examinationType === "offline" ? values.roomId : undefined,
+        examinationType: values.examinationType,
       };
 
-      const res = await copyLichThangSau(payload);
-
-      message.success(res.message || "Đã sao chép lịch!");
-      setCopyModalVisible(false);
-    } catch (error) {
-      console.error(error);
-      message.error("Sao chép thất bại!");
+      await updateWorkSchedule(editingSchedule._id, payload);
+      message.success("Cập nhật lịch thành công");
+      setEditModalVisible(false);
+      setEditingSchedule(null);
+      loadWeeklyData(weekOffset);
+    } catch (err) {
+      console.error(err);
+      message.error("Cập nhật thất bại");
     }
   };
 
@@ -365,13 +477,7 @@ const PhanCongLichLamViec = () => {
     <div>
       <Row align="middle" justify="space-between" style={{ marginBottom: 16 }}>
         <Col flex="none">
-          <span
-            style={{
-              fontWeight: 550,
-              color: "#2A95BF",
-              fontSize: 20,
-            }}
-          >
+          <span style={{ fontWeight: 550, color: "#2A95BF", fontSize: 20 }}>
             PHÂN CÔNG LỊCH LÀM VIỆC
           </span>
         </Col>
@@ -396,14 +502,24 @@ const PhanCongLichLamViec = () => {
       </Row>
 
       <Space style={{ marginBottom: 16 }}>
-        <Button onClick={() => setWeekOffset(0)}>Tuần này</Button>
         <Button onClick={() => setWeekOffset((prev) => prev - 1)}>
           Tuần trước
         </Button>
+        <Button onClick={() => setWeekOffset(0)}>Tuần này</Button>
+
         <Button onClick={() => setWeekOffset((prev) => prev + 1)}>
           Tuần sau
         </Button>
+
+        <RangePicker
+          value={customRange}
+          onChange={(val) => {
+            setCustomRange(val);
+            loadSchedulesByRange(val);
+          }}
+        />
       </Space>
+
       <Table
         bordered
         pagination={false}
@@ -422,7 +538,7 @@ const PhanCongLichLamViec = () => {
         open={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={null}
-        width={1200}
+        width={1500}
         bodyStyle={{ maxHeight: "80vh", overflowY: "auto" }}
         centered
       >
@@ -472,22 +588,83 @@ const PhanCongLichLamViec = () => {
 
             <Tabs.TabPane tab="Điều chỉnh ngoại lệ" key="exceptions">
               <Calendar
+                value={calendarValue}
+                onPanelChange={onCalendarPanelChange}
                 dateCellRender={(date) => {
                   const dateKey = date.format("YYYY-MM-DD");
                   return (
-                    <div style={{ padding: 2 }}>
-                      {danhSachCaLamViec.map((ca) => (
-                        <div key={ca._id} style={{ marginBottom: 4 }}>
-                          {renderDoctorTypeAndClinic(
-                            `exception_${ca._id}_${dateKey}`,
-                            ca
-                          )}
-                        </div>
-                      ))}
+                    <div style={{ padding: 6 }}>
+                      {danhSachCaLamViec.map((ca) => {
+                        const schedule = schedulesMap?.[dateKey]?.[ca._id];
+                        return (
+                          <div key={ca._id} style={{ marginBottom: 6 }}>
+                            <div style={{ fontWeight: 600, fontSize: 12 }}>
+                              {ca.name}
+                            </div>
+                            {schedule ? (
+                              <Button
+                                type="link"
+                                size="small"
+                                onClick={() => onEditScheduleClick(schedule)}
+                                style={{ padding: 0 }}
+                              >
+                                {schedule.doctorId?.fullName ||
+                                  "Chưa phân công"}{" "}
+                                - {schedule.examinationType}
+                              </Button>
+                            ) : (
+                              renderDoctorTypeAndClinic(
+                                `exception_${ca._id}_${dateKey}`,
+                                ca
+                              )
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   );
                 }}
               />
+
+              <div style={{ marginTop: 12, textAlign: "right" }}>
+                <Button
+                  type="primary"
+                  loading={loading}
+                  onClick={async () => {
+                    try {
+                      const payloads = [];
+                      Object.entries(assignedDoctors).forEach(([key, val]) => {
+                        if (!key.startsWith("exception_")) return;
+                        const [, shiftId, dateKey] = key.split("_");
+                        if (!val?.doctorId) return;
+                        payloads.push({
+                          doctorId: val.doctorId,
+                          date: dateKey,
+                          shiftId,
+                          examinationType: (
+                            val.type || "offline"
+                          ).toLowerCase(),
+                          roomId:
+                            val.type === "offline" ? val.roomId : undefined,
+                        });
+                      });
+                      if (payloads.length === 0) {
+                        return message.info("Không có ngoại lệ nào để lưu");
+                      }
+                      // re-use monthly assign endpoint for multiple single-day assignments
+                      await phanCongLichLamViec({ assignments: payloads });
+                      message.success("Lưu ngoại lệ thành công");
+                      setAssignedDoctors({});
+                      loadWeeklyData(weekOffset);
+                    } catch (err) {
+                      console.error(err);
+                      message.error("Lưu ngoại lệ thất bại");
+                    }
+                  }}
+                >
+                  Lưu ngoại lệ
+                </Button>
+              </div>
             </Tabs.TabPane>
           </Tabs>
         </Form>
@@ -512,11 +689,14 @@ const PhanCongLichLamViec = () => {
             style={{ width: "auto" }}
             type="primary"
             onClick={handleSaveShift}
+            loading={loading}
           >
             Lưu lịch tháng
           </Button>
         </div>
       </Modal>
+
+      {/* Copy modal (unchanged) */}
       <Modal
         title={
           <div style={{ textAlign: "center", fontWeight: 600, fontSize: 18 }}>
@@ -561,7 +741,6 @@ const PhanCongLichLamViec = () => {
             />
           </div>
 
-          {/* Footer nút hành động */}
           <div
             style={{
               display: "flex",
@@ -571,11 +750,114 @@ const PhanCongLichLamViec = () => {
             }}
           >
             <Button onClick={() => setCopyModalVisible(false)}>Hủy</Button>
-            <Button type="primary" onClick={handleCopyMonth}>
+            <Button
+              loading={loading}
+              type="primary"
+              onClick={async () => {
+                try {
+                  if (!sourceMonth || !targetMonth)
+                    return message.warning(
+                      "Vui lòng chọn tháng nguồn và tháng đích"
+                    );
+                  const payload = {
+                    sourceYear: sourceMonth.year(),
+                    sourceMonth: sourceMonth.month() + 1,
+                    targetYear: targetMonth.year(),
+                    targetMonth: targetMonth.month() + 1,
+                  };
+                  const res = await copyLichThangSau(payload);
+                  message.success(res.message || "Đã sao chép lịch!");
+                  setCopyModalVisible(false);
+                } catch (error) {
+                  console.error(error);
+                  message.error("Sao chép thất bại!");
+                }
+              }}
+            >
               Đồng ý
             </Button>
           </div>
         </div>
+      </Modal>
+
+      <Modal
+        title="Chỉnh sửa lịch"
+        open={editModalVisible}
+        onCancel={() => setEditModalVisible(false)}
+        onOk={handleEditSave}
+        footer={null}
+      >
+        <Form form={editForm} layout="vertical">
+          <Form.Item name="date" label="Ngày" rules={[{ required: true }]}>
+            <DatePicker />
+          </Form.Item>
+
+          <Form.Item name="shiftId" label="Ca" rules={[{ required: true }]}>
+            <Select>
+              {danhSachCaLamViec.map((ca) => (
+                <Select.Option key={ca._id} value={ca._id}>
+                  {ca.name}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            name="doctorId"
+            label="Bác sĩ"
+            rules={[{ required: true }]}
+          >
+            <Select>
+              {danhSachNhanVien.map((d) => (
+                <Select.Option key={d._id} value={d._id}>
+                  {d.fullName}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+
+          <Form.Item name="examinationType" label="Loại khám">
+            <Select>
+              <Select.Option value="offline">Khám trực tiếp</Select.Option>
+              <Select.Option value="online">Khám trực tuyến</Select.Option>
+            </Select>
+          </Form.Item>
+
+          <Form.Item noStyle shouldUpdate>
+            {() =>
+              editForm.getFieldValue("examinationType") === "offline" && (
+                <Form.Item name="roomId" label="Phòng khám">
+                  <Select>
+                    {danhSachCoSoVatChat
+                      .filter((cs) => cs.type === "CLINIC_ROOM")
+                      .map((cs) => (
+                        <Select.Option key={cs._id} value={cs._id}>
+                          {cs.name} - {cs.location}
+                        </Select.Option>
+                      ))}
+                  </Select>
+                </Form.Item>
+              )
+            }
+          </Form.Item>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              marginTop: 16,
+            }}
+          >
+            <Button
+              onClick={() => setEditModalVisible(false)}
+              style={{ marginRight: 8 }}
+            >
+              Hủy
+            </Button>
+            <Button type="primary" onClick={handleEditSave} loading={loading}>
+              Lưu
+            </Button>
+          </div>
+        </Form>
       </Modal>
     </div>
   );
