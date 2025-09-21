@@ -5,6 +5,7 @@ dayjs.extend(isoWeek);
 import Shift from "models/Shift";
 import WorkSchedule from "models/WorkSchedules";
 import WorkSlot from "models/WorkSlot";
+import { Types } from "mongoose";
 
 // Assign work for one day (1 ca cụ thể)
 const assignWorkForOneDay = async (data: any) => {
@@ -282,6 +283,98 @@ const findAvailableTimeSlots = async (
   });
 };
 
+const checkConflict = async (
+  doctorId: Types.ObjectId,
+  date: Date,
+  shiftId: Types.ObjectId,
+  roomId?: Types.ObjectId
+) => {
+  const normalizedDate = dayjs(date).startOf("day").toDate();
+
+  const conflictSchedules = await WorkSchedule.find({
+    doctorId: { $ne: doctorId },
+    date: normalizedDate,
+    shiftId,
+  });
+
+  if (conflictSchedules.length > 0 && roomId) {
+    const hasSameRoom = await WorkSlot.exists({
+      workScheduleId: { $in: conflictSchedules.map((ws) => ws._id) },
+      roomId,
+    });
+
+    if (hasSameRoom) {
+      throw new Error(
+        "Phòng này đã được phân công cho bác sĩ khác trong ca này"
+      );
+    }
+  }
+};
+
+const updateWorkSchedule = async (
+  scheduleId: string,
+  updateData: {
+    date?: Date;
+    shiftId?: string;
+    roomId?: string;
+    examinationType?: string;
+  }
+) => {
+  const schedule = await WorkSchedule.findById(scheduleId);
+  if (!schedule) throw new Error("Không tìm thấy lịch làm việc");
+
+  const newDate = updateData.date || schedule.date;
+  const newShiftId = updateData.shiftId
+    ? new Types.ObjectId(updateData.shiftId)
+    : (schedule.shiftId as Types.ObjectId);
+  const newRoomId = updateData.roomId
+    ? new Types.ObjectId(updateData.roomId)
+    : undefined;
+
+  // check conflict
+  await checkConflict(
+    schedule.doctorId as Types.ObjectId,
+    newDate,
+    newShiftId,
+    newRoomId
+  );
+
+  // cập nhật lịch
+  schedule.date = newDate;
+  schedule.shiftId = newShiftId;
+  await schedule.save();
+
+  // cập nhật roomId + loại khám cho workSlots
+  if (newRoomId || updateData.examinationType) {
+    await WorkSlot.updateMany(
+      { workScheduleId: schedule._id },
+      {
+        $set: {
+          ...(newRoomId && { roomId: newRoomId }),
+          ...(updateData.examinationType && {
+            examinationType: updateData.examinationType,
+          }),
+        },
+      }
+    );
+  }
+
+  return schedule;
+};
+
+const getMonthlyWorkSchedules = async (year: number, month: number) => {
+  const startDate = dayjs(`${year}-${month}-01`).startOf("month").toDate();
+  const endDate = dayjs(startDate).endOf("month").toDate();
+
+  const schedules = await WorkSchedule.find({
+    date: { $gte: startDate, $lte: endDate },
+  })
+    .populate("doctorId", "fullName")
+    .populate("shiftId", "name")
+    .populate("slots");
+
+  return schedules;
+};
 export {
   assignMonthlyWorkSchedules,
   getWeeklyWorkSchedule,
@@ -291,4 +384,6 @@ export {
   findWorkScheduleByDate,
   findAvailableDates,
   findAvailableTimeSlots,
+  updateWorkSchedule,
+  getMonthlyWorkSchedules,
 };

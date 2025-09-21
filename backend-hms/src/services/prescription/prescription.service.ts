@@ -52,7 +52,8 @@ const findPrescriptionById = async (prescriptionId: string) => {
 const dispensePrescriptionById = async (
   prescriptionId: string,
   pharmacistId: string,
-  dispensedItems: { itemId: string; quantity: number }[]
+  dispensedItems: { itemId: string; quantity: number }[],
+  paymentMethod?: string
 ) => {
   console.log("prescriptionId nhận từ FE:", prescriptionId);
 
@@ -92,6 +93,8 @@ const dispensePrescriptionById = async (
     status: outOfStock ? "partially_dispensed" : "dispensed",
     dispensedAt: new Date(),
     dispensedBy: pharmacistId,
+    paymentStatus: "paid",
+    paymentMethod: paymentMethod || prescription.paymentMethod,
   });
 
   return prescription;

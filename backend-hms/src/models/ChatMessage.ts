@@ -19,6 +19,7 @@ const ChatMessageSchema = new mongoose.Schema(
       enum: ["text", "image", "file"],
       default: "text",
     },
+    readBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     timestamp: { type: Date, default: Date.now },
   },
   { timestamps: true, collection: "chat_messages" }

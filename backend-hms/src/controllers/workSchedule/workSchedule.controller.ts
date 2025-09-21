@@ -7,7 +7,9 @@ import {
   findAvailableTimeSlots,
   findWorkScheduleByDate,
   findWorkScheduleByDoctorId,
+  getMonthlyWorkSchedules,
   getWeeklyWorkSchedule,
+  updateWorkSchedule,
 } from "services/workSchedule/workSchedule.service";
 
 // Assign monthly work schedules
@@ -127,11 +129,9 @@ const getAvailableTimeSlotsController = async (req: Request, res: Response) => {
   try {
     const { doctorId, date, consultationType, shiftId } = req.query;
     if (!doctorId || !date || !consultationType || !shiftId) {
-      return res
-        .status(400)
-        .json({
-          message: "Missing doctorId, date, consultationType or shiftId",
-        });
+      return res.status(400).json({
+        message: "Missing doctorId, date, consultationType or shiftId",
+      });
     }
     const slots = await findAvailableTimeSlots(
       doctorId as string,
@@ -145,6 +145,58 @@ const getAvailableTimeSlotsController = async (req: Request, res: Response) => {
   }
 };
 
+const putUpdateWorkSchedule = async (req: Request, res: Response) => {
+  try {
+    const { scheduleId } = req.params;
+    const updateData = req.body;
+
+    if (!scheduleId) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Missing scheduleId" });
+    }
+
+    const updatedSchedule = await updateWorkSchedule(scheduleId, updateData);
+
+    return res.status(200).json({
+      success: true,
+      message: "Work schedule updated successfully",
+      data: updatedSchedule,
+    });
+  } catch (error: any) {
+    console.error("Error updating schedule:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};
+
+const getMonthlySchedules = async (req: Request, res: Response) => {
+  try {
+    const { year, month } = req.query;
+    if (!year || !month) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing year or month",
+      });
+    }
+
+    const data = await getMonthlyWorkSchedules(Number(year), Number(month));
+
+    return res.status(200).json({
+      success: true,
+      data,
+    });
+  } catch (error: any) {
+    console.error("Error fetching monthly schedules:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};
+
 export {
   postAssignMonthlyWorkSchedules,
   getWeeklySchedules,
@@ -154,4 +206,6 @@ export {
   postCreateOrUpdateWorkSchedule,
   getAvailableDatesController,
   getAvailableTimeSlotsController,
+  putUpdateWorkSchedule,
+  getMonthlySchedules,
 };

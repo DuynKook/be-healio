@@ -33,6 +33,7 @@ const ArticleSchema = new mongoose.Schema(
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // admin duyệt
     reviewedAt: { type: Date },
     rejectedReason: { type: String },
+    isPublished: { type: Boolean, default: false },
 
     //thống kê và seo
     views: { type: Number, default: 0 },

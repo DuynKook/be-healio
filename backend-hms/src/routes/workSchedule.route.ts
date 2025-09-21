@@ -11,6 +11,8 @@ import {
   postCreateOrUpdateWorkSchedule,
   getAvailableDatesController,
   getAvailableTimeSlotsController,
+  putUpdateWorkSchedule,
+  getMonthlySchedules,
 } from "controllers/workSchedule/workSchedule.controller";
 
 const router = express.Router();
@@ -35,7 +37,8 @@ const workScheduleRoutes = (app: Express) => {
   router.post("/copy-monthly", postCopyMonthlySchedules);
   router.post("/create-or-update", postCreateOrUpdateWorkSchedule);
   router.get("/weekly", getWeeklySchedules);
-
+  router.put("/:scheduleId", putUpdateWorkSchedule);
+  router.get("/monthly", getMonthlySchedules);
   app.use("/api/work-schedules", router);
 };
 
