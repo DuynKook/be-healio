@@ -1,5 +1,13 @@
 import axios from "utils/axios-customize";
 
+const getAuthHeader = () => {
+  const token = localStorage.getItem("access_token");
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
 // Đổi mật khẩu (Cập nhật tài khoản)
 const changeUserPassword = (id, oldPassword, newPassword, newUsername) => {
   // BE: PUT /api/user/update-account
@@ -59,10 +67,14 @@ const fetchDoctorByDepartment = (id) => {
   return axios.get(`/api/user/doctors-by-department/${id}`);
 };
 
+const fetchListUser = () => {
+  return axios.get("/api/user/all", getAuthHeader());
+};
 export {
   changeUserPassword,
   getUserById,
   updateUserInfo,
   fetchAllDoctor,
   fetchDoctorByDepartment,
+  fetchListUser,
 };

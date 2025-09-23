@@ -41,6 +41,7 @@ import ApprovePostManagement from "../../components/Admin/QuanLyBaiViet/DuyetBai
 import "./AdminDashboard.css";
 import { getUserById } from "../../services/user.api";
 import { logoutUser } from "../../services/auth.api";
+import ChatPage from "../ChatBox/ChatPage";
 const { Sider, Content } = Layout;
 
 const AdminDashboard = () => {
@@ -127,7 +128,7 @@ const AdminDashboard = () => {
             {
               label: "Duyệt bài viết",
               key: "duyet-bai-viet",
-              icon: <SolutionOutlined />, 
+              icon: <SolutionOutlined />,
             },
             {
               label: "Bài viết",
@@ -141,6 +142,8 @@ const AdminDashboard = () => {
             },
           ],
         },
+        { label: "Tin nhắn", key: "messages", icon: <MessageOutlined /> },
+
         { label: "Gửi Email", key: "send-email", icon: <MailOutlined /> },
       ],
     },
@@ -158,11 +161,7 @@ const AdminDashboard = () => {
           key: "mat-khau",
           icon: <KeyOutlined />,
         },
-        // {
-        //   label: "Cài đặt",
-        //   key: "settings",
-        //   icon: <SettingOutlined />,
-        // },
+
         {
           label: "Đăng xuất",
           key: "logout",
@@ -223,10 +222,18 @@ const AdminDashboard = () => {
               <Route path="tai-khoan" element={<UserManagement />} />
               <Route path="vai-tro" element={<RoleManagement />} />
               <Route path="bai-viet" element={<PostManagement />} />
-              <Route path="chu-de-bai-viet" element={<ArticleTopicManagement />}/>
-              <Route path="duyet-bai-viet" element={<ApprovePostManagement />} />
+              <Route
+                path="chu-de-bai-viet"
+                element={<ArticleTopicManagement />}
+              />
+              <Route
+                path="duyet-bai-viet"
+                element={<ApprovePostManagement />}
+              />
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="mat-khau" element={<ChangePasswordModal />} />
+              <Route path="messages" element={<ChatPage />} />
+
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />
             </Routes>

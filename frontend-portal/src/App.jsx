@@ -5,9 +5,9 @@ import Header from "components/Header/Header";
 import Footer from "components/Footer/Footer";
 import { useDispatch, useSelector } from "react-redux";
 import { doGetAccountAction } from "@redux/account/accountSlice";
-import { getUserById } from "services/auth.user/user.auth.services";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import ChatBotWidget from "./components/Chatbot/Chatbot";
+import { getUserById } from "./services/user.api";
 
 const App = () => {
   const dispatch = useDispatch();

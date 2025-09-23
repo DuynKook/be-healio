@@ -217,7 +217,10 @@ const putUpdateExamination = async (req: Request, res: Response) => {
  */
 const putUpdatePaymentStatus = async (req: Request, res: Response) => {
   try {
-    const updatedExam = await updatePaymentStatus(req.body.id, req.body.status);
+    const updatedExam = await updatePaymentStatus(
+      req.params.id,
+      req.body.status
+    );
     return res.status(200).json({ success: true, data: updatedExam });
   } catch (error) {
     console.error("putUpdatePaymentStatus error:", error);
@@ -235,10 +238,14 @@ const putUpdateMedicalExaminationStatus = async (
   res: Response
 ) => {
   try {
+    const { status, reason } = req.body;
+
     const updatedExam = await updateStatusMedicalExamination(
       req.params.id,
-      req.body.status
+      status,
+      reason
     );
+
     return res.status(200).json({ success: true, data: updatedExam });
   } catch (error) {
     console.error("putUpdateMedicalExaminationStatus error:", error);

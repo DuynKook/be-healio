@@ -404,7 +404,11 @@ const updatePaymentStatus = async (id: string, status: string) => {
   return result;
 };
 
-const updateStatusMedicalExamination = async (id: string, status: string) => {
+const updateStatusMedicalExamination = async (
+  id: string,
+  status: string,
+  reason?: string
+) => {
   const allowedStatuses = [
     "pending",
     "in_progress",
@@ -423,6 +427,12 @@ const updateStatusMedicalExamination = async (id: string, status: string) => {
   }
 
   medicalExamination.status = status as StatusType;
+
+  // nếu hủy thì lưu lý do
+  if (status === "cancelled" && reason) {
+    medicalExamination.cancelReason = reason;
+  }
+
   return await medicalExamination.save();
 };
 

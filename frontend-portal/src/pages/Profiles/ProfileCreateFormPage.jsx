@@ -18,7 +18,7 @@ import { useNavigate } from "react-router-dom";
 import {
   createPatientProfile,
   findPatientProfilesByUserID,
-} from "services/patient/patient.services";
+} from "services/patientProfile.api";
 
 const { Option } = Select;
 const { Text } = Typography;

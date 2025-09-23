@@ -238,13 +238,12 @@
 
 .emoji-picker-container {
   position: absolute;
-  bottom: 50px; /* cách nút emoji 1 khoảng */
+  bottom: 50px; 
   left: 0;
   z-index: 1000;
   transform: none !important;
 }
 
-/* Optional: giới hạn width và bo góc cho đẹp */
 .emoji-picker-container .epr-emoji-picker {
   max-width: 320px;
   border-radius: 10px;

@@ -14,12 +14,13 @@ import {
 } from "antd";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import {
-  updatePatientProfile,
-  fetchPatientProfilesById,
-} from "services/patient/patient.services";
+
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import {
+  fetchPatientProfileById,
+  updatePatientProfile,
+} from "../../services/patientProfile.api";
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -38,7 +39,7 @@ const ProfileUpdateFormPage = () => {
   const getProfile = async () => {
     setLoading(true);
     try {
-      const res = await fetchPatientProfilesById(id);
+      const res = await fetchPatientProfileById(id);
       console.log("Profile data:", res);
 
       if (res?.data) {

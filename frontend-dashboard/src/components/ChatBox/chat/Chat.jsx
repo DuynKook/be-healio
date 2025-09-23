@@ -20,7 +20,12 @@ const Chat = () => {
   const [searchParams] = useSearchParams();
   const senderID = searchParams.get("senderID");
   const receiverID = searchParams.get("receiverID");
+  const urlConversationId = searchParams.get("conversationId");
+  console.log("URL Conversation ID:", urlConversationId);
 
+  const [conversationId, setConversationId] = useState(
+    urlConversationId || null
+  );
   const [senderUserData, setSenderUserData] = useState(null);
   const [receiverUserData, setReceiverUserData] = useState(null);
   const [chatMessages, setChatMessages] = useState([]);
@@ -31,11 +36,6 @@ const Chat = () => {
   const socketRef = useRef(null);
   const messageEndRef = useRef(null);
 
-  const [conversationId, setConversationId] = useState(null);
-
-  /** ==========================
-   * Lấy thông tin user
-   ========================== */
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -54,35 +54,42 @@ const Chat = () => {
     fetchData();
   }, [senderID, receiverID]);
 
-  /** ==========================
-   * Init conversation + lấy messages
-   ========================== */
   useEffect(() => {
     const initConversation = async () => {
       if (!senderID || !receiverID) return;
-      const res = await createConversation(senderID, receiverID);
-      if (res?.data?._id) {
-        setConversationId(res.data._id);
 
-        const msgRes = await fetchMessages(res.data._id);
-        setChatMessages(
-          msgRes?.data?.map((msg) => ({
-            senderId: msg.sender_id,
-            receiverId: msg.receiver_id,
-            text: msg.content || "",
-            img: msg.message_type === "image" ? msg.file_url : null,
-            file_url: msg.message_type === "file" ? msg.file_url : null,
-            createdAt: msg.timestamp,
-          })) || []
-        );
+      try {
+        let convId = urlConversationId;
+
+        if (!convId) {
+          const res = await createConversation(senderID, receiverID);
+          convId = res?.data?._id;
+          setConversationId(convId);
+        }
+
+        if (convId) {
+          setConversationId(convId);
+          const msgRes = await fetchMessages(convId);
+          console.log("Fetched messages:", msgRes);
+          setChatMessages(
+            msgRes?.data?.map((msg) => ({
+              senderId: msg.sender_id,
+              receiverId: msg.receiver_id,
+              text: msg.content || "",
+              img: msg.message_type === "image" ? msg.file_url : null,
+              file_url: msg.message_type === "file" ? msg.file_url : null,
+              createdAt: msg.timestamp,
+            })) || []
+          );
+        }
+      } catch (err) {
+        console.error("Lỗi initConversation:", err);
       }
     };
-    initConversation();
-  }, [senderID, receiverID]);
 
-  /** ==========================
-   * Socket init
-   ========================== */
+    initConversation();
+  }, [senderID, receiverID, urlConversationId]);
+
   useEffect(() => {
     socketRef.current = io("http://localhost:8080", {
       transports: ["websocket"],
@@ -118,6 +125,11 @@ const Chat = () => {
     }
   }, [chatMessages]);
 
+  useEffect(() => {
+    if (conversationId && socketRef.current) {
+      socketRef.current.emit("joinConversation", conversationId);
+    }
+  }, [conversationId]);
   useEffect(() => {
     init({ data });
   }, []);
@@ -277,6 +289,24 @@ const Chat = () => {
               <div className="texts">
                 <span>{receiverUserData?.fullName || "Người dùng"}</span>
                 <p>Đang trò chuyện</p>
+              </div>
+            </div>
+            <div className="icons">
+              <div className="icon-wrapper">
+                <img
+                  style={{
+                    transform: "rotate(-90deg)",
+                    cursor: "pointer",
+                  }}
+                  src="/assets/images/chat-icon/video.png"
+                  alt="video"
+                  onClick={() => {
+                    if (!conversationId || !senderID || !receiverID) return;
+
+                    const url = `http://localhost:3001/doctor/video-call?conversationId=${conversationId}&senderID=${senderID}&receiverID=${receiverID}`;
+                    window.open(url, "_blank");
+                  }}
+                />
               </div>
             </div>
           </div>

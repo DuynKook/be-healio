@@ -219,6 +219,7 @@ const NhanVienNhaThuocDashboard = () => {
                 element={<DanhSachDonThuoc />}
               />
               <Route path="messages" element={<ChatPage />} />
+
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="change-password" element={<ChangePasswordModal />} />

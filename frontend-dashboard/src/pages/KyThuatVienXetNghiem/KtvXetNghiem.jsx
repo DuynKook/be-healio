@@ -39,6 +39,7 @@ import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmai
 import PatientTestRecords from "../../components/KyThuatVienXetNghiem/HoSoBenhNhan/HoSoBenhNhan";
 import "./KtvXetNghiem.css";
 import { logoutUser } from "../../services/auth.api";
+import ChatPage from "../ChatBox/ChatPage";
 const { Sider, Content } = Layout;
 
 const KtvXetNghiemDashboard = () => {
@@ -122,6 +123,8 @@ const KtvXetNghiemDashboard = () => {
           key: "schedule",
           icon: <ScheduleOutlined />,
         },
+        { label: "Tin nhắn", key: "messages", icon: <MessageOutlined /> },
+
         { label: "Gửi Email", key: "send-email", icon: <MailOutlined /> },
       ],
     },
@@ -205,6 +208,8 @@ const KtvXetNghiemDashboard = () => {
               <Route path="mat-khau" element={<ChangePasswordModal />} />
               <Route path="xet-nghiem" element={<TestList />} />
               <Route path="ho-so-benh-nhan" element={<PatientTestRecords />} />
+              <Route path="messages" element={<ChatPage />} />
+
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />
             </Routes>

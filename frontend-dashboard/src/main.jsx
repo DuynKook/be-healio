@@ -22,6 +22,7 @@ import KeToanDashboard from "./pages/KeToan/KeToanDashBoard";
 import NhanVienNhaThuocDashboard from "./pages/NhanVienNhaThuoc/NVNhaThuocDashBoard";
 import KtvChanDoanHinhAnhDashboard from "./pages/KyThuatVienChanDoanHinhAnh/KtvChanDoanHinhAnh";
 import QuanLyNhanSuDashboard from "./pages/QuanLyNhanSu/QuanLyNhanSuDashboard";
+import ChatPage from "./pages/ChatBox/ChatPage";
 
 const router = createBrowserRouter([
   {
@@ -73,7 +74,7 @@ const router = createBrowserRouter([
           </PrivateRoute>
         ),
       },
-            {
+      {
         path: "nvnhathuoc/*",
         element: (
           <PrivateRoute allowedRoles={["NhanVienNhaThuoc"]}>
@@ -81,7 +82,7 @@ const router = createBrowserRouter([
           </PrivateRoute>
         ),
       },
-            {
+      {
         path: "ktvchandoanhinhanh/*",
         element: (
           <PrivateRoute allowedRoles={["KyThuatVienChanDoanHinhAnh"]}>

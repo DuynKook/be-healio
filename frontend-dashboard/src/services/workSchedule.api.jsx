@@ -9,7 +9,6 @@ const getAuthHeader = () => {
   };
 };
 
-
 // Phân công lịch làm việc tháng
 const phanCongLichLamViec = (payload) => {
   return axios.post(
@@ -83,12 +82,8 @@ const fetchAvailableTimeSlots = (doctorId, date, consultationType) => {
 };
 
 const updateWorkSchedule = (scheduleId, data) => {
-  return axios.put(
-    `/api/work-schedules/${scheduleId}`,
-    data,
-    getAuthHeader()
-  );
-}
+  return axios.put(`/api/work-schedules/${scheduleId}`, data, getAuthHeader());
+};
 
 const fetchMonthlyWorkSchedules = (year, month) => {
   return axios.get(`/api/work-schedules/monthly`, {

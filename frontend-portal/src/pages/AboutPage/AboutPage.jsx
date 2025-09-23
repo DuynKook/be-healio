@@ -5,11 +5,10 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import "./AboutPage.scss";
-import {
-  fetchAllDepartments,
-  fetchAllDoctor,
-} from "services/patient/patient.services";
+
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { fetchAllDoctor } from "services/user.api";
+import { fetchAllDepartments } from "services/medicalSpecialty.api";
 
 const AboutPage = () => {
   const [dataBacSi, setDataBacSi] = useState([]);

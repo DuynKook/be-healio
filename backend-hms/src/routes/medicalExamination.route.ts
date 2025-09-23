@@ -53,7 +53,7 @@ const medicalExaminationRoutes = (app: Express) => {
   );
   router.put(
     "/update-payment-status/:id",
-    authjwt([ACCOUNT_ROLE.KHACHHANG]),
+    authjwt([ACCOUNT_ROLE.KHACHHANG,]),
     putUpdatePaymentStatus
   );
 

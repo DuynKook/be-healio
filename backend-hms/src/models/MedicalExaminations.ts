@@ -52,6 +52,10 @@ const MedicalExaminationSchema = new mongoose.Schema(
     // Thông tin chi phí
     price: { type: Number, default: 0 }, // giá gốc
     discountedPrice: { type: Number, default: 0 }, // sau BHYT/giảm giá
+    paymentMethod: {
+      type: String,
+      enum: ["cash", "vnpay", "momo", "qrcode", "insurance", "other"],
+    },
     paymentStatus: {
       type: String,
       enum: ["pending", "partial", "paid", "refunded", "cancelled", "refunded"],
@@ -61,7 +65,6 @@ const MedicalExaminationSchema = new mongoose.Schema(
     remainingAmount: { type: Number, default: 0 }, // còn lại phải trả
     amountPaid: { type: Number, default: 0 },
 
-    paymentMethod: { type: String, default: null },
     depositType: {
       type: String,
       enum: ["full", "partial"],

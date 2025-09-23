@@ -12,6 +12,7 @@ const router = express.Router();
 
 const chatRoutes = (app: Express) => {
   // Middleware: chỉ cần đăng nhập là dùng được chat
+
   router.use(
     authjwt([
       ACCOUNT_ROLE.BACSI,

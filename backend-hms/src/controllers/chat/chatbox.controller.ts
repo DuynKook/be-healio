@@ -64,6 +64,7 @@ const getChatListController = async (req: Request, res: Response) => {
 const createConversationController = async (req: Request, res: Response) => {
   try {
     const { senderId, receiverId } = req.body;
+    console.log({ senderId, receiverId });
     if (!senderId || !receiverId)
       return res
         .status(400)

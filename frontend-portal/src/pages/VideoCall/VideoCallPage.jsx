@@ -14,11 +14,8 @@ import { getUserById } from "../../services/user.api";
 
 const VideoCallPage = () => {
   const [searchParams] = useSearchParams();
-  const appointmentId = searchParams.get("appointmentId");
-  const patientId = searchParams.get("patientId");
-  const doctorId = searchParams.get("doctorId");
-  const currentUserID = searchParams.get("currentUserID");
-  const currentUserRole = searchParams.get("currentRole");
+  const senderID = searchParams.get("senderID"); // current user
+  const receiverID = searchParams.get("receiverID"); // other user
 
   const [currentUserData, setCurrentUserData] = useState(null);
   const [receiverUserData, setReceiverUserData] = useState(null);
@@ -35,15 +32,9 @@ const VideoCallPage = () => {
   const [callStatus, setCallStatus] = useState("idle");
   const ringtone = useRef(null);
 
-  const otherUserId = currentUserID === patientId ? doctorId : patientId;
-
   const iceServers = {
     iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
   };
-
-  useEffect(() => {
-    requestCall();
-  }, [currentUserRole]);
 
   useEffect(() => {
     ringtone.current = new Audio("/sounds/ring-call.m4r");
@@ -53,11 +44,8 @@ const VideoCallPage = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const currentUser = await getUserById(currentUserID);
-        const receiverUser =
-          currentUserRole === "PATIENT"
-            ? await getUserById(doctorId)
-            : await getUserById(patientId);
+        const currentUser = await getUserById(senderID);
+        const receiverUser = await getUserById(receiverID);
 
         setCurrentUserData(currentUser.data);
         setReceiverUserData(receiverUser.data);
@@ -66,7 +54,7 @@ const VideoCallPage = () => {
       }
     };
     fetchUsers();
-  }, [currentUserID, currentUserRole, doctorId, patientId]);
+  }, [senderID, receiverID]);
 
   const initPeerConnection = () => {
     if (peerConnection.current) return peerConnection.current;
@@ -89,8 +77,8 @@ const VideoCallPage = () => {
       if (event.candidate) {
         socket.current.emit("webrtc-ice-candidate", {
           candidate: event.candidate,
-          to: otherUserId,
-          from: currentUserID,
+          to: receiverID,
+          from: senderID,
         });
       }
     };
@@ -120,7 +108,7 @@ const VideoCallPage = () => {
 
   useEffect(() => {
     socket.current = io("http://localhost:8080");
-    socket.current.emit("addUser", currentUserID);
+    socket.current.emit("addUser", senderID);
 
     socket.current.on("incoming-call", async ({ from }) => {
       try {
@@ -141,8 +129,8 @@ const VideoCallPage = () => {
 
       socket.current.emit("webrtc-offer", {
         offer,
-        to: otherUserId,
-        from: currentUserID,
+        to: receiverID,
+        from: senderID,
       });
 
       setCallStatus("inCall");
@@ -157,7 +145,7 @@ const VideoCallPage = () => {
 
       socket.current.emit("webrtc-answer", {
         to: from,
-        from: currentUserID,
+        from: senderID,
         answer,
       });
 
@@ -192,7 +180,7 @@ const VideoCallPage = () => {
       cleanupCall();
       socket.current.disconnect();
     };
-  }, [appointmentId, currentUserID, otherUserId]);
+  }, [senderID, receiverID]);
 
   const cleanupCall = () => {
     if (peerConnection.current) {
@@ -215,9 +203,8 @@ const VideoCallPage = () => {
   const requestCall = async () => {
     await setupLocalStream();
     socket.current.emit("call-request", {
-      to: otherUserId,
-      from: currentUserID,
-      appointmentId,
+      to: receiverID,
+      from: senderID,
     });
     setCallStatus("ringing");
   };
@@ -230,8 +217,8 @@ const VideoCallPage = () => {
     initPeerConnection();
 
     socket.current.emit("call-accepted", {
-      to: otherUserId,
-      from: currentUserID,
+      to: receiverID,
+      from: senderID,
     });
 
     setCallStatus("inCall");
@@ -242,8 +229,8 @@ const VideoCallPage = () => {
     ringtone.current?.pause();
     ringtone.current.currentTime = 0;
     socket.current.emit("call-rejected", {
-      to: otherUserId,
-      from: currentUserID,
+      to: receiverID,
+      from: senderID,
     });
     setCallStatus("idle");
     setCallerData(null);
@@ -266,7 +253,7 @@ const VideoCallPage = () => {
   };
 
   const leaveCall = () => {
-    socket.current.emit("call-ended", { to: otherUserId });
+    socket.current.emit("call-ended", { to: receiverID });
     cleanupCall();
   };
 
@@ -337,7 +324,6 @@ const VideoCallPage = () => {
   return (
     <div className="video-call-wrapper">
       <video ref={peerVideo} autoPlay playsInline className="video-main" />
-
       <video ref={myVideo} autoPlay playsInline muted className="video-mini" />
 
       {callStatus !== "inCall" && (

@@ -9,6 +9,7 @@ const getAuthHeader = () => {
   };
 };
 
+// Tạo hoặc lấy conversation
 const createConversation = (senderId, receiverId) => {
   return axios.post(
     `/api/chatbox/conversation`,
@@ -26,6 +27,7 @@ const fetchMessages = (conversationId) => {
 const saveMessage = (message) => {
   return axios.post(`/api/chatbox/message`, message, getAuthHeader());
 };
+
 const uploadFile = (file) => {
   const formData = new FormData();
   formData.append("image", file);
@@ -39,7 +41,8 @@ const uploadFile = (file) => {
 };
 
 const getChatList = () => {
-  return axios.get(`/api/chatbox/chat-list`, getAuthHeader());
+  const URL_BACKEND = `/api/chatbox/chat-list`;
+  return axios.get(URL_BACKEND, getAuthHeader());
 };
 
 export {

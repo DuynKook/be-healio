@@ -50,6 +50,7 @@ import PhanCongLichLamViec from "../../components/TruongKhoa/PhanCongLichLamViec
 import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmail";
 import { getUserById } from "../../services/user.api";
 import { logoutUser } from "../../services/auth.api";
+import DoctorCreatePost from "../../components/Doctor/Article/Article";
 const { Sider, Content } = Layout;
 
 const TruongKhoaDashboard = () => {
@@ -146,6 +147,11 @@ const TruongKhoaDashboard = () => {
           ],
         },
         { label: "Hồ sơ bệnh nhân", key: "patient", icon: <IdcardOutlined /> },
+        {
+          label: "Bài viết",
+          key: "article",
+          icon: <FileTextOutlined />,
+        },
         { label: "Tin nhắn", key: "messages", icon: <MessageOutlined /> },
         { label: "Gửi Email", key: "send-email", icon: <MailOutlined /> },
       ],
@@ -268,6 +274,8 @@ const TruongKhoaDashboard = () => {
               <Route path="appointment" element={<Appointment />} />
               <Route path="schedule" element={<DoctorWorkSchedule />} />
               <Route path="patient" element={<PatientProfile />} />
+              <Route path="article" element={<DoctorCreatePost />} />
+
               <Route path="messages" element={<ChatPage />} />
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />

@@ -12,7 +12,7 @@ import {
   TagsOutlined,
   ReadOutlined,
   FileDoneOutlined,
-  MailOutlined
+  MailOutlined,
 } from "@ant-design/icons";
 import { FaSun, FaMoon } from "react-icons/fa";
 
@@ -41,6 +41,7 @@ import BroadcastEmail from "../../components/Common/BroadcastEmail/BroadcastEmai
 import "./QuanLyNhanSuDashboard.css";
 import { getUserById } from "../../services/user.api";
 import { logoutUser } from "../../services/auth.api";
+import ChatPage from "../ChatBox/ChatPage";
 const { Sider, Content } = Layout;
 
 const QuanLyNhanSuDashboard = () => {
@@ -108,32 +109,34 @@ const QuanLyNhanSuDashboard = () => {
       type: "group",
       label: "QUẢN LÝ",
       children: [
-        { label: "Trang chủ", key: "dashboard", icon: <HomeOutlined  /> },
-        { 
-          label: "Quản lý nhân sự", 
-          key: "nhan-su", 
-          icon: <TeamOutlined  /> 
+        { label: "Trang chủ", key: "dashboard", icon: <HomeOutlined /> },
+        {
+          label: "Quản lý nhân sự",
+          key: "nhan-su",
+          icon: <TeamOutlined />,
         },
-        { 
-          label: "Quản lý bệnh nhân", 
-          key: "benh-nhan", 
-          icon: <SolutionOutlined  /> 
+        {
+          label: "Quản lý bệnh nhân",
+          key: "benh-nhan",
+          icon: <SolutionOutlined />,
         },
         {
           label: "Quản lý chuyên khoa",
           key: "chuyen-khoa",
-          icon: <AppstoreOutlined  />,
+          icon: <AppstoreOutlined />,
         },
         {
           label: "Quản lý chức vụ",
           key: "chuc-vu",
-          icon: <PartitionOutlined  />,
+          icon: <PartitionOutlined />,
         },
         {
           label: "Quản lý vai trò",
           key: "vai-tro",
-          icon: <CrownOutlined  />,
+          icon: <CrownOutlined />,
         },
+        { label: "Tin nhắn", key: "messages", icon: <MessageOutlined /> },
+
         { label: "Gửi Email", key: "send-email", icon: <MailOutlined /> },
       ],
     },
@@ -144,7 +147,7 @@ const QuanLyNhanSuDashboard = () => {
         {
           label: "Thông tin cá nhân",
           key: "thong-tin-ca-nhan",
-          icon: <UserOutlined  />,
+          icon: <UserOutlined />,
         },
         {
           label: "Đổi mật khẩu ",
@@ -220,6 +223,8 @@ const QuanLyNhanSuDashboard = () => {
               <Route path="benh-nhan" element={<PatientManagement />} />
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="mat-khau" element={<ChangePasswordModal />} />
+              <Route path="messages" element={<ChatPage />} />
+
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="*" element={<Navigate to="dashboard" replace />} />
             </Routes>

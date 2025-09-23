@@ -41,7 +41,8 @@ const uploadFile = (file) => {
 };
 
 const getChatList = () => {
-  return axios.get(`/api/chatbox/chat-list`, getAuthHeader());
+  const URL_BACKEND = `/api/chatbox/chat-list`;
+  return axios.get(URL_BACKEND, getAuthHeader());
 };
 
 export {

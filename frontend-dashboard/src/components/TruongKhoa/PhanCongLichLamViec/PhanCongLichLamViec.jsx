@@ -626,9 +626,10 @@ const PhanCongLichLamViec = () => {
                 }}
               />
 
-              <div style={{ marginTop: 12, textAlign: "right" }}>
+              <div style={{ marginTop: 12, display:"flex", justifyContent:"center",  }}>
                 <Button
                   type="primary"
+                  style={{width: "auto"}}
                   loading={loading}
                   onClick={async () => {
                     try {

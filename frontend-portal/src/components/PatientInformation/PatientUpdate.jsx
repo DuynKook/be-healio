@@ -23,7 +23,7 @@ import { doUpdateAccountAction } from "@redux/account/accountSlice";
 // import "./style.css";
 import dayjs from "dayjs";
 import { getUserById, updateUserInfo } from "../../services/user.api";
-import { uploadFile } from "../../services/chatbox/api.chat";
+import { uploadFile } from "../../services/upload.api";
 
 const { Title } = Typography;
 

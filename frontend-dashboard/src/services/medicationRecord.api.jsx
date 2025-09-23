@@ -38,14 +38,13 @@ const fetchMedicalExaminationById = (id) => {
   );
 };
 
-const updateMedicalExaminationStatus = (id, status) => {
+const updateMedicalExaminationStatus = (id, status, reason) => {
   return axios.put(
     `/api/medicalExamination/update-medical-examination-status/${id}`,
-    { status },
+    reason ? { status, reason } : { status },
     getAuthHeader()
   );
 };
-
 const updateMedicalExaminationResult = (id, result) => {
   return axios.put(
     `/api/medicalExamination/update-medical-examination-result/${id}`,

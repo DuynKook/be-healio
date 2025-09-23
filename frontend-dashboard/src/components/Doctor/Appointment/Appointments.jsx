@@ -340,7 +340,11 @@ const Appointment = () => {
         lyDoHuy: cancelReason,
       });
 
-      await updateMedicalExaminationStatus(record._id, "cancelled");
+      await updateMedicalExaminationStatus(
+        record._id,
+        "cancelled",
+        cancelReason
+      );
 
       message.success("Đã hủy lịch và gửi email thành công.");
       dispatch(triggerReloadMedicalData());
