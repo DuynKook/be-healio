@@ -6,11 +6,13 @@ import { updateLaboratoryTestItemResult } from "services/laboratoryTestItem/labo
 const populateOptions = [
   {
     path: "medicalExamination",
-    select: "examinationCode patientId patientProfileId doctorId diagnosis scheduledDate",
+    select:
+      "examinationCode patientId patientProfileId doctorId diagnosis scheduledDate",
     populate: [
       {
         path: "patientProfileId",
-        select: "fullName dateOfBirth gender address phoneNumber identityNumber occupation email insuranceNumber",
+        select:
+          "fullName dateOfBirth gender address phoneNumber identityNumber occupation email insuranceNumber",
       },
       { path: "doctorId", select: "fullName specialty" },
     ],
@@ -57,24 +59,31 @@ const findLaboratoryTestRecordByMedicalExamination = async (
     .sort({ createdAt: -1 });
 };
 
-const createLaboratoryTestRecord = async (dto: any) => {
-  const record = await LaboratoryTestRecord.create(dto);
+const createLaboratoryTestRecord = async (
+  appointmentId: string,
+  xetNghiem: { id: string }[]
+) => {
+  const count = await LaboratoryTestRecord.countDocuments({
+    medicalExaminationId: appointmentId,
+  });
+  const nextSTT = count + 1;
 
-  if (dto.testItems?.length) {
-    const items = dto.testItems.map((x) => ({
-      laboratoryTestRecordId: record._id,
-      laboratoryTestCategoryId: x.categoryId,
-      result: null,
-      note: "",
-    }));
-    await LaboratoryTestItem.insertMany(items);
-  }
-
-  await MedicalExamination.findByIdAndUpdate(dto.medicalExaminationId, {
-    $push: { labTestOrders: record._id },
+  const phieuXetNghiemDoc = await LaboratoryTestRecord.create({
+    medicalExaminationId: appointmentId,
+    sequenceNumber: nextSTT,
+    status: "pending",
+    paymentStatus: "pending",
   });
 
-  return record;
+  const testItems = xetNghiem.map((x) => ({
+    laboratoryTestRecordId: phieuXetNghiemDoc._id,
+    laboratoryTestCategoryId: x.id,
+    result: null,
+    note: "",
+  }));
+  await LaboratoryTestItem.insertMany(testItems);
+
+  return phieuXetNghiemDoc;
 };
 
 const updateLaboratoryTestRecord = async (
@@ -85,14 +94,14 @@ const updateLaboratoryTestRecord = async (
   equipmentId?: string
 ) => {
   //Cập nhật từng kết quả item
-  const updates = testItemsResults.map(item =>
+  const updates = testItemsResults.map((item) =>
     updateLaboratoryTestItemResult(
-      item._id, 
-      { 
-        result: item.result, 
+      item._id,
+      {
+        result: item.result,
         note: item.note,
-        attachments: item.attachments
-      }, 
+        attachments: item.attachments,
+      },
       userId
     )
   );
@@ -101,8 +110,8 @@ const updateLaboratoryTestRecord = async (
   //Đánh dấu phiếu hoàn thành
   return await LaboratoryTestRecord.findByIdAndUpdate(
     recordId,
-    { 
-      status: "completed", 
+    {
+      status: "completed",
       resultDate: new Date(),
       facilityId,
       equipmentId,
@@ -130,6 +139,32 @@ const updateLaboratoryTestRecordStatus = async (
   ).populate(populateOptions);
 };
 
+const updateLaboratoryTestPaymentStatus = async (
+  id: string,
+  status: string
+) => {
+  const validStatuses = [
+    "pending",
+    "partial",
+    "paid",
+    "refunded",
+    "failed",
+    "cancelled",
+  ];
+  if (!validStatuses.includes(status))
+    throw new Error("Trạng thái thanh toán không hợp lệ");
+
+  const updated = await LaboratoryTestRecord.findByIdAndUpdate(
+    id,
+    { paymentStatus: status },
+    { new: true }
+  );
+
+  if (!updated)
+    throw new Error("Không tìm thấy phiếu xét nghiệm hoặc cập nhật thất bại");
+  return updated;
+};
+
 export {
   findAllLaboratoryTestRecords,
   findLaboratoryTestRecordById,
@@ -137,4 +172,5 @@ export {
   createLaboratoryTestRecord,
   updateLaboratoryTestRecord,
   updateLaboratoryTestRecordStatus,
+  updateLaboratoryTestPaymentStatus,
 };

@@ -107,9 +107,19 @@ const QuanLyNhanSuDashboard = () => {
   const menuItems = [
     {
       type: "group",
+      label: "tổng quan",
+      children: [
+        {
+          label: "Trang tổng quan",
+          key: "dashboard-overview",
+          icon: <DashboardOutlined />,
+        },
+      ],
+    },
+    {
+      type: "group",
       label: "QUẢN LÝ",
       children: [
-        { label: "Trang chủ", key: "dashboard", icon: <HomeOutlined /> },
         {
           label: "Quản lý nhân sự",
           key: "nhan-su",
@@ -215,7 +225,10 @@ const QuanLyNhanSuDashboard = () => {
         >
           <div className="dashboard-content-wrapper">
             <Routes>
-              <Route path="dashboard" element={<DashboardOverview />} />
+              <Route
+                path="dashboard-overview"
+                element={<DashboardOverview />}
+              />
               <Route path="chuyen-khoa" element={<DepartmentManagement />} />
               <Route path="chuc-vu" element={<PositionManagement />} />
               <Route path="vai-tro" element={<RoleManagement />} />
@@ -226,7 +239,10 @@ const QuanLyNhanSuDashboard = () => {
               <Route path="messages" element={<ChatPage />} />
 
               <Route path="send-email" element={<BroadcastEmail />} />
-              <Route path="*" element={<Navigate to="dashboard" replace />} />
+              <Route
+                path="*"
+                element={<Navigate to="dashboard-overview" replace />}
+              />
             </Routes>
           </div>
         </Content>

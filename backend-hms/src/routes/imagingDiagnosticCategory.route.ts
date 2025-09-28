@@ -1,10 +1,10 @@
 import { Router, Express } from "express";
 import {
-  getAllCategories,
-  postCreateCategory,
-  putUpdateCategory,
-  deleteCategory,
-  search,
+  deleteImagingCategory,
+  getAllImagingCategories,
+  postCreateImagingCategory,
+  putUpdateImagingCategory,
+  searchImagingCategories,
 } from "controllers/imagingDiagnosticCategory/imagingDiagnosticCategory.controller";
 import authjwt from "middleware/auth.jwt";
 import { ACCOUNT_ROLE } from "config/constants";
@@ -13,8 +13,8 @@ const router = Router();
 
 const imagingDiagnosticCategoryRoutes = (app: Express) => {
   // Public routes
-  router.get("/get-all-category", getAllCategories);
-  router.get("/search", search);
+  router.get("/get-all-category", getAllImagingCategories);
+  router.get("/search", searchImagingCategories);
 
   //
   router.use(
@@ -26,9 +26,9 @@ const imagingDiagnosticCategoryRoutes = (app: Express) => {
     ])
   );
 
-  router.post("/create", postCreateCategory);
-  router.put("/update/:id", putUpdateCategory);
-  router.delete("/delete/:id", deleteCategory);
+  router.post("/create", postCreateImagingCategory);
+  router.put("/update/:id", putUpdateImagingCategory);
+  router.delete("/delete/:id", deleteImagingCategory);
 
   app.use("/api/imagingDiagnosticCategory", router);
 };

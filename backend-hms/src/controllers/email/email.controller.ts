@@ -15,7 +15,6 @@ const sendEmail = async (req: Request, res: Response) => {
 
     const options: any = {};
 
-    // Nếu cc là mảng, giữ nguyên. Nếu là chuỗi, tách theo dấu phẩy
     if (cc && typeof cc === "string" && cc.trim() !== "") {
       options.cc = cc.split(",").map((email) => email.trim());
     } else if (Array.isArray(cc)) {
@@ -34,7 +33,7 @@ const sendEmail = async (req: Request, res: Response) => {
   }
 };
 
-const sendEmailLichKham = async (req: Request, res: Response) => {
+const sendEmailXacNhanDatLichKham = async (req: Request, res: Response) => {
   try {
     const {
       email,
@@ -139,7 +138,7 @@ const sendEmailExaminationResult = async (req: Request, res: Response) => {
 
 export {
   sendEmail,
-  sendEmailLichKham,
+  sendEmailXacNhanDatLichKham,
   sendCancellationEmail,
   sendEmailExaminationResult,
 };

@@ -1,7 +1,5 @@
-import Medication from "models/Medication";
 import Prescription from "models/Prescription";
-import PrescriptionItem from "models/PrescriptionItem";
-import "dotenv/config";
+import { processPrescriptionItem } from "services/prescriptionItem/prescriptionItem.service";
 
 const findPendingPrescriptions = async () => {
   return await Prescription.find({ status: "waiting_for_dispense" })
@@ -26,6 +24,46 @@ const findPendingPrescriptions = async () => {
     .lean();
 };
 
+const getPrescriptionById = async (prescriptionId: string) => {
+  const prescription = await Prescription.findById(prescriptionId).populate(
+    "items"
+  );
+  if (!prescription) throw new Error("Không tìm thấy đơn thuốc");
+  return prescription;
+};
+
+const updatePrescriptionStatus = async (
+  prescription: any,
+  pharmacistId: string,
+  paymentMethod?: string
+) => {
+  return await prescription.updateOne({
+    status: "dispensed",
+    dispensedAt: new Date(),
+    dispensedBy: pharmacistId,
+    paymentStatus: "paid",
+    paymentMethod: paymentMethod || prescription.paymentMethod,
+  });
+};
+
+const dispensePrescriptionById = async (
+  prescriptionId: string,
+  pharmacistId: string,
+  paymentMethod?: string
+) => {
+  const prescription = await getPrescriptionById(prescriptionId);
+
+  // Duyệt qua từng item và cập nhật tồn kho thuốc
+  for (const itemId of prescription.items as any) {
+    await processPrescriptionItem(itemId);
+  }
+
+  // Cập nhật trạng thái đơn
+  await updatePrescriptionStatus(prescription, pharmacistId, paymentMethod);
+
+  return prescription;
+};
+
 const findPrescriptionById = async (prescriptionId: string) => {
   return await Prescription.findById(prescriptionId)
     .populate({
@@ -47,57 +85,6 @@ const findPrescriptionById = async (prescriptionId: string) => {
       },
     })
     .lean();
-};
-
-const dispensePrescriptionById = async (
-  prescriptionId: string,
-  pharmacistId: string,
-  dispensedItems: { itemId: string; quantity: number }[],
-  paymentMethod?: string
-) => {
-  console.log("prescriptionId nhận từ FE:", prescriptionId);
-
-  const prescription = await Prescription.findById(prescriptionId).populate(
-    "items"
-  );
-  console.log("Prescription tìm được:", prescription);
-  if (!prescription) throw new Error("Không tìm thấy đơn thuốc");
-
-  let outOfStock = false;
-
-  for (const itemId of prescription.items as any) {
-    const item = await PrescriptionItem.findById(itemId).populate("medication");
-    if (!item) continue;
-
-    const medication = await Medication.findById(item.medication._id);
-    if (!medication) continue;
-
-    if (medication.stock < item.quantity) {
-      outOfStock = true;
-      await item.updateOne({ status: "out_of_stock" });
-    } else {
-      // Trừ kho
-      medication.stock -= item.quantity;
-      await medication.save();
-
-      await item.updateOne({
-        dispensedQuantity: item.quantity,
-        status: "dispensed",
-        batchNumberAtDispense: medication.batchNumber,
-        expiryDateAtDispense: medication.expiryDate,
-      });
-    }
-  }
-
-  await prescription.updateOne({
-    status: outOfStock ? "partially_dispensed" : "dispensed",
-    dispensedAt: new Date(),
-    dispensedBy: pharmacistId,
-    paymentStatus: "paid",
-    paymentMethod: paymentMethod || prescription.paymentMethod,
-  });
-
-  return prescription;
 };
 
 const findAllPrescriptions = async () => {
@@ -127,6 +114,8 @@ const findAllPrescriptions = async () => {
 export {
   findPendingPrescriptions,
   findPrescriptionById,
-  dispensePrescriptionById,
   findAllPrescriptions,
+  getPrescriptionById,
+  updatePrescriptionStatus,
+  dispensePrescriptionById,
 };

@@ -138,7 +138,6 @@ const DoctorWorkSchedule = () => {
     })();
   }, [doctor._id, selectedWeek]);
 
-  // Update selectedTimes & disabledSlots based on selectedDate & selectedType & workSchedules
   useEffect(() => {
     if (!selectedDate || !selectedType) {
       setSelectedTimes([]);

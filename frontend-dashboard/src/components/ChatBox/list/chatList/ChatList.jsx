@@ -13,7 +13,6 @@ const ChatList = () => {
   const searchRef = useRef(null);
   const user = useSelector((state) => state.account?.user);
 
-  // ===== Lấy danh sách hội thoại =====
   const fetchChatList = useCallback(async () => {
     if (!user?._id) return;
     try {
@@ -33,7 +32,6 @@ const ChatList = () => {
     fetchChatList();
   }, [fetchChatList]);
 
-  // ===== Tìm kiếm user =====
   const handleSearch = async (value) => {
     setSearchTerm(value);
 
@@ -43,15 +41,13 @@ const ChatList = () => {
     }
 
     try {
-      // lấy tất cả user từ backend
       const res = await fetchListUser();
       if (Array.isArray(res.data)) {
         const keyword = value.toLowerCase();
 
-        // lọc theo fullName hoặc email
         const filtered = res.data.filter(
           (u) =>
-            u._id !== user._id && // loại bỏ user hiện tại
+            u._id !== user._id &&
             (u.fullName?.toLowerCase().includes(keyword) ||
               u.email?.toLowerCase().includes(keyword))
         );
@@ -66,7 +62,6 @@ const ChatList = () => {
     }
   };
 
-  // chọn user
   const handleSelectUser = async (targetUser) => {
     try {
       let existingChat = chatList.find(
@@ -77,13 +72,8 @@ const ChatList = () => {
       if (existingChat) {
         conversationId = existingChat.conversationId;
       } else {
-        const res = await createConversation(
-          user._id,
-
-          targetUser._id
-        );
-        conversationId = res.data?._id; // chú ý response có { success, data }
-        await fetchChatList();
+        const res = await createConversation(user._id, targetUser._id);
+        conversationId = res.data?._id; 
       }
 
       if (!conversationId) {

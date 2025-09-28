@@ -275,7 +275,8 @@ const BookingAppointment = () => {
 
       const maPhieuKham = resCreate?.data?._id;
       if (!maPhieuKham) {
-        message.error("Không tạo được phiếu khám");
+        const msg = resCreate?.message || "Không tạo được phiếu khám";
+        message.error(msg);
         return;
       }
 

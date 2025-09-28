@@ -151,11 +151,11 @@ const MedicalHistory = () => {
   const handleCancel = async (id) => {
     try {
       console.log("Gửi yêu cầu hủy phiếu khám với id:", id);
-      const res = await cancelMedicalExamination(id); // API call
+      const res = await cancelMedicalExamination(id); 
       console.log("Kết quả hủy:", res);
 
       message.success("Hủy phiếu khám thành công");
-      fetchData(); // tải lại danh sách
+      fetchData(); 
     } catch (error) {
       console.error("Lỗi khi hủy phiếu khám:", error);
 

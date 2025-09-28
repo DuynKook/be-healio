@@ -6,12 +6,11 @@ import {
   postCreateMedicalExamination,
   putUpdateExamination,
   putCancelMedicalExamination,
-  putUpdatePaymentStatus,
   putUpdateMedicalExaminationStatus,
   putUpdateMedicalExaminationResult,
   postCreateClinicalOrders,
   getPatientBySpecialty,
-  putUpdateRecordPaymentStatus,
+  putMedicalRecordPaymentStatus,
 } from "controllers/medicalExamination/medicalExamination.controller";
 import express, { Express } from "express";
 import authjwt from "middleware/auth.jwt";
@@ -50,11 +49,6 @@ const medicalExaminationRoutes = (app: Express) => {
     "/cancel-medical-examinations/:id",
     authjwt([ACCOUNT_ROLE.KHACHHANG]),
     putCancelMedicalExamination
-  );
-  router.put(
-    "/update-payment-status/:id",
-    authjwt([ACCOUNT_ROLE.KHACHHANG,]),
-    putUpdatePaymentStatus
   );
 
   // --- bác sĩ ---
@@ -95,9 +89,14 @@ const medicalExaminationRoutes = (app: Express) => {
   );
 
   router.put(
-    "/update-record-payment-status",
-    authjwt([ACCOUNT_ROLE.KETOAN, ACCOUNT_ROLE.BACSI, ACCOUNT_ROLE.TRUONGKHOA]),
-    putUpdateRecordPaymentStatus
+    "/update-record-payment-status/:id/status",
+    authjwt([
+      ACCOUNT_ROLE.KETOAN,
+      ACCOUNT_ROLE.BACSI,
+      ACCOUNT_ROLE.TRUONGKHOA,
+      ACCOUNT_ROLE.KHACHHANG,
+    ]),
+    putMedicalRecordPaymentStatus
   );
   // Gắn router vào app
   app.use("/api/medicalExamination", router);

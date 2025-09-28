@@ -8,7 +8,7 @@ import {
   createPayment,
   createVnPayUrl,
   createMomoPaymentUrl,
-  getPaymentStatus, // helper service để check cọc/đủ
+  getPaymentStatus,
 } from "src/services/payment/payment.service";
 
 const handleCreatePayment = async (req: Request, res: Response) => {
@@ -117,9 +117,6 @@ const handleCreateVnPayUrl = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Kiểm tra thanh toán theo txnRef
- */
 const checkPaymentExists = async (req: Request, res: Response) => {
   const { txnRef } = req.params;
 
@@ -145,9 +142,6 @@ const checkPaymentExists = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * Tạo link MoMo
- */
 const handleCreateMomoUrl = async (req: Request, res: Response) => {
   try {
     const { maLichKham, amount, tenNguoiDung } = req.body;

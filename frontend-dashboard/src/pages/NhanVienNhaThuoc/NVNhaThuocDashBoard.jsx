@@ -117,7 +117,7 @@ const NhanVienNhaThuocDashboard = () => {
       children: [
         {
           label: "Trang chủ",
-          key: "dashboard",
+          key: "dashboard-overview",
           icon: <DashboardOutlined />,
         },
       ],
@@ -212,7 +212,7 @@ const NhanVienNhaThuocDashboard = () => {
         >
           <div className="dashboard-content-wrapper">
             <Routes>
-              <Route path="dashboard" element={<DashboardOverview />} />
+              <Route path="dashboard-overview" element={<DashboardOverview />} />
               <Route path="ban-thuoc" element={<BanThuoc />} />
               <Route
                 path="danh-sach-don-thuoc"
@@ -224,7 +224,7 @@ const NhanVienNhaThuocDashboard = () => {
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="change-password" element={<ChangePasswordModal />} />
 
-              <Route path="*" element={<Navigate to="dashboard" replace />} />
+              <Route path="*" element={<Navigate to="dashboard-overview" replace />} />
             </Routes>
           </div>
         </Content>

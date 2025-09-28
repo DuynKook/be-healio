@@ -41,8 +41,8 @@ import "./Appointment.css";
 import {
   fetchMedicalExaminationsByDoctor,
   updateMedicalExaminationStatus,
-} from "../../../services/medicationRecord.api";
-import { sendCancellationEmailToPatient } from "../../../services/email.api";
+} from "services/medicationRecord.api";
+import { sendCancellationEmailToPatient } from "services/email.api";
 
 const STATUS_MAP = {
   pending: "Chờ khám",

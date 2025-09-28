@@ -4,15 +4,10 @@ import WorkSchedule from "models/WorkSchedules";
 import WorkSlot from "models/WorkSlot";
 import type { InferSchemaType } from "mongoose";
 
-// Lấy type từ schema WorkSlot
 type WorkSlotType = InferSchemaType<typeof WorkSlot.schema>;
 
-/**
- * Cron cập nhật trạng thái slot lịch làm việc mỗi 5 phút
- */
 const updateWorkScheduleStatus = () => {
-  // Chạy mỗi 5 phút
-  cron.schedule("*/5 * * * *", async () => {
+  cron.schedule("*/2 * * * *", async () => {
     console.log(
       "[Cron] Cập nhật trạng thái WorkSlot lúc",
       new Date().toISOString()
@@ -31,7 +26,6 @@ const updateWorkScheduleStatus = () => {
             const exam = await MedicalExamination.findById(slot.examinationId);
 
             if (exam && exam.status !== "cancelled") {
-              // Nếu có phiếu khám active → slot coi như booked
               newStatus = "booked";
             }
           }

@@ -14,13 +14,12 @@ const PrescriptionSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: [
-        "new",
         "waiting_for_dispense",
         "dispensed",
         "cancelled",
         "out_of_stock",
       ],
-      default: "new",
+      default: "waiting_for_dispense",
     },
 
     dispensedAt: Date,

@@ -68,7 +68,6 @@ const registerUser = async (
 };
 
 const loginUser = async (username: string, password: string) => {
-  // lấy password explicitly
   const userRaw = await User.findOne({ username }).select("+password");
   if (!userRaw) throw new Error(`User ${username} not found.`);
 

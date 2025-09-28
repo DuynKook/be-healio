@@ -120,7 +120,7 @@ const TruongKhoaDashboard = () => {
       children: [
         {
           label: "Trang chủ",
-          key: "dashboard",
+          key: "dashboard-overview",
           icon: <DashboardOutlined />,
         },
       ],
@@ -269,7 +269,10 @@ const TruongKhoaDashboard = () => {
         >
           <div className="dashboard-content-wrapper">
             <Routes>
-              <Route path="dashboard" element={<DashboardOverview />} />
+              <Route
+                path="dashboard-overview"
+                element={<DashboardOverview />}
+              />
               <Route path="medical-report" element={<MedicalReport />} />
               <Route path="appointment" element={<Appointment />} />
               <Route path="schedule" element={<DoctorWorkSchedule />} />
@@ -289,7 +292,10 @@ const TruongKhoaDashboard = () => {
               <Route path="quanlybenhnhan" element={<HoSoBenhNhanByKhoa />} />
               <Route path="quanlythietbi" element={<TrangThietBiPage />} />
               <Route path="quanlycosovatchat" element={<CoSoVatChatPage />} />
-              <Route path="*" element={<Navigate to="dashboard" replace />} />
+              <Route
+                path="*"
+                element={<Navigate to="dashboard-overview" replace />}
+              />
             </Routes>
           </div>
         </Content>

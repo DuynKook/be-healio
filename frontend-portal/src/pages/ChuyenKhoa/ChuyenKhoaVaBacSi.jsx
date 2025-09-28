@@ -40,6 +40,7 @@ import SearchComponent from "components/SearchComponent/SearchComponent";
 import BreadcrumbCustom from "../../components/Breadcum/BreadcrumbCustom";
 import { useSelector } from "react-redux";
 import Title from "antd/es/skeleton/Title";
+import { getWorkScheduleByDoctor } from "../../services/workSchedule.api";
 const { Content } = Layout;
 
 const { Meta } = Card;
@@ -219,6 +220,8 @@ const ChuyenKhoaVaBacSi = () => {
 
   const handleHinhThucChange = (doctorId, hinhThuc) => {
     const doctorData = expandedData[doctorId];
+    console.log(doctorData);
+    if (!doctorData) return;
     const today = moment().startOf("day");
     const minDate = today.clone().add(3, "days");
 
@@ -307,7 +310,7 @@ const ChuyenKhoaVaBacSi = () => {
   const buildBookingQuery = (doctor, selected) => {
     const hinhThuc = selected.hinhThuc;
     const khoaId = id;
-const khoa = doctor.departmentId?.name || "";
+    const khoa = doctor.departmentId?.name || "";
 
     const matchedPrice = priceList.find(
       (p) =>

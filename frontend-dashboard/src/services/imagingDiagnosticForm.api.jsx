@@ -40,6 +40,14 @@ const capNhatKetQuaChanDoan = async (id, formItemsResults, facilityId, equipment
   );
 };
 
+const capNhatTrangThaiThanhToanChanDoan = async (id, status) => {
+  return axios.put(
+    `/api/imaging-form/update-imagingDiagnosticForm-payment-status/${id}/status`,
+    { status },
+    getAuthHeader()
+  );
+}
+
 const guiChiDinhCanLamSang = (payload) => {
   return axios.post(
     `/api/imaging-form/create-imagingDiagnosticForm`,
@@ -53,4 +61,5 @@ export {
   updatePhieuChanDoanStatus,
   capNhatKetQuaChanDoan,
   guiChiDinhCanLamSang,
+  capNhatTrangThaiThanhToanChanDoan
 };

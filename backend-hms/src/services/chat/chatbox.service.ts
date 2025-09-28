@@ -38,41 +38,6 @@ const getMessagesByConversationService = async (conversationId: string) => {
     .sort({ timestamp: 1 });
 };
 
-// Lấy danh sách chat của user
-const getChatListService = async (userId: string) => {
-  const conversations = await Conversation.find({ members: userId })
-    .populate("members", "fullName avatar roleId")
-    .populate({
-      path: "lastMessage",
-      populate: { path: "sender_id", select: "fullName avatar" },
-    })
-    .lean();
-
-  return conversations.map((conv) => {
-    const targetUser = conv.members.find(
-      (m: any) => m._id.toString() !== userId.toString()
-    );
-
-    const lastMessage =
-      conv.lastMessage &&
-      typeof conv.lastMessage === "object" &&
-      "content" in conv.lastMessage
-        ? {
-            text: (conv.lastMessage as any).content,
-            fileUrl: (conv.lastMessage as any).file_url,
-            type: (conv.lastMessage as any).message_type,
-            time: (conv.lastMessage as any).timestamp,
-            sender: (conv.lastMessage as any).sender_id,
-          }
-        : null;
-
-    return {
-      conversationId: conv._id,
-      targetUser,
-      lastMessage,
-    };
-  });
-};
 
 // Tạo conversation mới nếu chat lần đầu
 const createConversationService = async (
@@ -95,6 +60,5 @@ const createConversationService = async (
 export {
   createMessageService,
   getMessagesByConversationService,
-  getChatListService,
   createConversationService,
 };

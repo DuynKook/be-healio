@@ -1,4 +1,3 @@
-// src/routes/patient.routes.ts
 import express, { Express } from "express";
 import authjwt from "middleware/auth.jwt";
 import { ACCOUNT_ROLE } from "config/constants"; // Import ACCOUNT_ROLE nếu cần
@@ -6,7 +5,7 @@ import {
   sendCancellationEmail,
   sendEmail,
   sendEmailExaminationResult,
-  sendEmailLichKham,
+  sendEmailXacNhanDatLichKham,
 } from "controllers/email/email.controller";
 
 const router = express.Router();
@@ -23,7 +22,7 @@ const mailRoutes = (app: Express) => {
       ACCOUNT_ROLE.NHANVIENNHATHUOC,
     ])
   );
-  router.post("/confirm-appointment", sendEmailLichKham);
+  router.post("/confirm-appointment", sendEmailXacNhanDatLichKham);
   router.post("/cancel-appointment", sendCancellationEmail);
   router.post("/send-schedule", sendEmail);
   router.post("/send-examination-result", sendEmailExaminationResult);

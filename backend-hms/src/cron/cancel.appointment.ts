@@ -16,7 +16,7 @@ const cancelUnpaidAppointments = () => {
       const unpaidDepositsAll = await MedicalExamination.find({
         status: "pending",
         paymentStatus: "pending",
-        depositType: "PARTIAL",
+        depositType: "partial",
         paymentDeadline: { $lte: now }, // đảm bảo schema có field này
       });
 
@@ -39,7 +39,7 @@ const cancelUnpaidAppointments = () => {
       const partialPaidAll = await MedicalExamination.find({
         status: "pending",
         paymentStatus: "partial",
-        depositType: "PARTIAL",
+        depositType: "partial",
         remainingPaymentDeadline: { $lte: now },
       });
 
@@ -67,7 +67,7 @@ const cancelUnpaidAppointments = () => {
       const unpaidFullAll = await MedicalExamination.find({
         status: "pending",
         paymentStatus: "pending",
-        depositType: "FULL",
+        depositType: "full",
         paymentDeadline: { $lte: now }, // cần có field này trong schema
       });
 

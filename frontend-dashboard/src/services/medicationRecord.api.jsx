@@ -53,7 +53,7 @@ const updateMedicalExaminationResult = (id, result) => {
   );
 };
 
-const guiChiDinhCanLamSang = (payload) => {
+const sendClinicalRequest = (payload) => {
   return axios.post(
     `/api/medicalExamination/create-clinical-orders`,
     payload,
@@ -76,10 +76,10 @@ const handleCreateAppointment = (payload) => {
   );
 };
 
-const xacNhanThanhToan = ({ type, id, status }) => {
+const capNhatThanhToanPhieuKham = ({ id, status }) => {
   return axios.put(
-    `/api/medicalExamination/update-record-payment-status`,
-    { type, id, status },
+    `/api/medicalExamination/update-record-payment-status/${id}/status`,
+    { status },
     getAuthHeader()
   );
 };
@@ -93,7 +93,7 @@ export {
   fetchMedicalExaminationById,
   updateMedicalExaminationStatus,
   updateMedicalExaminationResult,
-  guiChiDinhCanLamSang,
+  sendClinicalRequest,
   handleCreateAppointment,
-  xacNhanThanhToan,
+  capNhatThanhToanPhieuKham,
 };

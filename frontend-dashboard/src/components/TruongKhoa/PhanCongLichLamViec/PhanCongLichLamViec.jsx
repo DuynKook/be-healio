@@ -87,7 +87,6 @@ const PhanCongLichLamViec = () => {
       setLoading(true);
       const start = range[0].format("YYYY-MM-DD");
       const end = range[1].format("YYYY-MM-DD");
-      // gọi API (bạn cần implement backend: fetchSchedulesByRange)
       const res = await fetchLichLamViecTuan(0, { start, end });
       const schedulesArray = res?.data ?? res ?? [];
       setData(schedulesArray);
@@ -104,12 +103,10 @@ const PhanCongLichLamViec = () => {
     setLoading(true);
     try {
       const res = await fetchLichLamViecTuan(offset);
-      // fetchLichLamViecTuan may return object with property `data` or array directly
-      // Normalize:
+
       const schedulesArray = res?.data ?? res ?? [];
       setData(schedulesArray);
       buildSchedulesMap(schedulesArray);
-      // sync calendar to weekOffset (show that week)
       setCalendarValue(dayjs().add(offset, "week").startOf("isoWeek"));
       setWeek(generateWeek(dayjs().add(offset, "week")));
     } catch (err) {
@@ -247,7 +244,6 @@ const PhanCongLichLamViec = () => {
     );
   };
 
-  // Save monthly assignments (existing)
   const handleSaveShift = async () => {
     try {
       const values = await form.validateFields();
@@ -287,7 +283,7 @@ const PhanCongLichLamViec = () => {
       }
 
       await phanCongLichLamViec({ assignments: payloads });
-      message.success("Đã phân công lịch tháng!");
+      message.success("Phân công lịch làm việc thành công!");
       setModalVisible(false);
       setAssignedDoctors({});
       form.resetFields();
@@ -298,7 +294,6 @@ const PhanCongLichLamViec = () => {
     }
   };
 
-  // ---------- Render table columns (unchanged) ----------
   const columns = [
     {
       title: "Nhân viên",
@@ -626,10 +621,16 @@ const PhanCongLichLamViec = () => {
                 }}
               />
 
-              <div style={{ marginTop: 12, display:"flex", justifyContent:"center",  }}>
+              <div
+                style={{
+                  marginTop: 12,
+                  display: "flex",
+                  justifyContent: "center",
+                }}
+              >
                 <Button
                   type="primary"
-                  style={{width: "auto"}}
+                  style={{ width: "auto" }}
                   loading={loading}
                   onClick={async () => {
                     try {
@@ -767,7 +768,9 @@ const PhanCongLichLamViec = () => {
                     targetMonth: targetMonth.month() + 1,
                   };
                   const res = await copyLichThangSau(payload);
-                  message.success(res.message || "Đã sao chép lịch!");
+                  message.success(
+                    res.message || "Đã sao chép lịch thành công!"
+                  );
                   setCopyModalVisible(false);
                 } catch (error) {
                   console.error(error);

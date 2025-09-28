@@ -15,13 +15,14 @@ import dayjs from "dayjs";
 import SearchComponent from "components/Common/Search/SearchComponent";
 import InvoiceTemplate from "../TemplateInvoice/HoaDonThanhToan";
 import { useSelector } from "react-redux";
-import {
-  fetchAllLichHen,
-  xacNhanThanhToan,
-} from "services/medicationRecord.api";
+import { fetchAllLichHen } from "services/medicationRecord.api";
 import { fetchAllPhieuChanDoan } from "services/imagingDiagnosticForm.api";
 import { fetchAllPhieuXetNghiem } from "services/laboratoryTestRecord.api";
+import { capNhatThanhToanPhieuKham } from "services/medicationRecord.api";
+import { capNhatTrangThaiThanhToanChanDoan } from "services/imagingDiagnosticForm.api";
+import { capNhatTrangThaiThanhToanXetNghiem } from "services/laboratoryTestRecord.api";
 import "./XacNhanThanhToan.scss";
+
 const { RangePicker } = DatePicker;
 
 const XacNhanThanhToan = () => {
@@ -82,12 +83,17 @@ const XacNhanThanhToan = () => {
   const handleConfirm = async () => {
     if (!selectedRecord) return;
     try {
-      await xacNhanThanhToan({
-        type: selectedRecord.type,
-        id: selectedRecord._id,
-        status: "paid",
-      });
-      message.success("Xác nhận thanh toán thành công");
+      const { type, _id } = selectedRecord;
+
+      if (type === "kham_benh") {
+        await capNhatThanhToanPhieuKham({ id: _id, status: "paid" });
+      } else if (type === "xet_nghiem") {
+        await capNhatTrangThaiThanhToanXetNghiem({ id: _id, status: "paid" });
+      } else if (type === "chan_doan_hinh_anh") {
+        await capNhatTrangThaiThanhToanChanDoan({ id: _id, status: "paid" });
+      }
+
+      message.success("Xác nhận thanh toán thành công!");
       setModalVisible(false);
       setInvoiceVisible(true);
       fetchData();
@@ -96,7 +102,6 @@ const XacNhanThanhToan = () => {
       message.error("Xác nhận thất bại");
     }
   };
-
   const columns = [
     {
       title: "STT",
@@ -131,23 +136,6 @@ const XacNhanThanhToan = () => {
       },
     },
     {
-      title: "Trạng thái phiếu",
-      key: "status",
-      render: (_, record) => {
-        const mapStatus = {
-          pending: { text: "Chờ xử lý", color: "orange" },
-          in_progress: { text: "Đang thực hiện", color: "blue" },
-          completed: { text: "Hoàn thành", color: "green" },
-          cancelled: { text: "Đã hủy", color: "red" },
-        };
-        const s = mapStatus[record.status] || {
-          text: "Không rõ",
-          color: "gray",
-        };
-        return <Tag color={s.color}>{s.text}</Tag>;
-      },
-    },
-    {
       title: "Trạng thái thanh toán",
       key: "statusPayment",
       render: (_, record) => {
@@ -164,6 +152,24 @@ const XacNhanThanhToan = () => {
         return <Tag color={p.color}>{p.text}</Tag>;
       },
     },
+    {
+      title: "Trạng thái phiếu",
+      key: "status",
+      render: (_, record) => {
+        const mapStatus = {
+          pending: { text: "Chờ khám", color: "orange" },
+          in_progress: { text: "Đang khám", color: "blue" },
+          completed: { text: "Đã khám", color: "green" },
+          cancelled: { text: "Đã hủy", color: "red" },
+        };
+        const s = mapStatus[record.status] || {
+          text: "Không rõ",
+          color: "gray",
+        };
+        return <Tag color={s.color}>{s.text}</Tag>;
+      },
+    },
+
     {
       title: "Hành động",
       key: "action",

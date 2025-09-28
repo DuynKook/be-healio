@@ -5,7 +5,6 @@ import { useSelector } from "react-redux";
 import ModalPatientProfile from "./ModalPatientProfile";
 import SearchComponent from "components/Common/Search/SearchComponent";
 import { fetchMedicalExaminationsByDoctor } from "services/medicationRecord.api";
-import { fetchPatientProfilesByID } from "services/patientProfile.api";
 import moment from "moment";
 
 const { Option } = Select;
@@ -41,6 +40,7 @@ const PatientProfile = () => {
 
     try {
       const res = await fetchMedicalExaminationsByDoctor(user._id);
+      console.log("Fetched medical examinations:", res);
       const completedExams = (res?.data || []).filter(
         (exam) => exam.status === "completed"
       );
@@ -52,39 +52,21 @@ const PatientProfile = () => {
 
         const id = patient._id;
         if (!acc[id]) {
-          acc[id] = { patientId: id, soLanDaKham: 1, lichKham: [exam] };
+          acc[id] = {
+            patientId: id,
+            soLanDaKham: 1,
+            lichKham: [exam],
+            fullName: patient.fullName || "",
+            email: patient.email || "",
+            phone: patient.phoneNumber || "",
+            address: patient.address || {},
+          };
         } else {
           acc[id].soLanDaKham += 1;
           acc[id].lichKham.push(exam);
         }
         return acc;
       }, {});
-
-      // lấy hồ sơ chi tiết
-      const patientIds = Object.keys(grouped);
-      const profiles = await Promise.all(
-        patientIds.map(async (id) => {
-          try {
-            const profileRes = await fetchPatientProfilesByID(id);
-            return profileRes?.data;
-          } catch {
-            return null;
-          }
-        })
-      );
-
-      // merge hồ sơ
-      profiles.forEach((profile) => {
-        if (profile && grouped[profile._id]) {
-          grouped[profile._id] = {
-            ...grouped[profile._id],
-            fullName: profile.fullName || "",
-            email: profile.email || "",
-            phone: profile.phoneNumber || "",
-            address: profile.address || {},
-          };
-        }
-      });
 
       const result = Object.values(grouped);
       setOriginalData(result);

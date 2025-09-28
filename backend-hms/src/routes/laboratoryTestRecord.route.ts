@@ -1,8 +1,8 @@
 import { Router, Express } from "express";
 import {
-  getAllRecords,
+  getAllLaboratoryTestRecords,
   getLaboratoryTestRecordByMedicalExamination,
-  postCreateRecord,
+  putUpdateLaboratoryTestRecordPaymentStatus,
   putUpdateRecord,
   putUpdateRecordStatus,
 } from "controllers/laboratoryTestRecord/laboratoryTestRecord.controller";
@@ -25,14 +25,14 @@ const laboratoryTestRecordRoutes = (app: Express) => {
 
   router.use(authjwt([ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM, ACCOUNT_ROLE.KETOAN]));
 
-  router.get("/get-all-laboratoryTestRecord", getAllRecords);
-  router.post("/create-laboratoryTestRecord", postCreateRecord);
+  router.get("/get-all-laboratoryTestRecord", getAllLaboratoryTestRecords);
+  // router.post("/create-laboratoryTestRecord", postCreateRecord);
   router.put("/update-laboratoryTestRecord/:id", putUpdateRecord);
-  router.put(
-    "/update-laboratoryTestRecord-status/:id/status",
-    putUpdateRecordStatus
-  );
 
+  router.put(
+    "/update-laboratoryTestRecord-payment-status/:id/status",
+    putUpdateLaboratoryTestRecordPaymentStatus
+  );
   app.use("/api/laboratoryTestRecord", router);
 };
 

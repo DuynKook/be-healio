@@ -26,7 +26,7 @@ const updateEquipment = async (id, data) => {
   }
 };
 
-const cancelEquipment = async (id) => {
+const deactivateEquipment  = async (id) => {
   try {
     return await MedicalEquipment.findByIdAndUpdate(
       id,
@@ -42,5 +42,5 @@ export {
     findAllEquipments,
     createEquipment,
     updateEquipment,
-    cancelEquipment
+    deactivateEquipment
 };

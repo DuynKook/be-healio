@@ -29,11 +29,13 @@ import imagingDiagnosticItemRoutes from "./imagingDiagnosticItem.route";
 import labTestCategoryRoutes from "./labTestCategory.route";
 import laboratoryTestItemRoutes from "./laboratoryTestItem.route";
 import laboratoryTestRecordRoutes from "./laboratoryTestRecord.route";
+import conversationRoutes from "./conversation.route";
 
 const webRoutes = (app: Express) => {
   authRoutes(app);
   mailRoutes(app);
   chatRoutes(app);
+  conversationRoutes(app);
   chatbotRoutes(app);
   uploadRoutes(app);
   searchRoutes(app);

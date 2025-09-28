@@ -113,9 +113,9 @@ const Login = () => {
       }
     } catch (err) {
       const msg =
-        err?.response?.data?.message || // lấy message từ backend
-        err?.message || // fallback từ throw Error
-        "Đã có lỗi xảy ra"; // fallback cuối
+        err?.response?.data?.message || 
+        err?.message || 
+        "Đã có lỗi xảy ra"; 
 
       notification.error({
         message: "Đăng nhập thất bại",

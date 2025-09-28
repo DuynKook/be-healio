@@ -7,20 +7,16 @@ import {
   createMedicalExamination,
   updateMedicalExamination,
   cancelMedicalExamination,
-  updatePaymentStatus,
   updateStatusMedicalExamination,
   updateResultMedicalExamination,
   createClinicalOrders,
   findPatientBySpecialty,
-  updateRecordPaymentStatus,
+  updateMedicalRecordPaymentStatus,
 } from "services/medicalExamination/medicalExamination.service";
 import WorkSchedules from "models/WorkSchedules";
 import TimeSlot from "models/TimeSlot";
 import WorkSlot from "models/WorkSlot";
 
-/**
- * GET /api/medical-examinations
- */
 const getAllMedicalExaminations = async (_req: Request, res: Response) => {
   try {
     const data = await findAllMedicalExaminations();
@@ -33,9 +29,6 @@ const getAllMedicalExaminations = async (_req: Request, res: Response) => {
   }
 };
 
-/**
- * GET /api/medical-examinations/doctor/:id
- */
 const getMedicalExaminationsByDoctor = async (req: Request, res: Response) => {
   try {
     const data = await findMedicalExaminationByDoctorID(req.params.doctorId);
@@ -48,9 +41,6 @@ const getMedicalExaminationsByDoctor = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * GET /api/medical-examinations/patient/:id
- */
 const getMedicalExaminationsByPatient = async (req: Request, res: Response) => {
   try {
     const data = await findMedicalExaminationByPatientID(req.params.patientId);
@@ -63,9 +53,6 @@ const getMedicalExaminationsByPatient = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * GET /api/medical-examinations/:id
- */
 const getMedicalExaminationById = async (req: Request, res: Response) => {
   try {
     const exam = await findMedicalExaminationByID(req.params.id);
@@ -114,9 +101,12 @@ const postCreateMedicalExamination = async (req: Request, res: Response) => {
     }
 
     // 2. Tìm lịch làm việc
+    const dayStart = new Date(`${scheduledDate}T00:00:00.000Z`);
+    const dayEnd = new Date(`${scheduledDate}T23:59:59.999Z`);
+
     const workSchedule = await WorkSchedules.findOne({
       doctorId,
-      date: new Date(`${scheduledDate}T00:00:00.000Z`),
+      date: { $gte: dayStart, $lte: dayEnd },
     });
     if (!workSchedule) {
       return res.status(404).json({
@@ -191,9 +181,6 @@ const putCancelMedicalExamination = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * PUT /api/medical-examinations/:id
- */
 const putUpdateExamination = async (req: Request, res: Response) => {
   try {
     const updatedExam = await updateMedicalExamination(
@@ -212,12 +199,9 @@ const putUpdateExamination = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * PUT /api/medical-examinations/payment-status
- */
-const putUpdatePaymentStatus = async (req: Request, res: Response) => {
+const putMedicalRecordPaymentStatus = async (req: Request, res: Response) => {
   try {
-    const updatedExam = await updatePaymentStatus(
+    const updatedExam = await updateMedicalRecordPaymentStatus(
       req.params.id,
       req.body.status
     );
@@ -230,9 +214,6 @@ const putUpdatePaymentStatus = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * PUT /api/medical-examinations/status
- */
 const putUpdateMedicalExaminationStatus = async (
   req: Request,
   res: Response
@@ -294,9 +275,6 @@ const getPatientBySpecialty = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * POST /api/medical-examinations/clinical-orders
- */
 const postCreateClinicalOrders = async (req: Request, res: Response) => {
   try {
     const result = await createClinicalOrders(req.body);
@@ -311,27 +289,6 @@ const postCreateClinicalOrders = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * PUT /api/medical-examinations/record-payment
- */
-const putUpdateRecordPaymentStatus = async (req: Request, res: Response) => {
-  try {
-    const { type, id, status } = req.body;
-    if (!type || !id || !status) {
-      return res.status(400).json({ success: false, message: "Thiếu dữ liệu" });
-    }
-    const updated = await updateRecordPaymentStatus(type, id, status);
-    return res
-      .status(200)
-      .json({ success: true, message: "Cập nhật thành công", data: updated });
-  } catch (error) {
-    console.error("putUpdateRecordPaymentStatus error:", error);
-    return res
-      .status(500)
-      .json({ success: false, message: "Internal server error" });
-  }
-};
-
 export {
   getAllMedicalExaminations,
   getMedicalExaminationsByDoctor,
@@ -340,10 +297,9 @@ export {
   postCreateMedicalExamination,
   putUpdateExamination,
   putCancelMedicalExamination,
-  putUpdatePaymentStatus,
   putUpdateMedicalExaminationStatus,
   putUpdateMedicalExaminationResult,
   postCreateClinicalOrders,
   getPatientBySpecialty,
-  putUpdateRecordPaymentStatus,
+  putMedicalRecordPaymentStatus,
 };

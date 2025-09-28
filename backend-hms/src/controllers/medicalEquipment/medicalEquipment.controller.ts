@@ -2,11 +2,11 @@ import { NextFunction, Request, Response } from "express";
 import dayjs from "dayjs";
 
 import "dotenv/config";
-import { 
-    findAllEquipments, 
-    createEquipment,
-    updateEquipment,
-    cancelEquipment
+import {
+  findAllEquipments,
+  createEquipment,
+  updateEquipment,
+  deactivateEquipment,
 } from "services/medicalEquipment/medicalEquipment.service";
 
 const getAllEquipments = async (req: Request, res: Response) => {
@@ -50,9 +50,9 @@ const putUpdateEquipment = async (req, res) => {
   }
 };
 
-const deleteEquipment = async (req, res) => {
+const deactivateEquipmentController = async (req, res) => {
   try {
-    const device = await cancelEquipment(req.params.id);
+    const device = await deactivateEquipment(req.params.id);
     res.json({ success: true, data: device });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
@@ -63,5 +63,5 @@ export {
   getAllEquipments,
   postCreateEquipment,
   putUpdateEquipment,
-  deleteEquipment
+  deactivateEquipmentController,
 };

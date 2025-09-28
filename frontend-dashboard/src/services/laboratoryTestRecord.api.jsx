@@ -19,16 +19,21 @@ const fetchAllPhieuXetNghiem = async () => {
 };
 
 // Cập nhật trạng thái phiếu xét nghiệm
-const updatePhieuXetNghiemStatus = async (id, status ) => {
+const updatePhieuXetNghiemStatus = async (id, status) => {
   return axios.put(
     `/api/laboratoryTestRecord/update-laboratoryTestRecord-status/${id}/status`,
-    { status  },
+    { status },
     getAuthHeader()
   );
 };
 
 // Cập nhật kết quả xét nghiệm (kèm phòng + thiết bị)
-const capNhatKetQuaXetNghiem = async (id, testItemsResults, facilityId, equipmentId) => {
+const capNhatKetQuaXetNghiem = async (
+  id,
+  testItemsResults,
+  facilityId,
+  equipmentId
+) => {
   return axios.put(
     `/api/laboratoryTestRecord/update-laboratoryTestRecord/${id}`,
     {
@@ -40,10 +45,17 @@ const capNhatKetQuaXetNghiem = async (id, testItemsResults, facilityId, equipmen
   );
 };
 
+const capNhatTrangThaiThanhToanXetNghiem = async (id, status) => {
+  return axios.put(
+    `/api/laboratoryTestRecord/update-laboratoryTestRecord-payment-status/${id}/status`,
+    { status },
+    getAuthHeader()
+  );
+};
 
 export {
   fetchAllPhieuXetNghiem,
   updatePhieuXetNghiemStatus,
   capNhatKetQuaXetNghiem,
-
+  capNhatTrangThaiThanhToanXetNghiem,
 };

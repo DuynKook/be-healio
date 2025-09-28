@@ -116,9 +116,7 @@ const Chat = () => {
     };
   }, [senderID]);
 
-  /** ==========================
-   * Auto scroll xuống cuối
-   ========================== */
+
   useEffect(() => {
     if (messageEndRef.current) {
       messageEndRef.current.scrollTop = messageEndRef.current.scrollHeight;
@@ -134,9 +132,7 @@ const Chat = () => {
     init({ data });
   }, []);
 
-  /** ==========================
-   * Gửi tin nhắn
-   ========================== */
+
   const sendMessage = async (options = {}) => {
     if (!senderID || !receiverID) return;
 
@@ -152,7 +148,6 @@ const Chat = () => {
     };
 
     try {
-      // Upload file nếu có
       if (options.file) {
         const res = await uploadFile(options.file);
         const uploadedPath = res.data?.path;
@@ -175,7 +170,6 @@ const Chat = () => {
       setImg({ file: null, url: "" });
       setEmojiOpen(false);
 
-      // Lưu vào DB
       await saveMessage({
         conversationId,
         senderId: newMessage.senderId,

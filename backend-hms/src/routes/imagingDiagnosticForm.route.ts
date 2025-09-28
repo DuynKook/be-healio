@@ -2,10 +2,10 @@ import { Router, Express } from "express";
 import {
   getAllImagingDiagnosticForms,
   getImagingDiagnosticFormsByMedicalExaminationId,
-  postCreateImagingDiagnosticForm,
+  // postCreateImagingDiagnosticForm,
   putUpdateImagingDiagnosticForm,
   putUpdateImagingDiagnosticFormStatus,
-  deleteImagingDiagnosticFormController,
+  putUpdateImagingDiagnosticFormPaymentStatus,
 } from "controllers/imagingDiagnosticForm/imagingDiagnosticForm.controller";
 import authjwt from "middleware/auth.jwt";
 import { ACCOUNT_ROLE } from "config/constants";
@@ -29,7 +29,7 @@ const imagingDiagnosticFormRoutes = (app: Express) => {
   );
 
   router.get("/get-all-imagingDiagnosticForm", getAllImagingDiagnosticForms);
-  router.post("/create-imagingDiagnosticForm", postCreateImagingDiagnosticForm);
+  // router.post("/create-imagingDiagnosticForm", postCreateImagingDiagnosticForm);
   router.put(
     "/update-imagingDiagnosticForm/:id",
     putUpdateImagingDiagnosticForm
@@ -39,6 +39,7 @@ const imagingDiagnosticFormRoutes = (app: Express) => {
     putUpdateImagingDiagnosticFormStatus
   );
 
+  router.put("/update-imagingDiagnosticForm-payment-status/:id/status", putUpdateImagingDiagnosticFormPaymentStatus);
   app.use("/api/imaging-form", router);
 };
 

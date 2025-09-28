@@ -1,45 +1,54 @@
 import { Request, Response } from "express";
-import { 
-    findAllCategories,
-    createCategory,
-    updateCategory,
-    cancelCategory,
-    searchCategories
+import {
+  cancelImagingCategory,
+  createImagingCategory,
+  findAllImagingCategories,
+  searchCategories,
+  updateImagingCategory,
 } from "services/imagingDiagnosticCategory/imagingDiagnosticCategory.service";
 
-const getAllCategories = async (req: Request, res: Response) => {
+const getAllImagingCategories = async (req: Request, res: Response) => {
   try {
-    const categories = await findAllCategories();
+    const categories = await findAllImagingCategories();
     res.status(200).json({ success: true, data: categories });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message || "Internal Server Error" });
+    res.status(500).json({
+      success: false,
+      message: error.message || "Internal Server Error",
+    });
   }
 };
 
-const postCreateCategory = async (req: Request, res: Response) => {
+const postCreateImagingCategory = async (req: Request, res: Response) => {
   try {
-    const category = await createCategory(req.body);
+    const category = await createImagingCategory(req.body);
     res.status(201).json({ success: true, data: category });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });
   }
 };
 
-const putUpdateCategory = async (req: Request, res: Response) => {
+const putUpdateImagingCategory = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const category = await updateCategory(id, req.body);
-    if (!category) return res.status(404).json({ success: false, message: "Danh mục không tồn tại" });
+    const category = await updateImagingCategory(id, req.body);
+    if (!category)
+      return res
+        .status(404)
+        .json({ success: false, message: "Danh mục không tồn tại" });
     res.json({ success: true, data: category });
   } catch (error: any) {
     res.status(400).json({ success: false, message: error.message });
   }
 };
 
-const deleteCategory = async (req: Request, res: Response) => {
+const deleteImagingCategory = async (req: Request, res: Response) => {
   try {
-    const category = await cancelCategory(req.params.id);
-    if (!category) return res.status(404).json({ success: false, message: "Không tìm thấy danh mục" });
+    const category = await cancelImagingCategory(req.params.id);
+    if (!category)
+      return res
+        .status(404)
+        .json({ success: false, message: "Không tìm thấy danh mục" });
     res.json({ success: true, message: "Xóa thành công", data: category });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
@@ -47,10 +56,13 @@ const deleteCategory = async (req: Request, res: Response) => {
 };
 
 // Tìm kiếm
-const search = async (req: Request, res: Response) => {
+const searchImagingCategories = async (req: Request, res: Response) => {
   try {
     const keyword = req.query.q as string;
-    if (!keyword) return res.status(400).json({ success: false, message: "Thiếu từ khóa tìm kiếm" });
+    if (!keyword)
+      return res
+        .status(400)
+        .json({ success: false, message: "Thiếu từ khóa tìm kiếm" });
 
     const results = await searchCategories(keyword);
     res.json({ success: true, data: results });
@@ -60,9 +72,9 @@ const search = async (req: Request, res: Response) => {
 };
 
 export {
-  getAllCategories,
-  postCreateCategory,
-  putUpdateCategory,
-  deleteCategory,
-  search,
+  getAllImagingCategories,
+  postCreateImagingCategory,
+  putUpdateImagingCategory,
+  deleteImagingCategory,
+  searchImagingCategories,
 };

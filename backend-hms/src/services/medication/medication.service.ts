@@ -1,7 +1,5 @@
-import "dotenv/config";
 import Medication from "models/Medication";
 
-/** Gợi ý thay thế thuốc (khi thiếu) */
 const suggestReplacementMedication = async (ingredient: string) => {
   return await Medication.find({
     ingredient,
@@ -16,4 +14,19 @@ const findListMedication = async () => {
   return await Medication.find().lean();
 };
 
-export { suggestReplacementMedication, findListMedication };
+const getMedicationFromItem = async (item: any) => {
+  if (!item.medication) return null;
+  return await Medication.findById(item.medication._id);
+};
+
+const decreaseMedicationStock = async (medication: any, quantity: number) => {
+  medication.stock -= quantity;
+  return await medication.save();
+};
+
+export {
+  suggestReplacementMedication,
+  findListMedication,
+  getMedicationFromItem,
+  decreaseMedicationStock,
+};

@@ -67,7 +67,7 @@ const assignMonthlyWorkSchedules = async (assignments: any[]) => {
   return results;
 };
 
-const getWeeklyWorkSchedule = async (weekOffset: number) => {
+const findWeeklyWorkSchedule = async (weekOffset: number) => {
   const startOfWeek = dayjs()
     .add(weekOffset, "week")
     .startOf("isoWeek")
@@ -362,7 +362,7 @@ const updateWorkSchedule = async (
   return schedule;
 };
 
-const getMonthlyWorkSchedules = async (year: number, month: number) => {
+const findMonthlyWorkSchedules = async (year: number, month: number) => {
   const startDate = dayjs(`${year}-${month}-01`).startOf("month").toDate();
   const endDate = dayjs(startDate).endOf("month").toDate();
 
@@ -377,7 +377,7 @@ const getMonthlyWorkSchedules = async (year: number, month: number) => {
 };
 export {
   assignMonthlyWorkSchedules,
-  getWeeklyWorkSchedule,
+  findWeeklyWorkSchedule,
   copyWorkScheduleToMonth,
   findWorkScheduleByDoctorId,
   createOrUpdateWorkSchedule,
@@ -385,5 +385,5 @@ export {
   findAvailableDates,
   findAvailableTimeSlots,
   updateWorkSchedule,
-  getMonthlyWorkSchedules,
+  findMonthlyWorkSchedules,
 };

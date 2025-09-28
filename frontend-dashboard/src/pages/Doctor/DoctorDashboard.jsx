@@ -109,14 +109,19 @@ const DoctorDashboard = () => {
   const menuItems = [
     {
       type: "group",
+      label: "tổng quan",
+      children: [
+        {
+          label: "Trang tổng quan",
+          key: "dashboard-overview",
+          icon: <DashboardOutlined />,
+        },
+      ],
+    },
+    {
+      type: "group",
       label: "Khám chữa bệnh",
       children: [
-        { label: "Trang chủ", key: "dashboard", icon: <DashboardOutlined /> },
-        // {
-        //   label: "Phiếu khám bệnh",
-        //   key: "medical-report",
-        //   icon: <FileTextOutlined />,
-        // },
         {
           label: "Lịch khám",
           key: "calendar",
@@ -223,7 +228,10 @@ const DoctorDashboard = () => {
         >
           <div className="dashboard-content-wrapper">
             <Routes>
-              <Route path="dashboard" element={<DashboardOverview />} />
+              <Route
+                path="dashboard-overview"
+                element={<DashboardOverview />}
+              />
               <Route path="medical-report" element={<MedicalReport />} />
               <Route path="appointment" element={<Appointment />} />
               <Route path="patient" element={<PatientProfile />} />
@@ -234,7 +242,10 @@ const DoctorDashboard = () => {
               <Route path="changepassword" element={<ChangePasswordModal />} />
               <Route path="video-call" element={<VideoCallPage />} />
               <Route path="article" element={<DoctorCreatePost />} />
-              <Route path="*" element={<Navigate to="dashboard" replace />} />
+              <Route
+                path="*"
+                element={<Navigate to="dashboard-overview" replace />}
+              />
             </Routes>
           </div>
         </Content>

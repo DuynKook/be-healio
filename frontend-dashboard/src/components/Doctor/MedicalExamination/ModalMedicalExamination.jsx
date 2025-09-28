@@ -36,10 +36,10 @@ import { fetchWorkScheduleByDoctor } from "services/workSchedule.api";
 import { fetchPriceByDepartment } from "services/priceList.api";
 import { fetchAllImagingDiagnosticCategories } from "services/imagingDiagnosticCategory.api";
 import { fetchAllLaboratoryTestItems } from "services/laboratoryTestItem.api";
-import { fetchListMedication } from "services/medication";
+import { fetchListMedications } from "services/medication.api";
 import { fetchLabTestCategory } from "services/labTestCategory.api";
 import {
-  guiChiDinhCanLamSang,
+  sendClinicalRequest,
   handleCreateAppointment,
   updateMedicalExaminationResult,
 } from "services/medicationRecord.api";
@@ -47,7 +47,7 @@ import {
   sendAppointmentConfirmationEmail,
   sendEmailResultAppointment,
 } from "services/email.api";
-import { fetchMedicalExaminationById } from "../../../services/medicationRecord.api";
+import { fetchMedicalExaminationById } from "services/medicationRecord.api";
 const { TabPane } = Tabs;
 const { Option } = Select;
 
@@ -147,6 +147,51 @@ const ModalMedicalExamination = ({
     setSelected((prev) => ({ ...prev, date }));
   };
 
+  useEffect(() => {
+    const loadMedicalExamination = async () => {
+      if (!editingRecord?._id) return;
+      try {
+        const res = await fetchMedicalExaminationById(editingRecord._id);
+        if (res?.data) {
+          setEditingRecord(res.data); // cập nhật record đầy đủ
+          form.setFieldsValue({
+            // set luôn vào form
+            hoTen: res.data.patientProfileId?.fullName || "",
+            ngaySinh: res.data.patientProfileId?.dateOfBirth
+              ? new Date(
+                  res.data.patientProfileId.dateOfBirth
+                ).toLocaleDateString("vi-VN")
+              : "",
+            gioiTinh: res.data.patientProfileId?.gender ? "Nữ" : "Nam",
+            chuanDoan: res.data.diagnosis || "",
+            ketLuan: res.data.conclusion || "",
+            tienSu: res.data.pastMedicalHistory || "",
+            doctorInstructions: res.data.doctorInstructions || "",
+            donThuoc:
+              res.data.prescriptionId?.items?.map((item) => ({
+                medicationId: item.medication?._id || "",
+                dosage: item.dosage,
+                frequency: item.frequency,
+                duration: item.duration,
+                instructions: item.instructions,
+              })) || [],
+            // load kết quả xét nghiệm và chẩn đoán hình ảnh
+            deXuatXetNghiem: res.data.labTests || [],
+            deXuatChanDoanHinhAnh: res.data.imagingDiagnostics || [],
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching medical examination details:", error);
+        notification.error({
+          message: "Lỗi tải phiếu khám",
+          description: "Không thể tải chi tiết phiếu khám",
+        });
+      }
+    };
+
+    loadMedicalExamination();
+  }, [editingRecord?._id]);
+
   const fetchDanhMucData = async () => {
     try {
       const [xetNghiemRes, chanDoanRes] = await Promise.all([
@@ -170,7 +215,7 @@ const ModalMedicalExamination = ({
 
   const fetchMedications = async () => {
     try {
-      const res = await fetchListMedication();
+      const res = await fetchListMedications();
       console.log("Fetched medications:", res.data);
       setListMedication(res.data || []);
     } catch (error) {
@@ -274,7 +319,7 @@ const ModalMedicalExamination = ({
             .filter(Boolean)
       );
 
-      const res = await guiChiDinhCanLamSang({
+      const res = await sendClinicalRequest({
         appointmentId: editingRecord._id,
         xetNghiem,
         chanDoanHinhAnh,
@@ -287,9 +332,7 @@ const ModalMedicalExamination = ({
       form.resetFields(["deXuatXetNghiem", "deXuatChanDoanHinhAnh"]);
       message.success("Đã gửi yêu cầu cận lâm sàng!");
 
-      const updated = await fetchMedicalExaminationById(
-        fetchMedicalExaminationById._id
-      );
+      const updated = await fetchMedicalExaminationById(editingRecord._id);
       if (updated?.data) {
         setEditingRecord(updated.data);
       }
@@ -675,7 +718,13 @@ const ModalMedicalExamination = ({
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item label="Lý do khám" name="lyDoKham">
+                <Form.Item
+                  label="Lý do khám"
+                  name="lyDoKham"
+                  rules={[
+                    { required: true, message: "Vui lòng nhập lý do khám" },
+                  ]}
+                >
                   <Input.TextArea
                     rows={2}
                     defaultValue={editingRecord?.reasonForVisit}
@@ -687,7 +736,7 @@ const ModalMedicalExamination = ({
                   label="Tiền sử bệnh"
                   name="tienSu"
                   rules={[
-                    { required: true, message: "Vui lòng nhập tiền sử bệnh!" },
+                    { required: true, message: "Vui lòng nhập tiền sử bệnh" },
                   ]}
                 >
                   <Input.TextArea rows={2} />
@@ -698,7 +747,7 @@ const ModalMedicalExamination = ({
                   label="Chẩn đoán ban đầu"
                   name="chuanDoan"
                   rules={[
-                    { required: true, message: "Vui lòng nhập chẩn đoán!" },
+                    { required: true, message: "Vui lòng nhập chẩn đoán" },
                   ]}
                 >
                   <Input.TextArea rows={2} />
@@ -713,49 +762,22 @@ const ModalMedicalExamination = ({
                 <Form.Item
                   label="Nhịp tim (bpm)"
                   name={["vitalSigns", "heartRate"]}
-                  rules={[
-                    { required: true, message: "Vui lòng nhập nhịp tim" },
-                    {
-                      type: "number",
-                      min: 30,
-                      max: 220,
-                      message: "Nhịp tim không hợp lệ (30–220)",
-                    },
-                  ]}
                 >
                   <InputNumber style={{ width: "100%" }} placeholder="VD: 80" />
                 </Form.Item>
               </Col>
-
               <Col span={8}>
                 <Form.Item
                   label="Huyết áp (mmHg)"
                   name={["vitalSigns", "bloodPressure"]}
-                  rules={[
-                    { required: true, message: "Vui lòng nhập huyết áp" },
-                    {
-                      pattern: /^\d{2,3}\/\d{2,3}$/,
-                      message: "Định dạng đúng: 120/80",
-                    },
-                  ]}
                 >
                   <Input placeholder="VD: 120/80" />
                 </Form.Item>
               </Col>
-
               <Col span={8}>
                 <Form.Item
                   label="Nhiệt độ (°C)"
                   name={["vitalSigns", "temperature"]}
-                  rules={[
-                    { required: true, message: "Vui lòng nhập nhiệt độ" },
-                    {
-                      type: "number",
-                      min: 30,
-                      max: 45,
-                      message: "Nhiệt độ không hợp lệ (30–45°C)",
-                    },
-                  ]}
                 >
                   <InputNumber
                     style={{ width: "100%" }}
@@ -768,51 +790,22 @@ const ModalMedicalExamination = ({
                 <Form.Item
                   label="Nhịp thở (lần/phút)"
                   name={["vitalSigns", "respiratoryRate"]}
-                  rules={[
-                    { required: true, message: "Vui lòng nhập nhịp thở" },
-                    {
-                      type: "number",
-                      min: 5,
-                      max: 60,
-                      message: "Nhịp thở không hợp lệ (5–60)",
-                    },
-                  ]}
                 >
                   <InputNumber style={{ width: "100%" }} placeholder="VD: 18" />
                 </Form.Item>
               </Col>
-
               <Col span={8}>
                 <Form.Item
                   label="Cân nặng (kg)"
                   name={["vitalSigns", "weight"]}
-                  rules={[
-                    { required: true, message: "Vui lòng nhập cân nặng" },
-                    {
-                      type: "number",
-                      min: 1,
-                      max: 300,
-                      message: "Cân nặng không hợp lệ (1–300kg)",
-                    },
-                  ]}
                 >
                   <InputNumber style={{ width: "100%" }} placeholder="VD: 60" />
                 </Form.Item>
               </Col>
-
               <Col span={8}>
                 <Form.Item
                   label="Chiều cao (cm)"
                   name={["vitalSigns", "height"]}
-                  rules={[
-                    { required: true, message: "Vui lòng nhập chiều cao" },
-                    {
-                      type: "number",
-                      min: 30,
-                      max: 250,
-                      message: "Chiều cao không hợp lệ (30–250cm)",
-                    },
-                  ]}
                 >
                   <InputNumber
                     style={{ width: "100%" }}
@@ -1115,7 +1108,7 @@ const ModalMedicalExamination = ({
                   label="Kết luận"
                   name="ketLuan"
                   rules={[
-                    { required: true, message: "Vui lòng nhập kết luận khám!" },
+                    { required: true, message: "Vui lòng nhập kết luận khám" },
                   ]}
                 >
                   <Input.TextArea rows={3} />

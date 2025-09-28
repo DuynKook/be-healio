@@ -10,8 +10,8 @@ const getAuthHeader = () => {
 };
 
 // Danh sách thuốc
-const fetchListMedication = () => {
-  return axios.get(`/api/medications`, getAuthHeader());
+const fetchListMedications = () => {
+  return axios.get("/api/medications", getAuthHeader());
 };
 
 // Lấy gợi ý thuốc thay thế theo thành phần
@@ -22,4 +22,4 @@ const getReplacementSuggestions = (ingredient) => {
   );
 };
 
-export { fetchListMedication, getReplacementSuggestions };
+export { fetchListMedications, getReplacementSuggestions };

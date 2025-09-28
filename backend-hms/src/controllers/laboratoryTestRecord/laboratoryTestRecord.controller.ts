@@ -4,10 +4,11 @@ import {
     findLaboratoryTestRecordByMedicalExamination,
     createLaboratoryTestRecord,
     updateLaboratoryTestRecord,
-    updateLaboratoryTestRecordStatus
+    updateLaboratoryTestRecordStatus,
+    updateLaboratoryTestPaymentStatus
 } from "services/laboratoryTestRecord/laboratoryTestRecord.service";
 
-const getAllRecords = async (req: Request, res: Response) => {
+const getAllLaboratoryTestRecords = async (req: Request, res: Response) => {
   try {
     const data = await findAllLaboratoryTestRecords();
     res.json({ success: true, data });
@@ -26,14 +27,6 @@ const getLaboratoryTestRecordByMedicalExamination = async (req: Request, res: Re
   }
 };
 
-const postCreateRecord = async (req: Request, res: Response) => {
-  try {
-    const rec = await createLaboratoryTestRecord(req.body);
-    res.status(201).json({ success: true, data: rec });
-  } catch (err: any) {
-    res.status(400).json({ success: false, message: err.message });
-  }
-};
 
 const putUpdateRecord = async (req: Request, res: Response) => {
   try {
@@ -65,10 +58,22 @@ const putUpdateRecordStatus = async (req: Request, res: Response) => {
   }
 };
 
+
+const putUpdateLaboratoryTestRecordPaymentStatus = async (req: Request, res: Response) => {
+  try {
+    const rec = await updateLaboratoryTestPaymentStatus(req.params.id, req.body.status);
+    res.json({ success: true, data: rec });
+  }
+  catch (err: any) {
+    res.status(400).json({ success: false, message: err.message });
+  }
+};
+
+
 export {
-  getAllRecords,
+  getAllLaboratoryTestRecords,
   getLaboratoryTestRecordByMedicalExamination,
-  postCreateRecord,
   putUpdateRecord,
   putUpdateRecordStatus,
+  putUpdateLaboratoryTestRecordPaymentStatus
 };

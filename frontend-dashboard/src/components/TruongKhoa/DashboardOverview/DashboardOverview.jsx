@@ -431,52 +431,6 @@ const DashboardOverview = () => {
             </Col>
           </Row>
 
-          {/* 2. Doanh thu khoa */}
-          <Row gutter={16} style={{ marginBottom: 24 }}>
-            <Col xs={24}>
-              <Card style={cardBaseStyle} hoverable>
-                <Tabs
-                  activeKey={revenueFilter}
-                  onChange={(key) => setRevenueFilter(key)}
-                  items={[
-                    { key: "day", label: "Ngày" },
-                    { key: "month", label: "Tháng" },
-                    { key: "year", label: "Năm" },
-                    { key: "custom", label: "Tùy chỉnh" },
-                  ]}
-                />
-                {revenueFilter === "custom" && (
-                  <RangePicker
-                    onChange={(values) => setCustomRange(values)}
-                    style={{ marginBottom: 12 }}
-                  />
-                )}
-                <Statistic
-                  title="DOANH THU KHOA"
-                  prefix="VND"
-                  value={totalRevenue}
-                  precision={2}
-                  style={{ marginBottom: 24 }}
-                />
-                <ResponsiveContainer width="100%" height={250}>
-                  <LineChart data={revenueData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Line
-                      type="monotone"
-                      dataKey="doanhthu"
-                      stroke="#1890ff"
-                      strokeWidth={2}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </Card>
-            </Col>
-          </Row>
-
           {/* 3. Thống kê tổng quan bệnh nhân & ca làm việc */}
           <Row gutter={16} style={{ marginBottom: 24 }}>
             <Col xs={24} md={8}>
@@ -550,28 +504,6 @@ const DashboardOverview = () => {
                     </Pie>
                     <Tooltip />
                   </PieChart>
-                </ResponsiveContainer>
-              </Card>
-            </Col>
-          </Row>
-
-          {/* 4. Doanh thu theo loại khám */}
-          <Row gutter={16} style={{ marginBottom: 24 }}>
-            <Col xs={24}>
-              <Card
-                title="Doanh thu theo loại khám"
-                style={cardBaseStyle}
-                hoverable
-              >
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={revenueByTypeData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="type" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Bar dataKey="value" fill="#1890ff" />
-                  </BarChart>
                 </ResponsiveContainer>
               </Card>
             </Col>
@@ -652,6 +584,74 @@ const DashboardOverview = () => {
                       strokeWidth={2}
                     />
                   </LineChart>
+                </ResponsiveContainer>
+              </Card>
+            </Col>
+          </Row>
+
+          {/* 2. Doanh thu khoa */}
+          <Row gutter={16} style={{ marginBottom: 24 }}>
+            <Col xs={24}>
+              <Card style={cardBaseStyle} hoverable>
+                <Tabs
+                  activeKey={revenueFilter}
+                  onChange={(key) => setRevenueFilter(key)}
+                  items={[
+                    { key: "day", label: "Ngày" },
+                    { key: "month", label: "Tháng" },
+                    { key: "year", label: "Năm" },
+                    { key: "custom", label: "Tùy chỉnh" },
+                  ]}
+                />
+                {revenueFilter === "custom" && (
+                  <RangePicker
+                    onChange={(values) => setCustomRange(values)}
+                    style={{ marginBottom: 12 }}
+                  />
+                )}
+                <Statistic
+                  title="DOANH THU KHOA"
+                  prefix="VND"
+                  value={totalRevenue}
+                  precision={2}
+                  style={{ marginBottom: 24 }}
+                />
+                <ResponsiveContainer width="100%" height={250}>
+                  <LineChart data={revenueData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Line
+                      type="monotone"
+                      dataKey="doanhthu"
+                      stroke="#1890ff"
+                      strokeWidth={2}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </Card>
+            </Col>
+          </Row>
+
+          {/* 4. Doanh thu theo loại khám */}
+          <Row gutter={16} style={{ marginBottom: 24 }}>
+            <Col xs={24}>
+              <Card
+                title="Doanh thu theo loại khám"
+                style={cardBaseStyle}
+                hoverable
+              >
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={revenueByTypeData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="type" />
+                    <YAxis />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="value" fill="#1890ff" />
+                  </BarChart>
                 </ResponsiveContainer>
               </Card>
             </Col>

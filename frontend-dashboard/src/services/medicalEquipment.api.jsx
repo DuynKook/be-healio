@@ -23,10 +23,7 @@ const fetchDanhSachThietBi = () => {
 
 // Lấy tất cả Trang thiết bị
 const fetchTrangThietBi = async () => {
-  return axios.get(
-    `/api/medicalEquipment/get-all-equipments`,
-    getAuthHeader()
-  );
+  return axios.get(`/api/medicalEquipment/get-all-equipments`, getAuthHeader());
 };
 
 const updateThongTinTrangThietBi = (id, payload) => {

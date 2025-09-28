@@ -105,9 +105,19 @@ const KtvXetNghiemDashboard = () => {
   const menuItems = [
     {
       type: "group",
+      label: "tổng quan",
+      children: [
+        {
+          label: "Trang tổng quan",
+          key: "dashboard-overview",
+          icon: <DashboardOutlined />,
+        },
+      ],
+    },
+    {
+      type: "group",
       label: "THÔNG TIN XÉT NGHIỆM",
       children: [
-        { label: "Trang chủ", key: "dashboard", icon: <DashboardOutlined /> },
         {
           label: "Yêu cầu xét nghiệm",
           key: "xet-nghiem",
@@ -203,7 +213,10 @@ const KtvXetNghiemDashboard = () => {
         >
           <div className="dashboard-content-wrapper">
             <Routes>
-              <Route path="dashboard" element={<DashboardOverview />} />
+              <Route
+                path="dashboard-overview"
+                element={<DashboardOverview />}
+              />
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="mat-khau" element={<ChangePasswordModal />} />
               <Route path="xet-nghiem" element={<TestList />} />
@@ -211,7 +224,10 @@ const KtvXetNghiemDashboard = () => {
               <Route path="messages" element={<ChatPage />} />
 
               <Route path="send-email" element={<BroadcastEmail />} />
-              <Route path="*" element={<Navigate to="dashboard" replace />} />
+              <Route
+                path="*"
+                element={<Navigate to="dashboard-overview" replace />}
+              />
             </Routes>
           </div>
         </Content>

@@ -1,4 +1,5 @@
 import ImagingDiagnosticForm from "models/ImagingDiagnosticForm";
+import ImagingDiagnosticItem from "models/ImagingDiagnosticItem";
 import MedicalExamination from "models/MedicalExaminations";
 import { updateItemResult } from "services/imagingDiagnosticItem/imagingDiagnosticItem.service";
 
@@ -52,14 +53,31 @@ const findImagingDiagnosticFormsByMedicalExaminationId = async (
     .lean();
 };
 
-const createImagingDiagnosticForm = async (dto: any) => {
-  const form = await ImagingDiagnosticForm.create(dto);
+const createImagingDiagnosticForm = async (
+  appointmentId: string,
+  chanDoanHinhAnh: { id: string }[]
+) => {
+  const count = await ImagingDiagnosticForm.countDocuments({
+    medicalExaminationId: appointmentId,
+  });
+  const nextSTT = count + 1;
 
-  await MedicalExamination.findByIdAndUpdate(dto.medicalExaminationId, {
-    $push: { imagingOrders: form._id },
+  const phieuChanDoanDoc = await ImagingDiagnosticForm.create({
+    medicalExaminationId: appointmentId,
+    sequenceNumber: nextSTT,
+    status: "pending",
+    paymentStatus: "pending",
   });
 
-  return form;
+  const imagingItems = chanDoanHinhAnh.map((c) => ({
+    imagingFormId: phieuChanDoanDoc._id,
+    imagingCategoryId: c.id,
+    result: null,
+    conclusion: "",
+  }));
+  await ImagingDiagnosticItem.insertMany(imagingItems);
+
+  return phieuChanDoanDoc;
 };
 
 const updateImagingDiagnosticForm = async (
@@ -117,6 +135,20 @@ const updateImagingDiagnosticFormStatus = async (
   ).populate(populateOptions);
 };
 
+const updateImagingDiagnosticPaymentStatus = async (id: string, status: string) => {
+  const validStatuses = ["pending", "partial", "paid", "refunded", "failed", "cancelled"];
+  if (!validStatuses.includes(status)) throw new Error("Trạng thái thanh toán không hợp lệ");
+
+  const updated = await ImagingDiagnosticForm.findByIdAndUpdate(
+    id,
+    { paymentStatus: status },
+    { new: true }
+  );
+
+  if (!updated) throw new Error("Không tìm thấy phiếu CĐHA hoặc cập nhật thất bại");
+  return updated;
+};
+
 export {
   findAllImagingDiagnosticForms,
   findImagingDiagnosticFormById,
@@ -125,4 +157,5 @@ export {
   updateImagingDiagnosticForm,
   deleteImagingDiagnosticForm,
   updateImagingDiagnosticFormStatus,
+  updateImagingDiagnosticPaymentStatus,
 };

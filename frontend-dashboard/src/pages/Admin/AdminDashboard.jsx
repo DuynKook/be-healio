@@ -1,5 +1,8 @@
 import { Layout, Menu, Switch } from "antd";
 import {
+  DashboardOutlined,
+  MessageOutlined,
+  
   HomeOutlined,
   LogoutOutlined,
   KeyOutlined,
@@ -107,9 +110,19 @@ const AdminDashboard = () => {
   const menuItems = [
     {
       type: "group",
+      label: "tổng quan",
+      children: [
+        {
+          label: "Trang tổng quan",
+          key: "dashboard-overview",
+          icon: <DashboardOutlined />,
+        },
+      ],
+    },
+    {
+      type: "group",
       label: "QUẢN LÝ",
       children: [
-        { label: "Trang chủ", key: "dashboard", icon: <HomeOutlined /> },
         {
           label: "Quản lý tài khoản",
           key: "tai-khoan",
@@ -218,7 +231,10 @@ const AdminDashboard = () => {
         >
           <div className="dashboard-content-wrapper">
             <Routes>
-              <Route path="dashboard" element={<DashboardOverview />} />
+              <Route
+                path="dashboard-overview"
+                element={<DashboardOverview />}
+              />
               <Route path="tai-khoan" element={<UserManagement />} />
               <Route path="vai-tro" element={<RoleManagement />} />
               <Route path="bai-viet" element={<PostManagement />} />
@@ -235,7 +251,10 @@ const AdminDashboard = () => {
               <Route path="messages" element={<ChatPage />} />
 
               <Route path="send-email" element={<BroadcastEmail />} />
-              <Route path="*" element={<Navigate to="dashboard" replace />} />
+              <Route
+                path="*"
+                element={<Navigate to="dashboard-overview" replace />}
+              />
             </Routes>
           </div>
         </Content>

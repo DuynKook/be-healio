@@ -36,10 +36,10 @@ import { fetchWorkScheduleByDoctor } from "services/workSchedule.api";
 import { fetchPriceByDepartment } from "services/priceList.api";
 import { fetchAllImagingDiagnosticCategories } from "services/imagingDiagnosticCategory.api";
 import { fetchAllLaboratoryTestItems } from "services/laboratoryTestItem.api";
-import { fetchListMedication } from "services/medication";
+import { fetchListMedications } from "services/medication.api";
 import { fetchLabTestCategory } from "services/labTestCategory.api";
 import {
-  guiChiDinhCanLamSang,
+  sendClinicalRequest,
   handleCreateAppointment,
   updateMedicalExaminationResult,
 } from "services/medicationRecord.api";
@@ -100,7 +100,6 @@ const ModalMedicalExamination = ({
     setLoading(true);
     try {
       const res = await fetchWorkScheduleByDoctor(doctorId);
-      // console.log("API Work Schedule:", res.data); // log trực tiếp từ API
       setSchedule(res.data || []);
 
       const priceRes = await fetchPriceByDepartment(
@@ -170,7 +169,7 @@ const ModalMedicalExamination = ({
 
   const fetchMedications = async () => {
     try {
-      const res = await fetchListMedication();
+      const res = await fetchListMedications();
       console.log("Fetched medications:", res.data);
       setListMedication(res.data || []);
     } catch (error) {
@@ -274,7 +273,7 @@ const ModalMedicalExamination = ({
             .filter(Boolean)
       );
 
-      const res = await guiChiDinhCanLamSang({
+      const res = await sendClinicalRequest({
         appointmentId: editingRecord._id,
         xetNghiem,
         chanDoanHinhAnh,
@@ -287,9 +286,7 @@ const ModalMedicalExamination = ({
       form.resetFields(["deXuatXetNghiem", "deXuatChanDoanHinhAnh"]);
       message.success("Đã gửi yêu cầu cận lâm sàng!");
 
-      const updated = await fetchMedicalExaminationById(
-        fetchMedicalExaminationById._id
-      );
+      const updated = await fetchMedicalExaminationById(editingRecord._id);
       if (updated?.data) {
         setEditingRecord(updated.data);
       }

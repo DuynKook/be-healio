@@ -13,9 +13,9 @@ import "./ThongBao.css";
 import {
   handleCheckPaymentExist,
   handleCreatePayment,
-} from "../../services/payment.api";
-import { sendAppointmentConfirmationEmail } from "../../services/email.api";
-import { fetchMedicalExaminationById } from "../../services/medicalRecord.api";
+} from "services/payment.api";
+import { sendAppointmentConfirmationEmail } from "services/email.api";
+import { fetchMedicalExaminationById } from "services/medicalRecord.api";
 
 const parseVNPayDate = (raw) => {
   const year = parseInt(raw.slice(0, 4));
@@ -41,7 +41,6 @@ const PaymentNotificationPage = () => {
   const [countdown, setCountdown] = useState("");
   const [notifiedcancelled, setNotifiedcancelled] = useState(false);
 
-  // ========== Handle response từ VNPay ==========
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
     const vnp_ResponseCode = queryParams.get("vnp_ResponseCode");
@@ -93,6 +92,7 @@ const PaymentNotificationPage = () => {
           };
 
           const res = await handleCreatePayment(payload);
+          console.log("handleCreatePayment - res:", res);
           if (res?.success && vnp_ResponseCode === "00") {
             setStatus(true);
             setMessage("Thanh toán thành công!");
@@ -169,7 +169,6 @@ const PaymentNotificationPage = () => {
     }
   }, [location]);
 
-  // ========== Countdown ==========
   const formatCountdown = (seconds) => {
     const h = String(Math.floor(seconds / 3600)).padStart(2, "0");
     const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
@@ -212,7 +211,6 @@ const PaymentNotificationPage = () => {
 
     return () => clearInterval(timer);
   }, [appointmentInfo?._id]);
-
   // ========== Watch status change ==========
   useEffect(() => {
     if (appointmentInfo?.status === "cancelled") {

@@ -1,11 +1,13 @@
-import { Col, Row, Space, Table, Tooltip } from "antd";
+import { Col, Row, Space, Table, Tooltip, Select, DatePicker } from "antd";
 import { useEffect, useState, useCallback } from "react";
 import { FaEye } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import ModalPatientProfile from "./ModalPatientProfile";
 import SearchComponent from "components/Common/Search/SearchComponent";
 import { fetchMedicalExaminationsByDoctor } from "services/medicationRecord.api";
-import { fetchPatientProfilesByID } from "services/patientProfile.api";
+import moment from "moment";
+
+const { Option } = Select;
 
 const PatientProfile = () => {
   const [openView, setOpenView] = useState(false);
@@ -24,26 +26,41 @@ const PatientProfile = () => {
     (state) => state.global.reloadMedicalData
   );
 
-  /** Gọi API lấy danh sách hồ sơ bệnh nhân đã khám */
+  // filter state
+  const [searchKeyword, setSearchKeyword] = useState("");
+  const [dateFilterType, setDateFilterType] = useState("tatca"); // tatca | today | 7days | custom
+  const [customDate, setCustomDate] = useState(null);
+
+  const today = moment().startOf("day");
+  const sevenDaysAgo = moment().subtract(7, "days").startOf("day");
+
   const fetchPatientData = useCallback(async () => {
     if (!user?._id) return;
     setLoading(true);
 
     try {
-      // 1. Lấy danh sách phiếu khám theo bác sĩ
       const res = await fetchMedicalExaminationsByDoctor(user._id);
+      console.log("Fetched medical examinations:", res);
       const completedExams = (res?.data || []).filter(
         (exam) => exam.status === "completed"
       );
 
-      // 2. Gom nhóm theo patientProfileId
+      // gom nhóm theo patientProfileId
       const grouped = completedExams.reduce((acc, exam) => {
         const patient = exam.patientProfileId;
         if (!patient?._id) return acc;
 
         const id = patient._id;
         if (!acc[id]) {
-          acc[id] = { patientId: id, soLanDaKham: 1, lichKham: [exam] };
+          acc[id] = {
+            patientId: id,
+            soLanDaKham: 1,
+            lichKham: [exam],
+            fullName: patient.fullName || "",
+            email: patient.email || "",
+            phone: patient.phoneNumber || "",
+            address: patient.address || {},
+          };
         } else {
           acc[id].soLanDaKham += 1;
           acc[id].lichKham.push(exam);
@@ -51,39 +68,12 @@ const PatientProfile = () => {
         return acc;
       }, {});
 
-      // 3. Gọi API lấy chi tiết hồ sơ từng bệnh nhân
-      const patientIds = Object.keys(grouped);
-      const profiles = await Promise.all(
-        patientIds.map(async (id) => {
-          try {
-            const profileRes = await fetchPatientProfilesByID(id);
-            console.log("profileRes", profileRes);
-            return profileRes?.data;
-          } catch {
-            return null;
-          }
-        })
-      );
-
-      // 4. Merge hồ sơ vào dữ liệu nhóm
-      profiles.forEach((profile) => {
-        if (profile && grouped[profile._id]) {
-          grouped[profile._id] = {
-            ...grouped[profile._id],
-            fullName: profile.fullName || "",
-            email: profile.email || "",
-            phone: profile.phoneNumber || "",
-            address: profile.address || {},
-          };
-        }
-      });
-
       const result = Object.values(grouped);
-      setDataOrder(result);
       setOriginalData(result);
-      setPagination((prev) => ({ ...prev, total: result.length }));
+      applyFilters(searchKeyword, dateFilterType, customDate, result); // filter ngay khi fetch xong
     } catch (error) {
       console.error("Error fetching patient data:", error);
+      setOriginalData([]);
       setDataOrder([]);
       setPagination((prev) => ({ ...prev, total: 0 }));
     } finally {
@@ -91,28 +81,79 @@ const PatientProfile = () => {
     }
   }, [user]);
 
-  /** Fetch lại khi user hoặc reloadMedicalData thay đổi */
   useEffect(() => {
     fetchPatientData();
   }, [fetchPatientData, reloadMedicalData]);
+
+  /** Gộp filter tìm kiếm + thời gian */
+  const applyFilters = (
+    keyword = searchKeyword,
+    filterType = dateFilterType,
+    custom = customDate,
+    sourceData = originalData
+  ) => {
+    const lowerKeyword = keyword.toLowerCase();
+
+    const filtered = sourceData.filter((item) => {
+      // 1. tìm kiếm
+      const matchesSearch =
+        item.fullName?.toLowerCase().includes(lowerKeyword) ||
+        item.email?.toLowerCase().includes(lowerKeyword) ||
+        item.phone?.includes(keyword);
+
+      // 2. lọc thời gian
+      let matchesDate = true;
+      if (filterType === "today") {
+        matchesDate = item.lichKham.some((exam) =>
+          moment(exam.scheduledDate).isSame(today, "day")
+        );
+      } else if (filterType === "7days") {
+        matchesDate = item.lichKham.some((exam) =>
+          moment(exam.scheduledDate).isBetween(
+            sevenDaysAgo,
+            today.clone().endOf("day"),
+            null,
+            "[]"
+          )
+        );
+      } else if (filterType === "custom" && custom) {
+        matchesDate = item.lichKham.some((exam) =>
+          moment(exam.scheduledDate).isSame(custom, "day")
+        );
+      }
+
+      return matchesSearch && matchesDate;
+    });
+
+    setDataOrder(filtered);
+    setPagination((prev) => ({ ...prev, total: filtered.length, current: 1 }));
+  };
+
+  /** event: search */
+  const handleSearch = (value) => {
+    setSearchKeyword(value);
+    applyFilters(value, dateFilterType, customDate);
+  };
+
+  /** event: chọn filter thời gian */
+  const handleDateFilterChange = (value) => {
+    setDateFilterType(value);
+    if (value !== "custom") {
+      setCustomDate(null);
+      applyFilters(searchKeyword, value, null);
+    }
+  };
+
+  /** event: chọn ngày custom */
+  const handleCustomDateChange = (date) => {
+    setCustomDate(date);
+    applyFilters(searchKeyword, "custom", date);
+  };
 
   /** Xử lý xem chi tiết */
   const handleViewDetails = (record) => {
     setDataView(record.lichKham);
     setOpenView(true);
-  };
-
-  /** Tìm kiếm */
-  const handleSearch = (keyword) => {
-    const lowerKeyword = keyword.toLowerCase();
-    const filtered = originalData.filter(
-      (item) =>
-        item.fullName?.toLowerCase().includes(lowerKeyword) ||
-        item.email?.toLowerCase().includes(lowerKeyword) ||
-        item.phone?.includes(keyword)
-    );
-    setDataOrder(filtered);
-    setPagination((prev) => ({ ...prev, total: filtered.length, current: 1 }));
   };
 
   /** Cấu hình cột bảng */
@@ -183,17 +224,36 @@ const PatientProfile = () => {
           </span>
         </Col>
       </Row>
-      <Row gutter={[20, 10]}>
-        <Col xs={24} style={{ display: "flex", justifyContent: "center" }}>
-          <div style={{ width: "800px", maxWidth: "100%" }}>
-            <SearchComponent
-              onSearch={handleSearch}
-              placeholder="Tìm bệnh nhân theo tên, email hoặc số điện thoại"
-              className="search-patient"
+      <Row gutter={[20, 10]} justify="center">
+        <Col xs={24} md={12} style={{ display: "flex", gap: 10 }}>
+          <Select
+            value={dateFilterType}
+            onChange={handleDateFilterChange}
+            style={{ width: 160 }}
+          >
+            <Option value="tatca">Tất cả</Option>
+            <Option value="today">Hôm nay</Option>
+            <Option value="7days">7 ngày gần đây</Option>
+            <Option value="custom">Chọn ngày</Option>
+          </Select>
+          {dateFilterType === "custom" && (
+            <DatePicker
+              value={customDate}
+              onChange={handleCustomDateChange}
+              format="DD/MM/YYYY"
             />
-          </div>
+          )}
         </Col>
-        <Col xs={24} sm={12} md={24}>
+        <Col xs={24} md={12}>
+          <SearchComponent
+            onSearch={handleSearch}
+            placeholder="Tìm bệnh nhân theo tên, email hoặc số điện thoại"
+            className="search-patient"
+          />
+        </Col>
+      </Row>
+      <Row style={{ marginTop: 20 }}>
+        <Col xs={24}>
           <Table
             pagination={{
               current: pagination.current,
@@ -213,13 +273,13 @@ const PatientProfile = () => {
             }
           />
         </Col>
-        <ModalPatientProfile
-          openView={openView}
-          setOpenView={setOpenView}
-          dataView={dataView}
-          setDataView={setDataView}
-        />
       </Row>
+      <ModalPatientProfile
+        openView={openView}
+        setOpenView={setOpenView}
+        dataView={dataView}
+        setDataView={setDataView}
+      />
     </>
   );
 };

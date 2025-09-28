@@ -111,7 +111,7 @@ const KeToanDashboard = () => {
       children: [
         {
           label: "Trang chủ",
-          key: "dashboard",
+          key: "dashboard-overview",
           icon: <DashboardOutlined />,
         },
       ],
@@ -206,7 +206,7 @@ const KeToanDashboard = () => {
         >
           <div className="dashboard-content-wrapper">
             <Routes>
-              <Route path="dashboard" element={<DashboardOverview />} />
+              <Route path="dashboard-overview" element={<DashboardOverview />} />
               <Route
                 path="xac-nhan-thanh-toan"
                 element={<XacNhanThanhToan />}
@@ -217,7 +217,7 @@ const KeToanDashboard = () => {
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="change-password" element={<ChangePasswordModal />} />
 
-              <Route path="*" element={<Navigate to="dashboard" replace />} />
+              <Route path="*" element={<Navigate to="dashboard-overview" replace />} />
             </Routes>
           </div>
         </Content>

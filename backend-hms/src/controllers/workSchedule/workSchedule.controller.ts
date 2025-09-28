@@ -5,43 +5,40 @@ import {
   createOrUpdateWorkSchedule,
   findAvailableDates,
   findAvailableTimeSlots,
+  findMonthlyWorkSchedules,
+  findWeeklyWorkSchedule,
   findWorkScheduleByDate,
   findWorkScheduleByDoctorId,
-  getMonthlyWorkSchedules,
-  getWeeklyWorkSchedule,
   updateWorkSchedule,
 } from "services/workSchedule/workSchedule.service";
 
-// Assign monthly work schedules
 const postAssignMonthlyWorkSchedules = async (req: Request, res: Response) => {
   try {
     const { assignments } = req.body;
     const results = await assignMonthlyWorkSchedules(assignments);
     return res.status(200).json({
       success: true,
-      message: "Assigned monthly work schedules successfully",
+      message: "Phân công lịch làm việc theo tháng thành công",
       data: results,
     });
   } catch (error: any) {
     return res.status(400).json({
       success: false,
-      message: error.message || "Assignment failed",
+      message: error.message || "Phân công thất bại",
     });
   }
 };
 
-// Get work schedule by week
 const getWeeklySchedules = async (req: Request, res: Response) => {
   try {
     const weekOffset = Number(req.query.weekOffset || 0);
-    const result = await getWeeklyWorkSchedule(weekOffset);
+    const result = await findWeeklyWorkSchedule(weekOffset);
     return res.status(200).json({ success: true, ...result });
   } catch (error: any) {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
 
-// Copy work schedule from one month to another
 const postCopyMonthlySchedules = async (req: Request, res: Response) => {
   try {
     const { sourceYear, sourceMonth, targetYear, targetMonth } = req.body;
@@ -53,7 +50,7 @@ const postCopyMonthlySchedules = async (req: Request, res: Response) => {
     );
     return res.status(200).json({
       success: true,
-      message: `Copied ${count} schedules from ${sourceMonth}/${sourceYear} to ${targetMonth}/${targetYear}`,
+      message: `Đã sao chép ${count} lịch làm việc từ ${sourceMonth}/${sourceYear} sang ${targetMonth}/${targetYear}`,
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, message: error.message });
@@ -67,8 +64,8 @@ const getWorkSchedulesByDoctor = async (req: Request, res: Response) => {
     const schedules = await findWorkScheduleByDoctorId(doctorId);
     res.status(200).json({ data: schedules });
   } catch (error) {
-    console.error("Error fetching work schedules:", error);
-    res.status(500).json({ message: "Internal server error" });
+    console.error("Lỗi khi lấy lịch làm việc:", error);
+    res.status(500).json({ message: "Lỗi máy chủ nội bộ" });
   }
 };
 
@@ -79,8 +76,8 @@ const getWorkScheduleByDate = async (req: Request, res: Response) => {
     const schedules = await findWorkScheduleByDate(id, new Date(date));
     res.status(200).json({ data: schedules });
   } catch (error) {
-    console.error("Error fetching work schedules by date:", error);
-    res.status(500).json({ message: "Internal server error" });
+    console.error("Lỗi khi lấy lịch làm việc theo ngày:", error);
+    res.status(500).json({ message: "Lỗi máy chủ nội bộ" });
   }
 };
 
@@ -88,18 +85,18 @@ const getWorkScheduleByDate = async (req: Request, res: Response) => {
 const postCreateOrUpdateWorkSchedule = async (req: Request, res: Response) => {
   try {
     if (!req.body.shiftId) {
-      return res.status(400).json({ message: "Missing shiftId" });
+      return res.status(400).json({ message: "Thiếu shiftId" });
     }
 
     const schedule = await createOrUpdateWorkSchedule(req.body);
     res.status(201).json({
-      message: "Work schedule created/updated successfully",
+      message: "Tạo/Cập nhật lịch làm việc thành công",
       data: schedule,
     });
   } catch (error: any) {
-    console.error("Error creating schedule:", error);
+    console.error("Lỗi khi tạo lịch làm việc:", error);
     res.status(500).json({
-      message: "Internal server error",
+      message: "Lỗi máy chủ nội bộ",
       error: error.message,
     });
   }
@@ -112,7 +109,7 @@ const getAvailableDatesController = async (req: Request, res: Response) => {
     if (!doctorId || !consultationType) {
       return res
         .status(400)
-        .json({ message: "Missing doctorId or consultationType" });
+        .json({ message: "Thiếu doctorId hoặc consultationType" });
     }
     const dates = await findAvailableDates(
       doctorId as string,
@@ -120,7 +117,7 @@ const getAvailableDatesController = async (req: Request, res: Response) => {
     );
     res.json({ data: dates });
   } catch (err) {
-    res.status(500).json({ message: "Error fetching available dates" });
+    res.status(500).json({ message: "Lỗi khi lấy ngày khả dụng" });
   }
 };
 
@@ -130,7 +127,7 @@ const getAvailableTimeSlotsController = async (req: Request, res: Response) => {
     const { doctorId, date, consultationType, shiftId } = req.query;
     if (!doctorId || !date || !consultationType || !shiftId) {
       return res.status(400).json({
-        message: "Missing doctorId, date, consultationType or shiftId",
+        message: "Thiếu doctorId, date, consultationType hoặc shiftId",
       });
     }
     const slots = await findAvailableTimeSlots(
@@ -141,7 +138,7 @@ const getAvailableTimeSlotsController = async (req: Request, res: Response) => {
     );
     res.json({ data: slots });
   } catch (err) {
-    res.status(500).json({ message: "Error fetching available time slots" });
+    res.status(500).json({ message: "Lỗi khi lấy khung giờ khả dụng" });
   }
 };
 
@@ -153,21 +150,21 @@ const putUpdateWorkSchedule = async (req: Request, res: Response) => {
     if (!scheduleId) {
       return res
         .status(400)
-        .json({ success: false, message: "Missing scheduleId" });
+        .json({ success: false, message: "Thiếu scheduleId" });
     }
 
     const updatedSchedule = await updateWorkSchedule(scheduleId, updateData);
 
     return res.status(200).json({
       success: true,
-      message: "Work schedule updated successfully",
+      message: "Cập nhật lịch làm việc thành công",
       data: updatedSchedule,
     });
   } catch (error: any) {
-    console.error("Error updating schedule:", error);
+    console.error("Lỗi khi cập nhật lịch làm việc:", error);
     return res.status(500).json({
       success: false,
-      message: error.message || "Internal server error",
+      message: error.message || "Lỗi máy chủ nội bộ",
     });
   }
 };
@@ -178,21 +175,21 @@ const getMonthlySchedules = async (req: Request, res: Response) => {
     if (!year || !month) {
       return res.status(400).json({
         success: false,
-        message: "Missing year or month",
+        message: "Thiếu năm hoặc tháng",
       });
     }
 
-    const data = await getMonthlyWorkSchedules(Number(year), Number(month));
+    const data = await findMonthlyWorkSchedules(Number(year), Number(month));
 
     return res.status(200).json({
       success: true,
       data,
     });
   } catch (error: any) {
-    console.error("Error fetching monthly schedules:", error);
+    console.error("Lỗi khi lấy lịch theo tháng:", error);
     return res.status(500).json({
       success: false,
-      message: error.message || "Internal server error",
+      message: error.message || "Lỗi máy chủ nội bộ",
     });
   }
 };

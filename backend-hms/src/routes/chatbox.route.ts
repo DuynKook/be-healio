@@ -3,8 +3,6 @@ import authjwt from "middleware/auth.jwt";
 import {
   saveMessageController,
   getMessagesController,
-  getChatListController,
-  createConversationController,
 } from "controllers/chat/chatbox.controller";
 import { ACCOUNT_ROLE } from "config/constants";
 
@@ -23,20 +21,15 @@ const chatRoutes = (app: Express) => {
       ACCOUNT_ROLE.KYTHUATVIENCHANDOANHINHANH,
       ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM,
       ACCOUNT_ROLE.NHANVIENNHATHUOC,
+      ACCOUNT_ROLE.ADMIN,
     ])
   );
-
-  // Lấy hoặc tạo conversation
-  router.post("/conversation", createConversationController);
 
   // Lấy tin nhắn theo conversationId
   router.get("/messages/:conversationId", getMessagesController);
 
   // Lưu tin nhắn
   router.post("/message", saveMessageController);
-
-  // Lấy danh sách chat
-  router.get("/chat-list", getChatListController);
 
   app.use("/api/chatbox", router);
 };

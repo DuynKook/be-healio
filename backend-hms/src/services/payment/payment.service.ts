@@ -98,7 +98,7 @@ const createVnPayUrl = async ({
     vnp_BankCode: "NCB",
   };
 
-  // 1. Sort và build hashData theo chuẩn URLSearchParams
+  // Sort và build hashData theo chuẩn URLSearchParams
   const sortedParams = new URLSearchParams();
   Object.keys(inputData)
     .sort()
@@ -108,13 +108,13 @@ const createVnPayUrl = async ({
 
   const hashData = sortedParams.toString(); // không cần encode thủ công
 
-  // 2. Tạo secure hash
+  // Tạo secure hash
   const secureHash = crypto
     .createHmac("sha512", vnpayConfig.vnp_HashSecret)
     .update(Buffer.from(hashData, "utf-8"))
     .digest("hex");
 
-  // 3. Append secure hash vào URL
+  // Append secure hash vào URL
   const paymentUrl = `${
     vnpayConfig.vnp_Url
   }?${sortedParams.toString()}&vnp_SecureHash=${secureHash}`;

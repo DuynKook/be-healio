@@ -54,6 +54,7 @@ const TrangThietBiPage = () => {
     const fetchCoSo = async () => {
       try {
         const res = await fetchDanhSachCoSoVatChat();
+        console.log("Fetched cơ sở vật chất:", res);
         setCoSoVatChatList(res.data || []);
       } catch (error) {
         console.error("Error fetching cơ sở vật chất:", error);

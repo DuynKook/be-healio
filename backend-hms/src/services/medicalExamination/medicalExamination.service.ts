@@ -15,6 +15,8 @@ import TimeSlot from "models/TimeSlot";
 import WorkSchedules from "models/WorkSchedules";
 import WorkSlot from "models/WorkSlot";
 import mongoose from "mongoose";
+import { createImagingDiagnosticForm } from "services/imagingDiagnosticForm/imagingDiagnosticForm.service";
+import { createLaboratoryTestRecord } from "services/laboratoryTestRecord/laboratoryTestRecord.service";
 
 const findAllMedicalExaminations = async () => {
   return await MedicalExamination.find()
@@ -138,9 +140,7 @@ const findMedicalExaminationByDoctorID = async (doctorId: string) => {
           select: "name unit usage ingredient salePrice",
         },
       },
-    })
-
-    .lean();
+    });
 };
 
 const findPatientBySpecialty = async (departmentId: string) => {
@@ -577,55 +577,13 @@ const createClinicalOrders = async ({
   let phieuXetNghiemDoc = null;
   let phieuChanDoanDoc = null;
 
-  // --- Tạo phiếu xét nghiệm ---
   if (xetNghiem?.length) {
-    const count = await LaboratoryTestRecord.countDocuments({
-      medicalExaminationId: appointmentId,
-    });
-    const nextSTT = count + 1;
-
-    phieuXetNghiemDoc = await LaboratoryTestRecord.create({
-      medicalExaminationId: appointmentId,
-      sequenceNumber: nextSTT,
-      status: "pending",
-      paymentStatus: "pending",
-    });
-
-    const testItems = xetNghiem.map((x) => ({
-      laboratoryTestRecordId: phieuXetNghiemDoc._id,
-      laboratoryTestCategoryId: x.id,
-      result: null,
-      note: "",
-    }));
-    await LaboratoryTestItem.insertMany(testItems);
-
-    // liên kết ngược về phiếu khám
+    phieuXetNghiemDoc = await createLaboratoryTestRecord(appointmentId, xetNghiem);
     medicalExam.labTestOrders.push(phieuXetNghiemDoc._id);
   }
 
-  // --- Tạo phiếu chẩn đoán hình ảnh ---
   if (chanDoanHinhAnh?.length) {
-    const count = await ImagingDiagnosticForm.countDocuments({
-      medicalExaminationId: appointmentId,
-    });
-    const nextSTT = count + 1;
-
-    phieuChanDoanDoc = await ImagingDiagnosticForm.create({
-      medicalExaminationId: appointmentId,
-      sequenceNumber: nextSTT,
-      status: "pending",
-      paymentStatus: "pending",
-    });
-
-    const imagingItems = chanDoanHinhAnh.map((c) => ({
-      imagingFormId: phieuChanDoanDoc._id,
-      imagingCategoryId: c.id,
-      result: null,
-      conclusion: "",
-    }));
-    await ImagingDiagnosticItem.insertMany(imagingItems);
-
-    // liên kết ngược về phiếu khám
+    phieuChanDoanDoc = await createImagingDiagnosticForm(appointmentId, chanDoanHinhAnh);
     medicalExam.imagingOrders.push(phieuChanDoanDoc._id);
   }
 
@@ -634,31 +592,28 @@ const createClinicalOrders = async ({
   return { phieuXetNghiemDoc, phieuChanDoanDoc };
 };
 
-type PaymentStatus = "unpaid" | "partial" | "paid" | "free";
-
-const updateRecordPaymentStatus = async (
-  type: "kham_benh" | "xet_nghiem" | "chan_doan_hinh_anh",
-  id: string,
-  status: PaymentStatus
-) => {
-  let Model: any;
-
-  if (type === "kham_benh") {
-    Model = MedicalExamination;
-  } else if (type === "xet_nghiem") {
-    Model = LaboratoryTestRecord;
-  } else if (type === "chan_doan_hinh_anh") {
-    Model = ImagingDiagnosticForm;
-  } else {
-    throw new Error("Loại phiếu không hợp lệ");
+const updateMedicalRecordPaymentStatus = async (id: string, status: string) => {
+  const validStatuses = [
+    "pending",
+    "partial",
+    "paid",
+    "refunded",
+    "failed",
+    "cancelled",
+  ];
+  if (!validStatuses.includes(status)) {
+    throw new Error("Trạng thái thanh toán không hợp lệ");
   }
-
-  return await Model.findByIdAndUpdate(
-    id,
-    { paymentStatus: status },
-    { new: true }
+  const result = await MedicalExamination.updateOne(
+    { _id: id },
+    { paymentStatus: status }
   );
+  if (result.modifiedCount === 0) {
+    throw new Error("Cập nhật trạng thái thanh toán không thành công");
+  }
+  return result;
 };
+
 export {
   findAllMedicalExaminations,
   findMedicalExaminationByDoctorID,
@@ -667,10 +622,9 @@ export {
   createMedicalExamination,
   updateMedicalExamination,
   cancelMedicalExamination,
-  updatePaymentStatus,
   updateStatusMedicalExamination,
   updateResultMedicalExamination,
   createClinicalOrders,
-  updateRecordPaymentStatus,
+  updateMedicalRecordPaymentStatus,
   findMedicalExaminationByID,
 };
