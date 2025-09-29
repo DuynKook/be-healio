@@ -4,6 +4,11 @@ const MedicationSchema = new mongoose.Schema(
   {
     medicationCode: { type: String, required: false },
     name: { type: String, required: true }, // Tên thương mại hoặc hoạt chất
+    category: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "MedicationCategory",
+      required: false,
+    },
     ingredient: { type: String }, // Thành phần hoạt chất
     unit: { type: String, required: true }, // Viên, ống, chai...
     usage: { type: String }, // Công dụng / chỉ định

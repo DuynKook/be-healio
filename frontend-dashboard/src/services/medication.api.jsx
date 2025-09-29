@@ -22,4 +22,20 @@ const getReplacementSuggestions = (ingredient) => {
   );
 };
 
-export { fetchListMedications, getReplacementSuggestions };
+const createMedication = (data) => {
+  return axios.post("/api/medications", data, getAuthHeader());
+};
+const updateMedication = (id, data) => {
+  return axios.put(`/api/medications/${id}`, data, getAuthHeader());
+};
+const deleteMedication = (id) => {
+  return axios.delete(`/api/medications/${id}`, getAuthHeader());
+};
+
+export {
+  fetchListMedications,
+  getReplacementSuggestions,
+  createMedication,
+  updateMedication,
+  deleteMedication,
+};

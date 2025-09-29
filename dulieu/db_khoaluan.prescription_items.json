@@ -1,0 +1,82 @@
+[{
+  "_id": {
+    "$oid": "68c8e7b28750c001107e52a4"
+  },
+  "medication": {
+    "$oid": "688f68a5956ee76bc7f1dcbf"
+  },
+  "dosage": "200mg",
+  "frequency": "2",
+  "duration": "2",
+  "quantity": 4,
+  "instructions": "Uống sau khi ăn 30p",
+  "price": 0,
+  "createdAt": {
+    "$date": "2025-09-16T04:29:38.106Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-16T04:29:38.106Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68c902c336a9b2df6adaec8c"
+  },
+  "medication": {
+    "$oid": "688f68a5956ee76bc7f1dcbf"
+  },
+  "dosage": "200mg",
+  "frequency": "2",
+  "duration": "2",
+  "quantity": 4,
+  "instructions": "Uống sau khi ăn 30p",
+  "price": 0,
+  "createdAt": {
+    "$date": "2025-09-16T06:25:07.352Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-25T03:43:31.312Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68d0c4c74a5b07b1385cfc09"
+  },
+  "medication": {
+    "$oid": "688f68a5956ee76bc7f1dcbc"
+  },
+  "dosage": "200mg",
+  "frequency": "2",
+  "duration": "5",
+  "quantity": 10,
+  "instructions": "Uống sau khi ăn 30p",
+  "createdAt": {
+    "$date": "2025-09-22T03:38:47.882Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-25T02:22:10.715Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68d0c4c84a5b07b1385cfc0c"
+  },
+  "medication": {
+    "$oid": "688f68a5956ee76bc7f1dcbb"
+  },
+  "dosage": "500mg",
+  "frequency": "2",
+  "duration": "5",
+  "quantity": 10,
+  "instructions": "Uống sau khi ăn 30p",
+  "createdAt": {
+    "$date": "2025-09-22T03:38:48.054Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-25T02:22:10.951Z"
+  },
+  "__v": 0
+}]

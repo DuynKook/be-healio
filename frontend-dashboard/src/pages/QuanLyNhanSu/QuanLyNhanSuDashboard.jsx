@@ -13,6 +13,8 @@ import {
   ReadOutlined,
   FileDoneOutlined,
   MailOutlined,
+  DashboardOutlined,
+  MessageOutlined,
 } from "@ant-design/icons";
 import { FaSun, FaMoon } from "react-icons/fa";
 

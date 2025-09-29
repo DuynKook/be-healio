@@ -119,7 +119,7 @@ const TruongKhoaDashboard = () => {
       label: "Tổng quan",
       children: [
         {
-          label: "Trang chủ",
+          label: "Trang tổng quan",
           key: "dashboard-overview",
           icon: <DashboardOutlined />,
         },

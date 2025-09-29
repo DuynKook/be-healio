@@ -17,6 +17,10 @@ import {
   ToolOutlined,
   AppstoreOutlined,
   CheckCircleOutlined,
+  AppstoreAddOutlined,
+  TaobaoCircleOutlined,
+  FolderOpenOutlined,
+  MedicineBoxOutlined,
 } from "@ant-design/icons";
 import {
   FaSun,
@@ -48,6 +52,8 @@ import BroadcastEmail from "components/Common/BroadcastEmail/BroadcastEmail";
 import BanThuoc from "../../components/NhanVienNhaThuoc/BanThuoc/BanThuoc";
 import DanhSachDonThuoc from "../../components/NhanVienNhaThuoc/DanhSachDonThuoc/DanhSachDonThuoc";
 import UpdateProfile from "../../components/Common/UpdateProfile/UpdateProfile";
+import QuanLyDanhMucThuoc from "../../components/NhanVienNhaThuoc/QuanLyDanhMucThuoc/QuanLyDanhMucThuoc";
+import QuanLyThuoc from "../../components/NhanVienNhaThuoc/QuanLyThuoc/QuanLyThuoc";
 const { Sider, Content } = Layout;
 
 const NhanVienNhaThuocDashboard = () => {
@@ -116,7 +122,7 @@ const NhanVienNhaThuocDashboard = () => {
       label: "Tổng quan",
       children: [
         {
-          label: "Trang chủ",
+          label: "Trang tổng quan",
           key: "dashboard-overview",
           icon: <DashboardOutlined />,
         },
@@ -131,6 +137,16 @@ const NhanVienNhaThuocDashboard = () => {
           label: "Danh sách đơn thuốc",
           key: "danh-sach-don-thuoc",
           icon: <FaFilePrescription />,
+        },
+        {
+          label: "Quản lý danh mục thuốc",
+          key: "quan-ly-danh-muc-thuoc",
+          icon: <FolderOpenOutlined />,
+        },
+        {
+          label: "Quản lý thuốc",
+          key: "quan-ly-thuoc",
+          icon: <MedicineBoxOutlined />,
         },
         { label: "Tin nhắn", key: "messages", icon: <MessageOutlined /> },
         { label: "Gửi Email", key: "send-email", icon: <MailOutlined /> },
@@ -212,19 +228,29 @@ const NhanVienNhaThuocDashboard = () => {
         >
           <div className="dashboard-content-wrapper">
             <Routes>
-              <Route path="dashboard-overview" element={<DashboardOverview />} />
+              <Route
+                path="dashboard-overview"
+                element={<DashboardOverview />}
+              />
               <Route path="ban-thuoc" element={<BanThuoc />} />
               <Route
                 path="danh-sach-don-thuoc"
                 element={<DanhSachDonThuoc />}
               />
+              <Route
+                path="quan-ly-danh-muc-thuoc"
+                element={<QuanLyDanhMucThuoc />}
+              />
+              <Route path="quan-ly-thuoc" element={<QuanLyThuoc />} />
               <Route path="messages" element={<ChatPage />} />
-
               <Route path="send-email" element={<BroadcastEmail />} />
               <Route path="thong-tin-ca-nhan" element={<UpdateProfile />} />
               <Route path="change-password" element={<ChangePasswordModal />} />
 
-              <Route path="*" element={<Navigate to="dashboard-overview" replace />} />
+              <Route
+                path="*"
+                element={<Navigate to="dashboard-overview" replace />}
+              />
             </Routes>
           </div>
         </Content>

@@ -1,0 +1,172 @@
+[{
+  "_id": {
+    "$oid": "68da0ddc2445bde789186ae7"
+  },
+  "name": "Vitamin & Khoáng chất",
+  "description": "Nhóm thuốc bổ sung vitamin và khoáng chất.",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T04:41:00.168Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T04:43:03.167Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da0df02445bde789186af1"
+  },
+  "name": "Thuốc chống dị ứng",
+  "description": "Kháng histamin điều trị dị ứng",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T04:41:20.137Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T04:55:26.143Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da0e012445bde789186af4"
+  },
+  "name": "Thuốc cấp cứu",
+  "description": "Thuốc dùng trong hồi sức và cấp cứu",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T04:41:37.590Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T04:41:37.590Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da0e112445bde789186af7"
+  },
+  "name": "Thuốc giảm đau gây nghiện",
+  "description": "Nhóm opioid cần kiểm soát đặc biệt",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T04:41:53.879Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T04:41:53.879Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da322685cb09ad34f8b9cd"
+  },
+  "name": "Kháng sinh",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T07:15:50.698Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T07:15:50.698Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da323485cb09ad34f8ba3a"
+  },
+  "name": "Giảm đau – hạ sốt (không gây nghiện)",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T07:16:04.512Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T07:16:04.512Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da324185cb09ad34f8bad6"
+  },
+  "name": "Thuốc tiêu hóa",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T07:16:17.798Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T07:16:17.798Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da324c85cb09ad34f8bad9"
+  },
+  "name": "Thuốc tim mạch – tuần hoàn",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T07:16:28.914Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T07:16:28.914Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da328a85cb09ad34f8bae3"
+  },
+  "name": "Thuốc an thần / hướng thần",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T07:17:30.578Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T07:17:30.578Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da329185cb09ad34f8bae6"
+  },
+  "name": "Thuốc hô hấp",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T07:17:37.250Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T07:17:37.250Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da329d85cb09ad34f8bae9"
+  },
+  "name": "Dung dịch truyền / bù nước điện giải",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T07:17:49.318Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T07:17:49.318Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68da32a885cb09ad34f8baee"
+  },
+  "name": "Thuốc bôi ngoài da & sát khuẩn",
+  "status": "active",
+  "createdAt": {
+    "$date": "2025-09-29T07:18:00.062Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-29T07:18:00.062Z"
+  },
+  "__v": 0
+}]

@@ -3,13 +3,15 @@ import authjwt from "middleware/auth.jwt";
 import {
   getReplacementSuggestions,
   getListMedication,
+  postCreateMedication,
+  putUpdateMedication,
+  deleteMedicationController,
 } from "controllers/medication/medication.controller";
 import { ACCOUNT_ROLE } from "config/constants";
 
 const router = express.Router();
 
 const medicationRoutes = (app: Express) => {
-  // Nếu muốn tất cả roles đều được xem thuốc, thì để authjwt() không truyền role
   router.use(
     authjwt([
       ACCOUNT_ROLE.ADMIN,
@@ -24,9 +26,10 @@ const medicationRoutes = (app: Express) => {
 
   // Danh sách thuốc
   router.get("/", getListMedication);
-
-  // Gợi ý thay thế theo thành phần
   router.get("/suggestions", getReplacementSuggestions);
+  router.post("/", postCreateMedication);
+  router.put("/:id", putUpdateMedication);
+  router.delete("/:id", deleteMedicationController);
 
   app.use("/api/medications", router);
 };

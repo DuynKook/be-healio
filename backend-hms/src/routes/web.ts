@@ -30,6 +30,7 @@ import labTestCategoryRoutes from "./labTestCategory.route";
 import laboratoryTestItemRoutes from "./laboratoryTestItem.route";
 import laboratoryTestRecordRoutes from "./laboratoryTestRecord.route";
 import conversationRoutes from "./conversation.route";
+import medicationCategoryRoutes from "./medicationCategory.route";
 
 const webRoutes = (app: Express) => {
   authRoutes(app);
@@ -45,6 +46,7 @@ const webRoutes = (app: Express) => {
   shiftRoutes(app);
   workScheduleRoutes(app);
   medicationRoutes(app);
+  medicationCategoryRoutes(app);
   prescriptionRoutes(app);
   positionRoutes(app);
   priceListRoutes(app);

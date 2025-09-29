@@ -11,7 +11,9 @@ const suggestReplacementMedication = async (ingredient: string) => {
 };
 
 const findListMedication = async () => {
-  return await Medication.find().lean();
+  return await Medication.find()
+    .populate("category", "name description")
+    .lean();
 };
 
 const getMedicationFromItem = async (item: any) => {
@@ -24,9 +26,25 @@ const decreaseMedicationStock = async (medication: any, quantity: number) => {
   return await medication.save();
 };
 
+const createMedication = async (data: any) => {
+  const newMedication = new Medication(data);
+  return await newMedication.save();
+};
+
+const updateMedication = async (id: string, data: any) => {
+  return await Medication.findByIdAndUpdate(id, data, { new: true });
+};
+
+const deleteMedication = async (id: string) => {
+  return await Medication.findByIdAndDelete(id);
+};
+
 export {
   suggestReplacementMedication,
   findListMedication,
   getMedicationFromItem,
   decreaseMedicationStock,
+  createMedication,
+  updateMedication,
+  deleteMedication,
 };
