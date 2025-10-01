@@ -6,7 +6,7 @@ import "dotenv/config";
 import cors from "cors";
 import connection from "./config/connect.mongo";
 import path from "path";
-import webRoutes from "routes/web";
+import webRoutes from "./routes/web";
 import fileUpload from "express-fileupload";
 import initSocket from "./socket";
 
