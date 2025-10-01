@@ -3,7 +3,6 @@
     "module": "commonjs",
     "esModuleInterop": true,
     "target": "es6",
-    "sourceMap": true,
     "skipLibCheck": true,
     "outDir": "dist",
     "rootDir": "src",
@@ -20,5 +19,7 @@
       "templates/*": ["./src/templates/*"],
       "cron/*": ["./src/cron/*"]
     }
-  }
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
 }
