@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc",
-    "start": "node dist/server.js",
+    "start": "node -r module-alias/register dist/server.js",
     "dev": "nodemon",
     "start:debug": "nodemon --inspect=9229 -e ts,tsx --exec node -r ts-node/register -r tsconfig-paths/register ./src/server.ts"
   },
@@ -20,21 +20,18 @@
     ],
     "exec": "ts-node -r tsconfig-paths/register ./src/server.ts"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ahnnyn/nodejs-project.git"
+  "_moduleAliases": {
+    "config": "dist/config",
+    "controllers": "dist/controllers",
+    "models": "dist/models",
+    "routes": "dist/routes",
+    "services": "dist/services",
+    "middleware": "dist/middleware",
+    "utils": "dist/utils",
+    "constants": "dist/constants",
+    "templates": "dist/templates",
+    "cron": "dist/cron"
   },
-  "keywords": [
-    "nodejs",
-    "express",
-    "mongodb"
-  ],
-  "author": "nguyen thi anh",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/ahnnyn/nodejs-project/issues"
-  },
-  "homepage": "https://github.com/ahnnyn/nodejs-project#readme",
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@prisma/client": "6.3.0",
@@ -52,6 +49,7 @@
     "ioredis": "^5.7.0",
     "jsonwebtoken": "9.0.2",
     "lodash.debounce": "^4.0.8",
+    "module-alias": "^2.2.3",
     "mongoose": "6.7.2",
     "multer": "1.4.5-lts.1",
     "mysql2": "3.12.0",
