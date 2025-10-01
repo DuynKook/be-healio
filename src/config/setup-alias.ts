@@ -1,15 +1,18 @@
 import moduleAlias from "module-alias";
 import path from "path";
 
-let basePath: string;
+// Set NODE_ENV mặc định
+process.env.NODE_ENV = process.env.NODE_ENV || "development";
 
-if (process.env.NODE_ENV === "production") {
-  // Khi chạy production, __dirname là /dist
-  basePath = path.resolve(__dirname); // trỏ trực tiếp vào dist
-} else {
-  // Khi chạy dev, __dirname là /src
-  basePath = path.resolve(__dirname, ".."); // trỏ vào src
-}
+const isProd = process.env.NODE_ENV === "production";
+
+// Base path: dev -> src, prod -> dist
+const basePath = isProd
+  ? path.resolve(__dirname, "../../dist")
+  : path.resolve(__dirname, "..");
+
+console.log("Module aliases set for", process.env.NODE_ENV);
+console.log("Base path:", basePath);
 
 moduleAlias.addAliases({
   config: path.join(basePath, "config"),
@@ -23,5 +26,3 @@ moduleAlias.addAliases({
   templates: path.join(basePath, "templates"),
   cron: path.join(basePath, "cron"),
 });
-
-console.log("Module aliases set for", process.env.NODE_ENV);
