@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "module": "commonjs",
+    "moduleResolution": "node",
     "esModuleInterop": true,
     "target": "es6",
     "skipLibCheck": true,
@@ -8,16 +9,16 @@
     "rootDir": "src",
     "baseUrl": ".",
     "paths": {
-      "config/*": ["./src/config/*"],
-      "controllers/*": ["./src/controllers/*"],
-      "models/*": ["./src/models/*"],
-      "routes/*": ["./src/routes/*"],
-      "services/*": ["./src/services/*"],
-      "middleware/*": ["./src/middleware/*"],
-      "utils/*": ["./src/utils/*"],
-      "constants/*": ["./src/constants/*"],
-      "templates/*": ["./src/templates/*"],
-      "cron/*": ["./src/cron/*"]
+      "config/*": ["src/config/*"],
+      "controllers/*": ["src/controllers/*"],
+      "models/*": ["src/models/*"],
+      "routes/*": ["src/routes/*"],
+      "services/*": ["src/services/*"],
+      "middleware/*": ["src/middleware/*"],
+      "utils/*": ["src/utils/*"],
+      "constants/*": ["src/constants/*"],
+      "templates/*": ["src/templates/*"],
+      "cron/*": ["src/cron/*"]
     }
   },
   "include": ["src"],
