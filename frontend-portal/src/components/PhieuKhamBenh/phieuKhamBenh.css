@@ -1,7 +1,0 @@
-.custom-disabled-input input[disabled],
-.custom-disabled-input textarea[disabled],
-.custom-disabled-input .ant-picker-input > input[disabled],
-.custom-disabled-input .ant-radio-disabled .ant-radio-inner,
-.custom-disabled-input .ant-radio-disabled .ant-radio-input {
-  color: #ca5757 !important; /* Hoặc màu xám bạn muốn */
-}
