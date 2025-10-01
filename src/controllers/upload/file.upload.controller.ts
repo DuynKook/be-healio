@@ -4,7 +4,7 @@ import "dotenv/config";
 import {
   uploadSingleFile,
   uploadMultipleFiles,
-} from "src/services/upload/file.upload.service";
+} from "services/upload/file.upload.service";
 
 // ------------------------- Upload -------------------------
 
