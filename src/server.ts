@@ -1,32 +1,16 @@
 import "module-alias/register";
+import "./config/setup-alias";
+import "dotenv/config";
+
 import express from "express";
 import http from "http";
 import { Server } from "socket.io";
-import "dotenv/config";
 import cors from "cors";
-import connection from "./config/connect.mongo";
+import connection from "config/connect.mongo";
 import path from "path";
-import webRoutes from "./routes/web";
+import webRoutes from "routes/web"; //
 import fileUpload from "express-fileupload";
 import initSocket from "./socket";
-
-// import {
-//   seedVaiTro,
-//   seedChuVu,
-//   seedDepartment,
-//   seedTopics,
-//   seedMultipleUsers,
-//   seedMultiplePatientProfiles,
-//   seedMedicalExamination,
-//   seedMedication,
-//   seedPrescription,
-//   seedWorkSchedule,
-//   seedAdditionalUsers,
-//   seedPriceList,
-//   seedArticles,
-// } from "./seed";
-
-import { seedShifts } from "./seed";
 
 // Models
 import "models/Users";
@@ -45,25 +29,21 @@ import "models/Article";
 import "models/LabTestCategory";
 import "models/ImagingDiagnosticCategory";
 
-import TimeSlot from "./models/TimeSlot";
-import MedicalExamination from "./models/MedicalExaminations";
-
-import { cancelUnpaidAppointments } from "./cron/cancel.appointment";
-import { updateWorkScheduleStatus } from "./cron/updateWorkScheduleStatus";
-// import { seedData } from "./seed_copy";
+// Cron jobs
+import { cancelUnpaidAppointments } from "cron/cancel.appointment";
+import { updateWorkScheduleStatus } from "cron/updateWorkScheduleStatus";
 
 const app = express();
 const server = http.createServer(app);
 const PORT = process.env.PORT || 8080;
 
-// Tích hợp Socket.IO (chỉ tạo 1 lần)
+// Socket.IO
 const io = new Server(server, {
   cors: {
     origin: "*",
     methods: ["GET", "POST"],
   },
 });
-// Khởi tạo logic socket từ file socket/index.ts
 initSocket(io);
 
 // Middleware
@@ -85,12 +65,14 @@ app.get("/", (_req, res) => {
   res.send("Server is running!");
 });
 
+// Connect DB & start server
 connection().then(async () => {
-  // await seedData();
   cancelUnpaidAppointments();
-  console.log("cancelunpaidAppointments initialized");
+  console.log("cancelUnpaidAppointments initialized");
+
   updateWorkScheduleStatus();
   console.log("updateWorkScheduleStatus initialized");
+
   server.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
   });

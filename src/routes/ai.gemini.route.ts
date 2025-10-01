@@ -1,10 +1,9 @@
 // routes/chatRoutes.ts
-import express, { Express } from "express";
-import authjwt from "middleware/auth.jwt";
 import {
-  handleChat,
   getChatHistory,
+  handleChat,
 } from "controllers/gemini/ai.gemini.controller";
+import express, { Express } from "express";
 
 const router = express.Router();
 const chatbotRoutes = (app: Express) => {
