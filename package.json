@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc",
-    "start": "node -r tsconfig-paths/register dist/server.js",
+    "start": "node -r module-alias/register dist/server.js",
     "dev": "nodemon --legacy-watch -r ts-node/register -r tsconfig-paths/register src/server.ts",
     "start:debug": "nodemon --inspect=9229 -e ts,tsx --exec node -r ts-node/register -r tsconfig-paths/register ./src/server.ts"
   },
@@ -21,16 +21,16 @@
     "exec": "ts-node -r tsconfig-paths/register ./src/server.ts"
   },
   "_moduleAliases": {
-    "config": "dist/config",
-    "controllers": "dist/controllers",
-    "models": "dist/models",
-    "routes": "dist/routes",
-    "services": "dist/services",
-    "middleware": "dist/middleware",
-    "utils": "dist/utils",
-    "constants": "dist/constants",
-    "templates": "dist/templates",
-    "cron": "dist/cron"
+    "config": "./dist/config",
+    "controllers": "./dist/controllers",
+    "models": "./dist/models",
+    "routes": "./dist/routes",
+    "services": "./dist/services",
+    "middleware": "./dist/middleware",
+    "utils": "./dist/utils",
+    "constants": "./dist/constants",
+    "templates": "./dist/templates",
+    "cron": "./dist/cron"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
