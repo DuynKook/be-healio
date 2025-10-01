@@ -20,18 +20,6 @@
     ],
     "exec": "ts-node -r tsconfig-paths/register ./src/server.ts"
   },
-  "_moduleAliases": {
-    "config": "./dist/config",
-    "controllers": "./dist/controllers",
-    "models": "./dist/models",
-    "routes": "./dist/routes",
-    "services": "./dist/services",
-    "middleware": "./dist/middleware",
-    "utils": "./dist/utils",
-    "constants": "./dist/constants",
-    "templates": "./dist/templates",
-    "cron": "./dist/cron"
-  },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@prisma/client": "6.3.0",
