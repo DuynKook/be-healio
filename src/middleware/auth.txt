@@ -1,0 +1,63 @@
+import { NextFunction, Request, Response, RequestHandler } from "express";
+import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const whitelist: { path: RegExp; method?: string }[] = [
+  { path: /^\/api\/login$/, method: "POST" },
+  { path: /^\/api\/register$/, method: "POST" },
+  { path: /^\/$/, method: "GET" },
+];
+
+// Hàm verify token
+const verifyToken = (token: string) => {
+  try {
+    return jwt.verify(token, process.env.JWT_SECRET!) as any;
+  } catch {
+    return null;
+  }
+};
+
+const authjwt = (roles: string[] = []): RequestHandler => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    // Check whitelist
+    const isWhitelisted = whitelist.some(
+      (item) =>
+        item.path.test(req.originalUrl) &&
+        (!item.method || item.method === req.method)
+    );
+    if (isWhitelisted) return next();
+
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(" ")[1];
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized: Token is missing!",
+      });
+    }
+
+    const decoded = verifyToken(token);
+    if (!decoded) {
+      return res.status(401).json({
+        success: false,
+        message: "Token expired or invalid!",
+      });
+    }
+
+    (req as any).user = decoded;
+
+    // Check role
+    if (roles.length > 0 && !roles.includes(decoded.role)) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: You don’t have permission!",
+      });
+    }
+
+    next();
+  };
+};
+
+export default authjwt;

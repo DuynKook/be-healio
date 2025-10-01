@@ -1,0 +1,88 @@
+{
+  "name": "nodejs_project",
+  "version": "1.0.0",
+  "description": "nodejs project",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "nodemon",
+    "dev": "nodemon",
+    "start:debug": "nodemon --inspect=9229 -e ts,tsx --exec node -r ts-node/register -r tsconfig-paths/register ./src/server.ts",
+    "build": "tsc -b && vite build"
+  },
+  "nodemonConfig": {
+    "watch": [
+      "src"
+    ],
+    "ext": "ts",
+    "ignore": [
+      "node_modules"
+    ],
+    "exec": "ts-node -r tsconfig-paths/register ./src/server.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahnnyn/nodejs-project.git"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "mongodb"
+  ],
+  "author": "nguyen thi anh",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ahnnyn/nodejs-project/issues"
+  },
+  "homepage": "https://github.com/ahnnyn/nodejs-project#readme",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@prisma/client": "6.3.0",
+    "axios": "1.8.4",
+    "bcrypt": "5.1.1",
+    "cors": "2.8.5",
+    "dayjs": "^1.11.13",
+    "dotenv": "16.4.7",
+    "ejs": "3.1.10",
+    "express": "4.21.2",
+    "express-fileupload": "1.4.0",
+    "google-auth-library": "^10.2.1",
+    "ioredis": "^5.7.0",
+    "jsonwebtoken": "9.0.2",
+    "lodash.debounce": "^4.0.8",
+    "mongoose": "6.7.2",
+    "multer": "1.4.5-lts.1",
+    "mysql2": "3.12.0",
+    "node-cron": "^4.2.1",
+    "nodemailer": "^7.0.5",
+    "openai": "^5.10.1",
+    "passport": "0.7.0",
+    "passport-local": "1.0.0",
+    "qrcode.react": "^4.2.0",
+    "react-toastify": "^11.0.5",
+    "redis": "^5.8.2",
+    "socket.io": "^4.8.1",
+    "uuid": "11.0.5",
+    "vnpay": "^2.4.4",
+    "zod": "3.24.2"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "5.0.2",
+    "@types/cors": "2.8.17",
+    "@types/ejs": "3.1.5",
+    "@types/express": "5.0.0",
+    "@types/express-fileupload": "^1.5.1",
+    "@types/ioredis": "^4.28.10",
+    "@types/jsonwebtoken": "9.0.9",
+    "@types/multer": "1.4.12",
+    "@types/node": "22.10.7",
+    "@types/nodemailer": "^6.4.17",
+    "@types/passport": "1.0.17",
+    "@types/passport-local": "1.0.38",
+    "nodemon": "3.1.9",
+    "prisma": "6.3.0",
+    "ts-node": "10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "5.7.3"
+  }
+}
