@@ -292,36 +292,52 @@ const updateMedicalExamination = async (
 
     // 4. Giải phóng slot cũ (nếu có)
     if (oldExam.timeSlotId) {
-      const oldDate = new Date(oldExam.scheduledDate);
-      oldDate.setHours(0, 0, 0, 0);
+      const oldSchedule = await WorkSchedules.findOne({
+        doctorId: oldExam.doctorId,
+        date: new Date(oldExam.scheduledDate).setHours(0, 0, 0, 0)
+      }).lean();
 
-      await WorkSchedules.updateOne(
-        {
-          doctorId: oldExam.doctorId,
-          date: oldDate,
-          "slots.timeSlotId": oldExam.timeSlotId,
-        },
-        { $set: { "slots.$.status": "available" } },
-        { session }
-      );
+      if (oldSchedule) {
+        await WorkSlot.updateOne(
+          {
+            workScheduleId: oldSchedule._id,
+            timeSlotId: oldExam.timeSlotId
+          },
+          { $set: { status: "available", examinationId: null } },
+          { session }
+        );
+      }
     }
 
-    // 5. Đặt slot mới
-    const res = await WorkSchedules.updateOne(
+    const startOfDay = new Date(parsedDate);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const endOfDay = new Date(parsedDate);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    // 5. Lấy WorkSchedule mới
+    const newSchedule = await WorkSchedules.findOne({
+      doctorId,
+      date: { $gte: startOfDay, $lte: endOfDay },
+    }).lean();
+
+    if (!newSchedule) throw new Error("Không tìm thấy lịch làm việc của bác sĩ ngày này");
+
+    // 6. Đặt slot mới
+    const newSlot = await WorkSlot.findOneAndUpdate(
       {
-        doctorId,
-        date: parsedDate,
-        "slots.timeSlotId": newTimeSlotId,
-        "slots.status": "available",
+        workScheduleId: newSchedule._id,
+        timeSlotId: newTimeSlotId,
+        status: "available",
+        examinationType: consultationType
       },
-      { $set: { "slots.$.status": "booked" } },
-      { session }
+      { $set: { status: "booked", examinationId: oldExam._id } },
+      { new: true, session }
     );
-    if (res.modifiedCount === 0) {
-      throw new Error("Slot mới không còn trống hoặc không hợp lệ");
-    }
 
-    // 6. Cập nhật phiếu khám
+    if (!newSlot) throw new Error("Slot mới không còn trống hoặc không hợp lệ");
+
+    // 7. Cập nhật phiếu khám
     const updatedExam = await MedicalExamination.findByIdAndUpdate(
       examinationId,
       {
@@ -329,7 +345,7 @@ const updateMedicalExamination = async (
         departmentId,
         scheduledDate: parsedDate,
         timeSlotId: newTimeSlotId,
-        scheduledTimeSlot, // vẫn lưu chuỗi giờ để hiển thị
+        scheduledTimeSlot,
         reasonForVisit,
         consultationType,
       },
@@ -352,11 +368,15 @@ const cancelMedicalExamination = async (examId: string) => {
   }
 
   const exam = await MedicalExamination.findById(examId);
+  console.log("Cancelling exam:", exam);
   if (!exam) throw new Error("Medical examination not found");
 
-  // check hạn hủy
   if (exam.scheduledDate) {
-    const deadline = new Date(exam.scheduledDate);
+    const scheduled = new Date(exam.scheduledDate);
+    if (isNaN(scheduled.getTime())) {
+      throw new Error("Ngày khám không hợp lệ");
+    }
+    const deadline = new Date(scheduled);
     deadline.setHours(deadline.getHours() - 12);
     if (new Date() > deadline) {
       throw new Error("Không thể hủy vì quá hạn 12 giờ trước giờ khám");
@@ -364,9 +384,9 @@ const cancelMedicalExamination = async (examId: string) => {
   }
 
   exam.status = "cancelled";
+  exam.cancelledBy = "user";
   await exam.save();
 
-  // release workSlot
   if (exam.timeSlotId) {
     const workSlot = await WorkSlot.findOne({
       timeSlotId: exam.timeSlotId,

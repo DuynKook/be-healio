@@ -14,7 +14,7 @@ const router = Router();
 
 const imagingDiagnosticFormRoutes = (app: Express) => {
   router.get(
-    "/get-imagingDiagnosticForm/medicalExaminationId",
+    "/get-imagingDiagnosticForm/:medicalExaminationId",
     authjwt([
       ACCOUNT_ROLE.KHACHHANG,
       ACCOUNT_ROLE.KYTHUATVIENCHANDOANHINHANH,

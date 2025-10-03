@@ -46,17 +46,21 @@ const findLaboratoryTestRecordByMedicalExamination = async (
 ) => {
   if (!medicalExaminationId) throw new Error("medicalExaminationId bắt buộc");
 
-  return LaboratoryTestRecord.find()
+  // return LaboratoryTestRecord.find()
+  //   .populate(populateOptions)
+  //   .where("_id")
+  //   .in(
+  //     (
+  //       await MedicalExamination.findById(medicalExaminationId)
+  //         .select("labTestOrders")
+  //         .lean()
+  //     )?.labTestOrders || []
+  //   )
+  //   .sort({ createdAt: -1 });
+  return LaboratoryTestRecord.find({ medicalExaminationId })
     .populate(populateOptions)
-    .where("_id")
-    .in(
-      (
-        await MedicalExamination.findById(medicalExaminationId)
-          .select("labTestOrders")
-          .lean()
-      )?.labTestOrders || []
-    )
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })
+    .lean();
 };
 
 const createLaboratoryTestRecord = async (

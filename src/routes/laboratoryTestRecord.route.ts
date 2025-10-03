@@ -13,7 +13,7 @@ const router = Router();
 
 const laboratoryTestRecordRoutes = (app: Express) => {
   router.get(
-    "/get-laboratoryTestRecord/:medicalExaminationId",
+    "/get-laboratoryTestRecord/:id",
     authjwt([
       ACCOUNT_ROLE.KHACHHANG,
       ACCOUNT_ROLE.KYTHUATVIENXETNGHIEM,
@@ -33,6 +33,12 @@ const laboratoryTestRecordRoutes = (app: Express) => {
     "/update-laboratoryTestRecord-payment-status/:id/status",
     putUpdateLaboratoryTestRecordPaymentStatus
   );
+
+  router.put(
+    "/update-laboratoryTestRecord-status/:id/status",
+    putUpdateRecordStatus
+  );
+
   app.use("/api/laboratoryTestRecord", router);
 };
 
